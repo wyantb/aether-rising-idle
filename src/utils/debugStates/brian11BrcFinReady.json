@@ -1,0 +1,2984 @@
+{
+  "version": "0.3.1",
+  "tick": 77667,
+  "gameTime": 15533.400000021447,
+  "population": 309,
+  "resources": {
+    "gold": 26.880922821870897,
+    "research": 86562.5,
+    "food": 13125,
+    "wood": 31187.5,
+    "stone": 31187.5,
+    "copper": 18750,
+    "tin": 18687.5,
+    "iron_ore": 14750,
+    "coal": 10437.5,
+    "zinc": 4876.230552391145,
+    "lime": 10687.5,
+    "sand": 10687.5,
+    "clay": 14312.5,
+    "paper": 14750,
+    "bronze": 8187.5,
+    "iron": 6187.5,
+    "steel": 3937.5,
+    "brass": 3212.5,
+    "steam_parts": 2375,
+    "concrete": 8187.5,
+    "glass": 4650,
+    "plays": 2695,
+    "discourse": 6656.25,
+    "manuscript": 3012.5,
+    "coffee": 3.600000000000002,
+    "oil": 252.93103990727735,
+    "infused_oil": 10125.202388272746,
+    "infused_steel": 8.831155446735568,
+    "painting": 681.25,
+    "sculpture": 675,
+    "curios": 675,
+    "geo_knowledge": 510052.83979905216,
+    "divination_time": 9441.208919997041,
+    "aether_crystals": 34.83384246048422,
+    "cultural_influence": 1452968279959.59,
+    "production_influence": 1491066660421.7197,
+    "scientific_influence": 1550182582718.069,
+    "aetheric_influence": 11394666829.829334,
+    "world_influence": 0
+  },
+  "defaultJob": "settler",
+  "jobs": {
+    "unemployed": {
+      "workers": 0,
+      "species": {}
+    },
+    "settler": {
+      "workers": 4,
+      "species": {
+        "human": 4,
+        "elf": 0,
+        "gnome": 0
+      }
+    },
+    "lumberjack": {
+      "workers": 6,
+      "species": {
+        "elf": 6
+      }
+    },
+    "quarrier": {
+      "workers": 10,
+      "species": {
+        "elf": 10
+      }
+    },
+    "farmer": {
+      "workers": 7,
+      "species": {
+        "gnome": 7
+      }
+    },
+    "merchant": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "ceramist": {
+      "workers": 20,
+      "species": {
+        "elf": 20
+      }
+    },
+    "chief": {
+      "workers": 0,
+      "species": {}
+    },
+    "shaman": {
+      "workers": 0,
+      "species": {}
+    },
+    "compactor": {
+      "workers": 2,
+      "species": {
+        "gnome": 2
+      }
+    },
+    "diviner": {
+      "workers": 1,
+      "species": {
+        "elf": 1
+      }
+    },
+    "copper_miner": {
+      "workers": 2,
+      "species": {
+        "gnome": 2
+      }
+    },
+    "tin_miner": {
+      "workers": 1,
+      "species": {
+        "gnome": 1
+      }
+    },
+    "bronze_caster": {
+      "workers": 11,
+      "species": {
+        "gnome": 11
+      }
+    },
+    "paper_maker": {
+      "workers": 23,
+      "species": {
+        "elf": 23
+      }
+    },
+    "librarian": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "brazier_tender": {
+      "workers": 4,
+      "species": {
+        "human": 4
+      }
+    },
+    "explorer": {
+      "workers": 0,
+      "species": {}
+    },
+    "playwright": {
+      "workers": 25,
+      "species": {
+        "elf": 25
+      }
+    },
+    "iron_miner": {
+      "workers": 5,
+      "species": {
+        "gnome": 5
+      }
+    },
+    "iron_caster": {
+      "workers": 12,
+      "species": {
+        "gnome": 12
+      }
+    },
+    "coal_miner": {
+      "workers": 7,
+      "species": {
+        "gnome": 7
+      }
+    },
+    "lime_miner": {
+      "workers": 10,
+      "species": {
+        "gnome": 7,
+        "human": 3
+      }
+    },
+    "sand_miner": {
+      "workers": 6,
+      "species": {
+        "gnome": 6
+      }
+    },
+    "concrete_mixer_job": {
+      "workers": 16,
+      "species": {
+        "gnome": 16
+      }
+    },
+    "glassblower": {
+      "workers": 14,
+      "species": {
+        "elf": 14
+      }
+    },
+    "astronomer": {
+      "workers": 0,
+      "species": {}
+    },
+    "blacksmith": {
+      "workers": 4,
+      "species": {
+        "human": 4
+      }
+    },
+    "philosopher": {
+      "workers": 15,
+      "species": {
+        "elf": 15
+      }
+    },
+    "scribe": {
+      "workers": 6,
+      "species": {
+        "elf": 6
+      }
+    },
+    "dramaturge": {
+      "workers": 4,
+      "species": {
+        "human": 4
+      }
+    },
+    "steelworker": {
+      "workers": 6,
+      "species": {
+        "gnome": 6
+      }
+    },
+    "salon_host": {
+      "workers": 2,
+      "species": {
+        "elf": 2
+      }
+    },
+    "artist": {
+      "workers": 8,
+      "species": {
+        "elf": 2,
+        "gnome": 6
+      }
+    },
+    "sculptor": {
+      "workers": 10,
+      "species": {
+        "elf": 10
+      }
+    },
+    "artisan": {
+      "workers": 7,
+      "species": {
+        "elf": 7
+      }
+    },
+    "researcher": {
+      "workers": 13,
+      "species": {
+        "gnome": 13
+      }
+    },
+    "research_assistant": {
+      "workers": 15,
+      "species": {
+        "human": 15
+      }
+    },
+    "steelsmith": {
+      "workers": 2,
+      "species": {
+        "human": 2
+      }
+    },
+    "supply_administrator": {
+      "workers": 3,
+      "species": {
+        "human": 3
+      }
+    },
+    "zinc_miner": {
+      "workers": 4,
+      "species": {
+        "human": 4
+      }
+    },
+    "brass_caster": {
+      "workers": 3,
+      "species": {
+        "gnome": 3
+      }
+    },
+    "steam_fitter": {
+      "workers": 5,
+      "species": {
+        "elf": 5
+      }
+    },
+    "steam_engineer": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "infuser": {
+      "workers": 6,
+      "species": {
+        "elf": 6
+      }
+    },
+    "steel_infuser": {
+      "workers": 0,
+      "species": {}
+    },
+    "lattice_tuner": {
+      "workers": 1,
+      "species": {
+        "human": 1
+      }
+    },
+    "crystallizer": {
+      "workers": 0,
+      "species": {}
+    },
+    "oil_driller": {
+      "workers": 5,
+      "species": {
+        "gnome": 5
+      }
+    }
+  },
+  "jobOrder": [
+    "shaman",
+    "diviner",
+    "infuser",
+    "compactor",
+    "crystallizer",
+    "steam_fitter",
+    "steel_infuser",
+    "ceramist",
+    "salon_host",
+    "artisan",
+    "brass_caster",
+    "paper_maker",
+    "bronze_caster",
+    "iron_caster",
+    "concrete_mixer_job",
+    "steelworker",
+    "lumberjack",
+    "quarrier",
+    "playwright",
+    "chief",
+    "astronomer",
+    "researcher",
+    "scribe",
+    "philosopher",
+    "glassblower",
+    "explorer",
+    "oil_driller",
+    "farmer",
+    "sculptor",
+    "artist",
+    "coal_miner",
+    "copper_miner",
+    "iron_miner",
+    "tin_miner",
+    "sand_miner",
+    "lime_miner",
+    "zinc_miner",
+    "research_assistant",
+    "lattice_tuner",
+    "steam_engineer",
+    "dramaturge",
+    "brazier_tender",
+    "blacksmith",
+    "supply_administrator",
+    "steelsmith",
+    "librarian",
+    "merchant",
+    "settler",
+    "unemployed"
+  ],
+  "species": {
+    "human": {
+      "stats": {
+        "strength": 101,
+        "dexterity": 101,
+        "constitution": 101,
+        "intelligence": 104,
+        "wisdom": 102,
+        "charisma": 103,
+        "manaSensitivity": 5,
+        "faithEfficiency": 5
+      },
+      "count": 50,
+      "startingCount": 1
+    },
+    "elf": {
+      "stats": {
+        "strength": 117,
+        "dexterity": 141,
+        "constitution": 124,
+        "intelligence": 142,
+        "wisdom": 143,
+        "charisma": 142,
+        "manaSensitivity": 100,
+        "faithEfficiency": 75
+      },
+      "count": 152,
+      "startingCount": 2
+    },
+    "gnome": {
+      "stats": {
+        "strength": 112,
+        "dexterity": 127,
+        "constitution": 126,
+        "intelligence": 148,
+        "wisdom": 154,
+        "charisma": 116,
+        "manaSensitivity": 75,
+        "faithEfficiency": 100
+      },
+      "count": 109,
+      "startingCount": 2
+    }
+  },
+  "buildings": {
+    "farm-0": {
+      "id": "farm"
+    },
+    "farm-1": {
+      "id": "farm"
+    },
+    "lumberjack-0": {
+      "id": "lumberjack"
+    },
+    "lumberjack-1": {
+      "id": "lumberjack"
+    },
+    "quarry-0": {
+      "id": "quarry"
+    },
+    "quarry-1": {
+      "id": "quarry"
+    },
+    "hut-0": {
+      "id": "hut"
+    },
+    "hut-1": {
+      "id": "hut"
+    },
+    "hut-2": {
+      "id": "hut"
+    },
+    "shaman_hut-0": {
+      "id": "shaman_hut"
+    },
+    "lumberjack-2": {
+      "id": "lumberjack"
+    },
+    "lumberjack-3": {
+      "id": "lumberjack"
+    },
+    "quarry-2": {
+      "id": "quarry"
+    },
+    "quarry-3": {
+      "id": "quarry"
+    },
+    "pottery_studio-0": {
+      "id": "pottery_studio"
+    },
+    "estate-0": {
+      "id": "estate"
+    },
+    "shed-0": {
+      "id": "shed"
+    },
+    "shed-1": {
+      "id": "shed"
+    },
+    "shed-2": {
+      "id": "shed"
+    },
+    "shed-3": {
+      "id": "shed"
+    },
+    "shed-4": {
+      "id": "shed"
+    },
+    "shed-5": {
+      "id": "shed"
+    },
+    "paper_mill-0": {
+      "id": "paper_mill"
+    },
+    "hut-3": {
+      "id": "hut"
+    },
+    "hut-4": {
+      "id": "hut"
+    },
+    "hut-5": {
+      "id": "hut"
+    },
+    "hut-6": {
+      "id": "hut"
+    },
+    "hut-7": {
+      "id": "hut"
+    },
+    "hut-8": {
+      "id": "hut"
+    },
+    "farm-2": {
+      "id": "farm"
+    },
+    "lumberjack-4": {
+      "id": "lumberjack"
+    },
+    "quarry-4": {
+      "id": "quarry"
+    },
+    "library-0": {
+      "id": "library"
+    },
+    "library-1": {
+      "id": "library"
+    },
+    "paper_mill-1": {
+      "id": "paper_mill"
+    },
+    "paper_mill-2": {
+      "id": "paper_mill"
+    },
+    "paper_mill-3": {
+      "id": "paper_mill"
+    },
+    "farm-3": {
+      "id": "farm"
+    },
+    "farm-4": {
+      "id": "farm"
+    },
+    "farm-5": {
+      "id": "farm"
+    },
+    "farm-6": {
+      "id": "farm"
+    },
+    "library-2": {
+      "id": "library"
+    },
+    "estate-1": {
+      "id": "estate"
+    },
+    "hut-9": {
+      "id": "hut"
+    },
+    "farm-7": {
+      "id": "farm"
+    },
+    "library-3": {
+      "id": "library"
+    },
+    "library-4": {
+      "id": "library"
+    },
+    "library-5": {
+      "id": "library"
+    },
+    "estate-2": {
+      "id": "estate"
+    },
+    "copper_mine-0": {
+      "id": "copper_mine"
+    },
+    "copper_kiln-0": {
+      "id": "copper_kiln"
+    },
+    "tin_mine-0": {
+      "id": "tin_mine"
+    },
+    "tin_mine-1": {
+      "id": "tin_mine"
+    },
+    "copper_kiln-1": {
+      "id": "copper_kiln"
+    },
+    "copper_kiln-2": {
+      "id": "copper_kiln"
+    },
+    "farm-8": {
+      "id": "farm"
+    },
+    "hut-10": {
+      "id": "hut"
+    },
+    "grain_silo-0": {
+      "id": "grain_silo"
+    },
+    "grain_silo-1": {
+      "id": "grain_silo"
+    },
+    "grain_silo-2": {
+      "id": "grain_silo"
+    },
+    "grain_silo-3": {
+      "id": "grain_silo"
+    },
+    "grain_silo-4": {
+      "id": "grain_silo"
+    },
+    "paper_mill-4": {
+      "id": "paper_mill"
+    },
+    "pottery_studio-1": {
+      "id": "pottery_studio"
+    },
+    "paper_mill-5": {
+      "id": "paper_mill"
+    },
+    "pottery_studio-2": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-3": {
+      "id": "pottery_studio"
+    },
+    "library-6": {
+      "id": "library"
+    },
+    "hut-11": {
+      "id": "hut"
+    },
+    "farm-9": {
+      "id": "farm"
+    },
+    "quarry-5": {
+      "id": "quarry"
+    },
+    "quarry-6": {
+      "id": "quarry"
+    },
+    "quarry-7": {
+      "id": "quarry"
+    },
+    "quarry-8": {
+      "id": "quarry"
+    },
+    "theatre-0": {
+      "id": "theatre"
+    },
+    "theatre-1": {
+      "id": "theatre"
+    },
+    "explorers_guild-0": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-1": {
+      "id": "explorers_guild"
+    },
+    "farm-10": {
+      "id": "farm"
+    },
+    "brazier-0": {
+      "id": "brazier"
+    },
+    "copper_kiln-3": {
+      "id": "copper_kiln"
+    },
+    "copper_kiln-4": {
+      "id": "copper_kiln"
+    },
+    "copper_mine-1": {
+      "id": "copper_mine"
+    },
+    "academia-0": {
+      "id": "academia"
+    },
+    "hut-12": {
+      "id": "hut"
+    },
+    "farm-11": {
+      "id": "farm"
+    },
+    "lumberjack-5": {
+      "id": "lumberjack"
+    },
+    "pottery_studio-4": {
+      "id": "pottery_studio"
+    },
+    "theatre-2": {
+      "id": "theatre"
+    },
+    "iron_mine-0": {
+      "id": "iron_mine"
+    },
+    "iron_smelter-0": {
+      "id": "iron_smelter"
+    },
+    "iron_mine-1": {
+      "id": "iron_mine"
+    },
+    "iron_mine-2": {
+      "id": "iron_mine"
+    },
+    "iron_smelter-1": {
+      "id": "iron_smelter"
+    },
+    "blacksmith-0": {
+      "id": "blacksmith"
+    },
+    "tin_mine-2": {
+      "id": "tin_mine"
+    },
+    "copper_kiln-5": {
+      "id": "copper_kiln"
+    },
+    "farm-12": {
+      "id": "farm"
+    },
+    "academia-1": {
+      "id": "academia"
+    },
+    "library-7": {
+      "id": "library"
+    },
+    "brazier-1": {
+      "id": "brazier"
+    },
+    "iron_smelter-2": {
+      "id": "iron_smelter"
+    },
+    "iron_smelter-3": {
+      "id": "iron_smelter"
+    },
+    "limestone_quarry-0": {
+      "id": "limestone_quarry"
+    },
+    "limestone_quarry-1": {
+      "id": "limestone_quarry"
+    },
+    "concrete_mixer-0": {
+      "id": "concrete_mixer"
+    },
+    "concrete_mixer-1": {
+      "id": "concrete_mixer"
+    },
+    "library-8": {
+      "id": "library"
+    },
+    "insula-0": {
+      "id": "insula"
+    },
+    "shed-6": {
+      "id": "shed"
+    },
+    "grain_silo-5": {
+      "id": "grain_silo"
+    },
+    "shed-7": {
+      "id": "shed"
+    },
+    "farm-13": {
+      "id": "farm"
+    },
+    "lumberjack-6": {
+      "id": "lumberjack"
+    },
+    "hut-13": {
+      "id": "hut"
+    },
+    "insula-1": {
+      "id": "insula"
+    },
+    "shed-8": {
+      "id": "shed"
+    },
+    "insula-2": {
+      "id": "insula"
+    },
+    "shed-9": {
+      "id": "shed"
+    },
+    "iron_mine-3": {
+      "id": "iron_mine"
+    },
+    "tin_mine-3": {
+      "id": "tin_mine"
+    },
+    "copper_mine-2": {
+      "id": "copper_mine"
+    },
+    "scriptorium-0": {
+      "id": "scriptorium"
+    },
+    "shed-10": {
+      "id": "shed"
+    },
+    "insula-3": {
+      "id": "insula"
+    },
+    "quarry-9": {
+      "id": "quarry"
+    },
+    "pottery_studio-5": {
+      "id": "pottery_studio"
+    },
+    "concrete_mixer-2": {
+      "id": "concrete_mixer"
+    },
+    "paper_mill-6": {
+      "id": "paper_mill"
+    },
+    "paper_mill-7": {
+      "id": "paper_mill"
+    },
+    "library-9": {
+      "id": "library"
+    },
+    "insula-4": {
+      "id": "insula"
+    },
+    "hut-14": {
+      "id": "hut"
+    },
+    "glassworks-0": {
+      "id": "glassworks"
+    },
+    "glassworks-1": {
+      "id": "glassworks"
+    },
+    "sand_quarry-0": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-1": {
+      "id": "sand_quarry"
+    },
+    "academia-2": {
+      "id": "academia"
+    },
+    "sand_quarry-2": {
+      "id": "sand_quarry"
+    },
+    "glassworks-2": {
+      "id": "glassworks"
+    },
+    "academia-3": {
+      "id": "academia"
+    },
+    "farm-14": {
+      "id": "farm"
+    },
+    "estate-3": {
+      "id": "estate"
+    },
+    "drama_guild-0": {
+      "id": "drama_guild"
+    },
+    "library-10": {
+      "id": "library"
+    },
+    "observatory-0": {
+      "id": "observatory"
+    },
+    "observatory-1": {
+      "id": "observatory"
+    },
+    "farm-15": {
+      "id": "farm"
+    },
+    "insula-5": {
+      "id": "insula"
+    },
+    "academia-4": {
+      "id": "academia"
+    },
+    "farm-16": {
+      "id": "farm"
+    },
+    "lumberjack-7": {
+      "id": "lumberjack"
+    },
+    "quarry-10": {
+      "id": "quarry"
+    },
+    "pottery_studio-6": {
+      "id": "pottery_studio"
+    },
+    "concrete_mixer-3": {
+      "id": "concrete_mixer"
+    },
+    "coal_mine-0": {
+      "id": "coal_mine"
+    },
+    "coal_mine-1": {
+      "id": "coal_mine"
+    },
+    "library-11": {
+      "id": "library"
+    },
+    "iron_mine-4": {
+      "id": "iron_mine"
+    },
+    "iron_smelter-4": {
+      "id": "iron_smelter"
+    },
+    "shaman_hut-1": {
+      "id": "shaman_hut"
+    },
+    "library-12": {
+      "id": "library"
+    },
+    "paper_mill-8": {
+      "id": "paper_mill"
+    },
+    "theatre-3": {
+      "id": "theatre"
+    },
+    "brazier-2": {
+      "id": "brazier"
+    },
+    "copper_kiln-6": {
+      "id": "copper_kiln"
+    },
+    "concrete_mixer-4": {
+      "id": "concrete_mixer"
+    },
+    "limestone_quarry-2": {
+      "id": "limestone_quarry"
+    },
+    "academia-5": {
+      "id": "academia"
+    },
+    "library-13": {
+      "id": "library"
+    },
+    "hut-15": {
+      "id": "hut"
+    },
+    "salon-0": {
+      "id": "salon"
+    },
+    "salon-1": {
+      "id": "salon"
+    },
+    "market-0": {
+      "id": "market"
+    },
+    "caravanserai-0": {
+      "id": "caravanserai"
+    },
+    "pottery_studio-7": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-8": {
+      "id": "pottery_studio"
+    },
+    "quarry-11": {
+      "id": "quarry"
+    },
+    "hut-16": {
+      "id": "hut"
+    },
+    "hut-17": {
+      "id": "hut"
+    },
+    "theatre-4": {
+      "id": "theatre"
+    },
+    "academia-6": {
+      "id": "academia"
+    },
+    "estate-4": {
+      "id": "estate"
+    },
+    "pottery_studio-9": {
+      "id": "pottery_studio"
+    },
+    "paper_mill-9": {
+      "id": "paper_mill"
+    },
+    "theatre-5": {
+      "id": "theatre"
+    },
+    "research_club-0": {
+      "id": "research_club"
+    },
+    "research_club-1": {
+      "id": "research_club"
+    },
+    "research_club-2": {
+      "id": "research_club"
+    },
+    "research_club-3": {
+      "id": "research_club"
+    },
+    "bessemer_converter-0": {
+      "id": "bessemer_converter"
+    },
+    "limestone_quarry-3": {
+      "id": "limestone_quarry"
+    },
+    "research_club-4": {
+      "id": "research_club"
+    },
+    "insula-6": {
+      "id": "insula"
+    },
+    "insula-7": {
+      "id": "insula"
+    },
+    "hut-18": {
+      "id": "hut"
+    },
+    "farm-17": {
+      "id": "farm"
+    },
+    "insula-8": {
+      "id": "insula"
+    },
+    "blacksmith-1": {
+      "id": "blacksmith"
+    },
+    "drama_guild-1": {
+      "id": "drama_guild"
+    },
+    "painter_studio-0": {
+      "id": "painter_studio"
+    },
+    "painter_studio-1": {
+      "id": "painter_studio"
+    },
+    "painter_studio-2": {
+      "id": "painter_studio"
+    },
+    "theatre-6": {
+      "id": "theatre"
+    },
+    "insula-9": {
+      "id": "insula"
+    },
+    "market-1": {
+      "id": "market"
+    },
+    "caravanserai-1": {
+      "id": "caravanserai"
+    },
+    "research_club-5": {
+      "id": "research_club"
+    },
+    "research_lab-0": {
+      "id": "research_lab"
+    },
+    "research_lab-1": {
+      "id": "research_lab"
+    },
+    "research_lab-2": {
+      "id": "research_lab"
+    },
+    "farm-18": {
+      "id": "farm"
+    },
+    "sculpture_studio-0": {
+      "id": "sculpture_studio"
+    },
+    "sculpture_studio-1": {
+      "id": "sculpture_studio"
+    },
+    "painter_studio-3": {
+      "id": "painter_studio"
+    },
+    "sculpture_studio-2": {
+      "id": "sculpture_studio"
+    },
+    "sculpture_studio-3": {
+      "id": "sculpture_studio"
+    },
+    "sculpture_studio-4": {
+      "id": "sculpture_studio"
+    },
+    "grain_silo-6": {
+      "id": "grain_silo"
+    },
+    "grain_silo-7": {
+      "id": "grain_silo"
+    },
+    "grain_silo-8": {
+      "id": "grain_silo"
+    },
+    "grain_silo-9": {
+      "id": "grain_silo"
+    },
+    "sculpture_studio-5": {
+      "id": "sculpture_studio"
+    },
+    "painter_studio-4": {
+      "id": "painter_studio"
+    },
+    "theatre-7": {
+      "id": "theatre"
+    },
+    "lumberjack-8": {
+      "id": "lumberjack"
+    },
+    "copper_mine-3": {
+      "id": "copper_mine"
+    },
+    "tin_mine-4": {
+      "id": "tin_mine"
+    },
+    "coal_mine-2": {
+      "id": "coal_mine"
+    },
+    "quarry-12": {
+      "id": "quarry"
+    },
+    "limestone_quarry-4": {
+      "id": "limestone_quarry"
+    },
+    "sand_quarry-3": {
+      "id": "sand_quarry"
+    },
+    "iron_smelter-5": {
+      "id": "iron_smelter"
+    },
+    "copper_kiln-7": {
+      "id": "copper_kiln"
+    },
+    "research_lab-3": {
+      "id": "research_lab"
+    },
+    "lumberjack-9": {
+      "id": "lumberjack"
+    },
+    "paper_mill-10": {
+      "id": "paper_mill"
+    },
+    "glassworks-3": {
+      "id": "glassworks"
+    },
+    "sculpture_studio-6": {
+      "id": "sculpture_studio"
+    },
+    "painter_studio-5": {
+      "id": "painter_studio"
+    },
+    "concrete_mixer-5": {
+      "id": "concrete_mixer"
+    },
+    "concrete_mixer-6": {
+      "id": "concrete_mixer"
+    },
+    "concrete_mixer-7": {
+      "id": "concrete_mixer"
+    },
+    "limestone_quarry-5": {
+      "id": "limestone_quarry"
+    },
+    "limestone_quarry-6": {
+      "id": "limestone_quarry"
+    },
+    "limestone_quarry-7": {
+      "id": "limestone_quarry"
+    },
+    "glassworks-4": {
+      "id": "glassworks"
+    },
+    "glassworks-5": {
+      "id": "glassworks"
+    },
+    "painter_studio-6": {
+      "id": "painter_studio"
+    },
+    "scriptorium-1": {
+      "id": "scriptorium"
+    },
+    "scriptorium-2": {
+      "id": "scriptorium"
+    },
+    "research_lab-4": {
+      "id": "research_lab"
+    },
+    "farm-19": {
+      "id": "farm"
+    },
+    "compactor_hut-0": {
+      "id": "compactor_hut"
+    },
+    "steel_infusion_hall-0": {
+      "id": "steel_infusion_hall"
+    },
+    "painter_studio-7": {
+      "id": "painter_studio"
+    },
+    "steelsmith-0": {
+      "id": "steelsmith"
+    },
+    "bessemer_converter-1": {
+      "id": "bessemer_converter"
+    },
+    "blacksmith-2": {
+      "id": "blacksmith"
+    },
+    "brazier-3": {
+      "id": "brazier"
+    },
+    "research_club-6": {
+      "id": "research_club"
+    },
+    "research_lab-5": {
+      "id": "research_lab"
+    },
+    "shed-11": {
+      "id": "shed"
+    },
+    "lumberjack-10": {
+      "id": "lumberjack"
+    },
+    "copper_mine-4": {
+      "id": "copper_mine"
+    },
+    "quarry-13": {
+      "id": "quarry"
+    },
+    "glassworks-6": {
+      "id": "glassworks"
+    },
+    "pottery_studio-10": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-11": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-12": {
+      "id": "pottery_studio"
+    },
+    "pottery_studio-13": {
+      "id": "pottery_studio"
+    },
+    "painter_studio-8": {
+      "id": "painter_studio"
+    },
+    "scriptorium-3": {
+      "id": "scriptorium"
+    },
+    "paper_mill-11": {
+      "id": "paper_mill"
+    },
+    "paper_mill-12": {
+      "id": "paper_mill"
+    },
+    "paper_mill-13": {
+      "id": "paper_mill"
+    },
+    "paper_mill-14": {
+      "id": "paper_mill"
+    },
+    "bessemer_converter-2": {
+      "id": "bessemer_converter"
+    },
+    "coal_mine-3": {
+      "id": "coal_mine"
+    },
+    "iron_smelter-6": {
+      "id": "iron_smelter"
+    },
+    "estate-5": {
+      "id": "estate"
+    },
+    "pottery_studio-14": {
+      "id": "pottery_studio"
+    },
+    "scriptorium-4": {
+      "id": "scriptorium"
+    },
+    "copper_kiln-8": {
+      "id": "copper_kiln"
+    },
+    "concrete_mixer-8": {
+      "id": "concrete_mixer"
+    },
+    "drama_guild-2": {
+      "id": "drama_guild"
+    },
+    "theatre-8": {
+      "id": "theatre"
+    },
+    "painter_studio-9": {
+      "id": "painter_studio"
+    },
+    "academia-7": {
+      "id": "academia"
+    },
+    "scrying_pavilion-0": {
+      "id": "scrying_pavilion"
+    },
+    "academia-8": {
+      "id": "academia"
+    },
+    "research_lab-6": {
+      "id": "research_lab"
+    },
+    "school_supply_depot-0": {
+      "id": "school_supply_depot"
+    },
+    "insula-10": {
+      "id": "insula"
+    },
+    "farm-20": {
+      "id": "farm"
+    },
+    "insula-11": {
+      "id": "insula"
+    },
+    "research_club-7": {
+      "id": "research_club"
+    },
+    "explorers_guild-2": {
+      "id": "explorers_guild"
+    },
+    "library-14": {
+      "id": "library"
+    },
+    "library-15": {
+      "id": "library"
+    },
+    "pottery_studio-15": {
+      "id": "pottery_studio"
+    },
+    "sculpture_studio-7": {
+      "id": "sculpture_studio"
+    },
+    "research_club-8": {
+      "id": "research_club"
+    },
+    "hut-19": {
+      "id": "hut"
+    },
+    "school_supply_depot-1": {
+      "id": "school_supply_depot"
+    },
+    "academia-9": {
+      "id": "academia"
+    },
+    "painter_studio-10": {
+      "id": "painter_studio"
+    },
+    "explorers_guild-3": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-4": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-5": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-6": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-7": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-8": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-9": {
+      "id": "explorers_guild"
+    },
+    "insula-12": {
+      "id": "insula"
+    },
+    "explorers_guild-10": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-11": {
+      "id": "explorers_guild"
+    },
+    "market-2": {
+      "id": "market"
+    },
+    "caravanserai-2": {
+      "id": "caravanserai"
+    },
+    "market-3": {
+      "id": "market"
+    },
+    "caravanserai-3": {
+      "id": "caravanserai"
+    },
+    "concrete_mixer-9": {
+      "id": "concrete_mixer"
+    },
+    "iron_smelter-7": {
+      "id": "iron_smelter"
+    },
+    "iron_mine-5": {
+      "id": "iron_mine"
+    },
+    "iron_smelter-8": {
+      "id": "iron_smelter"
+    },
+    "explorers_guild-12": {
+      "id": "explorers_guild"
+    },
+    "explorers_guild-13": {
+      "id": "explorers_guild"
+    },
+    "scrying_pavilion-1": {
+      "id": "scrying_pavilion"
+    },
+    "zinc_mine-0": {
+      "id": "zinc_mine"
+    },
+    "zinc_mine-1": {
+      "id": "zinc_mine"
+    },
+    "brass_foundry-0": {
+      "id": "brass_foundry"
+    },
+    "library-16": {
+      "id": "library"
+    },
+    "artisan_workshop-0": {
+      "id": "artisan_workshop"
+    },
+    "artisan_workshop-1": {
+      "id": "artisan_workshop"
+    },
+    "artisan_workshop-2": {
+      "id": "artisan_workshop"
+    },
+    "explorers_guild-14": {
+      "id": "explorers_guild"
+    },
+    "hut-20": {
+      "id": "hut"
+    },
+    "glassworks-7": {
+      "id": "glassworks"
+    },
+    "lumberjack-11": {
+      "id": "lumberjack"
+    },
+    "steam_works-0": {
+      "id": "steam_works"
+    },
+    "hut-21": {
+      "id": "hut"
+    },
+    "library-17": {
+      "id": "library"
+    },
+    "concrete_mixer-10": {
+      "id": "concrete_mixer"
+    },
+    "sculpture_studio-8": {
+      "id": "sculpture_studio"
+    },
+    "explorers_guild-15": {
+      "id": "explorers_guild"
+    },
+    "concrete_mixer-11": {
+      "id": "concrete_mixer"
+    },
+    "glassworks-8": {
+      "id": "glassworks"
+    },
+    "glassworks-9": {
+      "id": "glassworks"
+    },
+    "sand_quarry-4": {
+      "id": "sand_quarry"
+    },
+    "sand_quarry-5": {
+      "id": "sand_quarry"
+    },
+    "limestone_quarry-8": {
+      "id": "limestone_quarry"
+    },
+    "copper_kiln-9": {
+      "id": "copper_kiln"
+    },
+    "theatre-9": {
+      "id": "theatre"
+    },
+    "painter_studio-11": {
+      "id": "painter_studio"
+    },
+    "artisan_workshop-3": {
+      "id": "artisan_workshop"
+    },
+    "artisan_workshop-4": {
+      "id": "artisan_workshop"
+    },
+    "artisan_workshop-5": {
+      "id": "artisan_workshop"
+    },
+    "glassworks-10": {
+      "id": "glassworks"
+    },
+    "glassworks-11": {
+      "id": "glassworks"
+    },
+    "artisan_workshop-6": {
+      "id": "artisan_workshop"
+    },
+    "pottery_studio-16": {
+      "id": "pottery_studio"
+    },
+    "observatory-2": {
+      "id": "observatory"
+    },
+    "pottery_studio-17": {
+      "id": "pottery_studio"
+    },
+    "artisan_workshop-7": {
+      "id": "artisan_workshop"
+    },
+    "research_lab-7": {
+      "id": "research_lab"
+    },
+    "shaman_hut-2": {
+      "id": "shaman_hut"
+    },
+    "research_club-9": {
+      "id": "research_club"
+    },
+    "pottery_studio-18": {
+      "id": "pottery_studio"
+    },
+    "research_lab-8": {
+      "id": "research_lab"
+    },
+    "quarry-14": {
+      "id": "quarry"
+    },
+    "farm-21": {
+      "id": "farm"
+    },
+    "research_lab-9": {
+      "id": "research_lab"
+    },
+    "shed-12": {
+      "id": "shed"
+    },
+    "shed-13": {
+      "id": "shed"
+    },
+    "oil_tank-0": {
+      "id": "oil_tank"
+    },
+    "oil_tank-1": {
+      "id": "oil_tank"
+    },
+    "oil_tank-2": {
+      "id": "oil_tank"
+    },
+    "oil_tank-3": {
+      "id": "oil_tank"
+    },
+    "infusion_chamber-0": {
+      "id": "infusion_chamber"
+    },
+    "infusion_chamber-1": {
+      "id": "infusion_chamber"
+    },
+    "artisan_workshop-8": {
+      "id": "artisan_workshop"
+    },
+    "artisan_workshop-9": {
+      "id": "artisan_workshop"
+    },
+    "painter_studio-12": {
+      "id": "painter_studio"
+    },
+    "steam_engine_house-0": {
+      "id": "steam_engine_house"
+    },
+    "steam_works-1": {
+      "id": "steam_works"
+    },
+    "steam_engine_house-1": {
+      "id": "steam_engine_house"
+    },
+    "coal_mine-4": {
+      "id": "coal_mine"
+    },
+    "coal_mine-5": {
+      "id": "coal_mine"
+    },
+    "coal_mine-6": {
+      "id": "coal_mine"
+    },
+    "coal_mine-7": {
+      "id": "coal_mine"
+    },
+    "coal_mine-8": {
+      "id": "coal_mine"
+    },
+    "coal_mine-9": {
+      "id": "coal_mine"
+    },
+    "coal_mine-10": {
+      "id": "coal_mine"
+    },
+    "research_club-10": {
+      "id": "research_club"
+    },
+    "research_club-11": {
+      "id": "research_club"
+    },
+    "insula-13": {
+      "id": "insula"
+    },
+    "insula-14": {
+      "id": "insula"
+    },
+    "steam_drill_derrick-0": {
+      "id": "steam_drill_derrick"
+    },
+    "steam_drill_derrick-1": {
+      "id": "steam_drill_derrick"
+    },
+    "steelsmith-1": {
+      "id": "steelsmith"
+    },
+    "copper_kiln-10": {
+      "id": "copper_kiln"
+    },
+    "steel_infusion_hall-1": {
+      "id": "steel_infusion_hall"
+    },
+    "steam_drill_derrick-2": {
+      "id": "steam_drill_derrick"
+    },
+    "bessemer_converter-3": {
+      "id": "bessemer_converter"
+    },
+    "iron_smelter-9": {
+      "id": "iron_smelter"
+    },
+    "copper_kiln-11": {
+      "id": "copper_kiln"
+    },
+    "infusion_chamber-2": {
+      "id": "infusion_chamber"
+    },
+    "copper_kiln-12": {
+      "id": "copper_kiln"
+    },
+    "steam_works-2": {
+      "id": "steam_works"
+    },
+    "brass_foundry-1": {
+      "id": "brass_foundry"
+    },
+    "concrete_mixer-12": {
+      "id": "concrete_mixer"
+    },
+    "concrete_mixer-13": {
+      "id": "concrete_mixer"
+    },
+    "steam_works-3": {
+      "id": "steam_works"
+    },
+    "brass_foundry-2": {
+      "id": "brass_foundry"
+    },
+    "zinc_mine-2": {
+      "id": "zinc_mine"
+    },
+    "zinc_mine-3": {
+      "id": "zinc_mine"
+    },
+    "paper_mill-15": {
+      "id": "paper_mill"
+    },
+    "theatre-10": {
+      "id": "theatre"
+    },
+    "school_supply_depot-2": {
+      "id": "school_supply_depot"
+    },
+    "academia-10": {
+      "id": "academia"
+    },
+    "infusion_lattice-0": {
+      "id": "infusion_lattice"
+    },
+    "hut-22": {
+      "id": "hut"
+    },
+    "research_lab-10": {
+      "id": "research_lab"
+    },
+    "sculpture_studio-9": {
+      "id": "sculpture_studio"
+    },
+    "academia-11": {
+      "id": "academia"
+    },
+    "steam_works-4": {
+      "id": "steam_works"
+    },
+    "research_club-12": {
+      "id": "research_club"
+    },
+    "infusion_chamber-3": {
+      "id": "infusion_chamber"
+    },
+    "observatory-3": {
+      "id": "observatory"
+    },
+    "library-18": {
+      "id": "library"
+    },
+    "compactor_hut-1": {
+      "id": "compactor_hut"
+    },
+    "sculpture_studio-10": {
+      "id": "sculpture_studio"
+    },
+    "insula-15": {
+      "id": "insula"
+    },
+    "artisan_workshop-10": {
+      "id": "artisan_workshop"
+    },
+    "painter_studio-13": {
+      "id": "painter_studio"
+    },
+    "oil_tank-4": {
+      "id": "oil_tank"
+    },
+    "oil_tank-5": {
+      "id": "oil_tank"
+    },
+    "oil_tank-6": {
+      "id": "oil_tank"
+    },
+    "pottery_studio-19": {
+      "id": "pottery_studio"
+    },
+    "market-4": {
+      "id": "market"
+    },
+    "caravanserai-4": {
+      "id": "caravanserai"
+    },
+    "farm-22": {
+      "id": "farm"
+    },
+    "oil_tank-7": {
+      "id": "oil_tank"
+    },
+    "artisan_workshop-11": {
+      "id": "artisan_workshop"
+    },
+    "hut-23": {
+      "id": "hut"
+    },
+    "concrete_mixer-14": {
+      "id": "concrete_mixer"
+    },
+    "concrete_mixer-15": {
+      "id": "concrete_mixer"
+    },
+    "glassworks-12": {
+      "id": "glassworks"
+    },
+    "glassworks-13": {
+      "id": "glassworks"
+    },
+    "limestone_quarry-9": {
+      "id": "limestone_quarry"
+    },
+    "explorers_guild-16": {
+      "id": "explorers_guild"
+    },
+    "artisan_workshop-12": {
+      "id": "artisan_workshop"
+    },
+    "painter_studio-14": {
+      "id": "painter_studio"
+    },
+    "research_lab-11": {
+      "id": "research_lab"
+    },
+    "blacksmith-3": {
+      "id": "blacksmith"
+    },
+    "glassworks-14": {
+      "id": "glassworks"
+    },
+    "sand_quarry-6": {
+      "id": "sand_quarry"
+    },
+    "brass_foundry-3": {
+      "id": "brass_foundry"
+    },
+    "artisan_workshop-13": {
+      "id": "artisan_workshop"
+    },
+    "scriptorium-5": {
+      "id": "scriptorium"
+    },
+    "quarry-15": {
+      "id": "quarry"
+    },
+    "explorers_guild-17": {
+      "id": "explorers_guild"
+    },
+    "theatre-11": {
+      "id": "theatre"
+    },
+    "explorers_guild-18": {
+      "id": "explorers_guild"
+    },
+    "theatre-12": {
+      "id": "theatre"
+    },
+    "oil_tank-8": {
+      "id": "oil_tank"
+    },
+    "oil_tank-9": {
+      "id": "oil_tank"
+    },
+    "drama_guild-3": {
+      "id": "drama_guild"
+    },
+    "bessemer_converter-4": {
+      "id": "bessemer_converter"
+    },
+    "bessemer_converter-5": {
+      "id": "bessemer_converter"
+    },
+    "insula-16": {
+      "id": "insula"
+    },
+    "market-5": {
+      "id": "market"
+    },
+    "caravanserai-5": {
+      "id": "caravanserai"
+    },
+    "hut-24": {
+      "id": "hut"
+    },
+    "sculpture_studio-11": {
+      "id": "sculpture_studio"
+    },
+    "infusion_chamber-4": {
+      "id": "infusion_chamber"
+    },
+    "oil_tank-10": {
+      "id": "oil_tank"
+    },
+    "sculpture_studio-12": {
+      "id": "sculpture_studio"
+    },
+    "theatre-13": {
+      "id": "theatre"
+    },
+    "shed-14": {
+      "id": "shed"
+    },
+    "sculpture_studio-13": {
+      "id": "sculpture_studio"
+    },
+    "shed-15": {
+      "id": "shed"
+    },
+    "infusion_chamber-5": {
+      "id": "infusion_chamber"
+    },
+    "steam_drill_derrick-3": {
+      "id": "steam_drill_derrick"
+    },
+    "steam_drill_derrick-4": {
+      "id": "steam_drill_derrick"
+    },
+    "library-19": {
+      "id": "library"
+    }
+  },
+  "buildingCounts": {
+    "farm": 23,
+    "lumberjack": 12,
+    "quarry": 16,
+    "hut": 25,
+    "shaman_hut": 3,
+    "pottery_studio": 20,
+    "estate": 6,
+    "shed": 16,
+    "paper_mill": 16,
+    "library": 20,
+    "copper_mine": 5,
+    "copper_kiln": 13,
+    "tin_mine": 5,
+    "grain_silo": 10,
+    "theatre": 14,
+    "explorers_guild": 19,
+    "brazier": 4,
+    "academia": 12,
+    "iron_mine": 6,
+    "iron_smelter": 10,
+    "blacksmith": 4,
+    "limestone_quarry": 10,
+    "concrete_mixer": 16,
+    "insula": 17,
+    "scriptorium": 6,
+    "glassworks": 15,
+    "sand_quarry": 7,
+    "drama_guild": 4,
+    "observatory": 4,
+    "coal_mine": 11,
+    "salon": 2,
+    "market": 6,
+    "caravanserai": 6,
+    "research_club": 13,
+    "bessemer_converter": 6,
+    "painter_studio": 15,
+    "research_lab": 12,
+    "sculpture_studio": 14,
+    "compactor_hut": 2,
+    "steel_infusion_hall": 2,
+    "steelsmith": 2,
+    "scrying_pavilion": 2,
+    "school_supply_depot": 3,
+    "zinc_mine": 4,
+    "brass_foundry": 4,
+    "artisan_workshop": 14,
+    "steam_works": 5,
+    "oil_tank": 11,
+    "infusion_chamber": 6,
+    "steam_engine_house": 2,
+    "steam_drill_derrick": 5,
+    "infusion_lattice": 1
+  },
+  "unlockedBuildings": [
+    "hut",
+    "lumberjack",
+    "quarry",
+    "farm",
+    "shed",
+    "shaman_hut",
+    "pottery_studio",
+    "estate",
+    "paper_mill",
+    "library",
+    "grain_silo",
+    "copper_mine",
+    "tin_mine",
+    "copper_kiln",
+    "brazier",
+    "theatre",
+    "explorers_guild",
+    "iron_mine",
+    "academia",
+    "iron_smelter",
+    "blacksmith",
+    "limestone_quarry",
+    "concrete_mixer",
+    "insula",
+    "market",
+    "caravanserai",
+    "scriptorium",
+    "sand_quarry",
+    "glassworks",
+    "drama_guild",
+    "observatory",
+    "coal_mine",
+    "bessemer_converter",
+    "salon",
+    "steelsmith",
+    "research_club",
+    "painter_studio",
+    "sculpture_studio",
+    "research_lab",
+    "steel_infusion_hall",
+    "compactor_hut",
+    "scrying_pavilion",
+    "school_supply_depot",
+    "zinc_mine",
+    "brass_foundry",
+    "steam_works",
+    "steam_engine_house",
+    "artisan_workshop",
+    "steam_drill_derrick",
+    "infusion_chamber",
+    "oil_tank",
+    "infusion_lattice"
+  ],
+  "researchedTechnologies": [
+    "shamanist_mana_rituals",
+    "clay_making",
+    "hierarchy",
+    "paper_making",
+    "writing",
+    "grain_silo",
+    "mining",
+    "farm_houses",
+    "bronze_alloy",
+    "bronze_hoe",
+    "bronze_axe",
+    "bronze_chisel",
+    "bronze_pick",
+    "exploration",
+    "drama",
+    "bronze_machete",
+    "iron_mining",
+    "philosophy",
+    "bronze_reinforcement",
+    "iron_smelting",
+    "iron_hoe",
+    "iron_kiln",
+    "iron_axe",
+    "iron_press",
+    "iron_chisel",
+    "iron_pick",
+    "masonry",
+    "urbanism",
+    "trading",
+    "patronage_system",
+    "iron_machete",
+    "manuscript_binding",
+    "patronize_library",
+    "glassblowing",
+    "patronize_academia",
+    "drama_guild",
+    "astronomy",
+    "dramatic_culture",
+    "patronize_paper_makers",
+    "iron_reinforcement",
+    "reinforced_concrete_shed",
+    "monuments",
+    "coal_mining",
+    "shamanist_expansion_1",
+    "steel_production",
+    "salon",
+    "steel_hoe",
+    "steel_press",
+    "steel_machete",
+    "learned_society",
+    "steel_axe",
+    "steel_chisel",
+    "steel_pick",
+    "painting",
+    "sculpture",
+    "research_lab",
+    "steel_kiln",
+    "salon_theatre",
+    "urban_rowhomes",
+    "steel_mixer",
+    "steel_infuser",
+    "medicine",
+    "influence_compaction",
+    "diviner_dedication",
+    "academic_organization",
+    "divination_heavens",
+    "divination_deep",
+    "school_supply",
+    "dramatic_works",
+    "professional_explorers",
+    "zinc_supply",
+    "steam_parts",
+    "steam_engine",
+    "steam_bronze",
+    "steam_iron",
+    "steam_paper",
+    "steam_concrete",
+    "steam_steel",
+    "optimized_coal",
+    "artisans",
+    "steam_brass",
+    "infused_warehouses",
+    "divination_oil",
+    "drill_oil",
+    "aether_infusion",
+    "secure_energy_storage",
+    "shamanist_expansion_2",
+    "influenced_infusions",
+    "rocketry"
+  ],
+  "techLevels": {
+    "steel_infuser": 2,
+    "influence_compaction": 2,
+    "diviner_dedication": 2,
+    "influenced_infusions": 1
+  },
+  "researchQueue": [],
+  "buildingQueue": [],
+  "market": {
+    "buys": {
+      "coffee": 1
+    },
+    "sells": {
+      "bronze": 4
+    }
+  },
+  "rebirthPool": {
+    "human": 5,
+    "elf": 10,
+    "gnome": 6
+  },
+  "equipment": {
+    "proto_diviners_staff": 1,
+    "aether_siphon": 2
+  },
+  "rebirthSpeciesSeed": "843dobg7jtv9",
+  "discoverySeed": "hr01gybejtz2",
+  "storyLog": [
+    {
+      "id": "5827ac82-e55f-476d-afc0-deae6616d1a3",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 2, Winter, Day 23. Species in village: Human, Elf, Gnome",
+      "gameTime": 13946.800000015675,
+      "rebirthNumber": 10,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 283,
+        "peakPopulation": 311,
+        "gameDays": 232,
+        "cumulativeGameDays": 2035,
+        "cumulativeFaithPower": 81,
+        "faithPowerGained": 4,
+        "weightedAvgStatTotal": 961.6713780918728,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ],
+        "challenge": "basic_restart"
+      },
+      "read": true
+    },
+    {
+      "id": "7cd3ccd1-73b2-4ff4-b6a1-c5d14d997b55",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 2, Spring, Day 9. Species in village: Human, Elf, Gnome",
+      "gameTime": 7683.799999995203,
+      "rebirthNumber": 9,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 5,
+        "peakPopulation": 284,
+        "gameDays": 128,
+        "cumulativeGameDays": 1803,
+        "cumulativeFaithPower": 69,
+        "faithPowerGained": 4,
+        "weightedAvgStatTotal": 49593.8,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ],
+        "challenge": "basic_restart"
+      },
+      "read": true
+    },
+    {
+      "id": "2abfe72a-cf1d-41a8-a17a-8f9d720b921f",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 1, Autumn, Day 16. Species in village: Human, Elf, Gnome",
+      "gameTime": 4515.199999998084,
+      "rebirthNumber": 8,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 147,
+        "peakPopulation": 232,
+        "gameDays": 75,
+        "cumulativeGameDays": 1675,
+        "cumulativeFaithPower": 60,
+        "faithPowerGained": 3,
+        "weightedAvgStatTotal": 1379.795918367347,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ],
+        "challenge": "basic_restart"
+      },
+      "read": true
+    },
+    {
+      "id": "bb917a83-9cd8-4116-b497-9e476389ded1",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 1, Summer, Day 17. Species in village: Human, Elf, Gnome",
+      "gameTime": 2807.199999999638,
+      "rebirthNumber": 7,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 118,
+        "peakPopulation": 146,
+        "gameDays": 46,
+        "cumulativeGameDays": 1600,
+        "cumulativeFaithPower": 53,
+        "faithPowerGained": 2,
+        "weightedAvgStatTotal": 1063.2627118644068,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "c9719b3a-99e2-446f-920e-7b2e55ad540b",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 6, Summer, Day 18. Species in village: Human, Elf, Gnome",
+      "gameTime": 38850.79999999563,
+      "rebirthNumber": 6,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 313,
+        "peakPopulation": 313,
+        "gameDays": 647,
+        "cumulativeGameDays": 1554,
+        "cumulativeFaithPower": 50,
+        "faithPowerGained": 6,
+        "weightedAvgStatTotal": 742.55910543131,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-rocket-launch",
+      "type": "story",
+      "text": "story-rocket-launch",
+      "gameTime": 38850.79999999563,
+      "rebirthNumber": 5,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-rocket-study",
+      "type": "story",
+      "text": "story-rocket-study",
+      "gameTime": 7802.799999995094,
+      "rebirthNumber": 5,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "0218d60c-6224-4853-addd-b3333a0012a8",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 2, Winter, Day 16. Species in village: Human, Elf, Gnome",
+      "gameTime": 13513.000000014097,
+      "rebirthNumber": 5,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 286,
+        "peakPopulation": 287,
+        "gameDays": 225,
+        "cumulativeGameDays": 907,
+        "cumulativeFaithPower": 36,
+        "faithPowerGained": 6,
+        "weightedAvgStatTotal": 755.0034965034965,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-village-6-friendly",
+      "type": "story",
+      "text": "(Atlantis) story-village-6-friendly",
+      "gameTime": 11247.200000005854,
+      "rebirthNumber": 4,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-aether_study",
+      "type": "skill",
+      "text": "Gained skill: Aether Study",
+      "gameTime": 11247.200000005854,
+      "rebirthNumber": 4,
+      "read": true
+    },
+    {
+      "id": "story-village-6",
+      "type": "story",
+      "text": "(Atlantis) story-village-6",
+      "gameTime": 9592.199999999833,
+      "rebirthNumber": 4,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "df151af0-0149-4576-82fe-f9f9c85ca4cb",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 3, Winter, Day 9. Species in village: Human, Elf, Gnome",
+      "gameTime": 20338.80000003893,
+      "rebirthNumber": 4,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 261,
+        "peakPopulation": 261,
+        "gameDays": 338,
+        "cumulativeGameDays": 682,
+        "cumulativeFaithPower": 24,
+        "faithPowerGained": 5,
+        "weightedAvgStatTotal": 821.4789272030652,
+        "speciesInVillage": [
+          "Human",
+          "Elf",
+          "Gnome"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-divine-oil",
+      "type": "story",
+      "text": "story-divine-oil",
+      "gameTime": 16618.000000025393,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-5-friendly",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5-friendly",
+      "gameTime": 5679.999999997025,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-mana_knowledge",
+      "type": "skill",
+      "text": "Gained skill: Aether Knowledge",
+      "gameTime": 5679.999999997025,
+      "rebirthNumber": 3,
+      "read": true
+    },
+    {
+      "id": "story-village-5",
+      "type": "story",
+      "text": "(Srivijaya) story-village-5 TODO. Loop 4 - the planned loop for this village - is not worked out yet. More aether and influence works to come!",
+      "gameTime": 5352.999999997322,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "1d22c3f4-bf75-47aa-87d7-16e336e884c6",
+      "type": "rebirth",
+      "text": "You traveled through time on Year 2, Spring, Day 11. Species in village: Human, Elf",
+      "gameTime": 7820.599999995078,
+      "rebirthNumber": 3,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 229,
+        "peakPopulation": 229,
+        "gameDays": 130,
+        "cumulativeGameDays": 344,
+        "cumulativeFaithPower": 14,
+        "faithPowerGained": 4,
+        "weightedAvgStatTotal": 550.1746724890829,
+        "speciesInVillage": [
+          "Human",
+          "Elf"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-proto-diviners-staff",
+      "type": "story",
+      "text": "story-proto-diviners-staff TODO. Meaningful loop 4 content, like the diviner, is yet to come!",
+      "gameTime": 7820.599999995078,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-4-friendly",
+      "type": "story",
+      "text": "(Per-Thoth) You have impressed yet another people; they feel your influence permeating the land, they willingly submit to your authority, even unto sharing all they know about the device. They were tasked with guarding it by their former \"liege\", who you gather is some kind of...demigod? Like yourself. You are unsure if they'll make an appearance, but you commit yourself to making great gains in collaborating with these gnomes. You collect DNA; you collect the device; you start running experiments and exploring the functions of this...\"influence converter\". With this as a foundation, you know you can gauge the depths of this faith, this demi-natural power infusing the world, granted by your people's belief in you.",
+      "gameTime": 7776.399999995118,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-faith_production_knowledge",
+      "type": "skill",
+      "text": "Gained skill: Faith Production Knowledge",
+      "gameTime": 7776.399999995118,
+      "rebirthNumber": 2,
+      "read": true
+    },
+    {
+      "id": "story-village-4",
+      "type": "story",
+      "text": "(Per-Thoth) Your explorers find a village of, seemingly, gnomes. How odd, that yet more fantastical species from your world exist here. No matter. Here, they seem to be of great mind and some fair dexterity. But with that mind, aloof. And they're very cautious of a small device in one of their buildings. Curious...",
+      "gameTime": 6503.399999996276,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-electricity",
+      "type": "story",
+      "text": "Your people are continuing to develop well, reaching new heights in productivity. Your newly professionalized explorers can find rarer resources, such as zinc, to make a simple voltaic pile. With that you figure it's time to develop the most generalized technology for energy transmission - electric wires, centralized power stations, all the good things powering modernity. Laying wire should be slow with the size of your civilization as it is, but plausible. You gather some parts from your lab for a demonstration, and task your people with making some wire and gathering other materials. You're ready. You connect the wires, preparing to demonstrate a simple spark, a representation of the possible.\n\nIt doesn't work. You freeze.\n\nWhat? How? No spark. No measurable effect at all. How?\n\nYou take the device back to your lab, increasingly what you think of as your domain. It works. Back outside. It fails.\n\nNO. You refuse. This is nonsense. This defies all common sense - how could wood and coal burn, how could any chemistry work, how could any biological being function in a universe where electrons cannot charge down a wire. How?\n\nIt takes days, you run every experiment you can imagine, but you find no evidence to the contrary. Electric \"doesn't work\". You...simply must carry on, with alternatives.",
+      "gameTime": 6169.59999999658,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "8d74b17f-f2b0-4b33-9451-d4e22ba049da",
+      "type": "rebirth",
+      "text": "You performed a rebirth on Year 1, Winter, Day 21. Species in village: Human, Elf",
+      "gameTime": 6610.7999999961785,
+      "rebirthNumber": 2,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 204,
+        "peakPopulation": 204,
+        "gameDays": 110,
+        "cumulativeGameDays": 214,
+        "weightedAvgStatTotal": 557.4411764705883,
+        "speciesInVillage": [
+          "Human",
+          "Elf"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "skill-gained-shamanism",
+      "type": "skill",
+      "text": "Gained skill: Shamanist Aether Rituals",
+      "gameTime": 6610.7999999961785,
+      "rebirthNumber": 1,
+      "read": true
+    },
+    {
+      "id": "story-village-3-friendly",
+      "type": "story",
+      "text": "(Ásgarth) Finally. With a second monument in place - a grand nexus of science after your own heart - your people's works are all the more appealing. They agree to interchange ideas, and share a few \"parlor tricks\".\n\nAnd oh, what parlor tricks - there's latent energy, call it aether, infusing the air. Aristotle's revenge - the heavenly bodies are entirely real here. (You quietly muse to yourself - you, Dr Aether - surely, nominative determinism only goes so far. You shake your head; you have real work to do.)\n\nYou can barely use any trick to observe or measure it, but your own elves seem to have some natural skill in manipulating it, when guided and pressed to do so. Your mind whirls with ideas - perhaps if you go back in time yet again, you could work this aether in from the very start of your society.",
+      "gameTime": 6609.999999996179,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-mana_instinct",
+      "type": "skill",
+      "text": "Gained skill: Aether Instinct",
+      "gameTime": 6609.999999996179,
+      "rebirthNumber": 1,
+      "read": true
+    },
+    {
+      "id": "story-village-3",
+      "type": "story",
+      "text": "(Ásgarth) These elves seem immediately aware of your status as a being of some instinctive power, endowed from your people's trust. It seems it will take more effort to earn their trust. You expect it's worth it - they seem yet more organized, disciplined, intelligent...and you see odd flashes of light in the distance. They have great capabilities they're clearly not sharing with strangers.",
+      "gameTime": 5423.599999997258,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1-friendly-second-life",
+      "type": "story",
+      "text": "(Riverrun) A little more prepared for a confusing encounter, you collect more DNA from the same village of elves your people impressed early in the prior timeline. But - no old man, no young woman, no one out of place that suspects a thing.\n\nSomehow...also frustrating. Your job, your essence, your pride is being able to discover new information. Make sense of the confusing. Tame the wild. But here, with these people, you have no means of gaining knowledge. Frustrating.",
+      "gameTime": 5256.79999999741,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-2-friendly",
+      "type": "story",
+      "text": "(Hephaestia) Productive traders, these people are - it seems like the coffee they source could be an amusing commodity for your people. You consider tasking several of your merchants to obtain a steady supply of it. If only they had tea...",
+      "gameTime": 5256.79999999741,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-first-rebirth",
+      "type": "story",
+      "text": "You have done it. Every dictator, every president, every capitalist in your old world would be envious of you now. You've exercised this great power, from the faith your people put in you. You don't know how you know, but you know your people will work more smoothly for your works, now.\n\nAnd your other projects have worked out excellently. Whatever these elves are, however they are, you've successfully used their DNA; your people are not just human anymore. These elves seem strong and skilled; you should prioritize key jobs going to them instead of your own.",
+      "gameTime": 0,
+      "rebirthNumber": 1,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-steel",
+      "type": "skill",
+      "text": "Gained skill: Steel",
+      "gameTime": 6282.5,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "74797741-f419-472b-999c-de62f0f242da",
+      "type": "rebirth",
+      "text": "You performed a rebirth on Year 1, Winter, Day 15. Species in village: Human",
+      "gameTime": 6282.199999996477,
+      "rebirthNumber": 1,
+      "rebirthType": "observatory",
+      "stats": {
+        "finalPopulation": 131,
+        "peakPopulation": 131,
+        "gameDays": 104,
+        "cumulativeGameDays": 104,
+        "weightedAvgStatTotal": 485,
+        "speciesInVillage": [
+          "Human"
+        ]
+      },
+      "read": true
+    },
+    {
+      "id": "story-monument-first-complete",
+      "type": "story",
+      "text": "The structure is complete. You don't often come out of your lab, _your_ domain, to be amongst your people as they do their work, but today calls for it. You begin the inspection - windows functional; motifs appropriate; forges ventilated; all appears to be in order.\n\nThere's one final alignment to perform, as the star shining on this world aligns - focusing the glass apex onto a dais of your most beautiful pottery, loosely encased in bars worked of bronze and iron. The light strikes, and...\n\nYou feel a rush. You...have never felt anything like this before. Never with your old lovers. Never from a eureka moment. Your people look upon you, stars in their eyes, as you throw out your arms and scream - this energy is...amazing. You feel you could do anything. You feel...you need to work with this energy in your lab. Minutes have passed, and you're coming down from the high, but it must mean something. This, you know to the deepest core of your being. You must work with this. You also consider - you've seen no sign of the old man, the young woman, but you feel they must be watching anyway. You don't trust them. But your time machine is charged by now; perhaps, just perhaps, you could sneak right under their eyes if you begin again with this new energy.",
+      "gameTime": 5861.39999999686,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-inspiring_faith",
+      "type": "skill",
+      "text": "Gained skill: Inspiring Faith",
+      "gameTime": 5861,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "story-monument-first-progress",
+      "type": "story",
+      "text": "You have organized your people to begin construction on a great work; you believe it will inspire them to greater works. This will take some time and significant effort, but you hope the effect is worth it.",
+      "gameTime": 3588.3999999989273,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-observatory-built",
+      "type": "story",
+      "text": "The Observatory stands tall. As your people begin charting the stars, you put them together, and refuse to accept it. Surely, they're misrecording the data? These are no constellations you're familiar with. Sure they have yet to disobey any of your orders, but they are acting oddly. So far you have the exact control you expected, from your cloning and inborn training programs. So why...\n\nDays later, your people report a troubling development. \"A great beast in the sky\", they say. You take a look yourself, and it's still far off, but you cannot forget what you see. A leviathon. The harbinger of the end from your own time. From, you're slowly coming to realize, your own world. It is here, as well. Why? How? You also think back to that elvish monument. Do they...worship this being? It's focused to that section of the sky, now that you can compare. \"Proud\", hpmh. You suddenly realize - they're simpletons seeking shelter in a storm. There must be some way of developing more power and capability on this rock; YOU built that time machine with your drive, your vision, your knowledge. There IS a way.\n\nAfter firming your resolve, you begin to head back to your lab; but there's a young woman inside the building with you, hand on the foundation of the telescope. \"Marvelous machine; how did you ever come up with such a...'unique' concept? Melting sand to focus rays of light into a tight spot.\" You react quickly, this time; ever since the visit from the old man you've always walked around with a primitive weapon. You grab your spear, and turn back to her - but she, too, is already gone. How did she get in? You are reminded of the old man, making some vague comment and disappearing. Are they connected?\n\nFrustrating. This is the second time you've been surprised here, and you have no recourse you can think of.",
+      "gameTime": 3201.1999999992795,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "skill-gained-faith_instinct",
+      "type": "skill",
+      "text": "Gained skill: Faith Instinct",
+      "gameTime": 2913,
+      "rebirthNumber": 0,
+      "read": true
+    },
+    {
+      "id": "story-village-2",
+      "type": "story",
+      "text": "(Hephaestia) These peoples...you find more of the sharp-eared \"elves\". But these are richer, more numerous, more developed. And they have a decent temple in the center of their town; none of your people are allowed access, but you can tell they hold great reverence for it. Surely it's a superstition, but...maybe...no. You have work to do, you must carry on.",
+      "gameTime": 2912.599999999542,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-astronomy",
+      "type": "story",
+      "text": "Finally, you're getting somewhere on this poor planet. Your people know enough to build an observatory; with that and paper, you think you might be able to find _when_ you are, by comparing to the constellations you recall.",
+      "gameTime": 2912.399999999542,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1-friendly",
+      "type": "story",
+      "text": "(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n\"Nice prize you've got there, son\". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. \"No harm meant, good sir. We are looking forward to seeing your gifts in our world.\" You stand confused - we? Who is we? Who's watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.",
+      "gameTime": 1600,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-village-1",
+      "type": "story",
+      "text": "(Riverrun) You find some poor peoples, living a simple agrarian life near your village. They have sharp ears, tall, with a proud bearing, like the elves in stories you read during your childhood. Odd. Impossible? There should've been some sign of these people in the archaeological record, or still living, or... Regardless, it seems to you like they're oddly productive at farming; perhaps you could trade with them for some surplus. Barter is simple enough even if you can't meaningfully communicate yet.",
+      "gameTime": 1500,
+      "rebirthNumber": 0,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-intro",
+      "type": "story",
+      "text": "Earth was in peril. A leviathon, some supposedly \"psionic\" (as if!) creature of nightmares, appeared above the planet with an ultimatum. In response, sponsored by every black ops budget you could get your hands on, you and your research team invented the most impressive technology in all human history - a time machine. After limited small-scale test runs, you were ready to scale it up. But it appeared your sponsor had second thoughts. Or got compromised. You had to make a quick decision, and so you did - you pumped up the machine far higher than it's ever gone. You saw some anomalous sensor readings while powering up, but it didn't matter. You had one shot. Now, you find yourself stranded, with no maps to the surrounding land. How did that happen...and more importantly, where are you?",
+      "gameTime": 0,
+      "rebirthNumber": 0,
+      "read": true
+    }
+  ],
+  "settings": {
+    "tooltipDelay": 0,
+    "paused": true,
+    "saveOnExit": true,
+    "researchQueueAnyOrder": true,
+    "buildingQueueAnyOrder": false,
+    "shortTabLabels": true,
+    "offlineBank": 51427860.86547527,
+    "resourceTabIcons": true,
+    "resourceViews": {
+      "mobile": "grid-above-tabs",
+      "tablet": "list-in-sidepanel",
+      "desktop": "list-in-sidepanel"
+    },
+    "newLoopDefaultJob": "settler",
+    "resourceGridScheme": "rate",
+    "colorPalette": "standard",
+    "font": "hyperlegible",
+    "shamanAttunement": {
+      "mode": "all_remaining",
+      "fallbackDistrict": "Steamworks Quarter",
+      "nextLoopFallbackDistrict": "Rural Countryside"
+    },
+    "story": {
+      "maxRebirthEntries": 100
+    }
+  },
+  "peakPopulation": 311,
+  "researchAcquired": 49929929.82255992,
+  "challengesCompleted": [],
+  "cumulativeGameDays": 2035,
+  "prestige": {
+    "faithPower": 20,
+    "purchases": {
+      "foundation_steel": 1,
+      "foundation_productivity": 1,
+      "foundation_shamanism": 1,
+      "foundation_craftsmanship": 1,
+      "foundation_research_cap": 1,
+      "foundation_storage": 1,
+      "devotion:temple_of_the_grand_forge": 1,
+      "foundation_informed_infusion": 1,
+      "devotion:monument_of_the_unknown": 1,
+      "single_yield:coal": 3,
+      "production_influence": 1,
+      "instinctive_memory": 1,
+      "capped_influence": 1,
+      "craftsmanship": 2
+    },
+    "influenceHistory": {
+      "cultural_influence": [
+        82900198757.10428,
+        8354662.44181425,
+        27265196.0313636,
+        408653.94971748826
+      ],
+      "production_influence": [
+        79540237404.74405,
+        5188272.348199183,
+        40858791.60979067,
+        602544.8961370881
+      ],
+      "scientific_influence": [
+        38144221385.21245,
+        19083427.33404926,
+        41576480.06527599,
+        225380.8712218061
+      ],
+      "aetheric_influence": [
+        202389799.51681668,
+        3413039.948699557,
+        272518.6104904757,
+        9616.925593675707
+      ]
+    },
+    "rebirthCount": 10,
+    "faithPowerEarned": 89,
+    "skills": [
+      "faith_instinct",
+      "inspiring_faith",
+      "steel",
+      "mana_instinct",
+      "shamanism",
+      "research_skill",
+      "electric_useless",
+      "faith_production_knowledge",
+      "mana_knowledge",
+      "aether_study",
+      "knows_oil_dissipates",
+      "informed_infusion",
+      "quest_for_power",
+      "instinctive_memory"
+    ],
+    "boostPreferences": {
+      "steam_engineer": {
+        "steam_bronze": false,
+        "steam_iron": false,
+        "steam_paper": false,
+        "steam_concrete": false,
+        "steam_steel": false,
+        "steam_brass": false,
+        "drill_oil": true
+      },
+      "diviner": {
+        "divination_heavens": false,
+        "divination_deep": false,
+        "divination_oil": true
+      }
+    },
+    "templeBoostTargets": {
+      "temple_of_the_grand_forge": [
+        "artist",
+        "steam_fitter",
+        "concrete_mixer_job",
+        "researcher"
+      ],
+      "monument_of_the_unknown": [
+        "glassblower",
+        "steelworker",
+        "sculptor",
+        "ceramist"
+      ]
+    },
+    "faithSeenOptions": [
+      "foundation_storage",
+      "foundation_research_cap",
+      "instinctive_memory",
+      "hoarding",
+      "scholarship",
+      "insight",
+      "yield",
+      "craftsmanship",
+      "single_yield",
+      "devotion:temple_of_the_grand_forge",
+      "devotion:monument_of_the_unknown",
+      "devotion:temple_of_the_muse",
+      "lineage:strength",
+      "lineage:dexterity",
+      "lineage:constitution",
+      "lineage:intelligence",
+      "lineage:wisdom",
+      "lineage:charisma",
+      "city_vault:research",
+      "city_vault:food",
+      "city_vault:wood",
+      "city_vault:stone",
+      "city_vault:copper",
+      "city_vault:tin",
+      "city_vault:iron_ore",
+      "city_vault:coal",
+      "city_vault:zinc",
+      "city_vault:lime",
+      "city_vault:sand",
+      "city_vault:clay",
+      "city_vault:paper",
+      "city_vault:bronze",
+      "city_vault:iron",
+      "city_vault:steel",
+      "city_vault:brass",
+      "city_vault:steam_parts",
+      "city_vault:concrete",
+      "city_vault:glass",
+      "city_vault:plays",
+      "city_vault:discourse",
+      "city_vault:manuscript",
+      "city_vault:coffee",
+      "city_vault:painting",
+      "city_vault:sculpture",
+      "city_vault:curios",
+      "production_influence",
+      "capped_influence",
+      "birth_policy_preserved",
+      "lineage:manaSensitivity",
+      "lineage:faithEfficiency",
+      "city_vault:oil",
+      "city_vault:infused_oil",
+      "foundation_informed_infusion",
+      "city_vault:infused_steel",
+      "building_queue",
+      "time_bank"
+    ],
+    "compactionDone": true,
+    "discoveredTechnologies": [
+      "shamanist_mana_rituals",
+      "clay_making",
+      "hierarchy",
+      "paper_making",
+      "grain_silo",
+      "writing",
+      "farm_houses",
+      "mining",
+      "bronze_alloy",
+      "bronze_hoe",
+      "bronze_chisel",
+      "bronze_axe",
+      "bronze_pick",
+      "exploration",
+      "bronze_machete",
+      "drama",
+      "iron_mining",
+      "bronze_reinforcement",
+      "trading",
+      "philosophy",
+      "iron_smelting",
+      "iron_hoe",
+      "iron_pick",
+      "iron_kiln",
+      "iron_axe",
+      "iron_chisel",
+      "urbanism",
+      "iron_press",
+      "masonry",
+      "patronage_system",
+      "patronize_library",
+      "iron_reinforcement",
+      "patronize_paper_makers",
+      "patronize_academia",
+      "iron_machete",
+      "glassblowing",
+      "reinforced_concrete_shed",
+      "manuscript_binding",
+      "astronomy",
+      "drama_guild",
+      "dramatic_culture",
+      "monuments",
+      "coal_mining",
+      "shamanist_expansion_1",
+      "steel_production",
+      "salon",
+      "learned_society",
+      "painting",
+      "steel_press",
+      "steel_hoe",
+      "sculpture",
+      "research_lab",
+      "urban_rowhomes",
+      "steel_kiln",
+      "steel_pick",
+      "steel_mixer",
+      "steel_axe",
+      "steel_chisel",
+      "salon_theatre",
+      "medicine",
+      "steel_machete",
+      "academic_organization",
+      "school_supply",
+      "professional_explorers",
+      "electricity",
+      "zinc_supply",
+      "dramatic_works",
+      "steam_parts",
+      "artisans",
+      "steam_engine",
+      "steam_bronze",
+      "steam_iron",
+      "steam_paper",
+      "steam_concrete",
+      "steam_steel",
+      "optimized_coal",
+      "steam_brass",
+      "diviner_dedication",
+      "divination_heavens",
+      "influence_compaction",
+      "divination_deep",
+      "divination_oil",
+      "shamanist_expansion_2",
+      "drill_oil",
+      "aether_infusion",
+      "aether_crystallization",
+      "steel_infuser",
+      "infused_warehouses",
+      "secure_energy_storage",
+      "influenced_infusions",
+      "rocketry"
+    ],
+    "activeChallenge": "basic_restart",
+    "challengeCompletions": {},
+    "lastComposition": {
+      "human": 1,
+      "elf": 2,
+      "gnome": 2
+    }
+  },
+  "monuments": {
+    "temple_of_the_grand_forge": {
+      "completed": 4,
+      "progress": 0,
+      "building": false,
+      "lastStepTime": 7499.59999999537
+    },
+    "monument_of_the_unknown": {
+      "completed": 4,
+      "progress": 0,
+      "building": false,
+      "lastStepTime": 10983.600000004895
+    },
+    "temple_of_the_muse": {
+      "completed": 2,
+      "progress": 0,
+      "building": false,
+      "lastStepTime": 9334.199999998895
+    }
+  },
+  "compaction": {
+    "completed": 4,
+    "progress": 0,
+    "building": false
+  },
+  "rocket": {
+    "stages": {
+      "engine": {
+        "progress": 100
+      },
+      "chassis": {
+        "progress": 100
+      },
+      "cockpit": {
+        "progress": 100
+      },
+      "landing_pad": {
+        "progress": 100
+      },
+      "fuel_tank": {
+        "progress": 100
+      }
+    },
+    "building": false,
+    "launched": false
+  },
+  "worldMana": 0,
+  "worldManaSeed": "9okagex8wbam",
+  "lastPulseTime": 15480,
+  "firstManaPulseDone": true,
+  "aetherFloor": 32,
+  "shamanDistrict": "Steamworks Quarter",
+  "exploration": {
+    "villages": [
+      {
+        "id": "village-1",
+        "status": "friendly"
+      },
+      {
+        "id": "village-2",
+        "status": "friendly"
+      },
+      {
+        "id": "village-3",
+        "status": "friendly"
+      },
+      {
+        "id": "village-4",
+        "status": "friendly"
+      },
+      {
+        "id": "village-5",
+        "status": "friendly"
+      },
+      {
+        "id": "village-6",
+        "status": "friendly"
+      }
+    ]
+  }
+}

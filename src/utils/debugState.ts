@@ -29,6 +29,7 @@ import brian6Hour1_5Payload from './debugStates/brian6Hour1_5.json';
 import brian6ForSpacePayload from './debugStates/brian6ForSpace.json';
 import brian8Start2Payload from './debugStates/brian8Start2.json';
 import brian11StartBrcForSpacePayload from './debugStates/brian11StartBrcForSpace.json';
+import brian11BrcFinReadyPayload from './debugStates/brian11BrcFinReady.json';
 /**
  * Named debug presets selectable via `?debugState=<name>`.
  *
@@ -39,7 +40,7 @@ import brian11StartBrcForSpacePayload from './debugStates/brian11StartBrcForSpac
  * path so the catalog merge, species rebuild, and story-log defaults all
  * apply.
  */
-export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Mid', 'brian5RbReady', 'brian6Rebirth', 'brian6Hour1_5', 'brian6ForSpace', 'brian8Start2', 'brian11StartBrcForSpace'] as const;
+export const DEBUG_PRESETS = ['freshGame', 'brianIron', 'brianNearMonu1', 'brianMonuDone1', 'brianRebirth1', 'brianBirth2', 'brianMidMonu2', 'brianRb2Monu2', 'brian2VictorianDone', 'brian2RbReady', 'brian3Rebirth', 'brian3Monu2', 'brian3RbReady', 'brian4Rebirth', 'brian4Monu2StartQuick', 'brian4Monu3Steam', 'brian4InfSpike', 'brian5Maybe', 'brian5Mid', 'brian5RbReady', 'brian6Rebirth', 'brian6Hour1_5', 'brian6ForSpace', 'brian8Start2', 'brian11StartBrcForSpace', 'brian11BrcFinReady'] as const;
 export type DebugPreset = (typeof DEBUG_PRESETS)[number];
 
 /**
@@ -181,6 +182,7 @@ export function _resetDebugTakeoverForTests(): void {
  * * brian6ForSpace — the true base for the space work, with the monuments done, loaded from debugStates/brian6ForSpace.json.
  * * brian8Start2 — the start of the second stretch of the eighth life, loaded from debugStates/brian8Start2.json.
  * * brian11StartBrcForSpace — the start of the Basic Restart Challenge, for the space work, loaded from debugStates/brian11StartBrcForSpace.json.
+ * * brian11BrcFinReady — the Basic Restart Challenge finished and ready to hand in, loaded from debugStates/brian11BrcFinReady.json.
  */
 export function buildDebugState(preset: DebugPreset): WorldState {
   switch (preset) {
@@ -224,6 +226,8 @@ export function buildDebugState(preset: DebugPreset): WorldState {
       return loadDebugStatePayload(brian6Hour1_5Payload as unknown as SavePayload);
     case 'brian11StartBrcForSpace':
       return loadDebugStatePayload(brian11StartBrcForSpacePayload as unknown as SavePayload);
+    case 'brian11BrcFinReady':
+      return loadDebugStatePayload(brian11BrcFinReadyPayload as unknown as SavePayload);
     case 'brian8Start2':
       return loadDebugStatePayload(brian8Start2Payload as unknown as SavePayload);
     case 'brian6ForSpace':
