@@ -19,6 +19,13 @@ export interface VillageUnlocks {
  */
 export interface VillageFriendlyBoost {
   rebirthSpecies?: Record<string, number>;
+  /**
+   * The most lives of a `rebirthSpecies` species the pool holds through this
+   * village. Each time travel adds the grant only up to this total; a pool
+   * already at or above it keeps what it has and gains nothing. Absent means
+   * no limit.
+   */
+  rebirthSpeciesLimit?: number;
 }
 
 /**
@@ -127,8 +134,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyStoryId: STORIES.village1Friendly.id,
     secondLifeFriendlyStoryId: STORIES.village1FriendlySecondLife.id,
     // Befriending the first village makes its elves available on the rebirth
-    // screen: one per rebirth.
-    friendlyBoost: { rebirthSpecies: { elf: 1 } },
+    // screen: one per rebirth, up to the limit.
+    friendlyBoost: { rebirthSpecies: { elf: 1 }, rebirthSpeciesLimit: 10 },
   },
   {
     id: 'village-2',
@@ -172,7 +179,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // screen and teaches the avatar how production feeds faith.
     friendlyGrantsSkill: 'faith_production_knowledge',
     friendlyStoryId: STORIES.village4Friendly.id,
-    friendlyBoost: { rebirthSpecies: { gnome: 1 } },
+    friendlyBoost: { rebirthSpecies: { gnome: 1 }, rebirthSpeciesLimit: 10 },
   },
   {
     id: 'village-5',
@@ -227,6 +234,7 @@ export function createInitialVillages(): Village[] {
     friendlyRequiresResources: v.friendlyRequiresResources && { ...v.friendlyRequiresResources },
     friendlyBoost: v.friendlyBoost && {
       rebirthSpecies: v.friendlyBoost.rebirthSpecies && { ...v.friendlyBoost.rebirthSpecies },
+      rebirthSpeciesLimit: v.friendlyBoost.rebirthSpeciesLimit,
     },
     status: 'undiscovered' as const,
   }));

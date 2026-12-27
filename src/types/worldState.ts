@@ -306,9 +306,12 @@ export const VillageSchema = z.object({
    *
    * - `rebirthSpecies` adds that many lives of each species to the rebirth
    *   pool, making the species available on the rebirth screen.
+   * - `rebirthSpeciesLimit` caps the pool's total of those species: a grant
+   *   adds only up to it, and a pool already past it is left as it is.
    */
   friendlyBoost: z.object({
     rebirthSpecies: z.record(z.string(), z.number()).optional(),
+    rebirthSpeciesLimit: z.number().optional(),
   }).optional(),
   /** Whether the village is known to the player yet. */
   status: VillageStatusSchema,

@@ -77,7 +77,9 @@ Five tabs:
   The elf is on offer only once the first village is friendly: a village's
   `friendlyBoost.rebirthSpecies` (e.g. `{ elf: 1 }` for the first village and `{ gnome: 1 }` for the fourth, Per-Thoth) adds
   that many lives of the species to the time travel pool each time a time travel
-  begins while the village is friendly. A village's `discoveryStoryId` fires
+  begins while the village is friendly, up to the village's
+  `friendlyBoost.rebirthSpeciesLimit` (the pool's total of the species; a pool
+  already at or past it keeps its lives and gains none). A village's `discoveryStoryId` fires
   its story beat once ever when it is first discovered, and its
   `friendlyStoryId` fires one once ever when it turns friendly (every village
   has both). A village may also carry a `secondLifeFriendlyStoryId`, fired

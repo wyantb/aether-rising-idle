@@ -3034,7 +3034,11 @@ class GameEngine {
       if (village.status !== 'friendly') {continue;}
 
       for (const [speciesId, lives] of Object.entries(village.friendlyBoost?.rebirthSpecies ?? {})) {
-        pool[speciesId] = (pool[speciesId] ?? 0) + lives;
+        const held = pool[speciesId] ?? 0;
+        const limit = village.friendlyBoost?.rebirthSpeciesLimit ?? Infinity;
+
+        // A pool at or past the limit keeps its lives and gains none.
+        pool[speciesId] = Math.max(held, Math.min(held + lives, limit));
       }
     }
 

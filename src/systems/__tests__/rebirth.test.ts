@@ -953,3 +953,41 @@ describe('remembering the last allocation', () => {
     expect(loaded.prestige.lastComposition).toEqual({ [DEFAULT_SPECIES_ID]: 3, [OTHER]: 2 });
   });
 });
+
+describe('a village species limit', () => {
+  const elfLimit = (): number => {
+    const village = createInitialState().exploration.villages.find((v) => v.friendlyBoost?.rebirthSpecies?.['elf']);
+
+    return village?.friendlyBoost?.rebirthSpeciesLimit ?? Infinity;
+  };
+
+  it('adds a grant while the pool is under the limit', () => {
+    expect.assertions(1);
+    const engine = worldReadyForRebirth();
+
+    engine.getState().rebirthPool['elf'] = elfLimit() - 2;
+    engine.beginRebirth();
+
+    expect(engine.getState().rebirthPool['elf']).toBe(elfLimit() - 1);
+  });
+
+  it('stops adding once the pool reaches the limit', () => {
+    expect.assertions(1);
+    const engine = worldReadyForRebirth();
+
+    engine.getState().rebirthPool['elf'] = elfLimit();
+    engine.beginRebirth();
+
+    expect(engine.getState().rebirthPool['elf']).toBe(elfLimit());
+  });
+
+  it('keeps a pool already above the limit unchanged', () => {
+    expect.assertions(1);
+    const engine = worldReadyForRebirth();
+
+    engine.getState().rebirthPool['elf'] = elfLimit() + 1;
+    engine.beginRebirth();
+
+    expect(engine.getState().rebirthPool['elf']).toBe(elfLimit() + 1);
+  });
+});
