@@ -221,7 +221,7 @@ const RebirthView: Component = () => {
                   type="button"
                   onClick={() => setConfirmSection('equipment')}
                 >
-                  Influence Equipment
+                  Influence Equipment ({gameState.getUnallocatedCompactedInfluence()})
                 </button>
                 <Show when={hasAetherFloorSection()}>
                   <button
@@ -230,7 +230,7 @@ const RebirthView: Component = () => {
                     type="button"
                     onClick={() => setConfirmSection('aether')}
                   >
-                    Diffusing Aether
+                    Diffusing Aether ({Math.floor(crystalsLeft())})
                   </button>
                 </Show>
               </div>

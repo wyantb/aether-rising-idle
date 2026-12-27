@@ -179,7 +179,6 @@ const GameHeader: Component = () => {
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
   const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'tips' | 'credits' | null>(null);
-  const hasSkills = createMemo(() => gameState.getVisibleSkills().length > 0);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
   const date = createMemo(() => formatCalendarDate(gameState.getGameTime()));
