@@ -308,6 +308,49 @@ describe('challenges', () => {
   });
 
   describe('infinite challenge', () => {
+    it('a normal loop cancels a challenge that forbids loops, and the loop entry still records it', () => {
+      expect.assertions(4);
+
+      const engine = withSkill();
+      engine.getState().prestige.activeChallenge = INFINITE.id;
+      expect(engine.activeChallengeBlocksLoop()).toBe(INFINITE.rules.newLoopAllowed === false);
+
+      engine.beginRebirth();
+      expect(engine.confirmRebirth()).toBe(true);
+      expect(engine.getState().prestige.activeChallenge).toBeNull();
+      expect(engine.getState().storyLog.find((entry) => entry.type === 'rebirth')!.stats!.challenge).toBe(INFINITE.id);
+    });
+
+    it('a loop after the goal is met cancels nothing and keeps the completion', () => {
+      expect.assertions(3);
+
+      const engine = withSkill();
+      const world = engine.getState();
+      world.prestige.activeChallenge = INFINITE.id;
+      world.researchAcquired = researchGoal.amount;
+      engine.loadState(world);
+      engine.runTicks(1);
+
+      expect(engine.getChallengeCompletions(INFINITE.id)).toBe(1);
+      expect(engine.activeChallengeBlocksLoop()).toBe(false);
+
+      engine.beginRebirth();
+      engine.confirmRebirth();
+      expect(engine.getChallengeCompletions(INFINITE.id)).toBe(1);
+    });
+
+    it('reports progress as the number the completion check reads', () => {
+      expect.assertions(2);
+
+      const engine = withSkill();
+      const world = engine.getState();
+      world.researchAcquired = 123;
+      engine.loadState(world);
+
+      expect(engine.getChallengeProgress(INFINITE.id)?.current).toBe(123);
+      expect(engine.getChallengeProgress(INFINITE.id)?.target).toBe(getChallengeResearchTargetState(engine.getState(), INFINITE));
+    });
+
     it('keeps influence history, crystals, equipment and the floor through its start', () => {
       expect.assertions(4);
 

@@ -106,3 +106,21 @@ export function getChallengeStorageMultiplierState(state: WorldState, resource: 
 
   return mult;
 }
+
+/** How far a challenge's goal has come: the same number the engine checks for completion. */
+export interface ChallengeProgress {
+  current: number;
+  target: number;
+}
+
+/** The progress toward a challenge's goal, or undefined for a goal with no running count. */
+export function getChallengeProgressState(state: WorldState, challenge: ChallengeDef): ChallengeProgress | undefined {
+  const target = getChallengeResearchTargetState(state, challenge);
+
+  return target === undefined ? undefined : { current: state.researchAcquired, target };
+}
+
+/** Whether the challenge the player is in forbids a normal Loop (a Loop would cancel it). */
+export function activeChallengeBlocksLoopState(state: WorldState): boolean {
+  return getActiveChallengeState(state)?.rules.newLoopAllowed === false;
+}

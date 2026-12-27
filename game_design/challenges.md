@@ -81,6 +81,20 @@ unlock a new species (species will start getting FP buys to multiply against the
 - **Completion.** When the goal is met (the rocket launches, or the loop's
   research acquired reaches the target) the challenge's completion count in `prestige.challengeCompletions` goes up, the challenge
   ends and no story beat fires. A challenge can always be started and completed again, past its reward limit too; the count keeps rising and only the production reward stops growing. A def's `faithPowerPerCompletion` banks that much Faith Power on every completion, past the limit as well.
+- **Rules.** A def's `rules` hold what it plays under; `newLoopAllowed` says
+  whether a normal Loop is allowed while it is active (true for the Basic
+  Restart Challenge, false for the Research Surge Challenge). Time travelling
+  during a challenge that forbids loops is allowed, but the Loop button first
+  asks in a dialog; confirming cancels the challenge as the loop begins (no
+  completion, no reward). The loop's log entry is written when the time
+  travel begins, so it still records the challenge it was played under. A
+  challenge whose goal was met has already ended, so a loop after that warns
+  of nothing. The Goal line adds "Limit(s): ..." for each rule that limits
+  the challenge.
+- **Progress.** A goal with a running count (the research target) shows
+  "current / target research generated" under the Goal line in the City
+  Center and in the Resources header tooltip, from the same count the engine
+  checks for completion.
 - **Cancelling.** From the Time Travel view or the City Center, after a
   confirm dialog, `cancelChallenge()` ends the active challenge with no
   completion and no reward, and leaves the world as it is. Regular loop rules

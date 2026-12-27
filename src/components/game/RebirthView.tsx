@@ -13,6 +13,7 @@ import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import { getAetherFloorCost } from '../../data/mana.js';
 import SpeciesAllocation, { createSpeciesAllocation } from './SpeciesAllocation.js';
 import { ChallengeStartControl } from './ChallengeControls.js';
+import Dialog from '../ui/Dialog.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'challenge' | 'settings';
 
@@ -40,8 +41,16 @@ const RebirthView: Component = () => {
    * Carry out the rebirth and go back to the village.
    */
   const confirm = () => {
+    // A challenge that forbids loops is cancelled by one, so ask first.
+    if (gameState.activeChallengeBlocksLoop()) {
+      setWarnOpen(true);
+
+      return;
+    }
+
     gameState.confirmRebirth();
   };
+  const [warnOpen, setWarnOpen] = createSignal(false);
 
   /** Carry out the rebirth as the start of a challenge. */
   const startChallenge = (challengeId: string) => {
@@ -361,6 +370,29 @@ const RebirthView: Component = () => {
           </div>
         </div>
       </div>
+      <Dialog open={warnOpen()} onClose={() => setWarnOpen(false)} title="Cancel challenge?">
+        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+        <div class="tooltip-description">
+          This challenge does not allow loops. Time travelling now cancels it: you will not earn its rewards.
+        </div>
+        <div class="dialog-divider" />
+        <div class="action-buttons">
+          <button
+            class="action-button action-button-danger"
+            id="confirm-loop-cancel-challenge-button"
+            type="button"
+            onClick={() => {
+              setWarnOpen(false);
+              gameState.confirmRebirth();
+            }}
+          >
+            Cancel challenge and loop
+          </button>
+          <button class="action-button" type="button" onClick={() => setWarnOpen(false)}>
+            Stay
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 };

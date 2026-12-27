@@ -56,6 +56,15 @@ export interface ChallengeUnlockRequirement {
   challengeCount: number;
 }
 
+/** The rules a challenge plays under. */
+export interface ChallengeRules {
+  /**
+   * Whether a normal Loop (time travel) is allowed while the challenge is
+   * active. When false, time travelling cancels the challenge.
+   */
+  newLoopAllowed: boolean;
+}
+
 export interface ChallengeDef {
   id: string;
   name: string;
@@ -64,6 +73,7 @@ export interface ChallengeDef {
   description: string;
   tab: ChallengeTabId;
   goal: ChallengeGoal;
+  rules: ChallengeRules;
   reward: ChallengeReward;
   /** Faith Power banked on every completion, past the reward's limit too. */
   faithPowerPerCompletion?: number;
@@ -79,6 +89,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     description: 'You must prove your people\'s faith is well founded. Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Reach space once more.',
     tab: 'reset',
     goal: { type: 'launchRocket' },
+    rules: { newLoopAllowed: true },
     reward: { category: 'manufactured', perCompletion: 0.02, limit: 10, atLimitCompletedBoost: 2 },
     faithPowerPerCompletion: 5,
   },
@@ -90,6 +101,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and compacted influence all carry over as in any loop. Each completion raises the research target.',
     tab: 'infinite',
     goal: { type: 'acquireResearch', amount: 50_000_000, scalePerCompletion: 5 },
+    rules: { newLoopAllowed: false },
     unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
     reward: { storageResource: 'research', perCompletion: 0.1, limit: Infinity, atLimitCompletedBoost: 1 },
   },

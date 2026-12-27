@@ -29,7 +29,8 @@ import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
-import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, getChallengeResearchTargetState } from '../systems/challenges.js';
+import type { ChallengeProgress } from '../systems/challenges.js';
+import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState } from '../systems/challenges.js';
 import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
@@ -412,6 +413,7 @@ export const useGameState = () => {
 
       mirrorSettingsLeaves(state.settings, engineState.settings);
       state.peakPopulation = engineState.peakPopulation;
+      state.researchAcquired = engineState.researchAcquired;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.aetherFloor = engineState.aetherFloor;
@@ -519,6 +521,7 @@ export const useGameState = () => {
         },
       };
       state.peakPopulation = engineState.peakPopulation;
+      state.researchAcquired = engineState.researchAcquired;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
       state.worldMana = engineState.worldMana;
       state.aetherFloor = engineState.aetherFloor;
@@ -702,6 +705,16 @@ export const useGameState = () => {
 
   /** Whether a challenge is offered in the Challenge tab. */
   const isChallengeUnlocked = (challenge: ChallengeDef): boolean => isChallengeUnlockedState(state, challenge);
+
+  /** Whether a normal Loop would cancel the active challenge. */
+  const activeChallengeBlocksLoop = (): boolean => activeChallengeBlocksLoopState(state);
+
+  /** How far a challenge's goal has come, or undefined for a goal with no running count. */
+  const getChallengeProgress = (challengeId: string): ChallengeProgress | undefined => {
+    const challenge = getChallenge(challengeId);
+
+    return challenge ? getChallengeProgressState(state, challenge) : undefined;
+  };
 
   /** Whether a challenge can be started now. */
   const canStartChallenge = (challengeId: string): boolean => canStartChallengeState(state, challengeId);
@@ -2235,6 +2248,8 @@ export const useGameState = () => {
     getChallengeCompletions,
     canStartChallengeLoop,
     canStartChallenge,
+    activeChallengeBlocksLoop,
+    getChallengeProgress,
     isChallengeUnlocked,
     getChallengeResearchTarget,
     cancelChallenge,

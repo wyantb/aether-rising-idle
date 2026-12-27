@@ -35,7 +35,8 @@ import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
 import { getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
-import { getChallengeResearchTargetState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
+import type { ChallengeProgress } from './challenges.js';
+import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -3484,7 +3485,8 @@ class GameEngine {
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
       ])],
-      activeChallenge: challengeId ?? this.state.prestige.activeChallenge ?? null,
+      // A normal Loop cancels a challenge whose rules forbid one.
+      activeChallenge: challengeId ?? (activeChallengeBlocksLoopState(this.state) ? null : this.state.prestige.activeChallenge) ?? null,
       challengeCompletions: { ...(this.state.prestige.challengeCompletions ?? {}) },
       lastComposition: { ...comp },
     };
@@ -4354,9 +4356,9 @@ class GameEngine {
   /** Finish the active challenge once this loop's research reaches its target. */
   private completeResearchChallenge(): void {
     const challenge = getActiveChallengeState(this.state);
-    const target = challenge && getChallengeResearchTargetState(this.state, challenge);
+    const progress = challenge && getChallengeProgressState(this.state, challenge);
 
-    if (target !== undefined && this.state.researchAcquired >= target) {
+    if (progress && progress.current >= progress.target) {
       this.completeChallengeGoal('acquireResearch');
     }
   }
@@ -4372,6 +4374,18 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /** Whether a normal Loop would cancel the active challenge. */
+  activeChallengeBlocksLoop(): boolean {
+    return activeChallengeBlocksLoopState(this.state);
+  }
+
+  /** The progress toward a challenge's goal, or undefined for a goal with no running count. */
+  getChallengeProgress(challengeId: string): ChallengeProgress | undefined {
+    const challenge = getChallenge(challengeId);
+
+    return challenge ? getChallengeProgressState(this.state, challenge) : undefined;
   }
 
   /** The challenge the player is in, or undefined. */

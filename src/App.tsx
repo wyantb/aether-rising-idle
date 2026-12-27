@@ -21,6 +21,7 @@ import RebirthView from './components/game/RebirthView.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import { getChallenge } from './data/challenges.js';
+import { ChallengeProgressLine } from './components/game/ChallengeControls.js';
 import Tooltip from './components/ui/Tooltip.js';
 import { useDiffusingAetherSummary } from './components/game/DiffusingAether.js';
 import {
@@ -454,6 +455,10 @@ const VillageView: Component<{
                       <div>{challenge().name}</div>
                       <div class="tooltip-divider" />
                       <div>{challenge().description}</div>
+                      <Show when={gameState.getChallengeProgress(challenge().id)}>
+                        <div class="tooltip-divider" />
+                        <div><ChallengeProgressLine challenge={challenge()} /></div>
+                      </Show>
                     </>
                   )}
                   placement="bottom"

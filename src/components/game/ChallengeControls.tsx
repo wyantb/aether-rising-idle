@@ -26,8 +26,24 @@ const REWARD_CATEGORY_LABELS: Record<ResourceCategory, string> = {
   influence: 'influence',
 };
 
-/** The "Goal:" line of a challenge; the Challenge tab and the City Center both show it. */
-export const ChallengeGoalLine: Component<{ challenge: ChallengeDef }> = (props) => {
+/** The "Limit(s):" text of a challenge, or an empty string when its rules limit nothing. */
+// TODO BRIAN: Claude-written copy, needs a flavor pass.
+const limitsText = (challenge: ChallengeDef): string => (challenge.rules.newLoopAllowed ? '' : 'No loops allowed.');
+
+/** The "Limit(s):" line of a challenge, on its own line; nothing when the rules limit nothing. */
+export const ChallengeLimitsLine: Component<{ challenge: ChallengeDef }> = (props) => (
+  <Show when={limitsText(props.challenge)}>
+    <span>
+      <span class="dialog-label">Limit(s):</span> {limitsText(props.challenge)}
+    </span>
+  </Show>
+);
+
+/**
+ * The "Goal:" line of a challenge. With `withLimits` the limits follow on the
+ * same line (the City Center); the Challenge tab shows them as their own row.
+ */
+export const ChallengeGoalLine: Component<{ challenge: ChallengeDef; withLimits?: boolean }> = (props) => {
   const gameState = getGameState();
   const goalText = (): string => {
     const { goal } = props.challenge;
@@ -36,13 +52,33 @@ export const ChallengeGoalLine: Component<{ challenge: ChallengeDef }> = (props)
 
     const target = gameState.getChallengeResearchTarget(props.challenge.id) ?? goal.amount;
 
-    return `Acquire ${target.toLocaleString('en-US')} research in one loop`;
+    return `Acquire ${target.toLocaleString('en-US')} research in one loop.`;
   };
 
   return (
     <span>
       <span class="dialog-label">Goal:</span> {goalText()}
+      <Show when={props.withLimits && limitsText(props.challenge)}>
+        {' '}
+        <span class="dialog-label">Limit(s):</span> {limitsText(props.challenge)}
+      </Show>
     </span>
+  );
+};
+
+/** "XYZ / YZ research generated" for a challenge with a running count; nothing for any other goal. */
+export const ChallengeProgressLine: Component<{ challenge: ChallengeDef }> = (props) => {
+  const gameState = getGameState();
+
+  return (
+    <Show when={gameState.getChallengeProgress(props.challenge.id)}>
+      {(progress) => (
+        // TODO BRIAN: Claude-written copy, needs a flavor pass.
+        <span>
+          {Math.floor(progress().current).toLocaleString('en-US')} / {progress().target.toLocaleString('en-US')} research generated
+        </span>
+      )}
+    </Show>
   );
 };
 
@@ -71,9 +107,8 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       <div class="standard-font">
         <span class="dialog-label">Reward:</span>
         <div class="standard-font">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           +{Math.round(props.challenge.reward.perCompletion * 100)}% {rewardTarget()}
-          per completion
+          {' '}per completion
           <Show when={Number.isFinite(limit())}>
             , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
           </Show>
@@ -87,6 +122,11 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       <div class="dialog-row">
         <ChallengeGoalLine challenge={props.challenge} />
       </div>
+      <Show when={limitsText(props.challenge)}>
+        <div class="dialog-row">
+          <ChallengeLimitsLine challenge={props.challenge} />
+        </div>
+      </Show>
       <div class="dialog-row">
         <span>
           <span class="dialog-label">Completed:</span> {completionsText()}
