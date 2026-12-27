@@ -191,7 +191,9 @@ are met.
 - A building that cannot be built right now (unaffordable) is added to the
   queue by clicking it; a building that can be built is built by the click, as
   without the skill. The same building may be queued any number of times. The
-  queue holds at most `BUILDING_QUEUE_CAP` entries, repeats counted. A
+  queue holds at most `BUILDING_QUEUE_CAP` entries, repeats counted, plus
+  `BUILD_BANK_PER_BUY` for each **Build Bank** Faith buy (flat cost, repeatable,
+  offered once Building Queue is owned; `getBuildingQueueCapState`). A
   building with no copy left to build (a copy cap, a village gate) cannot be
   queued, and a queued entry that loses its last copy is dropped.
 - A queued copy is priced as the copy it will be: after the copies built and

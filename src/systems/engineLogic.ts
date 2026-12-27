@@ -863,6 +863,14 @@ export const BUILDING_QUEUE_SKILL = 'building_queue';
 /** How many entries the building queue holds; each repeat of a building is an entry. */
 export const BUILDING_QUEUE_CAP = 15;
 
+/** How many more entries the building queue holds for each Build Bank buy. */
+export const BUILD_BANK_PER_BUY = 5;
+
+/** The most entries the building queue holds: the base cap plus the Build Bank buys. */
+export function getBuildingQueueCapState(state: WorldState): number {
+  return BUILDING_QUEUE_CAP + BUILD_BANK_PER_BUY * (state.prestige.purchases['build_bank'] ?? 0);
+}
+
 /** Whether the avatar owns Building Queue, which opens the building queue. */
 export function hasBuildingQueueState(state: WorldState): boolean {
   return state.prestige.skills.includes(BUILDING_QUEUE_SKILL);
@@ -877,7 +885,7 @@ export function canQueueBuildingState(state: WorldState, buildingId: string): bo
   return hasBuildingQueueState(state)
     && state.unlockedBuildings.includes(buildingId)
     && getBuildingType(buildingId) !== undefined
-    && state.buildingQueue.length < BUILDING_QUEUE_CAP;
+    && state.buildingQueue.length < getBuildingQueueCapState(state);
 }
 
 /**

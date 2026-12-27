@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { getBuildingType, getBuildingScaledCost } from '../../data/buildings.js';
-import { BUILDING_QUEUE_CAP, isQueuedBuildingOverCapState } from '../engineLogic.js';
+import { BUILDING_QUEUE_CAP, BUILD_BANK_PER_BUY, getBuildingQueueCapState, isQueuedBuildingOverCapState } from '../engineLogic.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
 
@@ -163,5 +163,17 @@ describe('building queue', () => {
     // Far enough up the scale, a copy costs more than the stock can ever hold.
     state.buildingCounts[HUT] = 200;
     expect(isQueuedBuildingOverCapState(state, BUILDING_QUEUE_CAP - 1)).toBe(true);
+  });
+
+  it('holds more entries for each Build Bank buy', () => {
+    expect.assertions(3);
+    const buys = 2;
+    const engine = queueEngine();
+    engine.getState().prestige.purchases['build_bank'] = buys;
+    const cap = BUILDING_QUEUE_CAP + buys * BUILD_BANK_PER_BUY;
+    expect(getBuildingQueueCapState(engine.getState())).toBe(cap);
+    for (let i = 0; i < cap; i++) {engine.queueBuilding(HUT);}
+    expect(engine.getBuildingQueue()).toHaveLength(cap);
+    expect(engine.queueBuilding(HUT)).toBe(false);
   });
 });

@@ -31,7 +31,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState } from '../systems/challenges.js';
-import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
 const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
@@ -1722,11 +1722,19 @@ export const useGameState = () => {
   /** The building queue, front first. */
   const getBuildingQueue = (): readonly string[] => state.buildingQueue;
 
+  /** The most entries the building queue holds. */
+  const getBuildingQueueCap = (): number => {
+    void state.prestige.purchases['build_bank'];
+
+    return getBuildingQueueCapState(state);
+  };
+
   /** Whether a building can go on the queue now: the skill, an unlocked building, room in the queue, a copy left to build. */
   const canQueueBuilding = (buildingId: string): boolean => {
     void state.buildingQueue.length;
     void state.unlockedBuildings.length;
     void state.prestige.skills.length;
+    void state.prestige.purchases['build_bank'];
 
     return canQueueBuildingState(state, buildingId)
       && getBuildingBuildRemaining(buildingId) > 0
@@ -2165,6 +2173,7 @@ export const useGameState = () => {
     hasResearchQueue,
     hasBuildingQueue,
     getBuildingQueue,
+    getBuildingQueueCap,
     canQueueBuilding,
     isQueuedBuildingOverCap,
     queueBuilding,

@@ -2,7 +2,6 @@ import { For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { getBuildingType } from '../../data/buildings.js';
-import { BUILDING_QUEUE_CAP } from '../../systems/engineLogic.js';
 import BuildingButton from './BuildingButton.js';
 
 /**
@@ -17,7 +16,7 @@ const BuildingQueueList: Component<{ only?: ReadonlySet<string> }> = (props) => 
   return (
     <div class="building-queue">
       <Show when={props.only === undefined}>
-        <span class="building-queue-size">{gameState.getBuildingQueue().length} / {BUILDING_QUEUE_CAP}</span>
+        <span class="building-queue-size">{gameState.getBuildingQueue().length} / {gameState.getBuildingQueueCap()}</span>
       </Show>
       <div class="building-list">
         <For each={gameState.getBuildingQueue()} keyed={false}>

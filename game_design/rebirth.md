@@ -192,6 +192,7 @@ monument defs for Devotion); this table names the mechanism.
 | Production Influence | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | levels bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier a level at a time |
 | Building Queue | one-time | Grants the hidden `building_queue` skill, which opens the building queue (see `buildings.md`, "Building queue") |
+| Build Bank | forever; needs the Building Queue buy | Raises the building queue's size by `BUILD_BANK_PER_BUY` per buy (see `buildings.md`, "Building queue") |
 | Instinctive Memory | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
 | Birth Policy: Preserved | one-time; needs `BIRTH_POLICY_MIN_SPECIES` chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
 | Monument Devotion (Forge Devotion) | levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
