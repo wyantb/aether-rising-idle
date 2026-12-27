@@ -11,7 +11,7 @@ import { STORIES } from '../data/story.js';
 import { MONUMENTS } from '../data/monuments.js';
 import { createInitialRocket } from '../data/rocket.js';
 import { STARTING_SKILL_IDS } from '../data/skills.js';
-import { DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_TOOLTIP_DELAY, DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, RESOURCE_VIEW_MODES, GRID_SCHEMES, COLOR_PALETTES, DEFAULT_COLOR_PALETTE, FONT_CHOICES, DEFAULT_FONT_CHOICE } from '../data/settings.js';
+import { DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_TOOLTIP_DELAY, DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, RESOURCE_VIEW_MODES, GRID_SCHEMES, COLOR_PALETTES, DEFAULT_COLOR_PALETTE, FONT_CHOICES, DEFAULT_FONT_CHOICE, JOB_POOL_BALANCE_MODES, DEFAULT_JOB_POOL_BALANCE } from '../data/settings.js';
 import {
   defaultShamanAttunement,
   DEFAULT_FALLBACK_DISTRICT,
@@ -610,6 +610,14 @@ export const RocketProgressSchema = z.object({
 
 export type RocketProgress = z.infer<typeof RocketProgressSchema>;
 
+/** One job pool's player settings: whether it is on, and its ratios by resource. */
+export const JobPoolSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  ratios: z.record(z.string(), z.number()),
+});
+
+export type JobPoolSettings = z.infer<typeof JobPoolSettingsSchema>;
+
 /**
  * The player's shaman settings: how the district to boost is chosen, and
  * which district to boost while no monument is being built.
@@ -681,6 +689,14 @@ export const SettingsSchema = z.object({
   colorPalette: z.enum(COLOR_PALETTES).default(DEFAULT_COLOR_PALETTE),
   /** The typeface of the interface. */
   font: z.enum(FONT_CHOICES).default(DEFAULT_FONT_CHOICE),
+  /**
+   * Each job pool's switch and ratios, by pool id. A pool with no entry is
+   * off and uses its default ratios. The assigned workers are not here: they
+   * live on the managed jobs.
+   */
+  jobPools: z.record(z.string(), JobPoolSettingsSchema).default(() => ({})),
+  /** What the job pools' ratios balance. */
+  jobPoolBalance: z.enum(JOB_POOL_BALANCE_MODES).default(DEFAULT_JOB_POOL_BALANCE),
   /** How the shamans pick the district to boost. */
   shamanAttunement: ShamanAttunementSchema,
   /** Story log settings. */
@@ -957,6 +973,8 @@ export const createInitialState = (): WorldState => {
       colorPalette: DEFAULT_COLOR_PALETTE,
       font: DEFAULT_FONT_CHOICE,
       newLoopDefaultJob: DEFAULT_NEW_LOOP_DEFAULT_JOB,
+      jobPools: {},
+      jobPoolBalance: DEFAULT_JOB_POOL_BALANCE,
       shamanAttunement: defaultShamanAttunement(),
       story: { maxRebirthEntries: 100 },
     },

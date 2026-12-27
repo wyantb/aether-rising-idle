@@ -1,4 +1,5 @@
-import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE, DEFAULT_FONT_CHOICE, DEFAULT_NEW_LOOP_DEFAULT_JOB } from '../data/settings.js';
+import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE, DEFAULT_FONT_CHOICE, DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_JOB_POOL_BALANCE } from '../data/settings.js';
+import { copyJobPoolSettings } from '../data/jobPools.js';
 import { createInitialState } from '../types/worldState.js';
 import { createRandomSeed, isValidSeed } from './seededRandom.js';
 import type { WorldState, Settings } from '../types/worldState.js';
@@ -98,6 +99,8 @@ const copySettings = (settings: Settings): Settings => ({
   colorPalette: settings.colorPalette ?? DEFAULT_COLOR_PALETTE,
   font: settings.font ?? DEFAULT_FONT_CHOICE,
   newLoopDefaultJob: settings.newLoopDefaultJob ?? DEFAULT_NEW_LOOP_DEFAULT_JOB,
+  jobPools: copyJobPoolSettings(settings.jobPools),
+  jobPoolBalance: settings.jobPoolBalance ?? DEFAULT_JOB_POOL_BALANCE,
   shamanAttunement: { ...settings.shamanAttunement },
   story: { ...settings.story, dismissedHints: settings.story.dismissedHints ? [...settings.story.dismissedHints] : undefined },
 });

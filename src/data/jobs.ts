@@ -31,6 +31,12 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * output is incidental (the dramaturge).
    */
   noTempleBoost?: boolean;
+  /**
+   * Set to false on a job a job pool must never manage even though it produces
+   * a resource of the pool's category: the farmer (food), the oil driller
+   * (oil) and the merchant. Such a job is always assigned by hand.
+   */
+  managedViaPool?: false;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
   /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
@@ -205,6 +211,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'farm',
+    managedViaPool: false,
     production: { food: 0.2 },
     consumption: ZERO,
   },
@@ -215,6 +222,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'market',
+    managedViaPool: false,
     production: ZERO,
     consumption: ZERO,
   },
@@ -851,6 +859,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_drill_derrick',
+    managedViaPool: false,
     steamtech: true,
     poweredBy: ['steam_engineer', 'diviner'],
     // Only gets full rate at full diviner efficiency

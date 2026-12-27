@@ -1,7 +1,7 @@
 import { untrack } from 'solid-js';
 import { getGameState } from './useGameState.js';
 import { DEFAULT_TOOLTIP_DELAY } from '../data/settings.js';
-import type { ColorPalette, FontChoice, GridScheme } from '../data/settings.js';
+import type { ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode } from '../data/settings.js';
 import type { Settings } from '../types/worldState.js';
 
 /**
@@ -48,6 +48,8 @@ export const useSettings = () => {
     setFont: gameState.setFont,
     newLoopDefaultJob: (): string => settings().newLoopDefaultJob,
     setNewLoopDefaultJob: gameState.setNewLoopDefaultJob,
+    jobPoolBalance: (): JobPoolBalanceMode => settings().jobPoolBalance,
+    setJobPoolBalance: gameState.setJobPoolBalance,
     resetSettings,
   };
 };

@@ -11,6 +11,8 @@ import BuildingButton from './BuildingButton.js';
 import BuildingQueueList from './BuildingQueueList.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
+import JobPoolRow from './JobPoolRow.js';
+import { getPoolsForResource } from '../../data/jobPools.js';
 import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
 
 /**
@@ -95,6 +97,12 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
   const producerJobs = createMemo(() => jobsOf(entries().producerJobIds));
   const consumerJobs = createMemo(() => jobsOf(entries().consumerJobIds));
 
+  // The job pools the player owns that manage a job producing this resource;
+  // their row sits once with the producer jobs.
+  const ownedPools = createMemo(() => getPoolsForResource(props.resource)
+    .map((pool) => pool.id)
+    .filter((poolId) => gameState.isJobPoolOwned(poolId)));
+
   const isResearch = () => props.resource === 'research';
 
   const techs = createMemo(() => gameState.getTechnologyCatalog().filter((tech) =>
@@ -132,6 +140,9 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
         <h3 class="category-heading">Producer Jobs</h3>
         <div class="job-panel">
           <JobTableHeader reorderable={false} />
+          <For each={ownedPools()}>
+            {(poolId) => <JobPoolRow poolId={poolId} extraClass={() => 'job-row-filtering'} />}
+          </For>
           <For each={producerJobs()} keyed={(job) => job.id}>
             {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
           </For>

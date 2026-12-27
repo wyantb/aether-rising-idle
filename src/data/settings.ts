@@ -142,3 +142,24 @@ export const COLOR_PALETTE_LABELS: Record<ColorPalette, string> = {
 /** True when a string names a color palette. */
 export const isColorPalette = (value: string): value is ColorPalette =>
   (COLOR_PALETTES as readonly string[]).includes(value);
+
+/**
+ * What a job pool's ratios balance once every managed resource has a
+ * non-negative income: the net income each resource earns, or the number of
+ * workers on it.
+ */
+export const JOB_POOL_BALANCE_MODES = ['income', 'workers'] as const;
+export type JobPoolBalanceMode = (typeof JOB_POOL_BALANCE_MODES)[number];
+
+export const DEFAULT_JOB_POOL_BALANCE: JobPoolBalanceMode = 'income';
+
+/** The settings label of each balance mode. */
+// TODO BRIAN: Claude-written copy, needs a flavor pass.
+export const JOB_POOL_BALANCE_LABELS: Record<JobPoolBalanceMode, string> = {
+  income: 'Net income',
+  workers: 'Worker count',
+};
+
+/** True when a string names a job pool balance mode. */
+export const isJobPoolBalanceMode = (value: string): value is JobPoolBalanceMode =>
+  (JOB_POOL_BALANCE_MODES as readonly string[]).includes(value);

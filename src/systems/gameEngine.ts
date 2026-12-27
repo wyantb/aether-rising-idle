@@ -42,7 +42,10 @@ import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
-import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode } from '../data/settings.js';
+import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
+import { JOB_POOLS, JOB_POOL_IDS, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import { allocateJobPool } from './jobPool.js';
+import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
@@ -173,6 +176,10 @@ class GameEngine {
   /** Real time the clock owes the world, kept for ticks that catch it up. */
   private lagMs = 0;
   private marketSystem: MarketSystem;
+  /** Set when something a job pool depends on changed; the next tick re-places its workers. */
+  private jobPoolDirty = true;
+  /** The resources a job pool treats as full: filled at 99%, released below 90%, so a pool does not flip-flop at the cap. */
+  private jobPoolFull = new Set<string>();
   private explorationSystem: ExplorationSystem;
   private listeners = new Set<() => void>();
   private buildingInstanceCounter: Record<string, number> = {};
@@ -406,6 +413,10 @@ class GameEngine {
     // Time stopped before the load belongs to the world that is gone.
     if (this.stoppedAt !== null) {this.stoppedAt = Date.now();}
     this.state.settings.offlineBank ??= 0;
+    this.state.settings.jobPools ??= {};
+    this.state.settings.jobPoolBalance ??= 'income';
+    this.jobPoolDirty = true;
+    this.jobPoolFull.clear();
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
@@ -475,6 +486,7 @@ class GameEngine {
     return {
       ...settings,
       resourceViews: { ...settings.resourceViews },
+      jobPools: copyJobPoolSettings(settings.jobPools),
       shamanAttunement: { ...settings.shamanAttunement },
       story: {
         ...settings.story,
@@ -516,6 +528,193 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  // ---- Job pools -------------------------------------------------------
+  // A pool is a virtual job: the workers put "in" it are the workers of the
+  // jobs it manages, and the engine decides which job each one works.
+
+  /** Whether the Faith buy that unlocks a pool is owned. */
+  isJobPoolOwned(poolId: string): boolean {
+    const pool = JOB_POOLS[poolId];
+
+    return pool !== undefined && (this.state.prestige.purchases[pool.buyId] ?? 0) > 0;
+  }
+
+  /** Whether a pool is owned and switched on. */
+  isJobPoolOn(poolId: string): boolean {
+    return this.isJobPoolOwned(poolId) && this.state.settings.jobPools[poolId]?.enabled === true;
+  }
+
+  /** Whether a job is managed by a pool that is on, so only the pool assigns its workers. */
+  isJobPoolManaged(jobId: string): boolean {
+    const pool = getPoolOfJob(jobId);
+
+    return pool !== undefined && this.isJobPoolOn(pool.id);
+  }
+
+  /** A pool's ratios by resource: the player's, or the pool's defaults until they set one. */
+  getJobPoolRatios(poolId: string): Record<string, number> {
+    const saved = this.state.settings.jobPools[poolId];
+
+    return { ...(saved ? saved.ratios : JOB_POOLS[poolId]?.defaultRatios) };
+  }
+
+  /** How many workers a pool holds: the workers of the jobs it manages. */
+  getJobPoolWorkers(poolId: string): number {
+    let workers = 0;
+    for (const member of getJobPoolMembers(poolId)) {workers += this.state.jobs[member.jobId]?.workers ?? 0;}
+
+    return workers;
+  }
+
+  /** The most workers a pool can hold: the capacity of the jobs it manages. */
+  getJobPoolCapacity(poolId: string): number {
+    let capacity = 0;
+    for (const member of getJobPoolMembers(poolId)) {capacity += this.state.jobs[member.jobId]?.capacity ?? 0;}
+
+    return capacity;
+  }
+
+  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number> } {
+    return this.state.settings.jobPools[poolId] ??= {
+      enabled: false,
+      ratios: { ...JOB_POOLS[poolId]?.defaultRatios },
+    };
+  }
+
+  /** Switch a pool on or off. Switching off leaves its workers on the jobs they are on. */
+  setJobPoolEnabled(poolId: string, enabled: boolean): void {
+    if (!this.isJobPoolOwned(poolId)) {return;}
+
+    this.ensureJobPoolSettings(poolId).enabled = enabled;
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
+  /** Set a pool's ratio for one resource; 0 (or less) gives the resource only break-even workers. */
+  setJobPoolRatio(poolId: string, resource: string, ratio: number): void {
+    if (!JOB_POOLS[poolId] || !Number.isFinite(ratio)) {return;}
+
+    this.ensureJobPoolSettings(poolId).ratios[resource] = Math.max(0, ratio);
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
+  /** Choose what the pools' ratios balance. */
+  setJobPoolBalance(mode: JobPoolBalanceMode): void {
+    this.state.settings.jobPoolBalance = mode;
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
+  /**
+   * Put more workers in a pool, or take some out (`delta` below 0). The pool
+   * limits the total to its capacity and to the people with no job, then
+   * places them across its jobs. Returns false when the pool is off.
+   */
+  assignJobPoolWorkers(poolId: string, delta: number): boolean {
+    if (!this.isJobPoolOn(poolId)) {return false;}
+
+    const current = this.getJobPoolWorkers(poolId);
+    const free = this.getPopulation() - this.getAssignedWorkers();
+    const total = Math.max(0, Math.min(current + delta, this.getJobPoolCapacity(poolId), current + free));
+
+    if (total !== current) {
+      this.placeJobPoolWorkers(poolId, total);
+      this.notify();
+    }
+
+    return true;
+  }
+
+  /** The periodic pass: re-place every pool's workers about every few seconds, and when something changed. */
+  private processJobPools(): void {
+    const due = this.state.tick % (JOB_POOL_INTERVAL_SECONDS * TICKS_PER_SECOND) === 0;
+    if (!this.jobPoolDirty && !due) {return;}
+
+    this.jobPoolDirty = false;
+    for (const poolId of JOB_POOL_IDS) {
+      if (!this.isJobPoolOn(poolId)) {continue;}
+
+      const workers = this.getJobPoolWorkers(poolId);
+      if (workers > 0) {this.placeJobPoolWorkers(poolId, workers);}
+    }
+  }
+
+  /**
+   * Spread `total` workers over a pool's jobs (see `allocateJobPool`) and
+   * write the result to the jobs. The net rates come from `getTickRates`, so
+   * what the other jobs consume counts; the pool's own jobs are taken out of
+   * it and put back at the planned size.
+   */
+  private placeJobPoolWorkers(poolId: string, total: number): void {
+    const state = this.state;
+    const rates = this.getTickRates();
+    const granters = this.getActiveGranters();
+    const unlocked = new Set(state.researchedTechnologies);
+    const boosts = this.getProductionBoostMultipliers();
+    const baseNet: Record<string, number> = { ...rates };
+    const inputs: PoolJobInput[] = [];
+    const stock: Record<string, number> = {};
+    const jobsOfPool = getJobPoolMembers(poolId).flatMap((member) => {
+      const job = state.jobs[member.jobId];
+
+      return job ? [{ member, job }] : [];
+    });
+
+    for (const { member, job } of jobsOfPool) {
+      const key = member.resource;
+      const category = getResourceCategory(key);
+      const factor = job.workers > 0 ? this.getJobFactor(job) : 1;
+      const yieldPerWorker = (job.production[key] * factor
+          * this.getJobToolBoost(job.id, granters, unlocked)
+          * (category ? getFaithProductivityMultiplierState(state, category, key) : 1)
+          * (boosts[key] ?? 1)
+          * getJobShamanBoostState(state, job.id) * getJobTempleBoostState(state, job.id))
+        - job.consumption[key] * this.getJobToolBoost(job.id, granters, unlocked, true);
+
+      baseNet[key] = (baseNet[key] ?? 0) - job.workers * yieldPerWorker;
+      stock[key] = state.resources[key];
+      inputs.push({ jobId: job.id, resource: key, room: job.capacity, yieldPerWorker, current: job.workers });
+      this.updateJobPoolFull(key);
+    }
+
+    const alloc = allocateJobPool({
+      total,
+      jobs: inputs,
+      baseNet,
+      stock,
+      full: this.jobPoolFull,
+      ratios: this.getJobPoolRatios(poolId),
+      mode: state.settings.jobPoolBalance,
+    });
+
+    let changed = false;
+    for (const { job } of jobsOfPool) {
+      const next = alloc[job.id] ?? 0;
+      if (next !== job.workers) {
+        job.workers = next;
+        changed = true;
+      }
+    }
+
+    // The species are re-dealt from the counts; the people the pool left off
+    // go back to the default job.
+    if (changed) {this.balanceWorkers();}
+  }
+
+  /** Track whether a resource's storage is full, with a margin so the answer does not flicker. */
+  private updateJobPoolFull(resource: ResourceEnum): void {
+    if (!(CAPPED_RESOURCES as readonly string[]).includes(resource)) {return;}
+
+    const cap = this.getMaxStorage(resource as CappedResource);
+    const have = this.state.resources[resource];
+    if (cap > 0 && have >= cap * 0.99) {
+      this.jobPoolFull.add(resource);
+    } else if (cap <= 0 || have < cap * 0.9) {
+      this.jobPoolFull.delete(resource);
+    }
   }
 
   /**
@@ -737,6 +936,8 @@ class GameEngine {
 
     // Process population growth
     this.processPopulationGrowth();
+
+    this.processJobPools();
   }
 
   // Main game tick function
@@ -1755,6 +1956,7 @@ class GameEngine {
         ? getEffectiveJobBonus(type, new Set(this.state.researchedTechnologies))
         : 0;
       this.state.jobs[jobId].capacity += 1 + bonus;
+      this.jobPoolDirty = true;
       this.balanceWorkers();
     }
 
@@ -1763,6 +1965,7 @@ class GameEngine {
       const extraJob = this.state.jobs[extraJobId];
       if (!extraJob) {continue;}
       extraJob.capacity += slots;
+      this.jobPoolDirty = true;
       this.balanceWorkers();
     }
   }
@@ -2679,6 +2882,8 @@ class GameEngine {
   assignWorkers(jobId: string, count: number, speciesId?: string): boolean {
     const job = this.state.jobs[jobId];
     if (!job) {return false;}
+    // A job its pool manages is staffed through the pool.
+    if (this.isJobPoolManaged(jobId)) {return false;}
 
     if (count > 0) {
       const defaultJob = this.state.jobs[this.state.defaultJob];
@@ -2778,6 +2983,16 @@ class GameEngine {
     this.notify();
 
     return true;
+  }
+
+  /** The people working a job other than the default one. */
+  private getAssignedWorkers(): number {
+    let assigned = 0;
+    for (const job of Object.values(this.state.jobs)) {
+      if (job.id !== this.state.defaultJob) {assigned += job.workers;}
+    }
+
+    return assigned;
   }
 
   /**

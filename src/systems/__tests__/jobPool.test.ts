@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { allocateJobPool } from '../jobPool.js';
+import type { PoolAllocationInput, PoolJobInput } from '../jobPool.js';
+
+const job = (jobId: string, resource: string, room: number, yieldPerWorker: number, current = 0): PoolJobInput =>
+  ({ jobId, resource, room, yieldPerWorker, current });
+
+const base = (overrides: Partial<PoolAllocationInput> = {}): PoolAllocationInput => ({
+  total: 4,
+  jobs: [job('a', 'wood', 10, 1), job('b', 'stone', 10, 1)],
+  baseNet: { wood: 0, stone: 0 },
+  stock: { wood: 100, stone: 100 },
+  full: new Set(),
+  ratios: { wood: 1, stone: 1 },
+  mode: 'workers',
+  ...overrides,
+});
+
+const sum = (alloc: Record<string, number>): number => Object.values(alloc).reduce((a, b) => a + b, 0);
+
+describe('allocateJobPool', () => {
+  it('fixes a shortage before it looks at any ratio', () => {
+    expect.assertions(2);
+    // Stone runs at -2.5: three workers at yield 1 break it even, whatever the ratios say.
+    const alloc = allocateJobPool(base({ baseNet: { wood: 0, stone: -2.5 }, ratios: { wood: 100, stone: 0 }, total: 3 }));
+
+    expect(alloc['b']).toBe(3);
+    expect(sum(alloc)).toBe(3);
+  });
+
+  it('serves the resource that runs out soonest first when workers are short', () => {
+    expect.assertions(2);
+    const alloc = allocateJobPool(base({
+      total: 2,
+      baseNet: { wood: -1, stone: -1 },
+      stock: { wood: 50, stone: 5 },
+    }));
+
+    expect(alloc['b']).toBe(1);
+    expect(alloc['a']).toBe(1);
+  });
+
+  it('splits the excess by ratio, counted in workers', () => {
+    expect.assertions(2);
+    const alloc = allocateJobPool(base({ total: 8, ratios: { wood: 3, stone: 1 } }));
+
+    expect(alloc['a']).toBe(6);
+    expect(alloc['b']).toBe(2);
+  });
+
+  it('splits the excess by net income, so a slower job gets more workers for the same ratio', () => {
+    expect.assertions(1);
+    const alloc = allocateJobPool(base({
+      total: 9,
+      jobs: [job('a', 'wood', 20, 1), job('b', 'stone', 20, 0.5)],
+      mode: 'income',
+    }));
+
+    expect(alloc['b']).toBeGreaterThan(alloc['a']!);
+  });
+
+  it('gives a resource with no ratio only enough workers to break even', () => {
+    expect.assertions(2);
+    const alloc = allocateJobPool(base({ total: 6, baseNet: { wood: 0, stone: -1 }, ratios: { wood: 1 } }));
+
+    expect(alloc['b']).toBe(1);
+    expect(alloc['a']).toBe(5);
+  });
+
+  it('skips a full resource, and never drops a worker while a job has room', () => {
+    expect.assertions(3);
+    const alloc = allocateJobPool(base({ total: 4, full: new Set(['stone']) }));
+
+    expect(alloc['b']).toBe(0);
+    expect(alloc['a']).toBe(4);
+
+    const everyFull = allocateJobPool(base({ total: 4, full: new Set(['wood', 'stone']) }));
+    expect(sum(everyFull)).toBe(4);
+  });
+
+  it('never goes over a job room and places fewer workers only when every job is full', () => {
+    expect.assertions(3);
+    const alloc = allocateJobPool(base({ total: 9, jobs: [job('a', 'wood', 2, 1), job('b', 'stone', 3, 1)] }));
+
+    expect(alloc['a']).toBe(2);
+    expect(alloc['b']).toBe(3);
+    expect(sum(alloc)).toBe(5);
+  });
+
+  it('keeps the workers where they are when two resources are about even', () => {
+    expect.assertions(1);
+    const alloc = allocateJobPool(base({
+      total: 1,
+      jobs: [job('a', 'wood', 5, 1, 0), job('b', 'stone', 5, 1, 1)],
+    }));
+
+    expect(alloc['b']).toBe(1);
+  });
+});

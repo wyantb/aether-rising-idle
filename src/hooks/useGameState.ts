@@ -2,8 +2,9 @@ import { createSignal, createMemo } from 'solid-js';
 import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats, Village, Settings } from '../types/worldState.js';
-import type { Breakpoint, ColorPalette, FontChoice, GridScheme, ResourceViewMode } from '../data/settings.js';
+import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
+import { JOB_POOLS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE, CAPPED_RESOURCES } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
@@ -33,6 +34,19 @@ import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState } from '../systems/challenges.js';
 import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
+/** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
+const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
+  for (const [id, pool] of Object.entries(source)) {
+    target[id] ??= { enabled: pool.enabled, ratios: {} };
+    if (target[id].enabled !== pool.enabled) {target[id].enabled = pool.enabled;}
+    syncRecord(target[id].ratios, pool.ratios);
+  }
+
+  for (const id of Object.keys(target)) {
+    if (!(id in source)) {delete target[id];}
+  }
+};
+
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
 const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.tooltipDelay = source.tooltipDelay;
@@ -50,6 +64,8 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.colorPalette = source.colorPalette;
   target.font = source.font;
   target.newLoopDefaultJob = source.newLoopDefaultJob;
+  target.jobPoolBalance = source.jobPoolBalance;
+  syncJobPools(target.jobPools, source.jobPools);
   target.shamanAttunement.mode = source.shamanAttunement.mode;
   target.shamanAttunement.fallbackDistrict = source.shamanAttunement.fallbackDistrict;
   target.shamanAttunement.nextLoopFallbackDistrict = source.shamanAttunement.nextLoopFallbackDistrict;
@@ -512,6 +528,7 @@ export const useGameState = () => {
       state.storyLog = engineState.storyLog.map((e) => ({ ...e }));
       state.settings = {
         ...engineState.settings,
+        jobPools: copyJobPoolSettings(engineState.settings.jobPools),
         shamanAttunement: { ...engineState.settings.shamanAttunement },
         story: {
           ...engineState.settings.story,
@@ -1817,6 +1834,59 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  // Job pools. Reads go through the store's leaves (a pool's size is the
+  // workers and capacities of its jobs), so every reader reacts to a move.
+  const isJobPoolOwned = (poolId: string): boolean =>
+    (state.prestige.purchases[JOB_POOLS[poolId]?.buyId ?? ''] ?? 0) > 0;
+
+  const isJobPoolOn = (poolId: string): boolean =>
+    isJobPoolOwned(poolId) && state.settings.jobPools[poolId]?.enabled === true;
+
+  const isJobPoolManaged = (jobId: string): boolean => {
+    const pool = getPoolOfJob(jobId);
+
+    return pool !== undefined && isJobPoolOn(pool.id);
+  };
+
+  const getJobPoolSummary = (poolId: string): { workers: number; capacity: number } => {
+    let workers = 0;
+    let capacity = 0;
+    for (const member of getJobPoolMembers(poolId)) {
+      workers += state.jobs[member.jobId]?.workers ?? 0;
+      capacity += state.jobs[member.jobId]?.capacity ?? 0;
+    }
+
+    return { workers, capacity };
+  };
+
+  const getJobPoolRatio = (poolId: string, resource: string): number => {
+    const saved = state.settings.jobPools[poolId];
+
+    return saved ? saved.ratios[resource] ?? 0 : JOB_POOLS[poolId]?.defaultRatios[resource as ResourceEnum] ?? 0;
+  };
+
+  const assignJobPoolWorkers = (poolId: string, delta: number): boolean => {
+    const done = gameEngine.assignJobPoolWorkers(poolId, delta);
+    mirrorEngineState();
+
+    return done;
+  };
+
+  const setJobPoolEnabled = (poolId: string, enabled: boolean): void => {
+    gameEngine.setJobPoolEnabled(poolId, enabled);
+    mirrorEngineState();
+  };
+
+  const setJobPoolRatio = (poolId: string, resource: string, ratio: number): void => {
+    gameEngine.setJobPoolRatio(poolId, resource, ratio);
+    mirrorEngineState();
+  };
+
+  const setJobPoolBalance = (mode: JobPoolBalanceMode): void => {
+    gameEngine.setJobPoolBalance(mode);
+    mirrorEngineState();
+  };
+
   const setSaveOnExit = (saveOnExit: boolean): void => {
     gameEngine.setSaveOnExit(saveOnExit);
     mirrorEngineState();
@@ -2199,6 +2269,15 @@ export const useGameState = () => {
     setColorPalette,
     setFont,
     setNewLoopDefaultJob,
+    isJobPoolOwned,
+    isJobPoolOn,
+    isJobPoolManaged,
+    getJobPoolSummary,
+    getJobPoolRatio,
+    assignJobPoolWorkers,
+    setJobPoolEnabled,
+    setJobPoolRatio,
+    setJobPoolBalance,
     setResearchQueueAnyOrder,
     setShortTabLabels,
     setResourceTabIcons,

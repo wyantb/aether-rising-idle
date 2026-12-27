@@ -50,7 +50,8 @@ export type SimpleFaithBuyId =
   | 'yield'
   | 'craftsmanship'
   | 'time_bank'
-  | 'build_bank';
+  | 'build_bank'
+  | 'raw_job_pool';
 
 /** Every simple (non-parameterized) buy id. */
 export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
@@ -73,6 +74,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'craftsmanship',
   'time_bank',
   'build_bank',
+  'raw_job_pool',
 ];
 
 /** A Faith buy, as the catalog holds it. */
@@ -148,6 +150,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'informed_infusion',
     requiresSkills: ['aether_study'],
+  },
+  raw_job_pool: {
+    id: 'raw_job_pool',
+    name: 'QoL: Raw Resource Job Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Adds a job that hands its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
+    cost: 20,
+    repeatable: false,
   },
   time_bank: {
     id: 'time_bank',

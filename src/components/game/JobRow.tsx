@@ -479,8 +479,8 @@ const JobRow: Component<{
   // repeat stops where the single step would be refused.
   const holdProps = (delta: 1 | -1) => {
     const canStep = (): boolean => delta > 0
-      ? !isDefaultJob(job().id) && !isAddDisabled(job().id, 1)
-      : !isDefaultJob(job().id) && job().workers > 0;
+      ? !poolManaged() && !isDefaultJob(job().id) && !isAddDisabled(job().id, 1)
+      : !poolManaged() && !isDefaultJob(job().id) && job().workers > 0;
     const hold = createHoldRepeater((size) => {
       if (!canStep()) {return false;}
       gameState.assignWorkers(job().id, delta * size);
@@ -505,6 +505,9 @@ const JobRow: Component<{
 
   const isDefaultJob = (jobId: string): boolean =>
     gameState.state.defaultJob === jobId;
+
+  // A job its pool manages is staffed through the pool, so its own buttons are locked.
+  const poolManaged = (): boolean => gameState.isJobPoolManaged(job().id);
 
   const capacityLabel = (w: number, cap: number): string => {
     if (cap === 0) { return `${w}`; }
@@ -660,7 +663,7 @@ const JobRow: Component<{
             <button
               class="job-btn"
               onClick={() => gameState.assignWorkers(job().id, -5)}
-              disabled={isDefaultJob(job().id) || job().workers <= 0}
+              disabled={poolManaged() || isDefaultJob(job().id) || job().workers <= 0}
             >
               {'\u00AB'}
             </button>
@@ -670,7 +673,7 @@ const JobRow: Component<{
           <button
             class="job-btn job-btn-step"
             {...removeHold}
-            disabled={isDefaultJob(job().id) || job().workers <= 0}
+            disabled={poolManaged() || isDefaultJob(job().id) || job().workers <= 0}
           >
             {'\u2039'}
           </button>
@@ -699,7 +702,7 @@ const JobRow: Component<{
           <button
             class="job-btn job-btn-step"
             {...addHold}
-            disabled={isDefaultJob(job().id) || isAddDisabled(job().id, 1)}
+            disabled={poolManaged() || isDefaultJob(job().id) || isAddDisabled(job().id, 1)}
           >
             {'\u203A'}
           </button>
@@ -709,7 +712,7 @@ const JobRow: Component<{
             <button
               class="job-btn"
               onClick={() => gameState.assignWorkers(job().id, 5)}
-              disabled={isDefaultJob(job().id) || isAddDisabled(job().id, 5)}
+              disabled={poolManaged() || isDefaultJob(job().id) || isAddDisabled(job().id, 5)}
             >
               {'\u00BB'}
             </button>

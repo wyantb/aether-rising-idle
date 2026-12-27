@@ -26,6 +26,8 @@ import {
 import Tooltip from '../ui/Tooltip.js';
 import { DragHandleIcon } from '../ui/icons.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
+import JobPoolRow from './JobPoolRow.js';
+import { JOB_POOL_IDS, JOB_POOLS, getJobPoolMembers } from '../../data/jobPools.js';
 
 const JobPanel: Component = () => {
   const gameState = getGameState();
@@ -101,6 +103,20 @@ const JobPanel: Component = () => {
   // two columns away.
   const isFiltering = createMemo(() => isJobListRearranged());
 
+  // The job pools the player owns, shown above the jobs when the filters
+  // leave any of the jobs they manage in view.
+  const pools = createMemo(() => JOB_POOL_IDS.filter((poolId) => {
+    if (!gameState.isJobPoolOwned(poolId)) {return false;}
+
+    const filter = getJobResourceFilter();
+    const category = getJobCategoryFilter();
+    const members = getJobPoolMembers(poolId);
+    if (filter !== null) {return members.some((member) => member.resource === filter);}
+    if (category !== null) {return category === JOB_POOLS[poolId]?.category.replace('rawMaterial', 'raw');}
+
+    return true;
+  }));
+
   return (
     <div class="job-panel">
       <div class="job-filter-bar">
@@ -147,6 +163,20 @@ const JobPanel: Component = () => {
         </select>
       </div>
       <JobTableHeader reorderable={!isFiltering()} />
+      <For each={pools()}>
+        {(poolId) => (
+          <JobPoolRow
+            poolId={poolId}
+            extraClass={() => (isFiltering() ? 'job-row-filtering' : '')}
+            leading={(
+              <Show when={!isFiltering()}>
+                <div aria-hidden="true" />
+                <div aria-hidden="true" />
+              </Show>
+            )}
+          />
+        )}
+      </For>
       <dragContext.Provider>
         <For each={jobs()} keyed={(j) => j.id}>
           {(job) => {

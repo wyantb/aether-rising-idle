@@ -1,0 +1,246 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { FAITH_BUYS } from '../../data/faithBuys.js';
+import { JOBS } from '../../data/jobs.js';
+import { JOB_POOLS, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
+import { deserializePayload, serializeState } from '../saveSystem.js';
+import { createTestWorld, type WorldOverrides } from './testWorld.js';
+
+const POOL = 'raw';
+const BUY = JOB_POOLS[POOL]!.buyId;
+const LUMBER = JOBS['lumberjack']!;
+const QUARRY = JOBS['quarrier']!;
+
+const poolEngine = (overrides: WorldOverrides = {}, on = true): GameEngine => {
+  const engine = new GameEngine(createTestWorld({
+    population: 12,
+    buildings: [LUMBER.buildingId!, LUMBER.buildingId!, LUMBER.buildingId!, QUARRY.buildingId!, QUARRY.buildingId!, QUARRY.buildingId!],
+    resources: { wood: 10, stone: 10, food: 500 },
+    ...overrides,
+  }));
+  engine.getState().prestige.purchases[BUY] = 1;
+  if (on) {engine.setJobPoolEnabled(POOL, true);}
+
+  return engine;
+};
+
+const workers = (engine: GameEngine, jobId: string): number => engine.getState().jobs[jobId]!.workers;
+
+describe('job pool membership', () => {
+  it('manages the jobs with a building and a raw output, and none of the opted-out ones', () => {
+    expect.assertions(5);
+    const ids = getJobPoolMembers(POOL).map((member) => member.jobId);
+
+    expect(ids).toContain('lumberjack');
+    expect(ids).toContain('quarrier');
+    expect(ids).not.toContain('farmer');
+    expect(ids).not.toContain('oil_driller');
+    expect(getPoolOfJob('merchant')).toBeUndefined();
+  });
+});
+
+describe('the Faith buy', () => {
+  it('opens the pool for a one-time price', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({ population: 5 }));
+    engine.getState().prestige.faithPower = FAITH_BUYS[BUY].cost;
+
+    expect(engine.isJobPoolOwned(POOL)).toBe(false);
+    expect(engine.purchaseFaithBuy(BUY)).toBe(true);
+    expect(engine.isJobPoolOwned(POOL)).toBe(true);
+  });
+});
+
+describe('assigning through the pool', () => {
+  it('refuses a pool that is off or not owned, and fills the managed jobs when on', () => {
+    expect.assertions(4);
+    const off = poolEngine({}, false);
+    expect(off.assignJobPoolWorkers(POOL, 2)).toBe(false);
+
+    const engine = poolEngine();
+    expect(engine.assignJobPoolWorkers(POOL, 4)).toBe(true);
+    expect(engine.getJobPoolWorkers(POOL)).toBe(4);
+    expect(workers(engine, 'lumberjack') + workers(engine, 'quarrier')).toBe(4);
+  });
+
+  it('splits an even ratio close to evenly and keeps every job inside its capacity', () => {
+    expect.assertions(3);
+    const engine = poolEngine();
+    engine.assignJobPoolWorkers(POOL, 6);
+    const state = engine.getState();
+
+    expect(Math.abs(workers(engine, 'lumberjack') - workers(engine, 'quarrier'))).toBeLessThanOrEqual(1);
+    expect(workers(engine, 'lumberjack')).toBeLessThanOrEqual(state.jobs['lumberjack']!.capacity);
+    expect(workers(engine, 'quarrier')).toBeLessThanOrEqual(state.jobs['quarrier']!.capacity);
+  });
+
+  it('is limited by the capacity of its jobs and by the people with no job', () => {
+    expect.assertions(3);
+    const engine = poolEngine({ population: 40 });
+    engine.assignJobPoolWorkers(POOL, 100);
+
+    expect(engine.getJobPoolWorkers(POOL)).toBe(engine.getJobPoolCapacity(POOL));
+
+    const small = poolEngine({ population: 3 });
+    small.assignJobPoolWorkers(POOL, 100);
+    expect(small.getJobPoolWorkers(POOL)).toBe(3);
+    expect(small.getState().jobs[small.getState().defaultJob]!.workers).toBe(0);
+  });
+
+  it('takes workers back out, and sends them to the default job', () => {
+    expect.assertions(2);
+    const engine = poolEngine();
+    engine.assignJobPoolWorkers(POOL, 6);
+    engine.assignJobPoolWorkers(POOL, -4);
+
+    expect(engine.getJobPoolWorkers(POOL)).toBe(2);
+    expect(engine.getState().jobs[engine.getState().defaultJob]!.workers).toBe(10);
+  });
+
+  it('locks the managed jobs while it is on, and frees them when it is off', () => {
+    expect.assertions(3);
+    const engine = poolEngine();
+    expect(engine.assignWorkers('lumberjack', 1)).toBe(false);
+    engine.setJobPoolEnabled(POOL, false);
+    expect(engine.assignWorkers('lumberjack', 1)).toBe(true);
+    expect(workers(engine, 'lumberjack')).toBe(1);
+  });
+});
+
+describe('what the pool balances', () => {
+  it('brings a resource another job drains back to break even, ahead of the ratios', () => {
+    expect.assertions(2);
+    const drain = JOBS['ceramist']!;
+    const engine = poolEngine({
+      buildings: [LUMBER.buildingId!, LUMBER.buildingId!, QUARRY.buildingId!, QUARRY.buildingId!, drain.buildingId!],
+      workers: { ceramist: 1 },
+    });
+    engine.setJobPoolRatio(POOL, 'stone', 0);
+    engine.assignJobPoolWorkers(POOL, 2);
+
+    expect(workers(engine, 'quarrier')).toBeGreaterThanOrEqual(1);
+    expect(engine.getResourceRates().stone).toBeGreaterThanOrEqual(-1e-9);
+  });
+
+  it('skips a resource whose storage is full when it hands out the excess', () => {
+    expect.assertions(2);
+    const engine = poolEngine();
+    const state = engine.getState();
+    state.resources.stone = engine.getMaxStorage('stone');
+    engine.assignJobPoolWorkers(POOL, 3);
+
+    expect(workers(engine, 'quarrier')).toBe(0);
+    expect(workers(engine, 'lumberjack')).toBe(3);
+  });
+
+  it('follows a changed ratio on the next tick', () => {
+    expect.assertions(2);
+    const engine = poolEngine();
+    engine.assignJobPoolWorkers(POOL, 4);
+    engine.setJobPoolRatio(POOL, 'wood', 0);
+    engine.runTicks(1);
+
+    expect(workers(engine, 'quarrier')).toBe(3);
+    expect(workers(engine, 'lumberjack')).toBe(1);
+  });
+
+  it('puts the workers on a mine as soon as its building is built', () => {
+    expect.assertions(2);
+    const engine = poolEngine({ buildings: [LUMBER.buildingId!] });
+    engine.setJobPoolRatio(POOL, 'stone', 10);
+    engine.assignJobPoolWorkers(POOL, 1);
+    expect(workers(engine, 'lumberjack')).toBe(1);
+
+    const state = engine.getState();
+    state.jobs['quarrier']!.capacity = 2;
+    state.buildingCounts[QUARRY.buildingId!] = 1;
+    engine.runTicks(30);
+
+    expect(workers(engine, 'quarrier') + workers(engine, 'lumberjack')).toBe(1);
+  });
+});
+
+describe('settings', () => {
+  it('leaves the workers where they are when switched off, and keeps the ratios', () => {
+    expect.assertions(3);
+    const engine = poolEngine();
+    engine.setJobPoolRatio(POOL, 'wood', 7);
+    engine.assignJobPoolWorkers(POOL, 4);
+    const before = workers(engine, 'lumberjack');
+    engine.setJobPoolEnabled(POOL, false);
+    engine.runTicks(60);
+
+    expect(workers(engine, 'lumberjack')).toBe(before);
+    expect(engine.getJobPoolWorkers(POOL)).toBe(4);
+    expect(engine.getJobPoolRatios(POOL)['wood']).toBe(7);
+  });
+
+  it('starts with the pool defaults and carries the switch and ratios through a save', () => {
+    expect.assertions(3);
+    const engine = poolEngine({}, false);
+    expect(engine.getJobPoolRatios(POOL)).toEqual(JOB_POOLS[POOL]!.defaultRatios);
+
+    engine.setJobPoolEnabled(POOL, true);
+    engine.setJobPoolRatio(POOL, 'stone', 3);
+    engine.setJobPoolBalance('workers');
+    const loaded = deserializePayload(serializeState(engine.getState()));
+
+    expect(loaded.settings.jobPools[POOL]).toEqual({ enabled: true, ratios: { ...JOB_POOLS[POOL]!.defaultRatios, stone: 3 } });
+    expect(loaded.settings.jobPoolBalance).toBe('workers');
+  });
+
+  it('loads a save written before job pools existed', () => {
+    expect.assertions(2);
+    const payload = serializeState(poolEngine().getState()) as unknown as Record<string, unknown>;
+    delete (payload['settings'] as Record<string, unknown>)['jobPools'];
+    delete (payload['settings'] as Record<string, unknown>)['jobPoolBalance'];
+    const loaded = deserializePayload(payload as unknown as ReturnType<typeof serializeState>);
+
+    expect(loaded.settings.jobPools).toEqual({});
+    expect(loaded.settings.jobPoolBalance).toBe('income');
+  });
+
+  it('keeps the settings in a hard reset but not the assigned workers', () => {
+    expect.assertions(2);
+    const engine = poolEngine();
+    engine.assignJobPoolWorkers(POOL, 4);
+    engine.resetState();
+
+    expect(engine.getState().settings.jobPools[POOL]?.enabled).toBe(true);
+    expect(engine.getJobPoolWorkers(POOL)).toBe(0);
+  });
+});
+
+describe('ticking', () => {
+  it('gives the same result in one batch as tick by tick', () => {
+    expect.assertions(2);
+    const make = (): GameEngine => {
+      const engine = poolEngine({ resources: { wood: 0, stone: 0, food: 500 } });
+      engine.setJobPoolRatio(POOL, 'stone', 3);
+      engine.assignJobPoolWorkers(POOL, 6);
+
+      return engine;
+    };
+    const batched = make();
+    const single = make();
+    batched.runTicks(400);
+    for (let i = 0; i < 400; i++) {single.runTicks(1);}
+
+    expect(workers(batched, 'lumberjack')).toBe(workers(single, 'lumberjack'));
+    expect(batched.getState().resources.wood).toBeCloseTo(single.getState().resources.wood);
+  });
+
+  it('does not move workers back and forth once the split has settled', () => {
+    expect.assertions(1);
+    const engine = poolEngine({ resources: { wood: 0, stone: 0, food: 500 } });
+    engine.assignJobPoolWorkers(POOL, 6);
+    engine.runTicks(100);
+    const seen = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      engine.runTicks(1);
+      seen.add(workers(engine, 'lumberjack'));
+    }
+
+    expect(seen.size).toBe(1);
+  });
+});

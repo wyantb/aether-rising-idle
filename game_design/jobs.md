@@ -177,6 +177,58 @@ steam parts) is what the powered job costs; the driller consumes nothing itself.
 When the diviner powers a job, how well the diviners work scales its
 production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` while each diviner captures just what it needs, rising linearly to full yield at `aetherNeed.fullMultiple` times that need.
 
+## Job pools
+
+A **job pool** is a virtual job that hands the workers put in it to a family
+of real jobs, so the player manages one number instead of many. Pools are data
+(`JOB_POOLS` in `src/data/jobPools.ts`), so a second pool, over another set of
+jobs, is another entry. The one built is the **Raw Resource Pool**, unlocked by the
+one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
+
+- **Members.** A pool manages every job with a building whose production
+  includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
+  tagged `managedViaPool: false`: the farmer (food), the oil driller (oil) and the
+  merchant. A job the pool manages is managed for that one resource.
+- **The pool owns no workers.** Its size is the workers on its member jobs and its
+  limit is the sum of their capacities; no job goes over its own. Putting a worker in
+  the pool (`assignJobPoolWorkers`) places it on a member job, taking someone
+  from the people with no job; taking one out sends it back to the default job.
+  Births, time travel and the new-loop default job never touch a pool: a new loop
+  starts with an empty pool, while the switch and ratios carry over like every
+  setting.
+- **The switch and ratios** are `settings.jobPools[poolId]`: `enabled` and a
+  `ratios` record by resource. A pool starts off with its `defaultRatios`. Switching
+  on leaves the workers already on the member jobs where they are (they count
+  toward the pool at once); switching off does the same. While a pool is on, its
+  member jobs' own worker buttons are locked and `assignWorkers` refuses them.
+- **Placement** (`allocateJobPool` in `src/systems/jobPool.ts`, a pure function the
+  engine feeds) runs about every `JOB_POOL_INTERVAL_SECONDS` seconds of ticks
+  (`processJobPools`), and also on the next tick after the switch, a ratio or the
+  balance setting changes, or a building adds a job slot. Batched ticks run it on the
+  same ticks as single ones. It places the pool's workers in this order:
+  1. **Break even.** Every managed resource with a negative net income gets workers
+     until its income is zero, the one that runs out soonest (stock over deficit) first;
+     with too few workers the later ones go short.
+  2. **The ratios.** The rest go one at a time to the ratio'd resource furthest below its
+     share, counted in net income (default) or in workers, per
+     `settings.jobPoolBalance`. A resource without a ratio gets only its break-even
+     workers. A resource whose storage is full is skipped (full from 99% of the
+     cap until it falls under 90%, so the pool does not flip-flop at the cap), unless
+     nothing else has room.
+  3. **Anywhere.** Workers that still have no place fill any member job with room.
+  A near-tie keeps the workers where they stand.
+- **Net income** is `getTickRates` with the pool's own jobs taken out and put back at
+  the planned size, so what other jobs consume counts. A member's per-worker yield uses
+  its current staff's stat factor (1 while empty), the tool, Faith, World Influence,
+  district and temple boosts; the species mix of a planned split is not predicted.
+  Species are re-dealt from the counts afterwards (`balanceWorkers`).
+- **Where it shows.** A pool row (`JobPoolRow.tsx`) sits above the jobs on the Jobs
+  tab and once at the top of the Producer Jobs of each resource tab whose resource it
+  manages, shown once the Faith buy is owned. It has the wrench (switch and ratios,
+  one number per resource of the member jobs already built), `« ‹ › »` and a count
+  (`Off` while switched off). The balance setting is the last section of Settings →
+  Gameplay, shown once a pool is owned.
+
 ## Required stats
 
 A job's `JOB_STATS` entry may carry `requires: { stat, min }`

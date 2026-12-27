@@ -1,0 +1,131 @@
+import type { JobPoolBalanceMode } from '../data/settings.js';
+
+/** One job a pool may put workers on. */
+export interface PoolJobInput {
+  jobId: string;
+  /** The resource the job is managed for. */
+  resource: string;
+  /** The most workers the job can hold (its capacity). */
+  room: number;
+  /** The net per-tick change one more worker adds to `resource`. */
+  yieldPerWorker: number;
+  /** The workers on the job now; ties go to the job that already has more. */
+  current: number;
+}
+
+export interface PoolAllocationInput {
+  /** The workers to place. */
+  total: number;
+  jobs: readonly PoolJobInput[];
+  /** Per-tick net change of each resource with the pool's workers taken off. */
+  baseNet: Readonly<Record<string, number>>;
+  /** The stock of each resource, for ranking which runs out first. */
+  stock: Readonly<Record<string, number>>;
+  /** The resources whose storage is full; ratio'd excess workers skip them. */
+  full: ReadonlySet<string>;
+  /** Weight of each resource; a resource with none gets only break-even workers. */
+  ratios: Readonly<Record<string, number>>;
+  mode: JobPoolBalanceMode;
+}
+
+/** How much closer two balance scores must be to count as a tie (the job already staffed wins). */
+const TIE_TOLERANCE = 0.05;
+
+const EPSILON = 1e-9;
+
+/**
+ * Decide how many workers each of a pool's jobs gets. Pure: the engine feeds
+ * it the world's numbers and writes the answer back.
+ *
+ *  1. Every resource with a negative income gets workers until it breaks
+ *     even, the one that will run out soonest first, until the workers run out.
+ *  2. The excess goes to the resources that have a ratio and are not full,
+ *     one worker at a time to the resource furthest below its share, where the
+ *     share is measured in net income or in workers (`mode`).
+ *  3. Workers that still have nowhere to go fill any job with room, so none
+ *     are dropped while a job could take them.
+ *
+ * Fewer workers than `total` come back only when the jobs have no room left.
+ */
+export const allocateJobPool = (input: PoolAllocationInput): Record<string, number> => {
+  const alloc: Record<string, number> = {};
+  const net: Record<string, number> = { ...input.baseNet };
+  for (const job of input.jobs) {alloc[job.jobId] = 0;}
+
+  const usable = input.jobs.filter((job) => job.room > 0 && job.yieldPerWorker > EPSILON);
+  let remaining = input.total;
+
+  const add = (job: PoolJobInput, count: number): void => {
+    alloc[job.jobId] = (alloc[job.jobId] ?? 0) + count;
+    net[job.resource] = (net[job.resource] ?? 0) + count * job.yieldPerWorker;
+    remaining -= count;
+  };
+  const roomLeft = (job: PoolJobInput): number => job.room - (alloc[job.jobId] ?? 0);
+
+  // 1. Break even, soonest to run out first.
+  while (remaining > 0) {
+    let pick: PoolJobInput | undefined;
+    let pickTime = Infinity;
+
+    for (const job of usable) {
+      const rate = net[job.resource] ?? 0;
+      if (rate >= -EPSILON || roomLeft(job) <= 0) {continue;}
+
+      const time = Math.max(0, input.stock[job.resource] ?? 0) / -rate;
+      if (time < pickTime) {
+        pick = job;
+        pickTime = time;
+      }
+    }
+
+    if (!pick) {break;}
+
+    const need = Math.ceil((-(net[pick.resource] ?? 0) - EPSILON) / pick.yieldPerWorker);
+    add(pick, Math.max(1, Math.min(need, roomLeft(pick), remaining)));
+  }
+
+  // 2. The excess, by ratio, skipping full storage.
+  const share = (job: PoolJobInput): number => {
+    const weight = input.ratios[job.resource] ?? 0;
+    const have = input.mode === 'workers' ? (alloc[job.jobId] ?? 0) : (net[job.resource] ?? 0);
+
+    return have / weight;
+  };
+  const place = (eligible: (job: PoolJobInput) => boolean): void => {
+    while (remaining > 0) {
+      let pick: PoolJobInput | undefined;
+      let pickScore = Infinity;
+
+      for (const job of usable) {
+        if (roomLeft(job) <= 0 || !eligible(job)) {continue;}
+
+        const score = share(job);
+        const close = Math.abs(score - pickScore) <= TIE_TOLERANCE * Math.max(Math.abs(score), Math.abs(pickScore));
+        const better = !pick
+          || (close ? job.current > pick.current : score < pickScore);
+        if (better) {
+          pick = job;
+          pickScore = score;
+        }
+      }
+
+      if (!pick) {return;}
+
+      add(pick, 1);
+    }
+  };
+
+  const hasRatio = (job: PoolJobInput): boolean => (input.ratios[job.resource] ?? 0) > 0;
+  place((job) => hasRatio(job) && !input.full.has(job.resource));
+  // 3. Nowhere better: a full resource with a ratio, then any job.
+  place(hasRatio);
+  while (remaining > 0) {
+    const pick = input.jobs.find((job) => roomLeft(job) > 0);
+    if (!pick) {break;}
+
+    alloc[pick.jobId] = (alloc[pick.jobId] ?? 0) + 1;
+    remaining -= 1;
+  }
+
+  return alloc;
+};

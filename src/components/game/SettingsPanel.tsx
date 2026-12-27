@@ -18,7 +18,11 @@ import {
   FONT_CHOICES,
   FONT_CHOICE_LABELS,
   isFontChoice,
+  JOB_POOL_BALANCE_MODES,
+  JOB_POOL_BALANCE_LABELS,
+  isJobPoolBalanceMode,
 } from '../../data/settings.js';
+import { JOB_POOL_IDS } from '../../data/jobPools.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
@@ -47,7 +51,7 @@ const BREAKPOINT_LABELS = {
 const SettingsPanel: Component = () => {
   const {
     settings, setTooltipDelay, resetSettings, saveOnExit, setSaveOnExit, resourceViews, setResourceView, newLoopDefaultJob, setNewLoopDefaultJob,
-    colorPalette, setColorPalette, font, setFont,
+    colorPalette, setColorPalette, font, setFont, jobPoolBalance, setJobPoolBalance,
   } = useSettings();
   const gameState = getGameState();
   const {
@@ -527,6 +531,41 @@ const SettingsPanel: Component = () => {
             "At the start of the next loop" resets the fallback above to the chosen district when
             a new loop begins, so a mid-loop switch does not carry over. "Keep this loop's choice"
             carries the fallback across loops.
+          </p>
+        </div>
+      </Show>
+
+      <Show when={JOB_POOL_IDS.some((poolId) => gameState.isJobPoolOwned(poolId))}>
+        <div class="settings-section">
+          <h3>Job Pools</h3>
+
+          <div class="settings-row">
+            <label class="settings-label" for="job-pool-balance">
+              Ratios balance
+            </label>
+            <select
+              id="job-pool-balance"
+              class="settings-select"
+              value={jobPoolBalance()}
+              onChange={(event) => {
+                const mode = event.currentTarget.value;
+
+                if (isJobPoolBalanceMode(mode)) {
+                  setJobPoolBalance(mode);
+                }
+              }}
+            >
+              <For each={JOB_POOL_BALANCE_MODES}>
+                {(mode) => <option value={mode}>{JOB_POOL_BALANCE_LABELS[mode]}</option>}
+              </For>
+            </select>
+          </div>
+
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <p class="settings-help">
+            Once every resource a pool manages breaks even, the extra workers follow the pool's
+            ratios. Net income balances each resource's income against its ratio, so a cheap-to-gather
+            resource does not soak up the workers; worker count balances the number of workers instead.
           </p>
         </div>
       </Show>
