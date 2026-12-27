@@ -152,16 +152,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   time_bank: {
     id: 'time_bank',
     name: 'Time Bank',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Raises the most offline time boost you can bank by another 12 hours per buy. Repeatable, flat cost.',
+    description: 'Raises the offline time boost you can hold by another 12 hours per buy. Repeatable, flat cost.',
     cost: 10,
     repeatable: true,
   },
   build_bank: {
     id: 'build_bank',
     name: 'Build Bank',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Raises the most buildings the building queue holds by another 5 per buy. Repeatable, flat cost.',
+    description: 'Raises the buildings you can queue can hold by another 5 per buy. Repeatable, flat cost.',
     cost: 6,
     repeatable: true,
     requiresBuys: ['building_queue'],
