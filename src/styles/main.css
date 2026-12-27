@@ -2289,6 +2289,11 @@ body.light-mode .tooltip-city-stat {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
 }
 
+#challenge-dialog {
+  max-width: 840px;
+  width: 95vw;
+}
+
 #story-history-dialog {
   max-width: 840px;
   width: 95vw;

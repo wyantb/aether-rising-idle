@@ -5,6 +5,7 @@ import { CHALLENGES, CHALLENGE_TABS, getChallenge } from '../../data/challenges.
 import type { ChallengeDef, ChallengeTabId } from '../../data/challenges.js';
 import { isResetChallenge } from '../../systems/challenges.js';
 import SpeciesAllocation from './SpeciesAllocation.js';
+import LoopAllocations from './LoopAllocations.js';
 import type { SpeciesAllocationState } from './SpeciesAllocation.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceCategory } from '../../data/resources.js';
@@ -234,9 +235,12 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
               <div class="dialog-resource-header">{entry().name}</div>
               <ChallengeDetails challenge={entry()} />
               <div class="dialog-divider" />
-              <SpeciesAllocation allocation={props.allocation} />
+              <Show when={isResetChallenge(entry())} fallback={<LoopAllocations allocation={props.allocation} />}>
+                <SpeciesAllocation allocation={props.allocation} />
+              </Show>
               <Show when={!isResetChallenge(entry()) && gameState.getUnallocatedCompactedInfluence() > 0}>
-                <p class="rebirth-hint">Allocate all your compacted influence to equipment on the Loop tab before you travel.</p>
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <p class="rebirth-hint">Allocate all your compacted influence to equipment (Influence Equipment tab) before you start.</p>
               </Show>
               <div class="action-buttons">
                 <button
