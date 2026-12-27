@@ -189,6 +189,28 @@ describe('challenges', () => {
     expect(prestige.faithPowerEarned).toBeGreaterThanOrEqual(earnedBefore + fp);
   });
 
+  it('multiplies the research cap per completion, on top of the Faith buys', () => {
+    expect.assertions(3);
+
+    const { storageResource, perCompletion } = INFINITE.reward;
+    const world = launchReadyWorld();
+    const base = new GameEngine(world).getMaxStorage(storageResource!);
+
+    world.prestige.challengeCompletions[INFINITE.id] = 3;
+    const engine = new GameEngine(world);
+    expect(engine.getMaxStorage(storageResource!)).toBeCloseTo(base * (1 + 3 * perCompletion));
+
+    world.prestige.purchases['foundation_research_cap'] = 1;
+    const withFaith = new GameEngine(world).getMaxStorage(storageResource!);
+    world.prestige.challengeCompletions[INFINITE.id] = 0;
+    const faithOnly = new GameEngine(world).getMaxStorage(storageResource!);
+    expect(withFaith).toBeCloseTo(faithOnly * (1 + 3 * perCompletion));
+
+    const entries = new GameEngine({ ...world, prestige: { ...world.prestige, challengeCompletions: { [INFINITE.id]: 3 } } })
+      .getStorageBreakdown(storageResource!);
+    expect(entries.reduce((sum, entry) => sum + entry.value, 0)).toBeCloseTo(withFaith);
+  });
+
   it('can start a challenge again past its reward limit', () => {
     expect.assertions(1);
 
@@ -244,9 +266,9 @@ describe('challenges', () => {
     expect.assertions(4);
 
     const manufacturedJob = Object.values(JOBS).find((job) =>
-      Object.keys(job.production).some((key) => RESOURCES[key as ResourceEnum]?.category === CHALLENGE.reward.category));
+      Object.keys(job.production).some((key) => RESOURCES[key as ResourceEnum]?.category === CHALLENGE.reward.category!));
     const resource = Object.keys(manufacturedJob!.production)
-      .find((key) => RESOURCES[key as ResourceEnum]?.category === CHALLENGE.reward.category) as ResourceEnum;
+      .find((key) => RESOURCES[key as ResourceEnum]?.category === CHALLENGE.reward.category!) as ResourceEnum;
     const make = (): GameEngine => new GameEngine(createTestWorld({
       workers: { [manufacturedJob!.id]: 1 },
       resources: { stone: 1e6, clay: 1e6, wood: 1e6, food: 1e6, copper: 1e6, tin: 1e6 },
@@ -255,7 +277,7 @@ describe('challenges', () => {
     const base = make();
     const boosted = make();
     boosted.getState().prestige.challengeCompletions[CHALLENGE.id] = 2;
-    const mult = boosted.getChallengeMultiplier(CHALLENGE.reward.category);
+    const mult = boosted.getChallengeMultiplier(CHALLENGE.reward.category!);
 
     expect(mult).toBeGreaterThan(1);
     expect(boosted.getResourceRates()[resource]).toBeGreaterThan(base.getResourceRates()[resource]);

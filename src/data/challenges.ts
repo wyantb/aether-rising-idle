@@ -1,5 +1,5 @@
 import { SKILLS } from './skills.js';
-import type { ResourceCategory } from './resources.js';
+import type { CappedResource, ResourceCategory } from './resources.js';
 
 /**
  * Challenges: a loop with a goal that rewards a permanent bonus. Starting one
@@ -34,18 +34,21 @@ export const CHALLENGE_TABS: readonly { id: ChallengeTabId; label: string; descr
 ];
 
 /**
- * A production reward: each completion adds `perCompletion` to the bonus on
- * resources of `category`. Completions count toward it only up to `limit`
+ * A permanent bonus: each completion adds `perCompletion` to it. It is either
+ * a production bonus on resources of `category`, or a storage cap bonus on
+ * `storageResource`. Completions count toward it only up to `limit`
  * (`Infinity` for none), and reaching `limit` multiplies the whole bonus by
  * `atLimitCompletedBoost`. A challenge can be completed past its limit; only
  * this reward stops growing.
  */
-export interface ChallengeReward {
-  category: ResourceCategory;
+export type ChallengeReward = {
   perCompletion: number;
   limit: number;
   atLimitCompletedBoost: number;
-}
+} & (
+  | { category: ResourceCategory; storageResource?: undefined }
+  | { storageResource: CappedResource; category?: undefined }
+);
 
 /** One condition on a challenge being offered: `challenge` completed at least `challengeCount` times. */
 export interface ChallengeUnlockRequirement {
@@ -86,10 +89,9 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and compacted influence all carry over as in any loop. Each completion raises the research target.',
     tab: 'infinite',
-    goal: { type: 'acquireResearch', amount: 100_000_000, scalePerCompletion: 10 },
+    goal: { type: 'acquireResearch', amount: 50_000_000, scalePerCompletion: 5 },
     unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
-    // TODO BRIAN: placeholder reward.
-    reward: { category: 'rawMaterial', perCompletion: 0.01, limit: Infinity, atLimitCompletedBoost: 1 },
+    reward: { storageResource: 'research', perCompletion: 0.1, limit: Infinity, atLimitCompletedBoost: 1 },
   },
 ];
 

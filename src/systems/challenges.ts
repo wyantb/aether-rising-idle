@@ -5,7 +5,7 @@
  */
 import { CHALLENGES, CHALLENGE_SKILL_ID, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
-import type { ResourceCategory } from '../data/resources.js';
+import type { CappedResource, ResourceCategory } from '../data/resources.js';
 import type { WorldState } from '../types/worldState.js';
 
 /** How many times a challenge has been completed. */
@@ -83,7 +83,23 @@ export function getChallengeMultiplierState(state: WorldState, category: Resourc
 
   let mult = 1;
   for (const challenge of CHALLENGES) {
-    if (challenge.reward.category === category) {
+    if (challenge.reward.category !== undefined && challenge.reward.category === category) {
+      mult *= 1 + getChallengeBonusState(state, challenge);
+    }
+  }
+
+  return mult;
+}
+
+/**
+ * The storage cap multiplier the challenges' rewards give a resource: each
+ * challenge rewarding its cap contributes `1 + bonus`, and they multiply with
+ * each other and with the Faith storage buys.
+ */
+export function getChallengeStorageMultiplierState(state: WorldState, resource: CappedResource): number {
+  let mult = 1;
+  for (const challenge of CHALLENGES) {
+    if (challenge.reward.storageResource === resource) {
       mult *= 1 + getChallengeBonusState(state, challenge);
     }
   }

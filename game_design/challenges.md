@@ -93,6 +93,11 @@ unlock a new species (species will start getting FP buys to multiply against the
   Faith buys and every other boost. Job tooltips show it as its own
   "challenges" line. It applies to `manufactured` resources only: the
   `aetherManufactured` infuser outputs get no challenge bonus.
+- **Storage reward.** A reward may instead name a `storageResource`:
+  `getChallengeStorageMultiplierState` reads the same bonus (completions up to
+  the limit, times the at-limit boost) as `1 + bonus` on that resource's cap.
+  It multiplies the cap after the Faith storage buys, so the two stack
+  multiplicatively.
 
 ## Plain Rebirth Challenge (PBC)
 
@@ -120,7 +125,9 @@ as it is produced, overflow past the storage cap included
 (`WorldState.researchAcquired`, zeroed by every new world). The target is the
 goal's `amount`, times `scalePerCompletion` for each completion so far.
 Limit: unlimited.
-Reward: a production bonus per completion on one resource category.
+Reward: a research storage cap bonus per completion (`reward.storageResource`),
+multiplying with the Faith cap buys (shown as a "Challenges" line in the cap
+breakdown).
 // TODO BRIAN: the scaling per completion and the reward are placeholders.
 
 ## Restricted Pop Challenge

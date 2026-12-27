@@ -34,6 +34,7 @@ import {
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEntry, ResourceEnum } from '../data/resources.js';
 import { RESOURCES } from '../data/resources.js';
+import { getChallengeStorageMultiplierState } from './challenges.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
   cityVaultBuyKey,
@@ -1194,7 +1195,7 @@ export function getMaxStorageState(
   // Faith Power storage buys apply as a terminal multiplier on the cap.
   const cap = (base + buildingBonus) + perJobResearchBonus;
 
-  return cap * getFaithStorageMultiplierState(state, resource);
+  return cap * getFaithStorageMultiplierState(state, resource) * getChallengeStorageMultiplierState(state, resource);
 }
 
 /**
@@ -1311,6 +1312,17 @@ export function getStorageBreakdownState(
       label: 'Faith purchases',
       value: subtotal * (faithMultiplier - 1),
       percent: Math.round((faithMultiplier - 1) * 1000) / 10,
+    });
+  }
+
+  // Challenge rewards multiply the cap after the Faith buys do.
+  const challengeMultiplier = getChallengeStorageMultiplierState(state, resource);
+  if (challengeMultiplier !== 1) {
+    const subtotal = entries.reduce((sum, entry) => sum + entry.value, 0);
+    entries.push({
+      label: 'Challenges',
+      value: subtotal * (challengeMultiplier - 1),
+      percent: Math.round((challengeMultiplier - 1) * 1000) / 10,
     });
   }
 

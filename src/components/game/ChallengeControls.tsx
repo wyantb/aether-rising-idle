@@ -6,6 +6,7 @@ import type { ChallengeDef, ChallengeTabId } from '../../data/challenges.js';
 import { isResetChallenge } from '../../systems/challenges.js';
 import SpeciesAllocation from './SpeciesAllocation.js';
 import type { SpeciesAllocationState } from './SpeciesAllocation.js';
+import { RESOURCES } from '../../data/resources.js';
 import type { ResourceCategory } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
 
@@ -53,6 +54,11 @@ export const ChallengeGoalLine: Component<{ challenge: ChallengeDef }> = (props)
 const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   const gameState = getGameState();
   const limit = (): number => props.challenge.reward.limit;
+  const rewardTarget = (): string => {
+    const { category, storageResource } = props.challenge.reward;
+
+    return storageResource ? `${RESOURCES[storageResource].name} storage cap` : `${REWARD_CATEGORY_LABELS[category!]} production`;
+  };
   const completionsText = (): string => {
     const done = gameState.getChallengeCompletions(props.challenge.id);
 
@@ -65,10 +71,11 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       <div class="standard-font">
         <span class="dialog-label">Reward:</span>
         <div class="standard-font">
-          +{Math.round(props.challenge.reward.perCompletion * 100)}% {REWARD_CATEGORY_LABELS[props.challenge.reward.category]} production
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          +{Math.round(props.challenge.reward.perCompletion * 100)}% {rewardTarget()}
           per completion
           <Show when={Number.isFinite(limit())}>
-            , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (further completions add no more)
+            , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
           </Show>
         </div>
         <Show when={props.challenge.faithPowerPerCompletion}>
