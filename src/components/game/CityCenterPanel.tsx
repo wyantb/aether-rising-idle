@@ -4,7 +4,8 @@ import { getGameState } from '../../hooks/useGameState.js';
 import { formatNumber, formatPercent, formatRatePercent } from '../../utils/formatNumber.js';
 import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
-import { CancelChallengeControl } from './ChallengeControls.js';
+import { CancelChallengeControl, ChallengeGoalLine } from './ChallengeControls.js';
+import { getChallenge } from '../../data/challenges.js';
 import { WarningIcon } from '../ui/icons.js';
 import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
@@ -685,6 +686,9 @@ const CityCenterPanel: Component = () => {
       <Show when={shownTab() === 'all' && gameState.getActiveChallengeId()}>
         <section class="city-section">
           <h3 class="city-section-heading">Current Challenge</h3>
+          <Show when={getChallenge(gameState.getActiveChallengeId() ?? '')}>
+            {(challenge) => <div class="standard-font"><ChallengeGoalLine challenge={challenge()} /></div>}
+          </Show>
           <div class="city-source-row">
             <CancelChallengeControl variant="city" />
           </div>

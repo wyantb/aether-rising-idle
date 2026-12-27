@@ -25,12 +25,8 @@ const REWARD_CATEGORY_LABELS: Record<ResourceCategory, string> = {
   influence: 'influence',
 };
 
-/**
- * A challenge's description, goal, completions and reward. The Challenge tab
- * shows it inline and the confirm dialog shows it again above the species
- * allocation.
- */
-const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
+/** The "Goal:" line of a challenge; the Challenge tab and the City Center both show it. */
+export const ChallengeGoalLine: Component<{ challenge: ChallengeDef }> = (props) => {
   const gameState = getGameState();
   const goalText = (): string => {
     const { goal } = props.challenge;
@@ -41,6 +37,21 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
 
     return `Acquire ${target.toLocaleString('en-US')} research in one loop`;
   };
+
+  return (
+    <span>
+      <span class="dialog-label">Goal:</span> {goalText()}
+    </span>
+  );
+};
+
+/**
+ * A challenge's description, goal, completions and reward. The Challenge tab
+ * shows it inline and the confirm dialog shows it again above the species
+ * allocation.
+ */
+const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
+  const gameState = getGameState();
   const limitText = (): string => (Number.isFinite(props.challenge.limit) ? `${props.challenge.limit}` : '\u221E');
 
   return (
@@ -58,9 +69,7 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       </div>
 
       <div class="dialog-row">
-        <span>
-          <span class="dialog-label">Goal:</span> {goalText()}
-        </span>
+        <ChallengeGoalLine challenge={props.challenge} />
       </div>
       <div class="dialog-row">
         <span>
