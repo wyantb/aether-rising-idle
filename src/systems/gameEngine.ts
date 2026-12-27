@@ -4343,7 +4343,10 @@ class GameEngine {
     if (!challenge || challenge.goal.type !== goal) {return;}
 
     const completions = this.state.prestige.challengeCompletions;
-    completions[challenge.id] = Math.min(getChallengeCompletionsState(this.state, challenge.id) + 1, challenge.limit);
+    completions[challenge.id] = getChallengeCompletionsState(this.state, challenge.id) + 1;
+    const faithPower = challenge.faithPowerPerCompletion ?? 0;
+    this.state.prestige.faithPower += faithPower;
+    this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + faithPower;
     this.state.prestige.activeChallenge = null;
     this.state.challengesCompleted.push(challenge.id);
   }

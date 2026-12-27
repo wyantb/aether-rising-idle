@@ -52,7 +52,12 @@ export const ChallengeGoalLine: Component<{ challenge: ChallengeDef }> = (props)
  */
 const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   const gameState = getGameState();
-  const limitText = (): string => (Number.isFinite(props.challenge.limit) ? `${props.challenge.limit}` : '\u221E');
+  const limit = (): number => props.challenge.reward.limit;
+  const completionsText = (): string => {
+    const done = gameState.getChallengeCompletions(props.challenge.id);
+
+    return Number.isFinite(limit()) && done <= limit() ? `${done} / ${limit()}` : `${done}`;
+  };
 
   return (
     <div class="challenge-entry">
@@ -62,10 +67,14 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
         <div class="standard-font">
           +{Math.round(props.challenge.reward.perCompletion * 100)}% {REWARD_CATEGORY_LABELS[props.challenge.reward.category]} production
           per completion
-          <Show when={Number.isFinite(props.challenge.limit)}>
-            , times {props.challenge.reward.limitMultiplier} at {props.challenge.limit} completed
+          <Show when={Number.isFinite(limit())}>
+            , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (further completions add no more)
           </Show>
         </div>
+        <Show when={props.challenge.faithPowerPerCompletion}>
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <div class="standard-font">+{props.challenge.faithPowerPerCompletion} Faith Power per completion</div>
+        </Show>
       </div>
 
       <div class="dialog-row">
@@ -73,7 +82,7 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       </div>
       <div class="dialog-row">
         <span>
-          <span class="dialog-label">Completed:</span> {gameState.getChallengeCompletions(props.challenge.id)} / {limitText()}
+          <span class="dialog-label">Completed:</span> {completionsText()}
         </span>
       </div>
     </div>

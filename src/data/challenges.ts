@@ -35,13 +35,16 @@ export const CHALLENGE_TABS: readonly { id: ChallengeTabId; label: string; descr
 
 /**
  * A production reward: each completion adds `perCompletion` to the bonus on
- * resources of `category`, and the completion that reaches the challenge's
- * `limit` multiplies the whole bonus by `limitMultiplier`.
+ * resources of `category`. Completions count toward it only up to `limit`
+ * (`Infinity` for none), and reaching `limit` multiplies the whole bonus by
+ * `atLimitCompletedBoost`. A challenge can be completed past its limit; only
+ * this reward stops growing.
  */
 export interface ChallengeReward {
   category: ResourceCategory;
   perCompletion: number;
-  limitMultiplier: number;
+  limit: number;
+  atLimitCompletedBoost: number;
 }
 
 /** One condition on a challenge being offered: `challenge` completed at least `challengeCount` times. */
@@ -58,9 +61,9 @@ export interface ChallengeDef {
   description: string;
   tab: ChallengeTabId;
   goal: ChallengeGoal;
-  /** How many times it can be completed; `Infinity` for no limit. */
-  limit: number;
   reward: ChallengeReward;
+  /** Faith Power banked on every completion, past the reward's limit too. */
+  faithPowerPerCompletion?: number;
   /** Every requirement must hold for the challenge to be offered; none means always offered. */
   unlockRequirements?: readonly ChallengeUnlockRequirement[];
 }
@@ -73,23 +76,20 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     description: 'You must prove your people\'s faith is well founded. Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Reach space once more.',
     tab: 'reset',
     goal: { type: 'launchRocket' },
-    limit: 10,
-    reward: { category: 'manufactured', perCompletion: 0.02, limitMultiplier: 2 },
+    reward: { category: 'manufactured', perCompletion: 0.02, limit: 10, atLimitCompletedBoost: 2 },
+    faithPowerPerCompletion: 5,
   },
   {
     id: 'research_surge',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Research Surge Challenge',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     shortName: 'RSC',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and compacted influence all carry over as in any loop. Each completion raises the research target.',
     tab: 'infinite',
     goal: { type: 'acquireResearch', amount: 100_000_000, scalePerCompletion: 10 },
-    limit: Infinity,
     unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
     // TODO BRIAN: placeholder reward.
-    reward: { category: 'rawMaterial', perCompletion: 0.01, limitMultiplier: 1 },
+    reward: { category: 'rawMaterial', perCompletion: 0.01, limit: Infinity, atLimitCompletedBoost: 1 },
   },
 ];
 

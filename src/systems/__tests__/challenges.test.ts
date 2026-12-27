@@ -155,27 +155,47 @@ describe('challenges', () => {
   });
 
   it('reads the multiplier from the def and doubles the bonus at the limit', () => {
-    expect.assertions(3);
+    expect.assertions(4);
 
     const world = launchReadyWorld();
-    const { category, perCompletion, limitMultiplier } = CHALLENGE.reward;
+    const { category, perCompletion, limit, atLimitCompletedBoost } = CHALLENGE.reward;
 
     world.prestige.challengeCompletions[CHALLENGE.id] = 3;
     expect(getChallengeMultiplierState(world, category)).toBeCloseTo(1 + 3 * perCompletion);
 
-    world.prestige.challengeCompletions[CHALLENGE.id] = CHALLENGE.limit;
-    expect(getChallengeMultiplierState(world, category)).toBeCloseTo(1 + CHALLENGE.limit * perCompletion * limitMultiplier);
+    world.prestige.challengeCompletions[CHALLENGE.id] = limit;
+    expect(getChallengeMultiplierState(world, category)).toBeCloseTo(1 + limit * perCompletion * atLimitCompletedBoost);
+
+    world.prestige.challengeCompletions[CHALLENGE.id] = limit + 5;
+    expect(getChallengeMultiplierState(world, category)).toBeCloseTo(1 + limit * perCompletion * atLimitCompletedBoost);
 
     expect(getChallengeMultiplierState(world, 'rawMaterial')).toBe(1);
   });
 
-  it('cannot start a challenge that is at its limit', () => {
+  it('banks flat Faith Power on each completion and keeps counting past the reward limit', () => {
+    expect.assertions(4);
+
+    const engine = withSkill();
+    const { prestige } = engine.getState();
+    const fp = CHALLENGE.faithPowerPerCompletion!;
+    prestige.challengeCompletions[CHALLENGE.id] = CHALLENGE.reward.limit;
+    prestige.activeChallenge = CHALLENGE.id;
+    const before = prestige.faithPower;
+    const earnedBefore = prestige.faithPowerEarned ?? 0;
+
+    expect(engine.launchRocket()).toBe(true);
+    expect(engine.getChallengeCompletions(CHALLENGE.id)).toBe(CHALLENGE.reward.limit + 1);
+    expect(prestige.faithPower).toBeGreaterThanOrEqual(before + fp);
+    expect(prestige.faithPowerEarned).toBeGreaterThanOrEqual(earnedBefore + fp);
+  });
+
+  it('can start a challenge again past its reward limit', () => {
     expect.assertions(1);
 
     const engine = withSkill();
-    engine.getState().prestige.challengeCompletions[CHALLENGE.id] = CHALLENGE.limit;
+    engine.getState().prestige.challengeCompletions[CHALLENGE.id] = CHALLENGE.reward.limit;
 
-    expect(engine.canStartChallenge(CHALLENGE.id)).toBe(false);
+    expect(engine.canStartChallenge(CHALLENGE.id)).toBe(true);
   });
 
   it('offers a challenge only once its unlock requirements hold', () => {

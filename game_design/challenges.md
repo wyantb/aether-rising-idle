@@ -45,9 +45,9 @@ unlock a new species (species will start getting FP buys to multiply against the
 ## How challenges work (built)
 
 - **Defs.** A `ChallengeDef` names its `tab` (its type, `CHALLENGE_TABS`:
-  `reset` or `infinite`), its `goal`, its `limit` and its `reward`. A goal is
+  `reset` or `infinite`), its `goal` and its `reward` (which holds the `limit`). A goal is
   `launchRocket` or `acquireResearch`. An `infinite` challenge has an
-  unbounded limit.
+  unbounded reward limit.
 - **Unlock requirements.** A def may list `unlockRequirements`, each
   `{ challenge, challengeCount }`: that challenge completed at least that many
   times. Until all hold, the challenge is hidden from the Challenge tab and
@@ -65,7 +65,7 @@ unlock a new species (species will start getting FP buys to multiply against the
   view shows a top-level Challenge tab beside Loop. With no challenge active
   it shows a tab per challenge type that has challenges (Reset, Infinite),
   and under the chosen type a tab per challenge, the first selected. The
-  chosen challenge's description, goal, completions out of limit and reward
+  chosen challenge's description, goal, completions (out of the reward limit until it is passed) and reward
   show inline above a Select Challenge button; switching type reselects the
   type's first challenge. The button opens a dialog with the same details and
   the species allocation (the one the Loop tab uses), so the people can be
@@ -80,15 +80,15 @@ unlock a new species (species will start getting FP buys to multiply against the
   active.
 - **Completion.** When the goal is met (the rocket launches, or the loop's
   research acquired reaches the target) the challenge's completion count in `prestige.challengeCompletions` goes up, the challenge
-  ends and no story beat fires. A challenge at its limit cannot be started.
+  ends and no story beat fires. A challenge can always be started and completed again, past its reward limit too; the count keeps rising and only the production reward stops growing. A def's `faithPowerPerCompletion` banks that much Faith Power on every completion, past the limit as well.
 - **Cancelling.** From the Time Travel view or the City Center, after a
   confirm dialog, `cancelChallenge()` ends the active challenge with no
   completion and no reward, and leaves the world as it is. Regular loop rules
   apply again.
 - **Production reward.** `getChallengeMultiplierState` reads each completion
-  as `reward.perCompletion` on the reward's resource category, and the
-  completion that reaches the limit multiplies the whole bonus by
-  `reward.limitMultiplier`. It is a multiplier on production only, applied
+  as `reward.perCompletion` on the reward's resource category, up to
+  `reward.limit` completions, and the completion that reaches the limit
+  multiplies the whole bonus by `reward.atLimitCompletedBoost`. It is a multiplier on production only, applied
   with the engine's per-resource production multipliers, so it multiplies with
   Faith buys and every other boost. Job tooltips show it as its own
   "challenges" line. It applies to `manufactured` resources only: the
@@ -101,8 +101,9 @@ Built as the Basic Restart Challenge (`basic_restart`, type `reset`).
 Type: Standard challenge reset.
 Restrictions: None.
 Goal: reach space, once again!
-Limit: 10 repeat count.
+Limit: 10 (the reward limit; it can be repeated past it).
 Reward: +2% manufactured resource production per challenge completed.
+Also a flat Faith Power gain per completion (`faithPowerPerCompletion`), past the limit too.
 Doubled upon hitting the 10th completion.
 
 AI Ideas: Let each completion also lower the research cost of one era a little, so ten clears feel like mastery of the whole tree rather than only a production bump. Pace the clears with a par time (reach space in under X hours) and give a small bonus for beating it, so repeat runs have a reason to be tighter.

@@ -29,13 +29,6 @@ export function getChallengeResearchTargetState(state: WorldState, challenge: Ch
 /** Whether a challenge starts under the standard challenge reset. */
 export const isResetChallenge = (challenge: ChallengeDef | undefined): boolean => challenge?.tab === 'reset';
 
-/** Whether a challenge has been completed as many times as its limit allows. */
-export function isChallengeMaxedState(state: WorldState, challengeId: string): boolean {
-  const challenge = getChallenge(challengeId);
-
-  return !challenge || getChallengeCompletionsState(state, challengeId) >= challenge.limit;
-}
-
 /** The challenge the player is in, if any. */
 export function getActiveChallengeState(state: WorldState): ChallengeDef | undefined {
   const id = state.prestige.activeChallenge;
@@ -61,24 +54,23 @@ export function isChallengeUnlockedState(state: WorldState, challenge: Challenge
     || getChallengeCompletionsState(state, challenge.id) > 0;
 }
 
-/** Whether a challenge can be started now: the loop rule holds, it is unlocked and it is not maxed out. */
+/** Whether a challenge can be started now: the loop rule holds and it is unlocked. */
 export function canStartChallengeState(state: WorldState, challengeId: string): boolean {
   const challenge = getChallenge(challengeId);
 
-  return canStartChallengeLoopState(state) && !!challenge && isChallengeUnlockedState(state, challenge)
-    && !isChallengeMaxedState(state, challengeId);
+  return canStartChallengeLoopState(state) && !!challenge && isChallengeUnlockedState(state, challenge);
 }
 
 /**
  * The production bonus one challenge has earned (0 for none): its completions
- * times the reward per completion, multiplied by the reward's limit
- * multiplier once the completions reach the limit.
+ * (up to the reward's limit) times the reward per completion, multiplied by
+ * the reward's at-limit boost once the completions reach the limit.
  */
 export function getChallengeBonusState(state: WorldState, challenge: ChallengeDef): number {
-  const completions = Math.min(getChallengeCompletionsState(state, challenge.id), challenge.limit);
+  const completions = Math.min(getChallengeCompletionsState(state, challenge.id), challenge.reward.limit);
   const bonus = completions * challenge.reward.perCompletion;
 
-  return completions >= challenge.limit ? bonus * challenge.reward.limitMultiplier : bonus;
+  return completions >= challenge.reward.limit ? bonus * challenge.reward.atLimitCompletedBoost : bonus;
 }
 
 /**
