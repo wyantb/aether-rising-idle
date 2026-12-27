@@ -39,10 +39,12 @@ const EPSILON = 1e-9;
  *
  *  1. Every resource with a negative income gets workers until it breaks
  *     even, the one that will run out soonest first, until the workers run out.
- *  2. The excess goes to the resources that have a ratio and are not full,
+ *  2. Every resource still without a worker gets one, ratio or not, unless
+ *     its storage is full.
+ *  3. The excess goes to the resources that have a ratio and are not full,
  *     one worker at a time to the resource furthest below its share, where the
  *     share is measured in net income or in workers (`mode`).
- *  3. Workers that still have nowhere to go fill any job with room, so none
+ *  4. Workers that still have nowhere to go fill any job with room, so none
  *     are dropped while a job could take them.
  *
  * Fewer workers than `total` come back only when the jobs have no room left.
@@ -84,7 +86,19 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
     add(pick, Math.max(1, Math.min(need, roomLeft(pick), remaining)));
   }
 
-  // 2. The excess, by ratio, skipping full storage.
+  // 2. A first worker on every resource that has none, whatever its ratio,
+  // skipping full storage.
+  const staffed = new Set(input.jobs.filter((job) => (alloc[job.jobId] ?? 0) > 0).map((job) => job.resource));
+  // Short of workers, the jobs already staffed keep theirs first.
+  for (const job of [...usable].sort((x, y) => y.current - x.current)) {
+    if (remaining <= 0) {break;}
+    if (staffed.has(job.resource) || input.full.has(job.resource) || roomLeft(job) <= 0) {continue;}
+
+    add(job, 1);
+    staffed.add(job.resource);
+  }
+
+  // 3. The excess, by ratio, skipping full storage.
   const share = (job: PoolJobInput): number => {
     const weight = input.ratios[job.resource] ?? 0;
     const have = input.mode === 'workers' ? (alloc[job.jobId] ?? 0) : (net[job.resource] ?? 0);
@@ -117,7 +131,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
 
   const hasRatio = (job: PoolJobInput): boolean => (input.ratios[job.resource] ?? 0) > 0;
   place((job) => hasRatio(job) && !input.full.has(job.resource));
-  // 3. Nowhere better: a full resource with a ratio, then any job.
+  // 4. Nowhere better: a full resource with a ratio, then any job.
   place(hasRatio);
   while (remaining > 0) {
     const pick = input.jobs.find((job) => roomLeft(job) > 0);

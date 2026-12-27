@@ -67,6 +67,19 @@ describe('allocateJobPool', () => {
     expect(alloc['a']).toBe(5);
   });
 
+  it('gives every resource a first worker, ratio or not, unless its storage is full', () => {
+    expect.assertions(4);
+    const jobs = [job('a', 'wood', 10, 1), job('b', 'stone', 10, 1), job('c', 'copper', 10, 1)];
+    const alloc = allocateJobPool(base({ total: 5, jobs, baseNet: {}, ratios: { wood: 1 } }));
+
+    expect(alloc['b']).toBe(1);
+    expect(alloc['c']).toBe(1);
+    expect(alloc['a']).toBe(3);
+
+    const full = allocateJobPool(base({ total: 5, jobs, baseNet: {}, ratios: { wood: 1 }, full: new Set(['copper']) }));
+    expect(full['c']).toBe(0);
+  });
+
   it('skips a full resource, and never drops a worker while a job has room', () => {
     expect.assertions(3);
     const alloc = allocateJobPool(base({ total: 4, full: new Set(['stone']) }));

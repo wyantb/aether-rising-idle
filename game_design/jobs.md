@@ -209,13 +209,15 @@ one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
   1. **Break even.** Every managed resource with a negative net income gets workers
      until its income is zero, the one that runs out soonest (stock over deficit) first;
      with too few workers the later ones go short.
-  2. **The ratios.** The rest go one at a time to the ratio'd resource furthest below its
+  2. **A first worker.** Every managed resource still without a worker gets one, even
+     with no ratio or use yet, unless its storage is full.
+  3. **The ratios.** The rest go one at a time to the ratio'd resource furthest below its
      share, counted in net income (default) or in workers, per
      `settings.jobPoolBalance`. A resource without a ratio gets only its break-even
      workers. A resource whose storage is full is skipped (full from 99% of the
      cap until it falls under 90%, so the pool does not flip-flop at the cap), unless
      nothing else has room.
-  3. **Anywhere.** Workers that still have no place fill any member job with room.
+  4. **Anywhere.** Workers that still have no place fill any member job with room.
   A near-tie keeps the workers where they stand.
 - **Net income** is `getTickRates` with the pool's own jobs taken out and put back at
   the planned size, so what other jobs consume counts. A member's per-worker yield uses
