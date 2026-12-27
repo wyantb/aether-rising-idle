@@ -44,6 +44,12 @@ export interface ChallengeReward {
   limitMultiplier: number;
 }
 
+/** One condition on a challenge being offered: `challenge` completed at least `challengeCount` times. */
+export interface ChallengeUnlockRequirement {
+  challenge: string;
+  challengeCount: number;
+}
+
 export interface ChallengeDef {
   id: string;
   name: string;
@@ -55,6 +61,8 @@ export interface ChallengeDef {
   /** How many times it can be completed; `Infinity` for no limit. */
   limit: number;
   reward: ChallengeReward;
+  /** Every requirement must hold for the challenge to be offered; none means always offered. */
+  unlockRequirements?: readonly ChallengeUnlockRequirement[];
 }
 
 export const CHALLENGES: readonly ChallengeDef[] = [
@@ -81,6 +89,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     tab: 'infinite',
     goal: { type: 'acquireResearch', amount: 100_000_000, scalePerCompletion: 10 },
     limit: Infinity,
+    unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
     // TODO BRIAN: placeholder reward.
     reward: { category: 'rawMaterial', perCompletion: 0.01, limitMultiplier: 1 },
   },

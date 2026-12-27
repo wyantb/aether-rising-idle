@@ -28,7 +28,8 @@ import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } 
 import { getShamanBoostState } from '../systems/manaSystem.js';
 import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
-import { canStartChallengeLoopState, canStartChallengeState, getChallengeResearchTargetState } from '../systems/challenges.js';
+import type { ChallengeDef } from '../data/challenges.js';
+import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, getChallengeResearchTargetState } from '../systems/challenges.js';
 import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Write the settings into the store leaf by leaf, so every reader reacts. */
@@ -698,6 +699,9 @@ export const useGameState = () => {
 
   /** Whether the Challenge Loop button shows: the avatar has the skill and is in no challenge. */
   const canStartChallengeLoop = (): boolean => canStartChallengeLoopState(state);
+
+  /** Whether a challenge is offered in the Challenge tab. */
+  const isChallengeUnlocked = (challenge: ChallengeDef): boolean => isChallengeUnlockedState(state, challenge);
 
   /** Whether a challenge can be started now. */
   const canStartChallenge = (challengeId: string): boolean => canStartChallengeState(state, challengeId);
@@ -2231,6 +2235,7 @@ export const useGameState = () => {
     getChallengeCompletions,
     canStartChallengeLoop,
     canStartChallenge,
+    isChallengeUnlocked,
     getChallengeResearchTarget,
     cancelChallenge,
     getRebirthPool,

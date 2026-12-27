@@ -48,6 +48,13 @@ unlock a new species (species will start getting FP buys to multiply against the
   `reset` or `infinite`), its `goal`, its `limit` and its `reward`. A goal is
   `launchRocket` or `acquireResearch`. An `infinite` challenge has an
   unbounded limit.
+- **Unlock requirements.** A def may list `unlockRequirements`, each
+  `{ challenge, challengeCount }`: that challenge completed at least that many
+  times. Until all hold, the challenge is hidden from the Challenge tab and
+  cannot be started; a type tab with no offered challenge is hidden too. A
+  challenge that is active or has been completed stays offered, so a world
+  already in one keeps it. The Research Surge Challenge needs one Basic
+  Restart Challenge completion.
 - **Types.** A `reset` challenge starts under the standard challenge reset. An
   `infinite` challenge does not clear anything: World Influence history,
   aether crystals, the aether floor, equipment and compacted influence carry

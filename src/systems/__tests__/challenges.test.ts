@@ -9,7 +9,7 @@ import { AETHER_MANUFACTURED_RESOURCES, RESOURCES } from '../../data/resources.j
 import type { ResourceEnum } from '../../data/resources.js';
 import { ROCKET } from '../../data/rocket.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { getChallengeMultiplierState, getChallengeResearchTargetState } from '../challenges.js';
+import { getChallengeMultiplierState, getChallengeResearchTargetState, isChallengeUnlockedState } from '../challenges.js';
 import type { WorldState } from '../../types/worldState.js';
 
 const CHALLENGE = getChallenge('basic_restart')!;
@@ -37,6 +37,13 @@ const launchReadyWorld = (overrides: Parameters<typeof createTestWorld>[0] = {})
   }
 
   return world;
+};
+
+/** Meet the infinite challenge's unlock requirements. */
+const unlockInfinite = (engine: GameEngine): void => {
+  for (const req of INFINITE.unlockRequirements ?? []) {
+    engine.getState().prestige.challengeCompletions[req.challenge] = req.challengeCount;
+  }
 };
 
 const withSkill = (): GameEngine => {
@@ -171,6 +178,35 @@ describe('challenges', () => {
     expect(engine.canStartChallenge(CHALLENGE.id)).toBe(false);
   });
 
+  it('offers a challenge only once its unlock requirements hold', () => {
+    expect.assertions(4);
+
+    const req = INFINITE.unlockRequirements![0]!;
+    const engine = withSkill();
+
+    expect(engine.canStartChallenge(INFINITE.id)).toBe(false);
+
+    engine.getState().prestige.challengeCompletions[req.challenge] = req.challengeCount - 1;
+    expect(engine.canStartChallenge(INFINITE.id)).toBe(false);
+
+    engine.getState().prestige.challengeCompletions[req.challenge] = req.challengeCount;
+    expect(engine.canStartChallenge(INFINITE.id)).toBe(true);
+    engine.beginRebirth();
+    expect(engine.confirmRebirth(INFINITE.id)).toBe(true);
+  });
+
+  it('keeps a locked challenge offered once it is active or has been completed', () => {
+    expect.assertions(2);
+
+    const active = withSkill();
+    active.getState().prestige.activeChallenge = INFINITE.id;
+    expect(isChallengeUnlockedState(active.getState(), INFINITE)).toBe(true);
+
+    const done = withSkill();
+    done.getState().prestige.challengeCompletions[INFINITE.id] = 1;
+    expect(isChallengeUnlockedState(done.getState(), INFINITE)).toBe(true);
+  });
+
   it('cancelling clears the challenge with no completion and no world reset', () => {
     expect.assertions(4);
 
@@ -234,6 +270,7 @@ describe('challenges', () => {
       expect.assertions(4);
 
       const engine = withSkill();
+      unlockInfinite(engine);
       const state = engine.getState();
       state.resources.aether_crystals = 50;
       state.equipment = { aether_siphon: 1 };
@@ -272,6 +309,7 @@ describe('challenges', () => {
       expect.assertions(3);
 
       const engine = withSkill();
+      unlockInfinite(engine);
       engine.runTicks(5);
       expect(engine.getState().researchAcquired).toBeGreaterThan(0);
 

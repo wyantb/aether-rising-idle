@@ -80,9 +80,6 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   );
 };
 
-/** The challenge types that have at least one challenge. */
-const LISTED_TABS = CHALLENGE_TABS.filter((tab) => CHALLENGES.some((entry) => entry.tab === tab.id));
-
 /**
  * The Challenge tab: a tab per challenge type, then a tab per challenge of
  * that type, with the chosen challenge's details inline. Its Select Challenge
@@ -92,14 +89,22 @@ const LISTED_TABS = CHALLENGE_TABS.filter((tab) => CHALLENGES.some((entry) => en
  */
 export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => {
   const gameState = getGameState();
-  const [activeType, setActiveType] = createSignal<ChallengeTabId | undefined>(LISTED_TABS[0]?.id);
+  const [pickedType, setPickedType] = createSignal<ChallengeTabId | undefined>(undefined);
+  const offered = (): ChallengeDef[] => CHALLENGES.filter((entry) => gameState.isChallengeUnlocked(entry));
+  /** The challenge types with at least one offered challenge. */
+  const listedTabs = () => CHALLENGE_TABS.filter((tab) => offered().some((entry) => entry.tab === tab.id));
+  const activeType = (): ChallengeTabId | undefined => {
+    const tabs = listedTabs();
+
+    return tabs.find((tab) => tab.id === pickedType())?.id ?? tabs[0]?.id;
+  };
   const [pickedId, setPickedId] = createSignal<string | null>(null);
   const [open, setOpen] = createSignal(false);
-  const typeChallenges = (): ChallengeDef[] => CHALLENGES.filter((entry) => entry.tab === activeType());
+  const typeChallenges = (): ChallengeDef[] => offered().filter((entry) => entry.tab === activeType());
   const challenge = (): ChallengeDef | undefined =>
     typeChallenges().find((entry) => entry.id === pickedId()) ?? typeChallenges()[0];
   const selectType = (id: ChallengeTabId) => {
-    setActiveType(id);
+    setPickedType(id);
     setPickedId(null);
   };
   const canStart = (): boolean => {
@@ -123,7 +128,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
     <div class="challenge-stack" id="challenge-start">
       <Show when={!gameState.getActiveChallengeId()} fallback={<CancelChallengeControl variant="action" />}>
         <div class="faith-tabs">
-          <For each={LISTED_TABS}>
+          <For each={listedTabs()}>
             {(tab) => (
               <button
                 class={`tab ${activeType() === tab.id ? 'active' : ''}`}

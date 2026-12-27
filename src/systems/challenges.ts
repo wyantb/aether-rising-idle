@@ -48,9 +48,25 @@ export function canStartChallengeLoopState(state: WorldState): boolean {
   return state.prestige.skills.includes(CHALLENGE_SKILL_ID) && !state.prestige.activeChallenge;
 }
 
-/** Whether a challenge can be started now: the loop rule holds and it is not maxed out. */
+/**
+ * Whether a challenge is offered to the player: its unlock requirements hold,
+ * or it is already in progress or has been completed (a world that got there
+ * before the requirements existed keeps it).
+ */
+export function isChallengeUnlockedState(state: WorldState, challenge: ChallengeDef): boolean {
+  return (challenge.unlockRequirements ?? []).every(
+    (req) => getChallengeCompletionsState(state, req.challenge) >= req.challengeCount,
+  )
+    || state.prestige.activeChallenge === challenge.id
+    || getChallengeCompletionsState(state, challenge.id) > 0;
+}
+
+/** Whether a challenge can be started now: the loop rule holds, it is unlocked and it is not maxed out. */
 export function canStartChallengeState(state: WorldState, challengeId: string): boolean {
-  return canStartChallengeLoopState(state) && !!getChallenge(challengeId) && !isChallengeMaxedState(state, challengeId);
+  const challenge = getChallenge(challengeId);
+
+  return canStartChallengeLoopState(state) && !!challenge && isChallengeUnlockedState(state, challenge)
+    && !isChallengeMaxedState(state, challengeId);
 }
 
 /**
