@@ -30,7 +30,7 @@ export type ChallengeTabId = 'reset' | 'infinite';
 
 export const CHALLENGE_TABS: readonly { id: ChallengeTabId; label: string; description: string }[] = [
   { id: 'reset', label: 'Reset', description: 'You challenge yourself to starting all over again, with your powers and skills but no accrued influence and other lab assets. With this, you learn better how to harness your powers and empower your people.' },
-  { id: 'infinite', label: 'Infinite', description: 'You challenge yourself to reach greater and higher heights. With this, you learn something more of greatness.' },
+  { id: 'infinite', label: 'Infinite', description: 'You challenge yourself to reach greater and higher heights. With this, you learn how to reach further and higher.' },
 ];
 
 /**
@@ -68,11 +68,9 @@ export interface ChallengeDef {
 export const CHALLENGES: readonly ChallengeDef[] = [
   {
     id: 'basic_restart',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Basic Restart Challenge',
     shortName: 'BRC',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Launch the rocket once more.',
+    description: 'You must prove your people\'s faith is well founded. Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Reach space once more.',
     tab: 'reset',
     goal: { type: 'launchRocket' },
     limit: 10,

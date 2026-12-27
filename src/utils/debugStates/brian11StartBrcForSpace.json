@@ -462,7 +462,8 @@
           "Human",
           "Elf",
           "Gnome"
-        ]
+        ],
+        "challenge": "basic_restart"
       },
       "read": true
     },
