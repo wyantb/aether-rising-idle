@@ -53,30 +53,6 @@ export type SimpleFaithBuyId =
   | 'build_bank'
   | 'raw_job_pool';
 
-/** Every simple (non-parameterized) buy id. */
-export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
-  'foundation_steel',
-  'foundation_storage',
-  'foundation_research_cap',
-  'foundation_productivity',
-  'foundation_craftsmanship',
-  'foundation_shamanism',
-  'foundation_informed_infusion',
-  'production_influence',
-  'capped_influence',
-  'instinctive_memory',
-  'building_queue',
-  'birth_policy_preserved',
-  'hoarding',
-  'scholarship',
-  'insight',
-  'yield',
-  'craftsmanship',
-  'time_bank',
-  'build_bank',
-  'raw_job_pool',
-];
-
 /** A Faith buy, as the catalog holds it. */
 export interface FaithBuyEntry {
   id: SimpleFaithBuyId;
@@ -118,6 +94,13 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 3,
     repeatable: false,
   },
+  foundation_research_cap: {
+    id: 'foundation_research_cap',
+    name: 'Foundation - Research Cap',
+    description: '+25% to the research storage cap. One-time.',
+    cost: 8,
+    repeatable: false,
+  },
   foundation_productivity: {
     id: 'foundation_productivity',
     name: 'Foundation - Productivity',
@@ -151,14 +134,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     grantsSkill: 'informed_infusion',
     requiresSkills: ['aether_study'],
   },
-  raw_job_pool: {
-    id: 'raw_job_pool',
-    name: 'QoL: Raw Resource Job Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
-    cost: 20,
-    repeatable: false,
-  },
   time_bank: {
     id: 'time_bank',
     name: 'Time Bank',
@@ -173,13 +148,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 6,
     repeatable: true,
     requiresBuys: ['building_queue'],
-  },
-  foundation_research_cap: {
-    id: 'foundation_research_cap',
-    name: 'Foundation - Research Cap',
-    description: '+25% to the research storage cap. One-time.',
-    cost: 8,
-    repeatable: false,
   },
   production_influence: {
     id: 'production_influence',
@@ -205,6 +173,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 15,
     repeatable: false,
     grantsSkill: 'building_queue',
+  },
+  raw_job_pool: {
+    id: 'raw_job_pool',
+    name: 'QoL: Raw Resource Job Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Adds a job that hands its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
+    cost: 20,
+    repeatable: false,
   },
   capped_influence: {
     id: 'capped_influence',
@@ -259,6 +235,23 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: true,
   },
 };
+
+/**
+ * Every simple (non-parameterized) buy id, in display order: the one-time
+ * buys first, in `FAITH_BUYS` order, then the repeatable and leveled ones in
+ * the order listed here.
+ */
+export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
+  ...(Object.values(FAITH_BUYS) as FaithBuyEntry[]).filter((entry) => !entry.repeatable).map((entry) => entry.id),
+  'capped_influence',
+  'hoarding',
+  'scholarship',
+  'insight',
+  'yield',
+  'craftsmanship',
+  'time_bank',
+  'build_bank',
+];
 
 /** The flat addend a single City Vault buy grants to one resource. */
 export const CITY_VAULT_FLAT_STORAGE = 200;
