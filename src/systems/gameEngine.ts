@@ -21,7 +21,7 @@ import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARC
 import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
-import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, MAX_OFFLINE_BANK_MS, getJumpCostMs } from '../data/offlineBoost.js';
+import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, getJumpCostMs, getOfflineBankCapMs } from '../data/offlineBoost.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
@@ -627,7 +627,12 @@ class GameEngine {
     if (!Number.isFinite(ms) || ms <= 0) {return;}
 
     const settings = this.state.settings;
-    settings.offlineBank = Math.min(MAX_OFFLINE_BANK_MS, settings.offlineBank + ms);
+    settings.offlineBank = Math.min(this.getOfflineBankCap(), settings.offlineBank + ms);
+  }
+
+  /** The most the offline bank can hold, with the Time Bank buys counted. */
+  getOfflineBankCap(): number {
+    return getOfflineBankCapMs(this.state.prestige.purchases['time_bank'] ?? 0);
   }
 
   /** Add real time to the offline bank, up to the cap. */

@@ -48,7 +48,8 @@ export type SimpleFaithBuyId =
   | 'scholarship'
   | 'insight'
   | 'yield'
-  | 'craftsmanship';
+  | 'craftsmanship'
+  | 'time_bank';
 
 /** Every simple (non-parameterized) buy id. */
 export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
@@ -69,6 +70,7 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'insight',
   'yield',
   'craftsmanship',
+  'time_bank',
 ];
 
 /** A Faith buy, as the catalog holds it. */
@@ -144,6 +146,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     repeatable: false,
     grantsSkill: 'informed_infusion',
     requiresSkills: ['aether_study'],
+  },
+  time_bank: {
+    id: 'time_bank',
+    name: 'Time Bank',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Raises the most offline time boost you can bank by another 12 hours per buy. Repeatable, flat cost.',
+    cost: 10,
+    repeatable: true,
   },
   foundation_research_cap: {
     id: 'foundation_research_cap',

@@ -6,7 +6,9 @@ ahead. The bank is `settings.offlineBank` (milliseconds); the catalog is
 
 ## The bank
 
-- **Capped.** It holds at most `MAX_OFFLINE_BANK_MS`.
+- **Capped.** It holds at most `MAX_OFFLINE_BANK_MS`, plus `OFFLINE_BANK_PER_BUY_MS`
+  for each Time Bank Faith buy (repeatable, flat cost);
+  `getOfflineBankCapMs` gives the sum.
 - **Real time, not progress.** It lives in the settings bundle, so time travel
   and a hard reset carry it over and a save keeps it. A save without it loads
   empty.

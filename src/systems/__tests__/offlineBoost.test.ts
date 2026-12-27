@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, MAX_OFFLINE_BANK_MS, getJumpCostMs } from '../../data/offlineBoost.js';
+import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, MAX_OFFLINE_BANK_MS, OFFLINE_BANK_PER_BUY_MS, getJumpCostMs } from '../../data/offlineBoost.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 
 const TICK_MS = 1000 / TICKS_PER_SECOND;
@@ -74,6 +74,19 @@ describe('offline time boost', () => {
     vi.advanceTimersByTime(MAX_OFFLINE_BANK_MS);
 
     expect(engine.getOfflineBank()).toBe(MAX_OFFLINE_BANK_MS);
+  });
+
+  it('raises the bank cap by a fixed span for each Time Bank buy', () => {
+    expect.assertions(2);
+    const buys = 3;
+    const world = createTestWorld({ population: 5 });
+    world.prestige.purchases['time_bank'] = buys;
+    const engine = new GameEngine(world);
+
+    engine.grantOfflineTime(MAX_OFFLINE_BANK_MS + buys * OFFLINE_BANK_PER_BUY_MS * 2);
+
+    expect(engine.getOfflineBankCap()).toBe(MAX_OFFLINE_BANK_MS + buys * OFFLINE_BANK_PER_BUY_MS);
+    expect(engine.getOfflineBank()).toBe(engine.getOfflineBankCap());
   });
 
   it('does not count paused time from before a load toward the loaded world', () => {

@@ -6,8 +6,14 @@
 
 const MINUTE_MS = 60_000;
 
-/** The most boost the bank holds. */
-export const MAX_OFFLINE_BANK_MS = 48 * 60 * MINUTE_MS;
+/** The most boost the bank holds before any Faith buy. */
+export const MAX_OFFLINE_BANK_MS = 24 * 60 * MINUTE_MS;
+
+/** How much each Time Bank buy adds to the bank's cap. */
+export const OFFLINE_BANK_PER_BUY_MS = 12 * 60 * MINUTE_MS;
+
+/** The most boost the bank holds with `buys` Time Bank buys. */
+export const getOfflineBankCapMs = (buys: number): number => MAX_OFFLINE_BANK_MS + buys * OFFLINE_BANK_PER_BUY_MS;
 
 /**
  * The longest gap a running game catches up by processing ticks straight
