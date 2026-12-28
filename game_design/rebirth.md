@@ -255,7 +255,8 @@ monument defs for Devotion); this table names the mechanism.
   Steelworker, at the smith's own rate.
 - **Single Yield** is one row directly below Yield in the Upgrades list. Its
   button opens a dialog with a row per raw resource the avatar has ever
-  discovered: the resource has no unlock tech, or its unlock (or reveal) tech
+  discovered, leaving out those whose def sets `noSingleYield`. A resource is
+  discovered when it has no unlock tech, or its unlock (or reveal) tech
   is in `prestige.discoveredTechnologies`, the cross-loop researched-tech
   ledger Instinctive Memory reads. Each resource has its own three-level buy
   (a flat cost per level, in `SINGLE_YIELD_COSTS`). The ledger key is

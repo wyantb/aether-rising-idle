@@ -58,6 +58,8 @@ export interface ResourceEntry {
    * line, no job filter. Jobs and villages still read and write it.
    */
   hidden?: boolean;
+  /** A raw resource with no Single Yield buy offered for it. */
+  noSingleYield?: boolean;
   /** The job that produces this resource, for informational display. */
   production: string | null;
   /** Tech that must be researched before the resource is visible. */
@@ -174,6 +176,7 @@ export const RESOURCES = {
     baseRarity: 0.5,
     tradeable: true,
     category: 'rawMaterial',
+    noSingleYield: true,
     production: 'farmer',
     unlocksTech: null,
   }),
@@ -494,6 +497,7 @@ export const RESOURCES = {
     baseRarity: 5,
     tradeable: true,
     category: 'rawMaterial',
+    noSingleYield: true,
     production: null,
     unlocksTech: null,
     revealedByVillage: 'village-2',

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, SINGLE_YIELD_STEP_BONUS, singleYieldBuyKey, singleYieldCost, singleYieldMultiplier } from '../../data/faithBuys.js';
 import { RESOURCES } from '../../data/resources.js';
 import GameEngine from '../gameEngine.js';
+import { getFaithProductivityMultiplierState } from '../engineLogic.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
 import { createTestWorld } from './testWorld.js';
 
@@ -87,6 +88,19 @@ describe('Single Yield discovery', () => {
     const techless = SINGLE_YIELD_RESOURCES.filter((r) => !RESOURCES[r].unlocksTech && !('revealedByTech' in RESOURCES[r]));
     expect(techless.every((r) => listed.includes(r))).toBe(true);
     expect(listed.every((r) => RESOURCES[r].category === 'rawMaterial')).toBe(true);
+  });
+});
+
+describe('Single Yield exclusions', () => {
+  it('neither lists nor sells a resource marked noSingleYield, and keeps an owned boost', () => {
+    expect.assertions(4);
+    const engine = worldWithFaith(1000);
+    expect(engine.getSingleYieldDiscoveredResources()).not.toContain('food');
+    expect(engine.purchaseSingleYield('food')).toBe(false);
+    expect(engine.getState().prestige.faithPower).toBe(1000);
+    const before = getFaithProductivityMultiplierState(engine.getState(), 'rawMaterial', 'food');
+    engine.getState().prestige.purchases[singleYieldBuyKey('food')] = 1;
+    expect(getFaithProductivityMultiplierState(engine.getState(), 'rawMaterial', 'food')).toBeCloseTo(before * singleYieldMultiplier(1));
   });
 });
 

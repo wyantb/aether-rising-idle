@@ -462,13 +462,14 @@ export const singleYieldMultiplier = (level: number): number => {
 };
 
 /**
- * The raw resources a Single Yield buy may target, in catalog order. The
- * dialog lists the ones the player has ever discovered.
+ * The raw resources a Single Yield buy may target, in catalog order: every raw
+ * resource not marked `noSingleYield`. The dialog lists the ones the player has
+ * ever discovered.
  */
 export const SINGLE_YIELD_RESOURCES: readonly ResourceEnum[] = (
-  Object.entries(RESOURCES) as [ResourceEnum, { category: string }][]
+  Object.entries(RESOURCES) as [ResourceEnum, { category: string; noSingleYield?: boolean }][]
 )
-  .filter(([, r]) => r.category === 'rawMaterial')
+  .filter(([, r]) => r.category === 'rawMaterial' && !r.noSingleYield)
   .map(([key]) => key);
 
 /**
