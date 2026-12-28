@@ -36,8 +36,7 @@ export const JOB_WARNING_KINDS = {
   },
   unpowered_driller: {
     id: 'unpowered_driller',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    label: 'Driller needs a steam engineer and a diviner',
+    label: 'Oil driller(s) need an active steam engineer and diviner to support their work',
   },
   unstaffed_project: {
     id: 'unstaffed_project',

@@ -82,6 +82,7 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
 
       <Show when={showAetherFloor()}>
         <div class="equipment-view">
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="rebirth-hint">
             Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.
             The first five points cost 1 crystal each, the next five 4 each, then 9, 16 and so on, and past forty points each one costs more again.

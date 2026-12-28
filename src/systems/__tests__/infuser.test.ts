@@ -42,8 +42,6 @@ describe('the infuser', () => {
     const tank = getBuildingType('oil_tank')!;
     const cap = createInitialState().cityCenter.storage.infused_oil + 10 * tank.storageBonus!.infused_oil!;
     const fastestSeconds = cap / (JOBS['infuser']!.production.infused_oil! * TICKS_PER_SECOND);
-
-    // TODO tweak?
     expect(fastestSeconds).toBeGreaterThan(1.65 * 3600);
   });
 
