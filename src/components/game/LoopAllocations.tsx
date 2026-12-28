@@ -56,8 +56,7 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
             type="button"
             onClick={() => setConfirmSection('equipment')}
           >
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-            Blessed Equipment ({gameState.getUnallocatedBlessings()})
+            Blessed Influence Equipment ({gameState.getUnallocatedBlessings()})
           </button>
           <Show when={hasAetherFloorSection()}>
             <button
@@ -74,16 +73,14 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
       <Show when={showEquipment()}>
         <EquipmentView allocatable />
         <Show when={gameState.isBlessingAvailable() || gameState.getBlessingsCompleted() > 0}>
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="rebirth-hint">
-            Blessings channelled this loop: {gameState.getBlessingsCompleted()}. Each is ready to spend on equipment before you travel.
+            Influence Blessings channelled this loop: {gameState.getBlessingsCompleted()}. Each must be used on equipment before you travel.
           </p>
         </Show>
 
       </Show>
 
       <Show when={showAetherFloor()}>
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
         <div class="equipment-view">
           <p class="rebirth-hint">
             Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.

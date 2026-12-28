@@ -71,7 +71,6 @@ const OfflineBoostMenu: Component = () => {
 
   return (
     <div class="debug-state-menu" ref={rootRef}>
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
       <Tooltip content="Time boost" placement="bottom">
         <button
           class={`pause-toggle offline-boost-toggle ${boost() !== null ? 'active' : ''}`}
@@ -92,7 +91,6 @@ const OfflineBoostMenu: Component = () => {
       </Tooltip>
       {open() && (
         <div class="debug-state-dropdown offline-boost-dropdown" role="menu">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <div class="offline-boost-info">{hasBank() ? `${formatBank(bank())} of time boost available` : 'No time boost available'}</div>
           <hr class="offline-boost-divider" />
           <For each={BOOST_SPEEDS}>
@@ -104,7 +102,7 @@ const OfflineBoostMenu: Component = () => {
                 disabled={boost() !== option.speed && !hasBank()}
                 onClick={() => chooseSpeed(option.speed)}
               >
-                {boost() === option.speed ? 'Stop' : 'Run at'} {option.speed}x speed ({option.rate} conversion rate)
+                {boost() === option.speed ? 'Stop' : 'Run at'} {option.speed}x speed ({option.rate} efficiency)
               </button>
             )}
           </For>
@@ -117,7 +115,7 @@ const OfflineBoostMenu: Component = () => {
                 role="menuitem"
                 onClick={() => jump(option.minutes)}
               >
-                Jump {option.minutes} minutes ({option.rate} conversion rate)
+                Jump {option.minutes} minutes ({option.rate} efficiency)
               </button>
             )}
           </For>
