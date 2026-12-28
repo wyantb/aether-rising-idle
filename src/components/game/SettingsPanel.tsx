@@ -541,7 +541,7 @@ const SettingsPanel: Component = () => {
           </div>
 
           <p class="settings-help">
-            Once every resource a pool manages has rate/s > 0, the extra workers follow the pool&apos;s
+            Once every resource a pool manages has rate/s &gt; 0, the extra workers follow the pool&apos;s
             ratios. Net income balances each resource&apos;s income against its ratio, so a cheap-to-gather
             resource does not soak up the workers; worker count balances the number of workers instead.
             The default ratios configured in the game assume the "Net Income"-style setting is used.
