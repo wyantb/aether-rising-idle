@@ -152,6 +152,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     rules: { newLoopAllowed: false },
     unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
     reward: { storageResource: 'research', perCompletion: 0.1, limit: Infinity, atLimitCompletedBoost: 1 },
+    faithPowerPerCompletion: 2,
     completionStories: { 3: STORIES.researchSurge3.id },
   },
 ];
