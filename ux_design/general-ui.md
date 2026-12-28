@@ -571,7 +571,7 @@ or `Off`), and the controls: the wrench, `«`, `‹`, an empty default cell, `�
 It sits above the jobs on the Jobs tab (with empty cells where the drag handle and
 arrows go) and once at the top of the Producer Jobs of a resource tab whose resource
 the pool manages, and once at the top of the population tab's Producer Jobs (the owned pools only, no jobs). The wrench opens `JobPoolConfigDialog`: an Enabled checkbox, a
-note, and a number field per resource of the member jobs whose building stands. While
+note, and a number field per resource of the member jobs whose building stands, and a Restore Default Ratios button. While
 the pool is on, its member jobs' own `«‹›»` buttons are disabled. On mobile the row
 uses the compact job row, with hold-to-repeat on the step buttons.
 

@@ -1882,6 +1882,11 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const resetJobPoolRatios = (poolId: string): void => {
+    gameEngine.resetJobPoolRatios(poolId);
+    mirrorEngineState();
+  };
+
   const setJobPoolBalance = (mode: JobPoolBalanceMode): void => {
     gameEngine.setJobPoolBalance(mode);
     mirrorEngineState();
@@ -2277,6 +2282,7 @@ export const useGameState = () => {
     assignJobPoolWorkers,
     setJobPoolEnabled,
     setJobPoolRatio,
+    resetJobPoolRatios,
     setJobPoolBalance,
     setResearchQueueAnyOrder,
     setShortTabLabels,

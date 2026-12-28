@@ -319,3 +319,18 @@ describe('the manufactured pool', () => {
     expect(starved.getJobPoolWorkers(MFG)).toBe(3);
   });
 });
+
+describe('restoring default ratios', () => {
+  it('puts every managed resource back to the pool default, 0 where none is listed', () => {
+    expect.assertions(3);
+    const engine = poolEngine();
+    const wood = JOB_POOLS[POOL]!.defaultRatios['wood'] ?? 0;
+    engine.setJobPoolRatio(POOL, 'wood', wood === 7 ? 8 : 7);
+    engine.setJobPoolRatio(POOL, 'iron_ore', 33);
+    engine.resetJobPoolRatios(POOL);
+
+    expect(engine.getJobPoolRatios(POOL)['wood']).toBe(wood);
+    expect(engine.getJobPoolRatios(POOL)['iron_ore']).toBe(JOB_POOLS[POOL]!.defaultRatios['iron_ore'] ?? 0);
+    expect(engine.getJobPoolRatios(POOL)['stone']).toBe(JOB_POOLS[POOL]!.defaultRatios['stone'] ?? 0);
+  });
+});

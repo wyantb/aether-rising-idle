@@ -207,7 +207,7 @@ needs the raw buy first and nothing else (see `rebirth.md`).
   setting.
 - **The switch and ratios** are `settings.jobPools[poolId]`: `enabled` and a
   `ratios` record by resource, each a whole number from 0 to `MAX_JOB_POOL_RATIO`
-  (`clampJobPoolRatio`; a saved value outside the range reads clamped). A pool starts off with its `defaultRatios`. Switching
+  (`clampJobPoolRatio`; a saved value outside the range reads clamped). A pool starts off with its `defaultRatios`, plain numbers on the def that list every resource the pool manages (the manufactured and cultural ones follow the bills of the first three monuments, scaled so the largest is 100). The wrench's Restore Default Ratios writes them back. Switching
   on leaves the workers already on the member jobs where they are (they count
   toward the pool at once); switching off does the same. While a pool is on, its
   member jobs' own worker buttons are locked and `assignWorkers` refuses them.

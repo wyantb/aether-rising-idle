@@ -604,6 +604,19 @@ class GameEngine {
     this.notify();
   }
 
+  /** Put every ratio of a pool back to the pool's defaults. */
+  resetJobPoolRatios(poolId: string): void {
+    const pool = JOB_POOLS[poolId];
+    if (!pool) {return;}
+
+    const ratios = this.ensureJobPoolSettings(poolId).ratios;
+    for (const member of getJobPoolMembers(poolId)) {
+      ratios[member.resource] = clampJobPoolRatio(pool.defaultRatios[member.resource] ?? 0);
+    }
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
   /** Choose what the pools' ratios balance. */
   setJobPoolBalance(mode: JobPoolBalanceMode): void {
     this.state.settings.jobPoolBalance = mode;

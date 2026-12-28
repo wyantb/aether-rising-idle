@@ -65,6 +65,12 @@ const JobPoolConfigDialog: Component<{
           </div>
         )}
       </For>
+      <div class="dialog-divider" />
+      <div class="dialog-row">
+        <button type="button" class="settings-button" onClick={() => gameState.resetJobPoolRatios(props.poolId)}>
+          Restore Default Ratios
+        </button>
+      </div>
     </Dialog>
   );
 };

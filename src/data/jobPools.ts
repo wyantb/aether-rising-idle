@@ -26,7 +26,13 @@ export interface JobPoolDef {
   /** The Jobs tab category filter that keeps the pool's row (`raw`, `manufactured`), and the row's pill. */
   filterCategory: string;
   pill: { label: string; className: string; tooltip: string };
-  /** The ratios a pool starts with; a resource not listed has none. */
+  /**
+   * The ratios a pool starts with and the wrench's Restore Default Ratios
+   * returns to; a resource not listed has none. Every resource a pool manages is
+   * listed, 0s included, so a default can be tuned in place. The manufactured
+   * and cultural ones follow the bills of the first three monuments, scaled so
+   * the largest is 100.
+   */
   defaultRatios: Partial<Record<ResourceEnum, number>>;
 }
 
@@ -40,7 +46,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'rawMaterial',
     filterCategory: 'raw',
     pill: { label: 'Raw', className: 'pill pill-raw', tooltip: 'Manages raw material jobs' },
-    defaultRatios: { wood: 10, stone: 10 },
+    defaultRatios: { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
   },
   manufactured: {
     id: 'manufactured',
@@ -51,7 +57,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'manufactured',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages manufacturing jobs' },
-    defaultRatios: {},
+    defaultRatios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
   },
   cultural: {
     id: 'cultural',
@@ -63,7 +69,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     group: 'cultural',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
-    defaultRatios: {},
+    defaultRatios: { plays: 100, manuscript: 21, discourse: 0, painting: 17, sculpture: 17, curios: 11 },
   },
 };
 
