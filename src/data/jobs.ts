@@ -423,7 +423,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'explorers_guild',
     // The survey notes feed the research tab a little (very little!), like the astronomer's charts.
-    production: { geo_knowledge: 0.05, research: 0.075 },
+    production: { geo_knowledge: 0.05, research: 0.025 },
     consumption: ZERO,
     techUpgrades: [
       // 0.08 paper/tick = 0.4 paper/s
