@@ -574,7 +574,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scriptorium',
-    poolGroup: 'cultural',
+    poolGroup: 'research',
     production: { manuscript: 0.18 },
     consumption: { discourse: 0.3, paper: 0.12 },
   },

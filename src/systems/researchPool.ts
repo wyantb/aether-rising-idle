@@ -5,9 +5,14 @@
  *
  * The order of the rules:
  *  1. The librarians the research cap needs come first (`capLibrarians`).
- *  2. Jobs with a ratio fill in proportion to it, up to their slots.
- *  3. Every other job is added one worker at a time wherever the research
- *     rate rises most, until a worker would add nothing or nobody is left.
+ *  2. A feeder (a job that makes no research but something the research
+ *     jobs live beside, like the scribe's manuscripts) gets workers while
+ *     its resource's net rate is negative, unless its storage is full.
+ *  3. Jobs with a ratio fill in proportion to it, up to their slots; a
+ *     feeder with a full store is skipped.
+ *  4. Every other job that is not a feeder is added one worker at a time
+ *     wherever the research rate rises most, until a worker would add
+ *     nothing or nobody is left. A feeder with no ratio stops at step 2.
  *
  * Discourse is a hard limit: no worker is placed in a job that eats discourse
  * if the net discourse would then be below zero. Workers who fit nowhere
@@ -19,6 +24,10 @@ export interface ResearchPoolJob {
   room: number;
   /** Whether the job eats discourse, so each worker has to be checked against the limit. */
   consumesDiscourse: boolean;
+  /** A job that makes something other than research; its own resource is priced as `feed`. */
+  feeder?: boolean;
+  /** For a feeder: its storage is full, so it gets no worker. */
+  feedFull?: boolean;
 }
 
 export interface ResearchPoolRates {
@@ -26,6 +35,8 @@ export interface ResearchPoolRates {
   research: number;
   /** Net discourse a tick. */
   discourse: number;
+  /** Net rate of the feeders' resource a tick (none when there are no feeders). */
+  feed?: number;
 }
 
 export interface ResearchPoolInput {
@@ -67,8 +78,20 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     remaining -= count;
   }
 
-  // 2. The ratio'd jobs, one worker at a time to the one furthest below its share.
-  const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && job.jobId !== cap?.jobId);
+  // 2. The feeders, to break even.
+  const feeders = input.jobs.filter((job) => job.feeder && !job.feedFull);
+  for (const feeder of feeders) {
+    while (remaining > 0 && counts[feeder.jobId]! < feeder.room && (input.evaluate(counts).feed ?? 0) < -EPSILON) {
+      if (feeder.consumesDiscourse && allowed(feeder) === null) {break;}
+
+      counts[feeder.jobId]!++;
+      remaining--;
+    }
+  }
+
+  // 3. The ratio'd jobs, one worker at a time to the one furthest below its share.
+  const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && job.jobId !== cap?.jobId
+    && !(job.feeder && job.feedFull));
   const blocked = new Set<string>();
   while (remaining > 0) {
     let pick: ResearchPoolJob | undefined;
@@ -95,8 +118,8 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     remaining--;
   }
 
-  // 3. The rest to wherever research rises most.
-  const free = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) <= 0 && job.jobId !== cap?.jobId);
+  // 4. The rest to wherever research rises most.
+  const free = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) <= 0 && job.jobId !== cap?.jobId && !job.feeder);
   const candidates = cap && librarian ? [...free, librarian] : free;
   let base = input.evaluate(counts);
   while (remaining > 0) {

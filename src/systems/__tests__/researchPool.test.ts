@@ -90,4 +90,46 @@ describe('allocateResearchPool', () => {
 
     expect(alloc['librarian']).toBe(2);
   });
+
+  describe('feeders', () => {
+    // Each scribe adds 1 feed a tick and eats 1 discourse; the world already eats `drain` feed.
+    const feeding = (drain: number, discourse = 100) => (counts: Record<string, number>): ResearchPoolRates => ({
+      research: (counts['club'] ?? 0) * 8,
+      discourse: discourse - (counts['scribe'] ?? 0) - (counts['club'] ?? 0),
+      feed: (counts['scribe'] ?? 0) - drain,
+    });
+    const jobs = (full = false): ResearchPoolJob[] => [
+      { jobId: 'scribe', room: 10, consumesDiscourse: true, feeder: true, feedFull: full },
+      job('club', 20, true),
+    ];
+
+    it('gives a feeder with no ratio only enough workers to break even', () => {
+      expect.assertions(2);
+      const alloc = allocateResearchPool({ total: 10, jobs: jobs(), ratios: {}, evaluate: feeding(3) });
+
+      expect(alloc['scribe']).toBe(3);
+      expect(alloc['club']).toBe(7);
+    });
+
+    it('shares the rest with the ratio jobs by ratio once it has broken even', () => {
+      expect.assertions(1);
+      const alloc = allocateResearchPool({ total: 10, jobs: jobs(), ratios: { scribe: 1, club: 1 }, evaluate: feeding(3) });
+
+      expect(alloc['scribe']).toBe(5);
+    });
+
+    it('skips a feeder whose storage is full', () => {
+      expect.assertions(1);
+      const alloc = allocateResearchPool({ total: 10, jobs: jobs(true), ratios: { scribe: 1 }, evaluate: feeding(3) });
+
+      expect(alloc['scribe']).toBe(0);
+    });
+
+    it('holds a feeder to the discourse limit', () => {
+      expect.assertions(1);
+      const alloc = allocateResearchPool({ total: 10, jobs: jobs(), ratios: {}, evaluate: feeding(5, 2) });
+
+      expect(alloc['scribe']).toBe(2);
+    });
+  });
 });

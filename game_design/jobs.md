@@ -195,7 +195,7 @@ its workers by its own rules (below).
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
   tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the
   merchant, and the salon host (discourse stays by hand). A job also belongs to the pool only when its
-  `poolGroup` matches the pool's `group`: the cultural jobs (playwright, scribe,
+  `poolGroup` matches the pool's `group`: the cultural jobs (playwright,
   painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
   pool, which takes the plain group, leaves them to the cultural pool (`group: 'cultural'`). The
   manufactured pool's category is `manufactured`, so the aether-manufactured infusers are
@@ -255,9 +255,9 @@ its workers by its own rules (below).
 
 The research pool (`group: 'research'`, `research: { resource: 'research' }` on its def) manages
 the jobs tagged `poolGroup: 'research'`: the philosopher, researcher, research assistant,
-librarian and chief. The astronomer, the explorer and the aether jobs (shaman, diviner,
+librarian, chief and scribe. The astronomer, the explorer and the aether jobs (shaman, diviner,
 crystallizer) are not members. Its ratios are keyed by job id, not by resource, and
-`defaultRatios` gives only the philosopher one. Its placement is `allocateResearchPool`, which prices
+`defaultRatios` gives the philosopher and the scribe one. Its placement is `allocateResearchPool`, which prices
 a staffing through the engine (`createResearchPricer`: the net research and discourse a
 tick, with boosters, upkeep and the chief's population bonus) instead of the net-income model of
 the other pools. The pricer reads what a staffing cannot change (stat factors, district, Faith and
@@ -270,8 +270,13 @@ multiplications:
    but within what every librarian slot would reach, the fewest librarians that reach the cheapest such tech
    are placed first. The cap is read with the librarians taken out, so the answer holds as they are placed, and
    it lapses once the tech is bought, when the librarians go back to the other rules.
-2. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
-3. **The optimizer.** Every other job (the librarians included) gets workers one at a time wherever the
+2. **The scribe, a feeder.** The scribe makes manuscripts, not research, and is managed for manuscripts
+   (the pool's member list gives it that resource). It gets workers while manuscripts' net income is negative
+   (at most its slots, and within the discourse limit), and none while manuscript storage is full (full from 99% of
+   the cap until it falls under 90%). Beyond break-even it takes part by its ratio like any other job (step 3); with no ratio
+   it gets only its break-even workers and the optimizer never places it.
+3. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
+4. **The optimizer.** Every other job except the scribe (the librarians included) gets workers one at a time wherever the
    net research rate rises most, stopping when no job adds research. Workers who fit nowhere go to the default job.
 
 Discourse is a hard limit: a job that eats discourse (the researcher) is never given a worker that would take

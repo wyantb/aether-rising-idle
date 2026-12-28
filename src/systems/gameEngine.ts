@@ -786,15 +786,19 @@ class GameEngine {
 
       return job ? [{ member, job }] : [];
     });
-    const evaluate = this.createResearchPricer(members.map(({ job }) => job));
+    // A member that makes something other than research is a feeder (the scribe's manuscripts).
+    const feedKey = members.find(({ member }) => member.resource !== 'research')?.member.resource;
+    const evaluate = this.createResearchPricer(members.map(({ job }) => job), feedKey);
+    if (feedKey) {this.updateJobPoolFull(feedKey);}
 
     const librarian = this.getResearchCapLibrarians(poolId);
     const counts = allocateResearchPool({
       total,
-      jobs: members.map(({ job }) => ({
+      jobs: members.map(({ member, job }) => ({
         jobId: job.id,
         room: job.capacity,
         consumesDiscourse: job.consumption.discourse > 0,
+        ...(member.resource !== 'research' ? { feeder: true, feedFull: this.jobPoolFull.has(member.resource) } : {}),
       })),
       ratios: this.getJobPoolRatios(poolId),
       evaluate,
@@ -825,7 +829,7 @@ class GameEngine {
    * the librarian) is read once per count of them and kept, so a trial
    * staffing costs a few multiplications.
    */
-  private createResearchPricer(members: readonly Job[]): (counts: Record<string, number>) => { research: number; discourse: number } {
+  private createResearchPricer(members: readonly Job[], feedKey?: ResourceEnum): (counts: Record<string, number>) => { research: number; discourse: number; feed: number } {
     const state = this.state;
     const memberIds = new Set(members.map((job) => job.id));
     const unlocked = new Set(state.researchedTechnologies);
@@ -835,8 +839,11 @@ class GameEngine {
     const crowd = Object.entries(state.species).sort((a, b) => b[1].count - a[1].count)[0]?.[0];
 
     // The jobs whose output or upkeep touches research or discourse: everything else is not priced.
-    const jobs = Object.values(state.jobs).filter((job) => job.production.research !== 0
-      || job.production.discourse !== 0 || job.consumption.research !== 0 || job.consumption.discourse !== 0);
+    const touches = (job: Job, key: ResourceEnum): boolean => job.production[key] !== 0 || job.consumption[key] !== 0;
+    const jobs = Object.values(state.jobs).filter((job) => touches(job, 'research') || touches(job, 'discourse')
+      || (feedKey !== undefined && touches(job, feedKey)));
+    const feedFaith = feedKey ? getFaithProductivityMultiplierState(state, getResourceCategory(feedKey)!, feedKey) : 1;
+    const feedDecay = feedKey ? this.getDecayAmount(feedKey, state.resources[feedKey]) : 0;
     const boosters = members.filter((job) => JOBS[job.id]?.boosts);
 
     // Per job, what a worker's stat factor and district boosts multiply: fixed for the pass.
@@ -873,7 +880,7 @@ class GameEngine {
     const decay = this.getDecayAmount('research', state.resources.research);
     const discourseDecay = this.getDecayAmount('discourse', state.resources.discourse);
 
-    interface Booked { research: number; discourse: number; eats: [ResourceEnum, number][] }
+    interface Booked { research: number; discourse: number; feed: number; eats: [ResourceEnum, number][] }
     interface Model { jobs: Map<string, Booked>; researchBoost: number }
     const models = new Map<string, Model>();
 
@@ -902,6 +909,7 @@ class GameEngine {
         booked.set(job.id, {
           research: job.production.research * gain * researchFaith * (prodBoost['research'] ?? 1) - job.consumption.research * consumptionBoost,
           discourse: job.production.discourse * gain * discourseFaith * (prodBoost['discourse'] ?? 1) - job.consumption.discourse * consumptionBoost,
+          feed: feedKey ? job.production[feedKey] * gain * feedFaith * (prodBoost[feedKey] ?? 1) - job.consumption[feedKey] * consumptionBoost : 0,
           eats,
         });
       }
@@ -916,6 +924,7 @@ class GameEngine {
       const model = modelFor(counts);
       let research = 0;
       let discourse = 0;
+      let feed = 0;
 
       for (const job of jobs) {
         const workers = workersOf(job, counts);
@@ -925,13 +934,14 @@ class GameEngine {
 
         research += booked.research * workers;
         discourse += booked.discourse * workers;
+        feed += booked.feed * workers;
       }
 
       research += natural - decay;
       discourse -= discourseDecay;
       research += natural * (counts['chief'] ?? chief?.workers ?? 0) * chiefFactor;
 
-      return { research: research * model.researchBoost, discourse };
+      return { research: research * model.researchBoost, discourse, feed: feedKey ? feed - feedDecay : 0 };
     };
   }
 

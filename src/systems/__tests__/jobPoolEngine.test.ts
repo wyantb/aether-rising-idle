@@ -5,7 +5,7 @@ import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import type { TechnologyEntry } from '../../data/technologies.js';
 import { getTechResearchCostState } from '../engineLogic.js';
-import { JOB_POOLS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
+import { JOB_POOLS, JOB_POOL_IDS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
 
@@ -320,6 +320,17 @@ describe('the manufactured pool', () => {
     starved.assignJobPoolWorkers(MFG, 3);
 
     expect(starved.getJobPoolWorkers(MFG)).toBe(3);
+  });
+});
+
+describe('pool membership', () => {
+  it('puts every job in at most one pool, and the scribe in the research pool, not the cultural one', () => {
+    expect.assertions(3);
+    const pooled = JOB_POOL_IDS.flatMap((poolId) => getJobPoolMembers(poolId).map((member) => member.jobId));
+
+    expect(new Set(pooled).size).toBe(pooled.length);
+    expect(getPoolOfJob('scribe')?.id).toBe('research');
+    expect(getJobPoolMembers('research').find((member) => member.jobId === 'scribe')?.resource).toBe('manuscript');
   });
 });
 

@@ -25,8 +25,9 @@ export interface JobPoolDef {
   group?: 'cultural' | 'research';
   /**
    * Set for the research pool, whose placement is its own (`allocateResearchPool`).
-   * Its members are every job of the `group`, all managed for `resource`, and
-   * its ratios are keyed by job id instead of resource.
+   * Its members are every job of the `group`, managed for `resource` unless the
+   * job makes something else instead (the scribe's manuscripts), and its
+   * ratios are keyed by job id instead of resource.
    */
   research?: { resource: ResourceEnum };
   /** The Jobs tab category filter that keeps the pool's row (`raw`, `manufactured`), and the row's pill. */
@@ -38,6 +39,10 @@ export interface JobPoolDef {
    * listed, 0s included, so a default can be tuned in place. The manufactured
    * and cultural ones follow the bills of the first three monuments, scaled so
    * the largest is 100.
+   *
+   * Most pools manage resource's rate/s net income; research behaves differently and optimizes a few goals,
+   * principally among them research/s while not losing discourse, or influence/s while research is capped.
+   * Via listed jobs instead of listed resources.
    */
   defaultRatios: Record<string, number>;
 }
@@ -75,20 +80,20 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     group: 'cultural',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
-    defaultRatios: { plays: 100, manuscript: 21, painting: 17, sculpture: 17, curios: 11 },
+    defaultRatios: { plays: 100, painting: 17, sculpture: 17, curios: 11 },
   },
   research: {
     id: 'research',
     name: 'Research Pool',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Hands its people to the research jobs: the philosophers by their ratio, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back.',
+    description: 'Hands its people to the research jobs: the jobs with a ratio, the scribes enough to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back.',
     buyId: 'research_job_pool',
     category: 'metaphysical',
     group: 'research',
     research: { resource: 'research' },
     filterCategory: 'scientific',
     pill: { label: 'Sci', className: 'pill pill-scientific', tooltip: 'Manages research jobs' },
-    defaultRatios: { philosopher: 50, researcher: 0, research_assistant: 0, librarian: 0, chief: 0 },
+    defaultRatios: { philosopher: 50, researcher: 0, research_assistant: 0, librarian: 0, chief: 0, scribe: 8 },
   },
 };
 
@@ -117,7 +122,11 @@ const buildMembers = (pool: JobPoolDef): JobPoolMember[] => {
     if (job.buildingId === null || job.managedViaPool === false || job.poolGroup !== pool.group) {continue;}
 
     if (pool.research) {
-      members.push({ jobId: job.id, resource: pool.research.resource });
+      // A job that makes no research (the librarian and chief boost it) is managed for research too;
+      // one that makes something else instead, like the scribe's manuscripts, for that.
+      const own = (Object.keys(job.production) as ResourceEnum[]).find((key) => (job.production[key] ?? 0) > 0);
+      const makesResearch = (job.production[pool.research.resource] ?? 0) > 0;
+      members.push({ jobId: job.id, resource: own && !makesResearch ? own : pool.research.resource });
       continue;
     }
 
