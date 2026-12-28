@@ -126,6 +126,14 @@ export const STORIES = {
     id: 'story-rocket-launch',
     text: 'story-rocket-launch', // TODO BRIAN: placeholder story text.
   },
+  basicRestart1: {
+    id: 'story-basic-restart-1',
+    text: 'story-basic-restart-1', // TODO BRIAN: placeholder story text.
+  },
+  researchSurge3: {
+    id: 'story-research-surge-3',
+    text: 'story-research-surge-3', // TODO BRIAN: placeholder story text.
+  },
 } as const satisfies Record<string, StoryBeat>;
 
 /** Id prefix of the log entries written when the avatar gains a skill. */

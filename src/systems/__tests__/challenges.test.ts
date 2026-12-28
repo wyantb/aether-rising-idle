@@ -8,6 +8,7 @@ import { JOBS } from '../../data/jobs.js';
 import { AETHER_MANUFACTURED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import { ROCKET } from '../../data/rocket.js';
+import { STORIES } from '../../data/story.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { getChallengeMultiplierState, getChallengeResearchTargetState, isChallengeUnlockedState } from '../challenges.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -115,18 +116,39 @@ describe('challenges', () => {
     expect(engine.canStartChallenge(CHALLENGE.id)).toBe(false);
   });
 
-  it('completes on launch: counts it, clears the challenge, fires no extra beat', () => {
-    expect.assertions(4);
+  it('completes on launch: counts it and clears the challenge', () => {
+    expect.assertions(3);
 
     const engine = withSkill();
     engine.getState().prestige.activeChallenge = CHALLENGE.id;
-    const logBefore = engine.getState().storyLog.length;
 
     expect(engine.launchRocket()).toBe(true);
     expect(engine.getChallengeCompletions(CHALLENGE.id)).toBe(1);
     expect(engine.getState().prestige.activeChallenge).toBeNull();
-    // Only the rocket's own launch beat is added.
-    expect(engine.getState().storyLog.length - logBefore).toBeLessThanOrEqual(1);
+  });
+
+  it('logs the first-completion beat after the launch beat', () => {
+    expect.assertions(1);
+
+    const engine = withSkill();
+    engine.getState().prestige.activeChallenge = CHALLENGE.id;
+    engine.launchRocket();
+
+    // The log is newest first.
+    expect(engine.getState().storyLog.slice(0, 2).map((entry) => entry.id))
+      .toEqual([STORIES.basicRestart1.id, ROCKET.launchStoryTriggerId]);
+  });
+
+  it('logs no first-completion beat for a world already past that count', () => {
+    expect.assertions(2);
+
+    const engine = withSkill();
+    engine.getState().prestige.activeChallenge = CHALLENGE.id;
+    engine.getState().prestige.challengeCompletions[CHALLENGE.id] = 1;
+    engine.launchRocket();
+
+    expect(engine.getChallengeCompletions(CHALLENGE.id)).toBe(2);
+    expect(engine.hasStoryEntry(STORIES.basicRestart1.id)).toBe(false);
   });
 
   it('records the challenge in progress in the loop entry stats', () => {
@@ -388,6 +410,26 @@ describe('challenges', () => {
       expect(engine.getState().prestige.activeChallenge).toBeNull();
       expect(getChallengeResearchTargetState(engine.getState(), INFINITE)).toBe(first * researchGoal.scalePerCompletion);
       expect(engine.canStartChallenge(INFINITE.id)).toBe(true);
+    });
+
+    it.each([
+      [1, false],
+      [2, true],
+      [3, false],
+    ])('after %i earlier research surges, the third-completion beat fires: %s', (earlier, fires) => {
+      expect.assertions(2);
+
+      const engine = new GameEngine(launchReadyWorld());
+      const state = engine.getState();
+      const surge = getChallenge('research_surge')!;
+      state.prestige.activeChallenge = surge.id;
+      state.prestige.challengeCompletions[surge.id] = earlier;
+      state.researchAcquired = getChallengeResearchTargetState(state, surge)!;
+      engine.loadState(state);
+      engine.runTicks(1);
+
+      expect(engine.getChallengeCompletions(surge.id)).toBe(earlier + 1);
+      expect(engine.hasStoryEntry(STORIES.researchSurge3.id)).toBe(fires);
     });
 
     it('counts research produced in a tick and clears the count on a new world', () => {

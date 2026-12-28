@@ -4825,7 +4825,7 @@ class GameEngine {
 
   /**
    * Finish the active challenge if its goal is `goal`: count the completion
-   * and leave the challenge. No story beat fires.
+   * leave the challenge, and fire the beat the def holds for this completion.
    */
   private completeChallengeGoal(goal: ChallengeGoal['type']): void {
     const challenge = getActiveChallengeState(this.state);
@@ -4839,6 +4839,7 @@ class GameEngine {
     this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + faithPower;
     this.state.prestige.activeChallenge = null;
     this.state.challengesCompleted.push(challenge.id);
+    this.fireStoryOnce(challenge.completionStories?.[completions[challenge.id]!]);
   }
 
   /** Finish the active challenge once this loop's research reaches its target. */

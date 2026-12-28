@@ -1,4 +1,5 @@
 import { SKILLS } from './skills.js';
+import { STORIES } from './story.js';
 import type { CappedResource, ResourceCategory } from './resources.js';
 
 /**
@@ -77,6 +78,11 @@ export interface ChallengeDef {
   reward: ChallengeReward;
   /** Faith Power banked on every completion, past the reward's limit too. */
   faithPowerPerCompletion?: number;
+  /**
+   * Story beats (`STORIES` ids) keyed by completion number: the beat under `n`
+   * fires when the `n`th completion happens.
+   */
+  completionStories?: Readonly<Record<number, string>>;
   /** Every requirement must hold for the challenge to be offered; none means always offered. */
   unlockRequirements?: readonly ChallengeUnlockRequirement[];
 }
@@ -92,6 +98,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     rules: { newLoopAllowed: true },
     reward: { category: 'manufactured', perCompletion: 0.02, limit: 10, atLimitCompletedBoost: 2 },
     faithPowerPerCompletion: 5,
+    completionStories: { 1: STORIES.basicRestart1.id },
   },
   {
     id: 'research_surge',
@@ -104,6 +111,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     rules: { newLoopAllowed: false },
     unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
     reward: { storageResource: 'research', perCompletion: 0.1, limit: Infinity, atLimitCompletedBoost: 1 },
+    completionStories: { 3: STORIES.researchSurge3.id },
   },
 ];
 
