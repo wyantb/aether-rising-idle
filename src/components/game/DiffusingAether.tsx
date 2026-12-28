@@ -20,13 +20,11 @@ export const useDiffusingAetherSummary = (): (() => string) => {
     const schedule = gameState.getAetherFloorSchedule();
 
     if (schedule.purchased <= 0) {return '';}
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     if (schedule.gone) {return `Diffusing aether: gone (${format(schedule.purchased)} bought)`;}
     if (schedule.holding) {
       return `Diffusing aether: ${format(schedule.current)}, steady for ${formatTime(schedule.secondsToDiffusion)} more`;
     }
 
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     return `Diffusing aether: ${format(schedule.current)} of ${format(schedule.purchased)}, next drop in ${formatTime(schedule.secondsToNextStep)}`;
   };
 };
@@ -42,9 +40,8 @@ const DiffusingAether: Component = () => {
   return (
     <section class="city-section">
       <h3 class="city-section-heading">Diffusing Aether</h3>
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
       <p class="rebirth-hint">
-        The aether you settled into this world with crystals. It holds steady for the first six hours of the loop, then diffuses: quickly at first, then slowly, and in a straight line to nothing after the seventh day. Your pullers draw on it alongside the pool, and it is never drawn down.
+        The aether you&apos;re diffusing into this world with compact crystals. It holds steady for the first six hours of the loop, then diffuses. This contributes a flat amount to the aether that all aether-based jobs pull on, without diffusing based on their demand unlike the natural world pulse.
       </p>
       <Show
         when={schedule().purchased > 0}

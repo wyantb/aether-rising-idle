@@ -44,12 +44,11 @@ const JobPoolConfigDialog: Component<{
         />
       </div>
       <div class="dialog-row">
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
         <Show
           when={isResearch()}
-          fallback={'While on, the pool decides which of its jobs each worker takes, and those jobs\' own buttons are locked. Every resource is first brought to break even, the one running out soonest first. The rest of the workers follow the ratios below; a resource with no ratio gets only enough to break even, and a full one is skipped. Ratios are whole numbers from 0 to 100. Jobs are staffed as if their inputs will be there, so keep the raw jobs that feed them running.'}
+          fallback={'While on, this virtual job pool decides which of its jobs each worker takes, and those jobs\' own buttons are locked. Every resource is first brought to break even. The rest of the workers follow the ratios below; a resource with no ratio gets only enough to break even, and a full one is skipped. Ratios are whole numbers from 0 to 100. Jobs are staffed as if their inputs will be there, so keep the jobs that feed them sufficiently staffed as well.'}
         >
-          While on, the pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Jobs with a ratio fill first, in proportion, up to their slots. Every other job then gets workers wherever they add the most research a second, and never so many that discourse runs negative. Ratios are whole numbers from 0 to 100. With the cap boost on, librarians take over just enough workers to lift the research cap to the next tech when research is sitting at the cap.
+          While on, this virtual job pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Jobs with a ratio fill first, in proportion, up to their slots; scribes may drop out if manuscript production is full. Every other job then gets workers wherever they add the most research a second, without making discourse rate/s negative. With the cap boost on, librarians take over just enough workers to lift the research cap to the next tech when research is sitting at the cap.
         </Show>
       </div>
       <Show when={isResearch()}>

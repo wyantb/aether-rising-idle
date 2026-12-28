@@ -515,7 +515,6 @@ const RocketGroup: Component = () => {
             onClick={() => gameState.launchRocket()}
           >
             <span class="city-source-name monument-toggle-text">{gameState.isRocketLaunched() ? 'Launched' : 'Launch'}</span>
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <span class="city-source-value monument-toggle-text">
               {gameState.isRocketLaunched() ? '' : gameState.canLaunchRocket() ? 'click to launch' : 'locked: hold the fuel'}
             </span>

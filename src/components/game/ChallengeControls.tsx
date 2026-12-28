@@ -31,10 +31,8 @@ const boostsText = (boosts: ChallengeCapstone['productionBoosts']): string => Ob
 
 /** The "Limit(s):" text of a challenge, or an empty string when its rules limit nothing. */
 const limitsText = (challenge: ChallengeDef, populationCap: number | undefined): string => [
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  challenge.rules.newLoopAllowed ? '' : 'No loops allowed.',
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  populationCap === undefined ? '' : `Population limited to ${populationCap}.`,
+  challenge.rules.newLoopAllowed ? '' : 'No looping allowed.',
+  populationCap === undefined ? '' : `Pops limited to ${populationCap}.`,
 ].filter(Boolean).join(' ');
 
 /** The "Limit(s):" line of a challenge, on its own line; nothing when the rules limit nothing. */
@@ -87,7 +85,6 @@ export const ChallengeProgressLine: Component<{ challenge: ChallengeDef }> = (pr
   return (
     <Show when={gameState.getChallengeProgress(props.challenge.id)}>
       {(progress) => (
-        // TODO BRIAN: Claude-written copy, needs a flavor pass.
         <span>
           {Math.floor(progress().current).toLocaleString('en-US')} / {progress().target.toLocaleString('en-US')} research generated
         </span>
@@ -133,20 +130,17 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
               </>
             )}
           >
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             +{props.challenge.reward.perCompletion} City Center housing, starting life and lives of each known species per completion, up to {limit()} completed
           </Show>
         </div>
-        <Show when={props.challenge.capstone}>
+        <Show when={props.challenge.capstone && props.challenge.id === 'restricted_population'}>
           {(capstone) => (
-            // TODO BRIAN: Claude-written copy, needs a flavor pass.
             <div class="standard-font">
               At {limit()} completed: {boostsText(capstone().productionBoosts)}, {capstone().faithPower} Faith Power once, and new housing technologies
             </div>
           )}
         </Show>
         <Show when={props.challenge.faithPowerPerCompletion}>
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <div class="standard-font">+{props.challenge.faithPowerPerCompletion} Faith Power per completion</div>
         </Show>
       </div>

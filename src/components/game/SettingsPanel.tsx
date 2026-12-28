@@ -195,6 +195,10 @@ const SettingsPanel: Component = () => {
       <div class="settings-section">
         <h3>Tabs</h3>
 
+        <p class="settings-help">
+          Shorter labels read Build for Buildings, Res for Research etc, to make room for more tabs.
+        </p>
+
         <div class="settings-row">
           <label class="settings-label" for="short-tab-labels">
             Use shorter tab labels
@@ -210,7 +214,7 @@ const SettingsPanel: Component = () => {
 
         <div class="settings-row">
           <label class="settings-label" for="resource-tab-icons">
-            Show the resource icon on the resource tab
+            Show the resource icon, not name, on the dedicated resource tab
           </label>
           <input
             id="resource-tab-icons"
@@ -220,12 +224,6 @@ const SettingsPanel: Component = () => {
             onChange={(event) => gameState.setResourceTabIcons(event.currentTarget.checked)}
           />
         </div>
-
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-        <p class="settings-help">
-          Shorter labels read Build for Buildings, Res for Research and CC for City Center, to make room for more tabs.
-          With the icon on, the resource tab shows the resource's icon in place of its name.
-        </p>
       </div>
 
       <div class="settings-section">
@@ -334,24 +332,6 @@ const SettingsPanel: Component = () => {
       </Show>
 
       <Show when={activeTab() === 'gameplay'}>
-      <div class="settings-section">
-        <h3>Tutorial</h3>
-
-        <div class="settings-row">
-          <label class="settings-label" for="first-loop-tutorial">
-            {/* TODO BRIAN */}
-            Show first loop tutorial
-          </label>
-          <input
-            id="first-loop-tutorial"
-            class="settings-checkbox"
-            type="checkbox"
-            checked={gameState.getSettings().showFirstLoopTutorial}
-            onChange={(event) => gameState.setShowFirstLoopTutorial(event.currentTarget.checked)}
-          />
-        </div>
-      </div>
-
       <div class="settings-section">
         <h3>Jobs</h3>
 
@@ -569,6 +549,25 @@ const SettingsPanel: Component = () => {
           </p>
         </div>
       </Show>
+
+      {/* TODO hide when not in first loop? */}
+      <div class="settings-section">
+        <h3>Tutorial</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="first-loop-tutorial">
+            Show first loop tutorial
+          </label>
+          <input
+            id="first-loop-tutorial"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().showFirstLoopTutorial}
+            onChange={(event) => gameState.setShowFirstLoopTutorial(event.currentTarget.checked)}
+          />
+        </div>
+      </div>
+
 
       </Show>
 

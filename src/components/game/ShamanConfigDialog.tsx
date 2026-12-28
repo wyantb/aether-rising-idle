@@ -17,8 +17,7 @@ const ShamanConfigDialog: Component<{
     <div class="settings-row">
       <ShamanFallbackSelect id="shaman-dialog-fallback-district" />
     </div>
-    {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-    <div class="dialog-row">The other shaman options are in Settings.</div>
+    <div class="dialog-row">Additional shaman options are in the Settings tab.</div>
   </Dialog>
 );
 

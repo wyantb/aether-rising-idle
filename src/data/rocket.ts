@@ -27,8 +27,7 @@ export const ROCKET = {
   //   ~14.5 hr
   id: 'rocket',
   name: 'Rocket',
-  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-  description: 'A rocket large enough to carry a life off the world, built a stage at a time with no computers to guide it. Each stage must be finished before the next can start.',
+  description: 'A rocket large and powerful enough to carry one person offworld, built in stages. Completing it will reward you power, and your people will be inspired to join you in new challenges.',
   requiresTechs: ['rocketry'],
   /** Held in stock and spent on launch; it takes a row of Oil Tanks to store it. */
   launchCost: { infused_oil: 10_000 } as ResourceOptional,
@@ -41,8 +40,7 @@ export const ROCKET = {
     {
       id: 'engine',
       name: 'Engine',
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      description: 'A steam-aether engine, the hardest part of the whole machine. Your people have to learn it as well as build it.',
+      description: 'A steam-aether engine, the hardest part of the whole machine to research and develop. Your people have to learn as they\'re building it.',
       cost: {
         steam_parts: 9000,
         infused_steel: 1450,
@@ -56,8 +54,7 @@ export const ROCKET = {
     {
       id: 'chassis',
       name: 'Chassis',
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      description: 'The body that holds the engine: mostly metal, with infused steel in the parts that bear the strain.',
+      description: 'The body that holds the engine: mostly metal, with infused steel in the parts that undergo significant strain.',
       cost: {
         steam_parts: 4800,
         infused_steel: 330,
@@ -71,8 +68,7 @@ export const ROCKET = {
     {
       id: 'cockpit',
       name: 'Cockpit',
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      description: 'A sealed cabin with a seat, a window and food for the journey.',
+      description: 'A sealed cabin with a seat, a window, all prepared for a great journey.',
       cost: {
         steam_parts: 2400,
         infused_steel: 270,
@@ -86,8 +82,7 @@ export const ROCKET = {
     {
       id: 'landing_pad',
       name: 'Landing Pad',
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      description: 'A flat, hard place to stand the rocket on, and to land it on again.',
+      description: 'A flat, hard place to stand the rocket on that can withstand the launch.',
       cost: {
         steam_parts: 1260,
         research: 300_000,
@@ -98,8 +93,7 @@ export const ROCKET = {
     {
       id: 'fuel_tank',
       name: 'Fuel Tank',
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      description: 'A tank of infused steel built to hold the fuel, with valves and fittings of other metals.',
+      description: 'A tank of infused steel strong enough to hold the volatile aetherfuel, with necessary valves and piping.',
       cost: {
         steam_parts: 4300,
         infused_steel: 1350,

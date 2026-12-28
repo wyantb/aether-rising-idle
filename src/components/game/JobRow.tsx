@@ -574,8 +574,7 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'starved_diviner') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      return 'The aether is too thin to divine the unknown: your diviners cannot capture enough of it, so they boost nothing. Wait for the next pulse, staff fewer shamans, or set this job above them in the jobs tab.';
+      return 'The aether is too thin to read the unknown: your diviners need more to do their work. Wait for the next pulse, staff fewer shamans, or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'starved_infuser') {
@@ -584,8 +583,7 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'no_food') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      return 'Your people have no food. Population growth is stalled and you cannot time travel until the food stock is above zero. Staff more farmers.';
+      return 'Your people have no food. Population growth is stalled and you cannot time travel until the food stock is above zero. Staff more farmers or buy food on the market.';
     }
 
     if (w.kind === 'idle_compactor') {
@@ -594,12 +592,10 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'unstaffed_project') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       return 'A project in the City Center is switched on, but nobody works this job, so it makes no progress. Assign workers here.';
     }
 
     if (w.kind === 'unpowered_driller') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       return 'This driller is bringing up no oil. It needs a working steam engineer and a working diviner, each working its oil driller option.';
     }
 
