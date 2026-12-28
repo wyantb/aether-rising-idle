@@ -312,8 +312,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: ZERO,
     aetherTech: true,
     noTempleBoost: true,
-    // The heavens boost explorers, who draw the maps.
-    affectsResources: ['geo_knowledge'],
+    // The heavens boost explorers, who draw the maps, and the oil driller
+    // brings up nothing without a diviner.
+    affectsResources: ['geo_knowledge', 'oil'],
     targetConfig: { consumptionPerExtraTarget: 0.9 },
     boosts: {
       perWorker: 0.5,
