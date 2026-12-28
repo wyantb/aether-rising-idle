@@ -69,8 +69,7 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
     <div class="tooltip-job">
       <div class="tooltip-description">{pool()?.description}</div>
       <div class="tooltip-divider" />
-      {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-      <div class="tooltip-stat">{on() ? 'Workers put here go to whichever of its jobs needs them.' : 'Switched off. Use the wrench to switch it on.'}</div>
+      <div class="tooltip-stat">{on() ? 'Workers here go to the best fit jobs managed by this pool of pops.' : 'Switched off. Use the wrench to enable this pool.'}</div>
     </div>
   );
 

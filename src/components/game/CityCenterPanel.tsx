@@ -163,7 +163,6 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
       <section class="city-section monument-group">
         <h3 class="city-section-heading">
           {type().name}
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <button class="info-button" type="button" aria-label={`About ${type().name}`} onClick={() => setDetailsOpen(true)}>Details</button>
         </h3>
         <div class="monument-status">
@@ -268,10 +267,9 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                   )}
                 </Show>
             <div class="tooltip-divider" />
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <div>
               Faith Power: each temple type earns Faith Power when its 1st and 2nd copies are finished, and then at every even copy after that.
-              {' '}Copies that earn it: {faithCopies().join(', ')}, and so on. Built: {completed()}; the next copy that earns Faith Power is copy {getNextFaithCopy(completed())}.
+              {' '}In other words: {faithCopies().join(', ')}, and so on.
             </div>
           </div>
         </Dialog>
@@ -437,8 +435,7 @@ const RocketGroup: Component = () => {
       <section class="city-section monument-group">
         <h3 class="city-section-heading">
           {ROCKET.name}
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-          <Tooltip content="See every stage of the rocket and its bill" placement="right">
+          <Tooltip content="See every stage of the rocket and its required resources" placement="right">
             <button class="info-button" type="button" aria-label="Rocket stages" onClick={() => setPartsOpen(true)}>All stages</button>
           </Tooltip>
         </h3>

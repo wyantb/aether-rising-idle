@@ -5,7 +5,6 @@ Research Surge Challenge and the Restricted Population Challenge are built (`CHA
 every other challenge below is ideas only. Challenges are the game's main long-term lever: a repeatable loop
 with a rule changed, a goal, and a reward that survives. The built challenges'
 numbers live in `CHALLENGES`; every number in an unbuilt idea is a placeholder.
-// TODO BRIAN: every count, percentage and reward of an unbuilt idea is a placeholder.
 
 Each challenge lists its **Type** (what the loop resets), **Restrictions**,
 **Goal**, **Limit** (how many times it can be cleared) and **Reward**.

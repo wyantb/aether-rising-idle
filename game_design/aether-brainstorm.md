@@ -242,8 +242,6 @@ drop one of them.
 
 ## 5. Aether syphons (the counterfactual to crystallization)
 
-// TODO BRIAN: every number in this section is a placeholder.
-
 Crystallization (section 4) turns aether into a rationed stock that carries
 across loops. The syphon is the opposite bet: aether is *spent against the
 world*, inside one loop, and the loop pays for it.

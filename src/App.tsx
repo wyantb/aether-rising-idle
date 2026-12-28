@@ -642,8 +642,7 @@ const VillageView: Component<{
                 </Show>
                 <Show when={projectUnstaffed()}>
                   <div class="tooltip-divider" />
-                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                  A project is switched on but nobody works the job that builds it: assign workers on the Jobs tab.
+                  A project is switched on but no pops work the job that builds it: assign workers on the Jobs tab.
                 </Show>
               </>
             )}
