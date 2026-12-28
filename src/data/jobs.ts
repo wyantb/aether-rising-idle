@@ -32,6 +32,17 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    */
   noTempleBoost?: boolean;
   /**
+   * Marks a job without a `boosts` table whose work serves the whole
+   * population (the shaman, the compactor, the crystallizer), so the
+   * population tab lists it with the global jobs.
+   */
+  globalPopJob?: true;
+  /**
+   * Marks the job that boosts a whole district (the shaman): its row has a
+   * wrench for the district it falls back to.
+   */
+  picksDistrict?: true;
+  /**
    * Set to false on a job a job pool must never manage even though it produces
    * a resource of the pool's category: the farmer (food), the oil driller
    * (oil) and the merchant. Such a job is always assigned by hand.
@@ -267,6 +278,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     consumption: ZERO,
     aetherTech: true,
     noTempleBoost: true,
+    globalPopJob: true,
+    picksDistrict: true,
   },
   'compactor': {
     id: 'compactor',
@@ -279,6 +292,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: {},
     consumption: ZERO,
     divinetech: true,
+    globalPopJob: true,
   },
   'diviner': {
     id: 'diviner',
@@ -866,6 +880,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     aetherTech: true,
     noTempleBoost: true,
     aetherProportional: true,
+    globalPopJob: true,
     // Gave ~430 crystals over 1.5hr ish of dedicated effort w/ max employment in first usable loop
     //  aka 29 diffused aether buys
     production: { aether_crystals: 0.012 },
@@ -1314,3 +1329,18 @@ export const getGoldTabEntries = (
 
   return entries;
 };
+
+/**
+ * The population tab's global jobs: the jobs among `visibleJobIds` that carry
+ * `boosts` or `globalPopJob`, and every building that houses such a job, built
+ * or not. A job a job pool manages (`isPooled`, whether or not the pool is
+ * owned) is left out, along with its building.
+ */
+export const getGlobalJobEntries = (
+  visibleJobIds: string[],
+  isPooled: (jobId: string) => boolean,
+): Pick<ResourceTabEntries, 'jobIds' | 'buildingIds'> => buildTabEntries(
+  visibleJobIds,
+  (jobId) => !isPooled(jobId) && (JOBS[jobId]?.boosts !== undefined || JOBS[jobId]?.globalPopJob === true),
+  () => false,
+);

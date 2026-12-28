@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries } from '../../data/jobs.js';
+import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
 import { buildingProvidesHousing } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
@@ -12,7 +12,7 @@ import BuildingQueueList from './BuildingQueueList.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
 import JobPoolRow from './JobPoolRow.js';
-import { JOB_POOLS, getPoolsForResource } from '../../data/jobPools.js';
+import { JOB_POOLS, getPoolsForResource, getPoolOfJob } from '../../data/jobPools.js';
 import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
 
 /**
@@ -39,7 +39,9 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * the buildings that house them.
  *
  * For the population the tab lists the unlocked buildings that provide
- * housing, built or not, and no jobs.
+ * housing, built or not, the owned job pools' rows, and then the global jobs
+ * (those serving the whole population, outside any pool): the buildings that
+ * house one and the visible jobs.
  */
 const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influence'> }> = (props) => {
   const gameState = getGameState();
@@ -79,9 +81,20 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
     return catalog.filter((type) => entries().buildingIds.has(type.id));
   });
 
-  // The buildings above that are also in the building queue.
+  // The population tab's global jobs; no other tab has these sections.
+  const globalEntries = createMemo(() => (isPopulation()
+    ? getGlobalJobEntries(
+      getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder),
+      (jobId) => getPoolOfJob(jobId) !== undefined,
+    )
+    : { jobIds: [], buildingIds: new Set<string>() }));
+
+  const globalBuildings = createMemo(() =>
+    gameState.getBuildingCatalog().filter((type) => globalEntries().buildingIds.has(type.id)));
+
+  // The buildings on this tab that are also in the building queue.
   const queuedHere = createMemo(() => {
-    const listed = new Set(buildings().map((type) => type.id));
+    const listed = new Set([...buildings(), ...globalBuildings()].map((type) => type.id));
 
     return new Set(gameState.getBuildingQueue().filter((id) => listed.has(id)));
   });
@@ -96,6 +109,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
 
   const producerJobs = createMemo(() => jobsOf(entries().producerJobIds));
   const consumerJobs = createMemo(() => jobsOf(entries().consumerJobIds));
+  const globalJobs = createMemo(() => jobsOf(globalEntries().jobIds));
 
   // The job pools the player owns that manage a job producing this resource;
   // their row sits once with the producer jobs.
@@ -144,6 +158,23 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
             {(poolId) => <JobPoolRow poolId={poolId} extraClass={() => 'job-row-filtering'} />}
           </For>
           <For each={producerJobs()} keyed={(job) => job.id}>
+            {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
+          </For>
+        </div>
+      </Show>
+      <Show when={globalBuildings().length > 0}>
+        <h3 class="category-heading">Global Buildings</h3>
+        <div class="building-list">
+          <For each={globalBuildings()} keyed={(type) => type.id}>
+            {(type) => <BuildingButton type={type()} />}
+          </For>
+        </div>
+      </Show>
+      <Show when={globalJobs().length > 0}>
+        <h3 class="category-heading">Global Jobs</h3>
+        <div class="job-panel">
+          <JobTableHeader reorderable={false} />
+          <For each={globalJobs()} keyed={(job) => job.id}>
             {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
           </For>
         </div>

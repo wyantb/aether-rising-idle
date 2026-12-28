@@ -25,12 +25,12 @@ import {
 import { JOB_POOL_IDS } from '../../data/jobPools.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
+import ShamanFallbackSelect from './ShamanFallbackSelect.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
 import {
   BOOSTABLE_DISTRICTS,
   SHAMAN_ATTUNEMENT_MODES,
   isAttunementMode,
-  isBoostableDistrict,
   parseBoostableDistrict,
 } from '../../data/mana.js';
 
@@ -479,25 +479,7 @@ const SettingsPanel: Component = () => {
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="shaman-fallback-district">
-              When no monument is being built, boost:
-            </label>
-            <select
-              id="shaman-fallback-district"
-              class="settings-select"
-              value={gameState.getShamanAttunement().fallbackDistrict}
-              onChange={(event) => {
-                const fallbackDistrict = event.currentTarget.value;
-
-                if (isBoostableDistrict(fallbackDistrict)) {
-                  gameState.setShamanAttunement({ fallbackDistrict });
-                }
-              }}
-            >
-              <For each={BOOSTABLE_DISTRICTS}>
-                {(district) => <option value={district}>{district}</option>}
-              </For>
-            </select>
+            <ShamanFallbackSelect id="shaman-fallback-district" />
           </div>
 
           <div class="settings-row">

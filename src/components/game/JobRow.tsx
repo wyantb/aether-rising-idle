@@ -23,6 +23,7 @@ import AetherParticles from './AetherParticles.js';
 import DivineParticles from './DivineParticles.js';
 import SteamParticles from './SteamParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
+import ShamanConfigDialog from './ShamanConfigDialog.js';
 import TempleBoostButton from './TempleBoostButton.js';
 import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { createHoldRepeater } from '../../utils/holdRepeat.js';
@@ -657,6 +658,18 @@ const JobRow: Component<{
             </button>
           </Tooltip>
           <JobConfigDialog jobId={job().id} open={configOpen()} onClose={() => setConfigOpen(false)} />
+        </Show>
+        <Show when={JOBS[job().id]?.picksDistrict}>
+          <Tooltip content="Configure this job's output/configuration" placement="top">
+            <button
+              class="job-btn job-btn-config"
+              aria-label="Configure this job's output/configuration"
+              onClick={() => setConfigOpen(true)}
+            >
+              <WrenchIcon />
+            </button>
+          </Tooltip>
+          <ShamanConfigDialog jobId={job().id} open={configOpen()} onClose={() => setConfigOpen(false)} />
         </Show>
         <Show when={!mobile()}>
           <Tooltip content="Remove 5 workers" placement="top">

@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getAvailableJobIds } from '../jobs.js';
+import { JOBS, JOBS_BY_RESOURCE, jobProducesResource, jobUsesResource, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries, getAvailableJobIds } from '../jobs.js';
 import {
   BUILDING_TYPES,
   PRODUCER_BUILDINGS_BY_RESOURCE,
@@ -15,6 +15,7 @@ import {
   setJobFilter,
 } from '../../hooks/useJobResourceFilter.js';
 import { getResourceTab, openResourceTab, resetResourceTab, pinTrades, getPinnedTrades } from '../../hooks/useResourceTab.js';
+import { getPoolOfJob } from '../jobPools.js';
 import { MARKET_RESOURCES, getListedTrades } from '../market.js';
 
 const noTechs = new Set<string>();
@@ -485,6 +486,19 @@ describe('gold tab', () => {
     expect(entries.jobIds).toEqual(['merchant']);
     expect(entries.buildingIds.has('market')).toBe(true);
     expect(entries.buildingIds.has('caravanserai')).toBe(true);
+  });
+
+  it('lists the visible global jobs and their buildings, leaving out pooled jobs', () => {
+    expect.assertions(4);
+    const entries = getGlobalJobEntries(
+      ['lumberjack', 'dramaturge', 'shaman', 'librarian'],
+      (jobId) => getPoolOfJob(jobId) !== undefined,
+    );
+
+    expect(entries.jobIds).toEqual(['dramaturge', 'shaman']);
+    expect(entries.buildingIds.has(JOBS['blacksmith']!.buildingId!)).toBe(true);
+    expect(entries.buildingIds.has(JOBS['lumberjack']!.buildingId!)).toBe(false);
+    expect(entries.buildingIds.has(JOBS['librarian']!.buildingId!)).toBe(false);
   });
 
   it('pinned trades stay listed after their orders are cleared, and new orders are added', () => {

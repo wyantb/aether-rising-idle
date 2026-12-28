@@ -433,12 +433,21 @@ either jobs section when empty. With no jobs at all a plain `Jobs` header
 carries a line of text underneath. The Jobs tab's own resource
 `<select>` filter is separate state and is not affected by the resource tab.
 
-**Population.** The Population tab has a Buildings section only, with no jobs
-sections. It lists every unlocked building that provides housing, built or not:
+**Population.** The Population tab's Buildings section lists every unlocked
+building that provides housing, built or not:
 the hut, and each building with a base `housingBonus` or a researched
 `housingBonusUpgrades` entry, so a farm lists once farm houses is researched.
 `buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the
-sources `getHousingBreakdownState` sums.
+sources `getHousingBreakdownState` sums. Its Producer Jobs section holds only
+the owned job pools' rows.
+
+Below those come two sections of jobs that serve the whole population, each left
+out when empty, both picked by `getGlobalJobEntries` in `data/jobs.ts`: **Global
+Buildings**, the unlocked buildings that house a global job, built or not, and
+**Global Jobs**, the rows of the visible global jobs, in the player's job order.
+A global job has `boosts` or `globalPopJob` (the shaman, the compactor, the
+crystallizer) and is in no job pool, since the pool's row manages it. The
+Building Queue list on this tab covers both building sections.
 
 **Gold.** The Gold tab (opened from the gold row, which still has no hover
 focus) lists the buildings that house merchants or boost them (the market

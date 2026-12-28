@@ -261,7 +261,8 @@ stored on world state and kept across loops:
 
 In every option the boost goes to the district that would produce the largest
 share of the followed bill. **When no monument is being built, boost:** names
-the district used otherwise (default Metalworks).
+the district used otherwise (default Metalworks). That option alone is also in the
+wrench dialog on the Shaman's job row, which edits the same setting.
 
 - **Being built** means at least one step is paid and the copy is unfinished
   and its build is still toggled on. A monument the player switched off is
