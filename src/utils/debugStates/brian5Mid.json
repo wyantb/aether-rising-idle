@@ -99,7 +99,7 @@
         "elf": 1
       }
     },
-    "compactor": {
+    "acolyte": {
       "workers": 1,
       "species": {
         "gnome": 1
@@ -322,7 +322,7 @@
     "shaman",
     "diviner",
     "infuser",
-    "compactor",
+    "acolyte",
     "crystallizer",
     "steam_fitter",
     "ceramist",
@@ -1276,8 +1276,8 @@
     "research_lab-4": {
       "id": "research_lab"
     },
-    "compactor_hut-0": {
-      "id": "compactor_hut"
+    "sanctum-0": {
+      "id": "sanctum"
     },
     "sculpture_studio-7": {
       "id": "sculpture_studio"
@@ -1602,7 +1602,7 @@
     "painter_studio": 12,
     "sculpture_studio": 10,
     "research_lab": 10,
-    "compactor_hut": 1,
+    "sanctum": 1,
     "zinc_mine": 3,
     "brass_foundry": 2,
     "artisan_workshop": 9,
@@ -1655,7 +1655,7 @@
     "sculpture_studio",
     "research_lab",
     "school_supply_depot",
-    "compactor_hut",
+    "sanctum",
     "zinc_mine",
     "brass_foundry",
     "artisan_workshop",
@@ -1731,7 +1731,7 @@
     "academic_organization",
     "professional_explorers",
     "school_supply",
-    "influence_compaction",
+    "rites_of_blessing",
     "dramatic_works",
     "zinc_supply",
     "artisans",
@@ -1754,7 +1754,7 @@
     "aether_crystallization"
   ],
   "techLevels": {
-    "influence_compaction": 1,
+    "rites_of_blessing": 1,
     "diviner_dedication": 2,
     "aether_crystallization": 1
   },
@@ -2235,7 +2235,7 @@
       "city_vault:oil",
       "city_vault:infused_oil"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",
@@ -2316,7 +2316,7 @@
       "steam_brass",
       "diviner_dedication",
       "divination_heavens",
-      "influence_compaction",
+      "rites_of_blessing",
       "divination_deep",
       "divination_oil",
       "shamanist_expansion_2",
@@ -2347,7 +2347,7 @@
       "lastStepTime": 6637.799999996154
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 1,
     "progress": 0.574791359999997,
     "building": true,

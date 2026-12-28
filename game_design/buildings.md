@@ -36,7 +36,7 @@ See src/data/buildings.ts
 | Steamworks Quarter | Brass Foundry, Steam Works, Steam Engine House |
 | Kilns & Masonry | Concrete Mixer, Glassworks |
 | Crafts | Pottery Studio, Paper Mill, School Supply Depot |
-| Mystic Circle | Compactor Hut, Scrying Pavilion, Infusion Chamber, Steel Infusion Hall, Infusion Lattice, Crystallization Hall |
+| Mystic Circle | Sanctum, Scrying Pavilion, Infusion Chamber, Steel Infusion Hall, Infusion Chantry, Crystallization Hall |
 | Research District | Estate, Library, Academia, Scriptorium, Observatory, Research Club, Research Lab |
 | Cultural District | Theatre, Drama Guild, Salon, Painter Studio, Sculpture Studio |
 | Commercial Core | Market, Caravanserai |
@@ -139,7 +139,7 @@ ingots alone, sized against the storage and production of each that a late save 
 | Infusion Chamber | Mystic Circle | Aether Infusion | infuser |
 | Crystallization Hall | Mystic Circle | Aether Crystallization | crystallizer slots, no housing |
 | Steel Infusion Hall | Mystic Circle | Steel Infuser | steel_infuser, no housing; count limited by the levels of Steel Infuser |
-| Infusion Lattice | Mystic Circle | Influenced Infusions | lattice_tuner, no housing; count limited by the levels of Influenced Infusions |
+| Infusion Chantry | Mystic Circle | Influenced Infusions | infusion_cantor, no housing; count limited by the levels of Influenced Infusions |
 | Oil Tank | Rural Countryside | Secure Energy Storage | no job; adds infused oil storage per copy, no copy limit |
 
 Costs live in `src/data/buildings.ts`.

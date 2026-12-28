@@ -86,7 +86,7 @@
       "workers": 0,
       "species": {}
     },
-    "compactor": {
+    "acolyte": {
       "workers": 0,
       "species": {}
     },
@@ -234,7 +234,7 @@
       "workers": 0,
       "species": {}
     },
-    "lattice_tuner": {
+    "infusion_cantor": {
       "workers": 0,
       "species": {}
     },
@@ -251,7 +251,7 @@
     "shaman",
     "diviner",
     "infuser",
-    "compactor",
+    "acolyte",
     "crystallizer",
     "steam_fitter",
     "ceramist",
@@ -294,7 +294,7 @@
     "librarian",
     "merchant",
     "steel_infuser",
-    "lattice_tuner",
+    "infusion_cantor",
     "settler",
     "unemployed"
   ],
@@ -888,7 +888,7 @@
       "city_vault:infused_oil",
       "foundation_informed_infusion"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",
@@ -969,7 +969,7 @@
       "steam_brass",
       "diviner_dedication",
       "divination_heavens",
-      "influence_compaction",
+      "rites_of_blessing",
       "divination_deep",
       "divination_oil",
       "shamanist_expansion_2",
@@ -995,7 +995,7 @@
       "building": false
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 0,
     "progress": 0,
     "building": false

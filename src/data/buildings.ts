@@ -148,15 +148,16 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Residential Block',
   },
   {
-    id: 'compactor_hut',
-    name: 'Compactor Hut',
+    id: 'sanctum',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A plain hut where a compactor presses influence into something denser. Provides work for a compactor, who builds the compaction project in the City Center.',
+    name: 'Sanctum',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A quiet room where an acolyte prays influence into whatever is at hand. Provides work for an acolyte, who channels Blessings in the City Center.',
     cost: { wood: 10 },
-    requiresTechs: ['influence_compaction'],
+    requiresTechs: ['rites_of_blessing'],
     housingBonus: 1,
     maxBuildings: 1,
-    maxBuildingsFromTechLevel: 'influence_compaction',
+    maxBuildingsFromTechLevel: 'rites_of_blessing',
     category: 'Mystic Circle',
   },
   {
@@ -504,10 +505,10 @@ export const BUILDING_TYPES: BuildingType[] = [
     category: 'Mystic Circle',
   },
   {
-    id: 'infusion_lattice',
-    name: 'Infusion Lattice',
+    id: 'infusion_chantry',
+    name: 'Infusion Chantry',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A frame of infused steel and glass, strung to the standing of your whole world. Provides work for a lattice tuner, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
+    description: 'A chantry of infused steel and glass, raised to the standing of your whole world. Provides work for an infusion cantor, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
     cost: { concrete: 400, steel: 20, infused_steel: 10, glass: 100 },
     scaleFactor: 2,
     requiresTechs: ['influenced_infusions'],

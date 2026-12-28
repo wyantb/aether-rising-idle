@@ -13,7 +13,7 @@ import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { ROCKET } from '../../data/rocket.js';
-import { MONUMENTS, MONUMENT_STEPS, getMonumentType, getNextFaithCopy, monumentGrantsFaith, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS, getMonumentType, monumentGrantsFaith, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
 type CityCenterTab = 'all' | 'monuments' | 'projects' | 'diffusing';
@@ -279,72 +279,77 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
 };
 
 /**
- * The influence compaction project: copies finished this loop, progress on the
+ * The Channelling Blessings project: Blessings finished this loop, progress on the
  * next, its influence bill and the build toggle. The engine owns every rule;
  * this only reads and toggles.
  */
-const CompactionGroup: Component = () => {
+const BlessingGroup: Component = () => {
   const gameState = getGameState();
-  const idle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+  const idle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_acolyte'));
   const unstaffed = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'unstaffed_project'));
 
-  const completed = createMemo(() => gameState.getCompactionCompleted());
-  const progress = createMemo(() => gameState.getCompactionProgress());
-  const building = createMemo(() => gameState.isCompactionBuilding());
-  const rate = createMemo(() => gameState.getCompactionRatePerSecond());
-  const cost = createMemo(() => gameState.getCompactionCopyCost());
-  const status = createMemo(() => gameState.getCompactionStatus());
+  const completed = createMemo(() => gameState.getBlessingsCompleted());
+  const progress = createMemo(() => gameState.getBlessingProgress());
+  const building = createMemo(() => gameState.isBlessingBuilding());
+  const rate = createMemo(() => gameState.getBlessingRatePerSecond());
+  const cost = createMemo(() => gameState.getBlessingCost());
+  const status = createMemo(() => gameState.getBlessingStatus());
 
   const statusText = () => {
     switch (status()) {
       case 'paused': return 'Paused';
-      case 'unstaffed': return 'No compactor at work';
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      case 'unstaffed': return 'No acolyte at work';
       case 'waiting': return 'Waiting for influence';
-      default: return 'Compacting';
+      // TODO BRIAN: Claude-written copy, needs a flavor pass.
+      default: return 'Channelling';
     }
   };
 
   return (
-    <Show when={gameState.isCompactionAvailable()}>
+    <Show when={gameState.isBlessingAvailable()}>
       <section class="city-section monument-group">
         <h3 class="city-section-heading">
-          Influence Compaction
+          Channelling Blessings
           <Tooltip
             content={
               <div class="tooltip-city-item">
                 {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                 <div class="tooltip-description">
-                  The compactors press influence into something denser. Each finished copy is compacted influence you spend on equipment at time travel. Compactors build continuously, and every tick's share of the bill is drawn from your largest non-world influence.
+                  The acolytes invest prayer and influence into the objects around them. Each finished Blessing is yours to spend on equipment at time travel. Acolytes work continuously, and every tick's share of the bill is drawn from your largest non-world influence.
                 </div>
                 <div class="tooltip-divider" />
-                <div>Staffed {gameState.state.jobs['compactor']?.name ?? 'compactors'} build {formatRatePercent(rate())} of a copy per second.</div>
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <div>Staffed {gameState.state.jobs['acolyte']?.name ?? 'acolytes'} channel {formatRatePercent(rate())} of a Blessing per second.</div>
               </div>
             }
             placement="right"
           >
             {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-            <button class="info-button" type="button" aria-label="About Influence Compaction">Info</button>
+            <button class="info-button" type="button" aria-label="About Channelling Blessings">Info</button>
           </Tooltip>
           <Show when={idle()}>
             {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-            <Tooltip content="Your compactors are idle: switch the compaction project on." placement="right">
+            <Tooltip content="Your acolytes are idle: switch Channelling Blessings on." placement="right">
               <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
             </Tooltip>
           </Show>
           <Show when={unstaffed()}>
             {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-            <Tooltip content="Nobody is working as a compactor, so this project makes no progress. Assign compactors on the Jobs tab." placement="right">
+            <Tooltip content="Nobody is working as an acolyte, so this project makes no progress. Assign acolytes on the Jobs tab." placement="right">
               <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
             </Tooltip>
           </Show>
         </h3>
         <div class="monument-status">
-          <span>Compacted this loop: {completed()}</span>
+          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+          <span>Blessings this loop: {completed()}</span>
           <TargetInput
-            label="Compaction target"
-            options={countRange(gameState.getCompactionCompleted() + 1, gameState.getCompactionCompleted() + 10)}
-            value={gameState.getCompactionTarget()}
-            onSet={(target) => gameState.setCompactionTarget(target)}
+            // TODO BRIAN: Claude-written copy, needs a flavor pass.
+            label="Blessing target"
+            options={countRange(gameState.getBlessingsCompleted() + 1, gameState.getBlessingsCompleted() + 10)}
+            value={gameState.getBlessingTarget()}
+            onSet={(target) => gameState.setBlessingTarget(target)}
           />
         </div>
         <div class="monument-cost">
@@ -357,13 +362,17 @@ const CompactionGroup: Component = () => {
             <div class="tooltip-city-item">
               <div class="tooltip-description">
                 {building()
-                  ? 'Compacting: progress is kept when paused. Click to pause.'
-                  : 'Click to start compacting. The toggle turns itself off when a copy finishes.'}
+                  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+                  ? 'Channelling: progress is kept when paused. Click to pause.'
+                  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+                  : 'Click to start channelling. The toggle turns itself off when a Blessing is finished.'}
               </div>
               <div class="tooltip-divider" />
-              <div>Rate: {formatRatePercent(rate())} of a copy per second</div>
+              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+              <div>Rate: {formatRatePercent(rate())} of a Blessing per second</div>
               <Show when={rate() > 0}>
-                <div>Time per copy: {formatTime(1 / rate())}</div>
+                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                <div>Time per Blessing: {formatTime(1 / rate())}</div>
               </Show>
             </div>
           }
@@ -371,7 +380,7 @@ const CompactionGroup: Component = () => {
         >
           <button
             class={`city-source-btn monument-toggle ${building() ? 'active' : ''}`}
-            onClick={() => gameState.setCompactionBuilding(!building())}
+            onClick={() => gameState.setBlessingBuilding(!building())}
           >
             <span
               class="monument-toggle-fill"
@@ -561,13 +570,13 @@ const CityCenterPanel: Component = () => {
   const [activeTab, setActiveTab] = createSignal<CityCenterTab>('all');
   // The Projects tab shows once a project is available; Diffusing Aether once a floor was bought.
   const visibleTabs = createMemo(() => CITY_CENTER_TABS.filter((tab) => {
-    if (tab.id === 'projects') {return gameState.isCompactionAvailable() || gameState.isRocketAvailable();}
+    if (tab.id === 'projects') {return gameState.isBlessingAvailable() || gameState.isRocketAvailable();}
     if (tab.id === 'diffusing') {return gameState.getAetherFloorSchedule().purchased > 0;}
 
     return true;
   }));
   const shownTab = createMemo<CityCenterTab>(() => visibleTabs().some((tab) => tab.id === activeTab()) ? activeTab() : 'all');
-  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor' || w.kind === 'unstaffed_project'));
+  const acolytesIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_acolyte' || w.kind === 'unstaffed_project'));
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
   const cityHousing = createMemo(() => gameState.getCityHousing());
@@ -586,7 +595,7 @@ const CityCenterPanel: Component = () => {
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
-              {tab.id === 'projects' && compactionIdle() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+              {tab.id === 'projects' && acolytesIdle() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
             </button>
           )}
         </For>
@@ -674,7 +683,7 @@ const CityCenterPanel: Component = () => {
 
       {/* Projects: incrementally built things that are not monuments. */}
       <Show when={shownTab() === 'all' || shownTab() === 'projects'}>
-        <CompactionGroup />
+        <BlessingGroup />
         <RocketGroup />
       </Show>
 

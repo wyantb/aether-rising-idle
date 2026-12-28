@@ -3133,7 +3133,7 @@ body.light-mode .stat-after {
   opacity: 0.85;
 }
 
-/* Race selector for the rebirth view. */
+/* Race selector for the LabLoopScreen. */
 .rebirth-hint {
   opacity: 0.75;
   margin-bottom: 15px;
@@ -3765,7 +3765,7 @@ body.light-mode .village-trades-list {
   color: #333;
 }
 
-/* Rebirth view, Avatar tab: the avatar and its skills sit in a left column. */
+/* LabLoopScreen, Avatar tab: the avatar and its skills sit in a left column. */
 .avatar-layout {
   display: flex;
   gap: 24px;

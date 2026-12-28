@@ -418,23 +418,23 @@ See `game_design/market.md` for village diplomacy.
 Equipment is per-loop gear the avatar carries into the next world
 (`src/data/equipment.ts`). It lasts one loop: it degrades over the loop and is
 not preserved, so the next time travel replaces it with whatever that time
-travel compacts. The world holds it in `equipment` (equipment id to count) and
+travel's Blessings buy. The world holds it in `equipment` (equipment id to count) and
 the pending time travel holds the next world's in `pendingRebirth.equipment`.
 
-**Compaction.** Compaction turns influence into compacted influence, which
+**Blessings.** Influence is made into Blessings, which
 equipment takes. Its first appearance is an automatic story beat that happens
-once across all loops (`prestige.compactionDone`, which never resets). The
+once across all loops (`prestige.storyBlessingDone`, which never resets). The
 first time travel that begins with the `faith_production_knowledge` skill and
-at least `COMPACTION_FAITH_POWER_COST` Faith Power (after the gain is banked) deducts it automatically, makes one compacted influence (`pendingRebirth.compactedInfluence`),
+at least `BLESSING_FAITH_POWER_COST` Faith Power (after the gain is banked) deducts it automatically, makes one Blessing (`pendingRebirth.blessings`),
 and fires `story-proto-diviners-staff`. That one is forced onto the Diviner's
-Staff. In every loop, each copy the influence compaction project finished (see
-`game_design/compaction.md`) adds one more compacted influence, left unspent.
+Staff. In every loop, each one Channelling Blessings finished (see
+`game_design/blessings.md`) adds one more Blessing, left unspent.
 
 The Loop tab's Influence Equipment sub-tab spends it with `<` and `>`
 buttons like the species lives (`setEquipmentAllocation`; an allocation past
-what was compacted, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
-compacted influence is unallocated and some equipment could still take it.
-An equipment may carry a `cost` (compacted influence per copy) and
+the Blessings made, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
+Blessing is unallocated and some equipment could still take it.
+An equipment may carry a `cost` (Blessings per copy) and
 `requiresSkills`: the **Aether Crystallizer** costs more than the default and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
 Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no `maxCount` (any number can be bought), needs the same skill, and each copy adds a flat amount to the base size of a world aether pulse and to the aether pool's half-life (see `mana.md`). More equipment options are planned as challenge rewards.
@@ -463,7 +463,7 @@ equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 
 The Loop tab shows
-the copies finished this loop and the copies the last loop finished.
+the Blessings finished this loop and the copies the last loop finished.
 
 ## The seeds
 

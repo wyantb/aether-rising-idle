@@ -26,7 +26,7 @@ export type ChallengeGoal =
  * A challenge's type, which groups the challenge list. A `reset` challenge
  * starts under the standard challenge reset; an `infinite` one has no
  * completion limit and carries World Influence history, aether crystals,
- * equipment and compacted influence as a normal loop does.
+ * equipment and Blessings as a normal loop does.
  */
 export type ChallengeTabId = 'reset' | 'infinite';
 
@@ -146,7 +146,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     name: 'Research Surge Challenge',
     shortName: 'RSC',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and compacted influence all carry over as in any loop. Each completion raises the research target.',
+    description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and Blessings all carry over as in any loop. Each completion raises the research target.',
     tab: 'infinite',
     goal: { type: 'acquireResearch', amount: 50_000_000, scalePerCompletion: 5 },
     rules: { newLoopAllowed: false },

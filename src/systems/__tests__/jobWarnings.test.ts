@@ -4,7 +4,7 @@ import { createTestWorld } from './testWorld.js';
 import { JOBS } from '../../data/jobs.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import { DEFAULT_SPECIES_ID, SPECIES } from '../../data/species.js';
-import { COMPACTION_PROJECT } from '../../data/compaction.js';
+import { BLESSING_PROJECT } from '../../data/blessings.js';
 
 const OTHER_SPECIES = SPECIES.find((s) => s.id !== DEFAULT_SPECIES_ID)!.id;
 const LOW = LOW_MANA_SENSITIVITY_THRESHOLD - 1;
@@ -74,14 +74,14 @@ describe('job warnings: no food', () => {
 });
 
 describe('job warnings: unstaffed project', () => {
-  const jobId = COMPACTION_PROJECT.jobId;
+  const jobId = BLESSING_PROJECT.jobId;
   const unstaffed = { kind: 'unstaffed_project', jobId };
 
   it('warns while the project is on and nobody works its job', () => {
     expect.assertions(2);
     const state = createTestWorld({});
 
-    state.compaction = { completed: 0, progress: 0, building: true };
+    state.blessings = { completed: 0, progress: 0, building: true };
 
     expect(getJobWarnings(state)).toContainEqual(unstaffed);
 
@@ -94,7 +94,7 @@ describe('job warnings: unstaffed project', () => {
     expect.assertions(1);
     const state = createTestWorld({});
 
-    state.compaction = { completed: 0, progress: 0, building: false, target: 2 };
+    state.blessings = { completed: 0, progress: 0, building: false, target: 2 };
 
     expect(getJobWarnings(state)).not.toContainEqual(unstaffed);
   });

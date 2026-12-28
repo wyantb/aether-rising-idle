@@ -2,10 +2,10 @@ import { getBuyPrice, getSellPrice } from '../data/market.js';
 import { createInitialRocket, ensureRocketEntries, ROCKET } from '../data/rocket.js';
 import { canAffordRocketStepState, canLaunchRocketState, getRocketStageProgressState, getRocketStageStatusState, getRocketStepCostState, hasStorageForRocketStepState, isRocketAvailableState, isRocketBuiltState, getRocketActiveStageId, getRocketStageNumberState, isRocketStageDoneState, isRocketStageUnlockedState } from './rocket.js';
 import type { RocketStageStatus } from './rocket.js';
-import { COMPACTION_COMPLETE_EPSILON } from '../data/compaction.js';
-import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSourceState, getCompactionStatusState, getCompactionTickDraw, isCompactionAvailableState } from './compaction.js';
-import type { CompactionStatus } from './compaction.js';
-import { getEquipment, getEquipmentInfluenceSpent, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
+import { BLESSING_COMPLETE_EPSILON } from '../data/blessings.js';
+import { getBlessingCostState, getBlessingRatePerSecond, getBlessingSourceState, getBlessingStatusState, getBlessingTickDraw, isBlessingAvailableState } from './blessings.js';
+import type { BlessingStatus } from './blessings.js';
+import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
@@ -262,7 +262,7 @@ class GameEngine {
     this.state.equipment ??= {};
     this.state.goalsDone ??= [];
     this.state.settings.showFirstLoopTutorial ??= true;
-    this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.blessings ??= { completed: 0, progress: 0, building: false };
     this.state.rocket ??= createInitialRocket();
     ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
@@ -428,7 +428,7 @@ class GameEngine {
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
-    this.state.compaction ??= { completed: 0, progress: 0, building: false };
+    this.state.blessings ??= { completed: 0, progress: 0, building: false };
     this.state.rocket ??= createInitialRocket();
     ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
@@ -1216,7 +1216,7 @@ class GameEngine {
     this.processDecay();
     this.processResourceGeneration();
     this.processMonuments();
-    this.processCompaction();
+    this.processBlessing();
     this.processRocket();
     this.marketSystem.processTrades();
     this.clampResources();
@@ -3674,15 +3674,15 @@ class GameEngine {
     this.state.prestige.faithPowerEarned
       = (this.state.prestige.faithPowerEarned ?? 0) + this.state.pendingRebirth.faithPowerGained;
 
-    // The story compaction (paid in Faith Power just banked) is forced onto
-    // the Diviner's Staff. Every compaction this loop finished is further
-    // compacted influence, left for the player to spend.
-    const storyCompacted = this.compactInfluence();
-    this.state.pendingRebirth.compactedInfluence = storyCompacted + this.state.compaction.completed;
-    this.state.pendingRebirth.equipment = storyCompacted > 0 ? { [COMPACTED_INFLUENCE_EQUIPMENT]: storyCompacted } : {};
+    // The story Blessing (paid in Faith Power just banked) is forced onto
+    // the Diviner's Staff. Every Blessing this loop finished is a further
+    // one, left for the player to spend.
+    const storyBlessings = this.makeStoryBlessing();
+    this.state.pendingRebirth.blessings = storyBlessings + this.state.blessings.completed;
+    this.state.pendingRebirth.equipment = storyBlessings > 0 ? { [DEFAULT_BLESSING_EQUIPMENT]: storyBlessings } : {};
 
     // A rebirth is functionally done the moment the player enters the
-    // rebirth view: the world they are leaving is set aside. Record its
+    // LabLoopScreen: the world they are leaving is set aside. Record its
     // story entry now, so the history already reflects the rebirth while
     // the player is choosing their next village. A rebirth is
     // irreversible, so the entry is never rolled back.
@@ -3694,45 +3694,45 @@ class GameEngine {
   }
 
   /**
-   * The story compaction as a rebirth begins; returns how much it made.
+   * The story Blessing as a rebirth begins; returns how much it made.
    *
    * The automatic one-Faith-Power deduction is a one-time story beat, not
-   * the compaction mechanic itself: the first time travel with the Faith
+   * Channelling Blessings itself: the first time travel with the Faith
    * Production Knowledge skill and Faith Power to spare spends one Faith
-   * Power, makes one compacted influence and fires the story beat. Other
-   * time travels make no automatic compaction. The caller forces it onto the
+   * Power, makes one Blessing and fires the story beat. Other
+   * time travels make no automatic Blessing. The caller forces it onto the
    * Diviner's Staff; the player can move it on the confirm screen.
    */
-  private compactInfluence(): number {
-    if (this.state.prestige.compactionDone
+  private makeStoryBlessing(): number {
+    if (this.state.prestige.storyBlessingDone
       || !this.state.prestige.skills.includes(EQUIPMENT_SKILL_ID)
-      || this.state.prestige.faithPower < COMPACTION_FAITH_POWER_COST) {
+      || this.state.prestige.faithPower < BLESSING_FAITH_POWER_COST) {
       return 0;
     }
 
-    this.state.prestige.faithPower -= COMPACTION_FAITH_POWER_COST;
-    this.state.prestige.compactionDone = true;
+    this.state.prestige.faithPower -= BLESSING_FAITH_POWER_COST;
+    this.state.prestige.storyBlessingDone = true;
     this.fireStoryOnce(STORIES.protoDivinersStaff.id);
 
-    return COMPACTED_INFLUENCE_PER_COMPACTION;
+    return BLESSINGS_PER_STORY_BLESSING;
   }
 
   /**
-   * Compacted influence the pending rebirth made that no equipment holds yet.
+   * Blessings from the pending rebirth that no equipment holds yet.
    * Confirming the rebirth needs this to be zero.
    */
-  getUnallocatedCompactedInfluence(): number {
+  getUnallocatedBlessings(): number {
     const pending = this.state.pendingRebirth;
 
     if (!pending) {return 0;}
 
-    return (pending.compactedInfluence ?? 0) - getEquipmentInfluenceSpent(pending.equipment ?? {});
+    return (pending.blessings ?? 0) - getEquipmentBlessingsSpent(pending.equipment ?? {});
   }
 
   /**
-   * Set how much compacted influence one equipment holds in the pending
+   * Set how many Blessings one equipment holds in the pending
    * rebirth. Rejected for an unknown equipment, a negative or fractional
-   * count, or a count that would allocate more than was compacted.
+   * count, or a count that would allocate more than were made.
    */
   setEquipmentAllocation(equipmentId: string, count: number): boolean {
     const pending = this.state.pendingRebirth;
@@ -3748,7 +3748,7 @@ class GameEngine {
     }
 
     const next = { ...(pending.equipment ?? {}), [equipmentId]: count };
-    if (getEquipmentInfluenceSpent(next) > (pending.compactedInfluence ?? 0)) {
+    if (getEquipmentBlessingsSpent(next) > (pending.blessings ?? 0)) {
       return false;
     }
 
@@ -3825,12 +3825,12 @@ class GameEngine {
    * Jobs are auto-staffed by species quality.
    *
    * With a `challengeId` the loop starts that challenge under the standard
-   * challenge reset (`game_design/challenges.md`): the compacted influence
+   * challenge reset (`game_design/challenges.md`): the Blessings
    * need not be allocated, and the new world gets no equipment, no aether
    * floor, no aether crystals and no World Influence history. Skills, Faith
    * Power, Faith buys and the species pool carry as in any time travel. An
    * `infinite` challenge keeps all of those as a normal loop does, so its
-   * start needs the compacted influence allocated.
+   * start needs the Blessings allocated.
    */
   confirmRebirth(challengeId?: string): boolean {
     const pending = this.state.pendingRebirth;
@@ -3846,9 +3846,9 @@ class GameEngine {
       return false;
     }
 
-    // Every compacted influence must be spent on equipment first, unless the
+    // Every Blessing must be spent on equipment first, unless the
     // challenge reset drops it.
-    if (!resets && this.getUnallocatedCompactedInfluence() > 0) {
+    if (!resets && this.getUnallocatedBlessings() > 0) {
       return false;
     }
 
@@ -3863,7 +3863,7 @@ class GameEngine {
     // The pool persists into the new world as the player left it.
     next.rebirthPool = { ...this.state.rebirthPool };
 
-    // The next world wears what this rebirth compacted; this world's
+    // The next world wears the Blessings this rebirth spent; this world's
     // equipment is not preserved.
     next.equipment = resets ? {} : { ...(pending.equipment ?? {}) };
 
@@ -4005,7 +4005,7 @@ class GameEngine {
         Object.entries(this.state.prestige.templeBoostTargets).map(([id, targets]) => [id, [...targets]]),
       ),
       faithSeenOptions: [...this.state.prestige.faithSeenOptions],
-      compactionDone: this.state.prestige.compactionDone ?? false,
+      storyBlessingDone: this.state.prestige.storyBlessingDone ?? false,
       discoveredTechnologies: [...new Set([
         ...this.state.prestige.discoveredTechnologies,
         ...this.state.researchedTechnologies,
@@ -4387,7 +4387,7 @@ class GameEngine {
    * Record a rebirth entry in the story log when the rebirth begins.
    *
    * The rebirth is functionally done the moment the player enters the
-   * rebirth view, so the entry is written against the run that is ending
+   * LabLoopScreen, so the entry is written against the run that is ending
    * (its population, peak, game-days) and prepended to the live log.
    * Cumulative game-days advance now, since the run has ended. A rebirth
    * is irreversible, so the entry is never rolled back.
@@ -4631,59 +4631,59 @@ class GameEngine {
   }
 
   // ---------------------------------------------------------------------
-  // Influence compaction (see game_design/compaction.md)
+  // Channelling Blessings (see game_design/blessings.md)
   // ---------------------------------------------------------------------
 
-  /** Whether the compaction tech is researched, so the project shows in the City Center. */
-  isCompactionAvailable(): boolean {
-    return isCompactionAvailableState(this.state);
+  /** Whether the Rites of Blessing tech is researched, so the project shows in the City Center. */
+  isBlessingAvailable(): boolean {
+    return isBlessingAvailableState(this.state);
   }
 
-  /** Copies finished this loop; each is compacted influence to spend at time travel. */
-  getCompactionCompleted(): number {
-    return this.state.compaction.completed;
+  /** Blessings finished this loop; each is a Blessing to spend at time travel. */
+  getBlessingsCompleted(): number {
+    return this.state.blessings.completed;
   }
 
   /** Progress (0 to under 1) on the copy being built. */
-  getCompactionProgress(): number {
-    return this.state.compaction.progress;
+  getBlessingProgress(): number {
+    return this.state.blessings.progress;
   }
 
-  isCompactionBuilding(): boolean {
-    return this.state.compaction.building;
+  isBlessingBuilding(): boolean {
+    return this.state.blessings.building;
   }
 
-  /** The fraction of a copy the staffed compactors build each second. */
-  getCompactionRatePerSecond(): number {
-    return getCompactionRatePerSecond(this.state);
+  /** The fraction of a Blessing the staffed acolytes build each second. */
+  getBlessingRatePerSecond(): number {
+    return getBlessingRatePerSecond(this.state);
   }
 
   /** The influence bill of the next copy. */
-  getCompactionCopyCost(): number {
-    return getCompactionCopyCostState(this.state);
+  getBlessingCost(): number {
+    return getBlessingCostState(this.state);
   }
 
   /** The influence the next tick's bill is drawn from: the largest non-world stock. */
-  getCompactionSource(): InfluenceKey {
-    return getCompactionSourceState(this.state);
+  getBlessingSource(): InfluenceKey {
+    return getBlessingSourceState(this.state);
   }
 
-  /** Whether the project is paused, has no compactor, is waiting on influence, or is building. */
-  getCompactionStatus(): CompactionStatus {
-    return getCompactionStatusState(this.state, this.tickRate / 1000);
+  /** Whether the project is paused, has no acolyte, is waiting on influence, or is building. */
+  getBlessingStatus(): BlessingStatus {
+    return getBlessingStatusState(this.state, this.tickRate / 1000);
   }
 
   /**
-   * Toggle the compaction build on or off. Turning on needs the tech;
+   * Toggle the Blessing build on or off. Turning on needs the tech;
    * turning off always works. Returns whether it is building afterward.
    */
-  setCompactionBuilding(on: boolean): boolean {
-    if (on && !this.isCompactionAvailable()) {return this.state.compaction.building;}
+  setBlessingBuilding(on: boolean): boolean {
+    if (on && !this.isBlessingAvailable()) {return this.state.blessings.building;}
 
-    const { completed, target } = this.state.compaction;
+    const { completed, target } = this.state.blessings;
     // Starting with no target ahead of it (or one already met) aims at one more copy.
-    this.state.compaction = {
-      ...this.state.compaction,
+    this.state.blessings = {
+      ...this.state.blessings,
       building: on,
       target: on && (target ?? 0) <= completed ? completed + 1 : target,
     };
@@ -4692,53 +4692,53 @@ class GameEngine {
     return on;
   }
 
-  /** The compaction target (copies to compact up to this loop), or null when none is set. */
-  getCompactionTarget(): number | null {
-    return this.state.compaction.target ?? null;
+  /** The Blessing target (Blessings to channel up to this loop), or null when none is set. */
+  getBlessingTarget(): number | null {
+    return this.state.blessings.target ?? null;
   }
 
   /**
-   * Set how many copies the project compacts up to this loop. Null, or a
+   * Set how many Blessings the project channels up to this loop. Null, or a
    * target at or below the copies finished, clears it. Returns the stored target.
    */
-  setCompactionTarget(target: number | null): number | null {
+  setBlessingTarget(target: number | null): number | null {
     const whole = target === null || !Number.isFinite(target) ? 0 : Math.floor(target);
-    const next = whole <= this.state.compaction.completed ? undefined : whole;
-    this.state.compaction = { ...this.state.compaction, target: next };
+    const next = whole <= this.state.blessings.completed ? undefined : whole;
+    this.state.blessings = { ...this.state.blessings, target: next };
     this.notify();
 
     return next ?? null;
   }
 
   /**
-   * Advance the compaction build by one tick. The staffed compactors' progress
+   * Advance the Blessing build by one tick. The staffed acolytes' progress
    * for the tick (never more than the copy has left) is billed in influence,
    * drawn from the single largest non-world stock; when that stock cannot
    * cover the bill the tick makes no progress. A finished copy counts toward
    * the next loop's charges and turns the toggle off.
    */
-  private processCompaction(): void {
-    const compaction = this.state.compaction;
+  private processBlessing(): void {
+    const blessings = this.state.blessings;
 
-    if (!compaction.building) {return;}
+    if (!blessings.building) {return;}
 
-    const { delta, draw } = getCompactionTickDraw(this.state, this.tickRate / 1000);
+    const { delta, draw } = getBlessingTickDraw(this.state, this.tickRate / 1000);
 
     if (delta <= 0) {return;}
 
-    const source = getCompactionSourceState(this.state);
+    const source = getBlessingSourceState(this.state);
 
     if (this.state.resources[source] < draw) {return;}
 
     this.state.resources[source] -= draw;
-    compaction.progress += delta;
+    blessings.progress += delta;
 
-    if (compaction.progress >= 1 - COMPACTION_COMPLETE_EPSILON) {
-      compaction.progress = 0;
-      compaction.completed += 1;
+    if (blessings.progress >= 1 - BLESSING_COMPLETE_EPSILON) {
+      blessings.progress = 0;
+      blessings.completed += 1;
       // The project runs on to its target, then stops.
-      if (compaction.target !== undefined && compaction.completed >= compaction.target) {compaction.target = undefined;}
-      compaction.building = compaction.target !== undefined;
+      if (blessings.target !== undefined && blessings.completed >= blessings.target) {blessings.target = undefined;}
+      blessings.building = blessings.target !== undefined;
     }
   }
 

@@ -840,11 +840,12 @@ export const TECHNOLOGIES = {
     prereqs: ['zinc_supply', 'dramatic_works'],
     period: 'belle_epoque',
   }),
-  influence_compaction: makeTech({
-    id: 'influence_compaction',
-    name: 'Influence Compaction',
+  rites_of_blessing: makeTech({
+    id: 'rites_of_blessing',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The device the gnomes maintained taught you to press influence into something denser. Unlocks the Compactor Hut and the compactor, and the compaction project in the City Center. Each further level allows one more Compactor Hut.',
+    name: 'Rites of Blessing',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The device the gnomes maintained taught you to invest prayer and influence into the objects around you. Unlocks the Sanctum and the acolyte, and Channelling Blessings in the City Center. Each further level allows one more Sanctum.',
     researchCost: 25_000,
     prereqs: ['monuments'],
     period: 'belle_epoque',
@@ -971,7 +972,8 @@ export const TECHNOLOGIES = {
   influenced_infusions: makeTech({
     id: 'influenced_infusions',
     name: 'Influenced Infusions',
-    description: 'The people of Atlantis taught you how the standing of a whole world can be worked into what you infuse. Unlocks the Infusion Lattice and its lattice tuner, who make every infuser more productive the greater your current World Influence. Each further level allows one more lattice.',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'The people of Atlantis taught you how the standing of a whole world can be worked into what you infuse. Unlocks the Infusion Chantry and its infusion cantor, who make every infuser more productive the greater your current World Influence. Each further level allows one more chantry.',
     researchCost: 55_000,
     prereqs: ['aether_infusion'],
     period: 'fusion_age',

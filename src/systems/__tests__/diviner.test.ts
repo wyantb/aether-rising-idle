@@ -119,7 +119,7 @@ describe('the diviner', () => {
       expect.assertions(2);
 
       expect(staffed('diviner', 'scrying_pavilion', { elf: 5, gnome: 5 })).toEqual({ elf: 1 });
-      expect(staffed('compactor', 'compactor_hut', { elf: 5, gnome: 5 })).toEqual({ gnome: 1 });
+      expect(staffed('acolyte', 'sanctum', { elf: 5, gnome: 5 })).toEqual({ gnome: 1 });
     });
 
     it('still fills the job when only species below the minimum remain', () => {

@@ -94,7 +94,7 @@ describe('spending crystals at time travel', () => {
       skills: [EQUIPMENT_SKILL_ID, 'mana_knowledge'],
       resources: { aether_crystals: crystals },
     }));
-    engine.getState().prestige.compactionDone = true;
+    engine.getState().prestige.storyBlessingDone = true;
     engine.getState().prestige.faithPower = 5;
 
     return engine;
@@ -110,9 +110,9 @@ describe('spending crystals at time travel', () => {
       gameTime: REBIRTH_SPRING_DAY_TIME,
       skills: [EQUIPMENT_SKILL_ID],
     }));
-    engine.getState().prestige.compactionDone = true;
+    engine.getState().prestige.storyBlessingDone = true;
     engine.beginRebirth();
-    engine.getState().pendingRebirth!.compactedInfluence = 2;
+    engine.getState().pendingRebirth!.blessings = 2;
 
     expect(engine.setEquipmentAllocation('aether_crystallizer', 1)).toBe(false);
   });

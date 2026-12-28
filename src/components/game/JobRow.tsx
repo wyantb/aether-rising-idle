@@ -586,9 +586,9 @@ const JobRow: Component<{
       return 'Your people have no food. Population growth is stalled and you cannot time travel until the food stock is above zero. Staff more farmers or buy food on the market.';
     }
 
-    if (w.kind === 'idle_compactor') {
+    if (w.kind === 'idle_acolyte') {
       // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      return 'Your compactors are idle: the compaction project in the City Center is switched off. Switch it on to start compacting.';
+      return 'Your acolytes are idle: Channelling Blessings in the City Center is switched off. Switch it on to start channelling.';
     }
 
     if (w.kind === 'unstaffed_project') {

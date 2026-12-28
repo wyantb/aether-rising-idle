@@ -183,7 +183,7 @@ resource that cannot simply be stockpiled.
 - `influenced_infusions` (Influenced Infusions, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
   Foundation - Informed Infusion Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
-  Infusion Lattices allowed. Unlocks the lattice tuner.
+  Infusion Chantries allowed. Unlocks the infusion cantor.
 - `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
 - `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
@@ -230,7 +230,7 @@ as researched from level 1, so prerequisites are unaffected, and a researched
 tech with no recorded level is level 1. The tech sits in `researchedTechnologies`
 once however many levels it has. A building can take its limit from a level
 (`maxBuildingsFromTechLevel`). Today the infinite techs are Influence
-Compaction (see `compaction.md`) and Diviner Dedication (see `mana.md`).
+Rites of Blessing (see `blessings.md`) and Diviner Dedication (see `mana.md`).
 
 Instinctive Memory covers level 1 only: later levels are not remembered across
 loops and cannot be queued, and each loop offers level 1 at the base price. The

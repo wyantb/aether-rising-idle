@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { COMPACTION_SOURCE_INFLUENCES } from '../../data/compaction.js';
+import { BLESSING_SOURCE_INFLUENCES } from '../../data/blessings.js';
 import { MONUMENT_STEPS, getMonumentType } from '../../data/monuments.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { BUILDING_TYPES } from '../../data/buildings.js';
@@ -109,16 +109,16 @@ describe('monument target', () => {
   });
 });
 
-describe('compaction target', () => {
+describe('Blessing target', () => {
   const world = () => {
     const w = createTestWorld({
       population: 5,
-      buildings: ['compactor_hut'],
-      workers: { compactor: 1 },
-      researchedTechs: ['influence_compaction'],
+      buildings: ['sanctum'],
+      workers: { acolyte: 1 },
+      researchedTechs: ['rites_of_blessing'],
     });
-    for (const key of COMPACTION_SOURCE_INFLUENCES) {w.resources[key] = 1e30;}
-    w.compaction.progress = 0.9999;
+    for (const key of BLESSING_SOURCE_INFLUENCES) {w.resources[key] = 1e30;}
+    w.blessings.progress = 0.9999;
 
     return w;
   };
@@ -126,31 +126,31 @@ describe('compaction target', () => {
   it('starting with no target aims at one more copy and stops there', () => {
     expect.assertions(4);
     const engine = new GameEngine(world());
-    engine.setCompactionBuilding(true);
-    expect(engine.getCompactionTarget()).toBe(1);
+    engine.setBlessingBuilding(true);
+    expect(engine.getBlessingTarget()).toBe(1);
     engine.runTicks(5);
-    expect(engine.getCompactionCompleted()).toBe(1);
-    expect(engine.isCompactionBuilding()).toBe(false);
-    expect(engine.getCompactionTarget()).toBeNull();
+    expect(engine.getBlessingsCompleted()).toBe(1);
+    expect(engine.isBlessingBuilding()).toBe(false);
+    expect(engine.getBlessingTarget()).toBeNull();
   });
 
-  it('a target set ahead keeps compacting until it is reached', () => {
+  it('a target set ahead keeps channelling until it is reached', () => {
     expect.assertions(3);
     const engine = new GameEngine(world());
-    engine.setCompactionTarget(2);
-    engine.setCompactionBuilding(true);
+    engine.setBlessingTarget(2);
+    engine.setBlessingBuilding(true);
     engine.runTicks(5);
-    expect(engine.getCompactionCompleted()).toBe(1);
-    expect(engine.isCompactionBuilding()).toBe(true);
-    engine.getState().compaction.progress = 0.9999;
+    expect(engine.getBlessingsCompleted()).toBe(1);
+    expect(engine.isBlessingBuilding()).toBe(true);
+    engine.getState().blessings.progress = 0.9999;
     engine.runTicks(5);
-    expect([engine.getCompactionCompleted(), engine.isCompactionBuilding()]).toEqual([2, false]);
+    expect([engine.getBlessingsCompleted(), engine.isBlessingBuilding()]).toEqual([2, false]);
   });
 
   it('clears a target at or below the copies finished', () => {
     expect.assertions(1);
     const engine = new GameEngine(world());
-    engine.getState().compaction.completed = 3;
-    expect(engine.setCompactionTarget(3)).toBeNull();
+    engine.getState().blessings.completed = 3;
+    expect(engine.setBlessingTarget(3)).toBeNull();
   });
 });

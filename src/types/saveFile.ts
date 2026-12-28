@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   MarketSchema,
-  CompactionProgressSchema,
+  BlessingProgressSchema,
   RocketProgressSchema,
   MonumentProgressSchema,
   PendingRebirthSchema,
@@ -141,7 +141,10 @@ export const SavePayloadSchema = z.object({
    * It is optional because a save written before the rebirth existed does
    * not have one, and because most saves are made outside a rebirth.
    */
-  pendingRebirth: PendingRebirthSchema.optional(),
+  pendingRebirth: PendingRebirthSchema.extend({
+    /** The v0.3.1 key for `blessings`, read on load. */
+    compactedInfluence: z.number().optional(),
+  }).optional(),
   /**
    * The rebirth pool.
    *
@@ -189,14 +192,19 @@ export const SavePayloadSchema = z.object({
    * A save written before the prestige system existed does not have it, so
    * it is optional and defaults to zeroed prestige on load.
    */
-  prestige: PrestigeSchema.optional(),
+  prestige: PrestigeSchema.extend({
+    /** No default here, so a missing key falls through to the v0.3.1 one. */
+    storyBlessingDone: z.boolean().optional(),
+    /** The v0.3.1 key for `storyBlessingDone`, read on load. */
+    compactionDone: z.boolean().optional(),
+  }).optional(),
   /**
    * Monument build progress. Optional: a save written before monuments
    * existed has none, and every monument loads unbuilt.
    */
   monuments: z.record(z.string(), MonumentProgressSchema).optional(),
-  /** Influence compaction progress. Optional: a save without it loads unbuilt. */
-  compaction: CompactionProgressSchema.optional(),
+  /** Channelling Blessings progress. Optional: a save without it loads unbuilt. */
+  blessings: BlessingProgressSchema.optional(),
   /** Rocket progress. Optional: a save without it loads unbuilt. */
   rocket: RocketProgressSchema.optional(),
   /**

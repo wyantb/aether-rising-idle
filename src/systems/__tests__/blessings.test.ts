@@ -4,8 +4,8 @@ import { createTestWorld } from './testWorld.js';
 import type { WorldOverrides } from './testWorld.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { isTechRememberedState } from '../engineLogic.js';
-import { COMPACTION_BASE_INFLUENCE_COST, COMPACTION_PROGRESS_PER_SECOND, COMPACTION_SOURCE_INFLUENCES } from '../../data/compaction.js';
-import { COMPACTED_INFLUENCE_EQUIPMENT } from '../../data/equipment.js';
+import { BLESSING_BASE_INFLUENCE_COST, BLESSING_PROGRESS_PER_SECOND, BLESSING_SOURCE_INFLUENCES } from '../../data/blessings.js';
+import { DEFAULT_BLESSING_EQUIPMENT } from '../../data/equipment.js';
 import { getSpecies } from '../../data/species.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
@@ -14,22 +14,22 @@ import { REBIRTH_STATS } from '../rebirth.js';
 const TICK_SECONDS = 1 / TICKS_PER_SECOND;
 const FORGE = 'temple_of_the_grand_forge';
 
-/** A world with `workers` staffed compactors, building toggled on, and ample influence. */
-const compactionWorld = (
+/** A world with `workers` staffed acolytes, building toggled on, and ample influence. */
+const blessingWorld = (
   workers: number,
   extra: WorldOverrides = {},
   mutate?: (world: ReturnType<typeof createTestWorld>) => void,
 ) => {
   const world = createTestWorld({
     population: Math.max(5, workers + 2),
-    buildings: Array.from({ length: workers }, () => 'compactor_hut'),
-    workers: { 'compactor': workers },
-    researchedTechs: ['influence_compaction'],
+    buildings: Array.from({ length: workers }, () => 'sanctum'),
+    workers: { 'acolyte': workers },
+    researchedTechs: ['rites_of_blessing'],
     ...extra,
   });
 
-  world.compaction.building = true;
-  for (const key of COMPACTION_SOURCE_INFLUENCES) {
+  world.blessings.building = true;
+  for (const key of BLESSING_SOURCE_INFLUENCES) {
     world.resources[key] = 1e12;
   }
   mutate?.(world);
@@ -38,11 +38,11 @@ const compactionWorld = (
 };
 
 /** Run one tick on a world and on a control with the build toggled off; return both engines. */
-const tickWithControl = (build: () => ReturnType<typeof compactionWorld>) => {
+const tickWithControl = (build: () => ReturnType<typeof blessingWorld>) => {
   const engine = new GameEngine(build());
   const controlWorld = build();
 
-  controlWorld.compaction.building = false;
+  controlWorld.blessings.building = false;
 
   const control = new GameEngine(controlWorld);
 
@@ -74,16 +74,16 @@ describe('the faith efficiency stat', () => {
   });
 });
 
-describe('the compactor hut and its techs', () => {
+describe('the acolyte hut and its techs', () => {
 
-  it('raises the hut limit by one with each level of the compaction tech', () => {
+  it('raises the Sanctum limit by one with each level of the Rites of Blessing tech', () => {
     expect.assertions(4);
     const limit = (level: number) => {
-      const world = createTestWorld({ researchedTechs: level > 0 ? ['influence_compaction'] : [] });
+      const world = createTestWorld({ researchedTechs: level > 0 ? ['rites_of_blessing'] : [] });
 
-      if (level > 0) {world.techLevels['influence_compaction'] = level;}
+      if (level > 0) {world.techLevels['rites_of_blessing'] = level;}
 
-      return new GameEngine(world).getBuildingCap('compactor_hut');
+      return new GameEngine(world).getBuildingCap('sanctum');
     };
 
     expect(limit(1)).toBe(1);
@@ -94,86 +94,86 @@ describe('the compactor hut and its techs', () => {
 
   it('charges the level price from research and counts as researched from level 1', () => {
     expect.assertions(4);
-    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
+    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['rites_of_blessing'].prereqs] });
 
-    const tech = TECHNOLOGIES['influence_compaction'];
+    const tech = TECHNOLOGIES['rites_of_blessing'];
 
     world.resources.research = tech.researchCost * (1 + tech.scaleFactor!) - 1;
     world.cityCenter.storage.research = 1e9;
 
     const engine = new GameEngine(world);
 
-    expect(engine.isTechnologyResearched('influence_compaction')).toBe(false);
-    expect(engine.researchTechnology('influence_compaction')).toBe(true);
-    expect(engine.isTechnologyResearched('influence_compaction')).toBe(true);
+    expect(engine.isTechnologyResearched('rites_of_blessing')).toBe(false);
+    expect(engine.researchTechnology('rites_of_blessing')).toBe(true);
+    expect(engine.isTechnologyResearched('rites_of_blessing')).toBe(true);
     // One research short of the level 2 price.
-    expect(engine.canAffordResearch('influence_compaction')).toBe(false);
+    expect(engine.canAffordResearch('rites_of_blessing')).toBe(false);
   });
 
   it('keeps the tech in the researched list once, however many levels', () => {
     expect.assertions(1);
-    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs] });
+    const world = createTestWorld({ skills: ['faith_production_knowledge'], researchedTechs: [...TECHNOLOGIES['rites_of_blessing'].prereqs] });
 
     world.resources.research = 1e9;
     world.cityCenter.storage.research = 1e9;
 
     const engine = new GameEngine(world);
 
-    engine.researchTechnology('influence_compaction');
-    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('rites_of_blessing');
+    engine.researchTechnology('rites_of_blessing');
 
-    expect(engine.getState().researchedTechnologies.filter((id) => id === 'influence_compaction')).toHaveLength(1);
+    expect(engine.getState().researchedTechnologies.filter((id) => id === 'rites_of_blessing')).toHaveLength(1);
   });
 });
 
-describe('the compaction rate', () => {
+describe('the Blessing rate', () => {
   it('is the staffed workers times their faith efficiency over 100', () => {
     expect.assertions(1);
     const elf = getSpecies('elf')!.baseStats.faithEfficiency;
     const gnome = getSpecies('gnome')!.baseStats.faithEfficiency;
-    const engine = new GameEngine(compactionWorld(2, {
+    const engine = new GameEngine(blessingWorld(2, {
       species: { elf: { faithEfficiency: elf }, gnome: { faithEfficiency: gnome } },
-      jobSpecies: { 'compactor': { elf: 1, gnome: 1 } },
+      jobSpecies: { 'acolyte': { elf: 1, gnome: 1 } },
     }));
 
-    expect(engine.getCompactionRatePerSecond())
-      .toBeCloseTo(COMPACTION_PROGRESS_PER_SECOND * (elf + gnome) / 100, 12);
+    expect(engine.getBlessingRatePerSecond())
+      .toBeCloseTo(BLESSING_PROGRESS_PER_SECOND * (elf + gnome) / 100, 12);
   });
 
-  it('is zero with no compactor at work, and the project reports it', () => {
+  it('is zero with no acolyte at work, and the project reports it', () => {
     expect.assertions(2);
-    const engine = new GameEngine(compactionWorld(0));
+    const engine = new GameEngine(blessingWorld(0));
 
-    expect(engine.getCompactionRatePerSecond()).toBe(0);
-    expect(engine.getCompactionStatus()).toBe('unstaffed');
+    expect(engine.getBlessingRatePerSecond()).toBe(0);
+    expect(engine.getBlessingStatus()).toBe('unstaffed');
   });
 
   it('adds a tick of progress to the copy, scaled by faith efficiency', () => {
     expect.assertions(1);
-    const engine = new GameEngine(compactionWorld(1, {
+    const engine = new GameEngine(blessingWorld(1, {
       species: { human: { faithEfficiency: 50 } },
     }));
 
     engine.runTicks(1);
 
-    expect(engine.getCompactionProgress()).toBeCloseTo(COMPACTION_PROGRESS_PER_SECOND * 0.5 * TICK_SECONDS, 12);
+    expect(engine.getBlessingProgress()).toBeCloseTo(BLESSING_PROGRESS_PER_SECOND * 0.5 * TICK_SECONDS, 12);
   });
 });
 
-describe('the compaction bill', () => {
+describe('the Blessing bill', () => {
   it('draws the tick\'s share from the single largest non-world influence', () => {
     expect.assertions(4);
-    const build = () => compactionWorld(1, {}, (world) => {
+    const build = () => blessingWorld(1, {}, (world) => {
       world.resources.cultural_influence = 3e12;
       world.resources.production_influence = 2e12;
       world.resources.scientific_influence = 1e12;
     });
     const { engine, control } = tickWithControl(build);
-    const draw = COMPACTION_BASE_INFLUENCE_COST * COMPACTION_PROGRESS_PER_SECOND * TICK_SECONDS;
-    const spent = (key: typeof COMPACTION_SOURCE_INFLUENCES[number]) =>
+    const draw = BLESSING_BASE_INFLUENCE_COST * BLESSING_PROGRESS_PER_SECOND * TICK_SECONDS;
+    const spent = (key: typeof BLESSING_SOURCE_INFLUENCES[number]) =>
       control.getState().resources[key] - engine.getState().resources[key];
 
-    expect(engine.getCompactionSource()).toBe('cultural_influence');
+    expect(engine.getBlessingSource()).toBe('cultural_influence');
     expect(spent('cultural_influence')).toBeCloseTo(draw, 3);
     expect(spent('production_influence')).toBe(0);
     expect(spent('scientific_influence')).toBe(0);
@@ -181,34 +181,34 @@ describe('the compaction bill', () => {
 
   it('follows whichever influence is largest at that moment', () => {
     expect.assertions(2);
-    const build = () => compactionWorld(1, {}, (world) => {
+    const build = () => blessingWorld(1, {}, (world) => {
       world.resources.cultural_influence = 1e12;
       world.resources.production_influence = 1e12;
       world.resources.scientific_influence = 5e12;
     });
     const { engine, control } = tickWithControl(build);
 
-    expect(engine.getCompactionSource()).toBe('scientific_influence');
+    expect(engine.getBlessingSource()).toBe('scientific_influence');
     expect(control.getState().resources.scientific_influence - engine.getState().resources.scientific_influence)
       .toBeGreaterThan(0);
   });
 
   it('draws from aetheric influence when it is the largest', () => {
     expect.assertions(2);
-    const build = () => compactionWorld(1, {}, (world) => {
+    const build = () => blessingWorld(1, {}, (world) => {
       world.resources.aetheric_influence = 9e12;
     });
     const { engine, control } = tickWithControl(build);
 
-    expect(engine.getCompactionSource()).toBe('aetheric_influence');
+    expect(engine.getBlessingSource()).toBe('aetheric_influence');
     expect(control.getState().resources.aetheric_influence - engine.getState().resources.aetheric_influence)
       .toBeGreaterThan(0);
   });
 
   it('makes no progress when the largest stock cannot cover the tick, even if the three together could', () => {
     expect.assertions(3);
-    const draw = COMPACTION_BASE_INFLUENCE_COST * COMPACTION_PROGRESS_PER_SECOND * TICK_SECONDS;
-    const engine = new GameEngine(compactionWorld(1, {}, (world) => {
+    const draw = BLESSING_BASE_INFLUENCE_COST * BLESSING_PROGRESS_PER_SECOND * TICK_SECONDS;
+    const engine = new GameEngine(blessingWorld(1, {}, (world) => {
       world.resources.cultural_influence = draw * 0.9;
       world.resources.production_influence = draw * 0.8;
       world.resources.scientific_influence = draw * 0.7;
@@ -217,70 +217,70 @@ describe('the compaction bill', () => {
 
     engine.runTicks(1);
 
-    expect(engine.getCompactionProgress()).toBe(0);
+    expect(engine.getBlessingProgress()).toBe(0);
     expect(engine.getState().resources.cultural_influence).toBeCloseTo(draw * 0.9, 6);
-    expect(engine.getCompactionStatus()).toBe('waiting');
+    expect(engine.getBlessingStatus()).toBe('waiting');
   });
 });
 
-describe('the compaction toggle', () => {
+describe('the Blessing toggle', () => {
   it('turns itself off when a copy finishes, drawing only what was left', () => {
     expect.assertions(4);
-    const tick = COMPACTION_PROGRESS_PER_SECOND * TICK_SECONDS;
-    const world = compactionWorld(1, {}, (w) => {
+    const tick = BLESSING_PROGRESS_PER_SECOND * TICK_SECONDS;
+    const world = blessingWorld(1, {}, (w) => {
       w.resources.cultural_influence = 1e12;
-      w.compaction.progress = 1 - tick / 4;
+      w.blessings.progress = 1 - tick / 4;
     });
     const engine = new GameEngine(world);
 
     engine.runTicks(1);
 
-    expect(engine.getCompactionCompleted()).toBe(1);
-    expect(engine.getCompactionProgress()).toBe(0);
-    expect(engine.isCompactionBuilding()).toBe(false);
+    expect(engine.getBlessingsCompleted()).toBe(1);
+    expect(engine.getBlessingProgress()).toBe(0);
+    expect(engine.isBlessingBuilding()).toBe(false);
     expect(1e12 - engine.getState().resources.cultural_influence)
-      .toBeCloseTo(COMPACTION_BASE_INFLUENCE_COST * (tick / 4), 3);
+      .toBeCloseTo(BLESSING_BASE_INFLUENCE_COST * (tick / 4), 3);
   });
 
   it('keeps its progress when paused and makes none while paused', () => {
     expect.assertions(3);
-    const engine = new GameEngine(compactionWorld(1));
+    const engine = new GameEngine(blessingWorld(1));
 
     engine.runTicks(3);
 
-    const progress = engine.getCompactionProgress();
+    const progress = engine.getBlessingProgress();
 
     expect(progress).toBeGreaterThan(0);
-    expect(engine.setCompactionBuilding(false)).toBe(false);
+    expect(engine.setBlessingBuilding(false)).toBe(false);
 
     engine.runTicks(3);
 
-    expect(engine.getCompactionProgress()).toBe(progress);
+    expect(engine.getBlessingProgress()).toBe(progress);
   });
 
   it('cannot be turned on before the tech is researched', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({ population: 5 }));
 
-    expect(engine.setCompactionBuilding(true)).toBe(false);
-    expect(engine.isCompactionBuilding()).toBe(false);
+    expect(engine.setBlessingBuilding(true)).toBe(false);
+    expect(engine.isBlessingBuilding()).toBe(false);
   });
 });
 
-describe('compaction across time travel', () => {
+describe('Blessings across time travel', () => {
   const travel = (engine: GameEngine) => {
     expect(engine.beginRebirth()).toBe(true);
-    // Finished copies are compacted influence to spend before time travel.
-    if (engine.getUnallocatedCompactedInfluence() > 0) {
-      engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1);
+    // Finished Blessings are there to spend before time travel.
+    if (engine.getUnallocatedBlessings() > 0) {
+      engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 1);
     }
     expect(engine.confirmRebirth()).toBe(true);
   };
 
   const gatedWorld = (completed: number) => {
-    const world = compactionWorld(1, { monuments: { [FORGE]: 1 }, gameTime: REBIRTH_SPRING_DAY_TIME, friendlyVillages: 1 }, (w) => {
-      w.compaction.completed = completed;
-      w.compaction.progress = 0.4;
+    const world = blessingWorld(1, { monuments: { [FORGE]: 1 }, gameTime: REBIRTH_SPRING_DAY_TIME, friendlyVillages: 1 }, (w) => {
+      w.blessings.completed = completed;
+      w.blessings.progress = 0.4;
     });
 
     return new GameEngine(world);
@@ -292,9 +292,9 @@ describe('compaction across time travel', () => {
 
     travel(engine);
 
-    expect(engine.getCompactionCompleted()).toBe(0);
-    expect(engine.getCompactionProgress()).toBe(0);
-    expect(engine.isCompactionBuilding()).toBe(false);
+    expect(engine.getBlessingsCompleted()).toBe(0);
+    expect(engine.getBlessingProgress()).toBe(0);
+    expect(engine.isBlessingBuilding()).toBe(false);
   });
 
   it('saves and loads the project', () => {
@@ -302,22 +302,22 @@ describe('compaction across time travel', () => {
     const engine = gatedWorld(2);
     const loaded = deserializePayload(serializeState(engine.getState()));
 
-    expect(loaded.compaction).toEqual({ completed: 2, progress: 0.4, building: true });
+    expect(loaded.blessings).toEqual({ completed: 2, progress: 0.4, building: true });
 
     const payload = serializeState(engine.getState());
 
-    delete payload.compaction;
+    delete payload.blessings;
 
-    expect(deserializePayload(payload).compaction).toEqual({ completed: 0, progress: 0, building: false });
-    expect(engine.isCompactionAvailable()).toBe(true);
+    expect(deserializePayload(payload).blessings).toEqual({ completed: 0, progress: 0, building: false });
+    expect(engine.isBlessingAvailable()).toBe(true);
   });
 });
 
-describe('compaction tech levels and Instinctive Memory', () => {
+describe('Rites of Blessing levels and Instinctive Memory', () => {
   const memoryWorld = (research = 0) => {
     const world = createTestWorld({
       skills: ['faith_production_knowledge', 'instinctive_memory', 'faith_instinct', 'research_skill'],
-      researchedTechs: [...TECHNOLOGIES['influence_compaction'].prereqs],
+      researchedTechs: [...TECHNOLOGIES['rites_of_blessing'].prereqs],
       monuments: { [FORGE]: 1 },
       gameTime: REBIRTH_SPRING_DAY_TIME,
       friendlyVillages: 1,
@@ -333,70 +333,70 @@ describe('compaction tech levels and Instinctive Memory', () => {
     expect.assertions(4);
     const engine = memoryWorld();
 
-    expect(engine.canQueueTechnology('influence_compaction')).toBe(true);
-    expect(engine.queueTechnology('influence_compaction')).toBe(true);
+    expect(engine.canQueueTechnology('rites_of_blessing')).toBe(true);
+    expect(engine.queueTechnology('rites_of_blessing')).toBe(true);
 
-    engine.getState().resources.research = TECHNOLOGIES['influence_compaction'].researchCost;
+    engine.getState().resources.research = TECHNOLOGIES['rites_of_blessing'].researchCost;
     engine.runTicks(1);
 
-    expect(engine.getTechLevel('influence_compaction')).toBe(1);
-    expect(engine.canQueueTechnology('influence_compaction')).toBe(false);
+    expect(engine.getTechLevel('rites_of_blessing')).toBe(1);
+    expect(engine.canQueueTechnology('rites_of_blessing')).toBe(false);
   });
 
   it('does not track levels across loops: the next loop re-offers level 1 at the base price', () => {
     expect.assertions(9);
     const engine = memoryWorld(1e9);
 
-    engine.researchTechnology('influence_compaction');
-    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('rites_of_blessing');
+    engine.researchTechnology('rites_of_blessing');
 
-    expect(engine.getTechLevel('influence_compaction')).toBe(2);
-    expect(engine.getDiscoveredTechnologies().filter((id) => id === 'influence_compaction')).toHaveLength(1);
+    expect(engine.getTechLevel('rites_of_blessing')).toBe(2);
+    expect(engine.getDiscoveredTechnologies().filter((id) => id === 'rites_of_blessing')).toHaveLength(1);
     expect(engine.beginRebirth()).toBe(true);
     expect(engine.confirmRebirth()).toBe(true);
 
     expect(engine.getState().techLevels).toEqual({});
-    expect(engine.getTechLevel('influence_compaction')).toBe(0);
-    expect(isTechRememberedState(engine.getState(), 'influence_compaction')).toBe(true);
-    expect(engine.getTechResearchCost('influence_compaction')).toBe(TECHNOLOGIES['influence_compaction'].researchCost);
-    expect(engine.canQueueTechnology('influence_compaction')).toBe(true);
+    expect(engine.getTechLevel('rites_of_blessing')).toBe(0);
+    expect(isTechRememberedState(engine.getState(), 'rites_of_blessing')).toBe(true);
+    expect(engine.getTechResearchCost('rites_of_blessing')).toBe(TECHNOLOGIES['rites_of_blessing'].researchCost);
+    expect(engine.canQueueTechnology('rites_of_blessing')).toBe(true);
   });
 
   it('saves and loads the level, and reads a researched tech with no level as level 1', () => {
     expect.assertions(3);
     const engine = memoryWorld(1e9);
 
-    engine.researchTechnology('influence_compaction');
-    engine.researchTechnology('influence_compaction');
+    engine.researchTechnology('rites_of_blessing');
+    engine.researchTechnology('rites_of_blessing');
 
     const payload = serializeState(engine.getState());
 
-    expect(deserializePayload(payload).techLevels).toEqual({ influence_compaction: 2 });
+    expect(deserializePayload(payload).techLevels).toEqual({ rites_of_blessing: 2 });
 
     delete payload.techLevels;
 
     const loaded = deserializePayload(payload);
 
     expect(loaded.techLevels).toEqual({});
-    expect(new GameEngine(loaded).getTechLevel('influence_compaction')).toBe(1);
+    expect(new GameEngine(loaded).getTechLevel('rites_of_blessing')).toBe(1);
   });
 });
 
-describe('the idle compactor warning', () => {
+describe('the idle acolyte warning', () => {
   const idleWarnings = (workers: number, building: boolean) => {
-    const world = compactionWorld(workers, {}, (w) => {
-      w.compaction.building = building;
+    const world = blessingWorld(workers, {}, (w) => {
+      w.blessings.building = building;
     });
 
-    return new GameEngine(world).getJobWarnings().filter((w) => w.kind === 'idle_compactor');
+    return new GameEngine(world).getJobWarnings().filter((w) => w.kind === 'idle_acolyte');
   };
 
-  it('warns with a staffed compactor and the project toggled off', () => {
+  it('warns with a staffed acolyte and the project toggled off', () => {
     expect.assertions(2);
     const warnings = idleWarnings(1, false);
 
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]!.jobId).toBe('compactor');
+    expect(warnings[0]!.jobId).toBe('acolyte');
   });
 
   it('does not warn while the project is toggled on', () => {
@@ -404,24 +404,24 @@ describe('the idle compactor warning', () => {
     expect(idleWarnings(1, true)).toHaveLength(0);
   });
 
-  it('does not warn with no staffed compactor', () => {
+  it('does not warn with no staffed acolyte', () => {
     expect.assertions(2);
     expect(idleWarnings(0, false)).toHaveLength(0);
-    expect(new GameEngine(createTestWorld({ buildings: ['compactor_hut'] }))
+    expect(new GameEngine(createTestWorld({ buildings: ['sanctum'] }))
       .getJobWarnings()).toHaveLength(0);
   });
 
   it('warns again when a finished copy turns the toggle off', () => {
     expect.assertions(2);
-    const tick = COMPACTION_PROGRESS_PER_SECOND * TICK_SECONDS;
-    const engine = new GameEngine(compactionWorld(1, {}, (w) => {
-      w.compaction.progress = 1 - tick / 4;
+    const tick = BLESSING_PROGRESS_PER_SECOND * TICK_SECONDS;
+    const engine = new GameEngine(blessingWorld(1, {}, (w) => {
+      w.blessings.progress = 1 - tick / 4;
     }));
 
-    expect(engine.getJobWarnings().filter((w) => w.kind === 'idle_compactor')).toHaveLength(0);
+    expect(engine.getJobWarnings().filter((w) => w.kind === 'idle_acolyte')).toHaveLength(0);
 
     engine.runTicks(1);
 
-    expect(engine.getJobWarnings().filter((w) => w.kind === 'idle_compactor')).toHaveLength(1);
+    expect(engine.getJobWarnings().filter((w) => w.kind === 'idle_acolyte')).toHaveLength(1);
   });
 });

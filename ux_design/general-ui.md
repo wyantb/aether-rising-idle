@@ -142,12 +142,12 @@ Rules:
   with the `faith_production_knowledge` skill; it lists the equipment the
   avatar holds (`EquipmentView`, one standard Faith buy row per item: name,
   description and effects) under a one-line note that all equipment takes
-  compacted influence and lasts one loop. The time travel Loop tab shows the
+  Blessings and lasts one loop. The time travel Loop tab shows the
   same view with `allocatable` in an "Influence Equipment" sub-tab, next to a
   "Species" sub-tab holding the lives picker (the sub-tabs only appear with the
   same skill gate). Each option row carries `<` and `>` buttons like the species
   rows; Confirm Time Travel stays disabled, with a reason line, while any
-  compacted influence is unallocated (only the first time travel with the skill compacts automatically, as a one-time story beat that deducts 1 Faith Power; with no compacted influence the options show `0`, `>` is disabled, and the in-game tab says there is no equipment yet). Sub-tabs use the Faith tab's
+  Blessing is unallocated (only the first time travel with the skill makes a Blessing automatically, as a one-time story beat that deducts 1 Faith Power; with no Blessing the options show `0`, `>` is disabled, and the in-game tab says there is no equipment yet). Sub-tabs use the Faith tab's
   `.faith-tabs` strip (with a margin below it); the species view's per-species
   tabs use it too, under a one-line note on how stats grow.
   A third Purchases tab lists the Faith Power purchases made to date (name
@@ -176,18 +176,18 @@ what counts as seen.
 ## City Center tabs
 
 The City Center keeps a strip of tabs (`.faith-tabs`, the shared `.tab` /
-`.active` styling) above its content: **All**, **Monuments**, **Projects** (only once a project is available, today the influence compaction tech) and, while an aether floor was bought for the loop, **Diffusing Aether** (the floor's starting and current value, the time to its first drop, the crystals spent and a table of the curve).
+`.active` styling) above its content: **All**, **Monuments**, **Projects** (only once a project is available, today the Rites of Blessing tech) and, while an aether floor was bought for the loop, **Diffusing Aether** (the floor's starting and current value, the time to its first drop, the crystals spent and a table of the curve).
 All shows everything: the City Center's own buttons (housing, storage,
 library), every available monument and every available project. Monuments
 shows only the monuments. Projects shows only incrementally built things that
-are not monuments (today the influence compaction project; later crystals or
+are not monuments (today Channelling Blessings; later crystals or
 oil launch). A project reuses the monument group's look: a heading with an
 info tooltip, a status line, its bill, and a toggle button that is also its
 progress bar. Both carry a small `Target` combobox in the status line (`.build-target`: a text
 box, empty reads "next", plus a ▾ button opening a dropdown of the counts on
 offer, styled like the Temple Boost dropdown; disabled when none); see
 `game_design/monuments.md`. The tab strip is always shown and All is the default. See
-`game_design/compaction.md`.
+`game_design/blessings.md`.
 
 ## Infinite tech buttons
 
@@ -202,17 +202,17 @@ under Technologies after.
 
 ## City Center warning
 
-While the `idle_compactor` job warning is active (see `game_design/jobs.md`,
+While the `idle_acolyte` job warning is active (see `game_design/jobs.md`,
 Job warnings), the City Center tab in the main tab bar shows the standard
 `.tab-warning` icon with a line in its tooltip, the Projects tab of the City
-Center carries the same icon, and the compaction project's heading shows the
+Center carries the same icon, and the Channelling Blessings heading shows the
 `.job-warning-icon` with a tooltip.
 
 The `unstaffed_project` job warning (a project switched on or with a target,
 and no workers on the job that builds it) uses the same three places: the City
 Center tab (its tooltip gains a line saying to assign workers), the Projects
 tab and the project's heading, where its own tooltip tells the player to assign
-compactors on the Jobs tab. Either warning lights those icons.
+acolytes on the Jobs tab. Either warning lights those icons.
 
 ## Research queue marks
 
@@ -451,7 +451,7 @@ out when empty: **Global Buildings**, the unlocked buildings that house a global
 job or give only storage (`isStorageOnlyBuilding` in `data/buildings.ts`: no job
 slots, no housing), built or not, and **Global Jobs**, the rows of the visible
 global jobs, in the player's job order. `getGlobalJobEntries` in `data/jobs.ts`
-picks the global jobs and their buildings. A global job has `boosts` or `globalPopJob` (the shaman, the compactor, the
+picks the global jobs and their buildings. A global job has `boosts` or `globalPopJob` (the shaman, the acolyte, the
 crystallizer) and is in no job pool, since the pool's row manages it. The
 Building Queue list on this tab covers both building sections.
 

@@ -133,7 +133,7 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
             +{props.challenge.reward.perCompletion} City Center housing, starting life and lives of each known species per completion, up to {limit()} completed
           </Show>
         </div>
-        <Show when={props.challenge.capstone && props.challenge.id === 'restricted_population'}>
+        <Show when={props.challenge.id === 'restricted_population' ? props.challenge.capstone : undefined}>
           {(capstone) => (
             <div class="standard-font">
               At {limit()} completed: {boostsText(capstone().productionBoosts)}, {capstone().faithPower} Faith Power once, and new housing technologies
@@ -201,7 +201,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
     return !!chosen
       && allocation.usedLives() === allocation.totalLives()
       && gameState.canStartChallenge(chosen.id)
-      && (isResetChallenge(chosen) || gameState.getUnallocatedCompactedInfluence() <= 0);
+      && (isResetChallenge(chosen) || gameState.getUnallocatedBlessings() <= 0);
   };
   const start = () => {
     const chosen = challenge();
@@ -269,9 +269,9 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
               <Show when={isResetChallenge(entry())} fallback={<LoopAllocations allocation={allocation} />}>
                 <SpeciesAllocation allocation={allocation} />
               </Show>
-              <Show when={!isResetChallenge(entry()) && gameState.getUnallocatedCompactedInfluence() > 0}>
+              <Show when={!isResetChallenge(entry()) && gameState.getUnallocatedBlessings() > 0}>
                 {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                <p class="rebirth-hint">Allocate all your compacted influence to equipment (Influence Equipment tab) before you start.</p>
+                <p class="rebirth-hint">Allocate all your Blessings to equipment (Blessed Equipment tab) before you start.</p>
               </Show>
               <div class="action-buttons">
                 <button

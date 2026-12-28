@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
 import {
-  COMPACTED_INFLUENCE_EQUIPMENT,
-  COMPACTION_FAITH_POWER_COST,
+  DEFAULT_BLESSING_EQUIPMENT,
+  BLESSING_FAITH_POWER_COST,
   EQUIPMENT,
   EQUIPMENT_SKILL_ID,
   getEquipmentAetherHalfLifeBonus,
@@ -13,7 +13,7 @@ import {
 import { MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL } from '../../data/mana.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import { STORIES } from '../../data/story.js';
-import { deserializePayload, serializeState } from '../saveSystem.js';
+import { createEnvelope, decodeEnvelopeText, deserializePayload, serializeState } from '../saveSystem.js';
 
 const readyWorld = (skills: string[], faithPower = 0): GameEngine => {
   const engine = new GameEngine(createTestWorld({
@@ -43,7 +43,7 @@ const geoRate = (equipment: Record<string, number>): number => {
 describe('equipment effects', () => {
   it('gives the Diviner\'s Staff no production effect of its own', () => {
     expect.assertions(3);
-    const owned = { [COMPACTED_INFLUENCE_EQUIPMENT]: 1 };
+    const owned = { [DEFAULT_BLESSING_EQUIPMENT]: 1 };
 
     expect(EQUIPMENT.proto_diviners_staff.effects).toEqual([]);
     expect(getEquipmentResourceMultiplier(owned, 'geo_knowledge')).toBe(1);
@@ -51,108 +51,108 @@ describe('equipment effects', () => {
   });
 });
 
-describe('compacting influence at time travel', () => {
+describe('Blessings at time travel', () => {
   it('spends Faith Power and allocates the staff by default for the next loop', () => {
     expect.assertions(5);
     const engine = readyWorld([EQUIPMENT_SKILL_ID], 0);
     const friendly = engine.getFriendlyVillageCount();
     engine.beginRebirth();
 
-    expect(engine.getPendingRebirth()?.equipment).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
-    expect(engine.getFaithPower()).toBe(friendly - COMPACTION_FAITH_POWER_COST);
+    expect(engine.getPendingRebirth()?.equipment).toEqual({ [DEFAULT_BLESSING_EQUIPMENT]: 1 });
+    expect(engine.getFaithPower()).toBe(friendly - BLESSING_FAITH_POWER_COST);
     expect(engine.hasStoryEntry(STORIES.protoDivinersStaff.id)).toBe(true);
 
     engine.confirmRebirth();
-    expect(engine.getEquipmentOwned()).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
+    expect(engine.getEquipmentOwned()).toEqual({ [DEFAULT_BLESSING_EQUIPMENT]: 1 });
 
     engine.beginRebirth();
-    expect(engine.getEquipmentOwned()).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
+    expect(engine.getEquipmentOwned()).toEqual({ [DEFAULT_BLESSING_EQUIPMENT]: 1 });
   });
 
-  it('keeps time travel closed until every compacted influence is allocated', () => {
+  it('keeps time travel closed until every Blessing is allocated', () => {
     expect.assertions(6);
     const engine = readyWorld([EQUIPMENT_SKILL_ID]);
     engine.beginRebirth();
 
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(0);
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 0)).toBe(true);
-    expect(engine.getUnallocatedCompactedInfluence()).toBeGreaterThan(0);
+    expect(engine.getUnallocatedBlessings()).toBe(0);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 0)).toBe(true);
+    expect(engine.getUnallocatedBlessings()).toBeGreaterThan(0);
     expect(engine.confirmRebirth()).toBe(false);
 
-    engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1);
+    engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 1);
 
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(0);
+    expect(engine.getUnallocatedBlessings()).toBe(0);
     expect(engine.confirmRebirth()).toBe(true);
   });
 
-  it('rejects an allocation past what was compacted or for unknown equipment', () => {
+  it('rejects an allocation past the Blessings made or for unknown equipment', () => {
     expect.assertions(3);
     const engine = readyWorld([EQUIPMENT_SKILL_ID]);
     engine.beginRebirth();
 
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 2)).toBe(false);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 2)).toBe(false);
     expect(engine.setEquipmentAllocation('no_such_equipment', 1)).toBe(false);
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, -1)).toBe(false);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, -1)).toBe(false);
   });
 
-  it('makes the automatic compaction beat only once across all loops', () => {
+  it('makes the automatic Blessing beat only once across all loops', () => {
     expect.assertions(6);
     const first = readyWorld([EQUIPMENT_SKILL_ID]);
     first.beginRebirth();
 
-    expect(first.getState().prestige.compactionDone).toBe(true);
+    expect(first.getState().prestige.storyBlessingDone).toBe(true);
 
-    // A later loop: the ledger already records the compaction.
+    // A later loop: the ledger already records the story Blessing.
     const later = readyWorld([EQUIPMENT_SKILL_ID], 5);
-    Object.assign(later.getState().prestige, { compactionDone: true });
+    Object.assign(later.getState().prestige, { storyBlessingDone: true });
     later.beginRebirth();
 
-    expect(later.getPendingRebirth()?.compactedInfluence).toBe(0);
+    expect(later.getPendingRebirth()?.blessings).toBe(0);
     expect(later.getPendingRebirth()?.equipment).toEqual({});
     expect(later.getFaithPower()).toBe(5 + later.getFriendlyVillageCount());
-    expect(later.getUnallocatedCompactedInfluence()).toBe(0);
+    expect(later.getUnallocatedBlessings()).toBe(0);
     expect(later.confirmRebirth()).toBe(true);
   });
 
-  it('leaves compactions finished this loop to spend: one buys the staff, and time travel stays locked until it does', () => {
+  it('leaves Blessings finished this loop to spend: one buys the staff, and time travel stays locked until it does', () => {
     expect.assertions(7);
     const engine = readyWorld([EQUIPMENT_SKILL_ID], 0);
-    Object.assign(engine.getState().prestige, { compactionDone: true });
-    engine.getState().compaction.completed = 1;
+    Object.assign(engine.getState().prestige, { storyBlessingDone: true });
+    engine.getState().blessings.completed = 1;
     engine.beginRebirth();
 
-    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(1);
+    expect(engine.getPendingRebirth()?.blessings).toBe(1);
     expect(engine.getPendingRebirth()?.equipment).toEqual({});
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(1);
+    expect(engine.getUnallocatedBlessings()).toBe(1);
     expect(engine.confirmRebirth()).toBe(false);
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1)).toBe(true);
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(0);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 1)).toBe(true);
+    expect(engine.getUnallocatedBlessings()).toBe(0);
     expect(engine.confirmRebirth()).toBe(true);
   });
 
-  it('limits the staff to one, and keeps time travel locked while any compacted influence is unspent', () => {
+  it('limits the staff to one, and keeps time travel locked while any Blessing is unspent', () => {
     expect.assertions(5);
     const engine = readyWorld([EQUIPMENT_SKILL_ID], 0);
-    Object.assign(engine.getState().prestige, { compactionDone: true });
-    engine.getState().compaction.completed = 3;
+    Object.assign(engine.getState().prestige, { storyBlessingDone: true });
+    engine.getState().blessings.completed = 3;
     engine.beginRebirth();
 
-    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(3);
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 2)).toBe(false);
-    expect(engine.setEquipmentAllocation(COMPACTED_INFLUENCE_EQUIPMENT, 1)).toBe(true);
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(2);
+    expect(engine.getPendingRebirth()?.blessings).toBe(3);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 2)).toBe(false);
+    expect(engine.setEquipmentAllocation(DEFAULT_BLESSING_EQUIPMENT, 1)).toBe(true);
+    expect(engine.getUnallocatedBlessings()).toBe(2);
     expect(engine.confirmRebirth()).toBe(false);
   });
 
-  it('adds the finished copies to the story compaction in the first compaction loop', () => {
+  it('adds the finished Blessings to the story one in the first Blessing loop', () => {
     expect.assertions(3);
     const engine = readyWorld([EQUIPMENT_SKILL_ID], 1);
-    engine.getState().compaction.completed = 3;
+    engine.getState().blessings.completed = 3;
     engine.beginRebirth();
 
-    expect(engine.getPendingRebirth()?.compactedInfluence).toBe(4);
-    expect(engine.getPendingRebirth()?.equipment).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
-    expect(engine.getUnallocatedCompactedInfluence()).toBe(3);
+    expect(engine.getPendingRebirth()?.blessings).toBe(4);
+    expect(engine.getPendingRebirth()?.equipment).toEqual({ [DEFAULT_BLESSING_EQUIPMENT]: 1 });
+    expect(engine.getUnallocatedBlessings()).toBe(3);
   });
 
   it('does nothing without the skill', () => {
@@ -170,7 +170,27 @@ describe('compacting influence at time travel', () => {
     engine.beginRebirth();
     const loaded = deserializePayload(serializeState(engine.getState()));
 
-    expect(loaded.pendingRebirth?.equipment).toEqual({ [COMPACTED_INFLUENCE_EQUIPMENT]: 1 });
+    expect(loaded.pendingRebirth?.equipment).toEqual({ [DEFAULT_BLESSING_EQUIPMENT]: 1 });
+  });
+
+  it('reads the story Blessing and unspent Blessings from a v0.3.1 save', () => {
+    expect.assertions(3);
+    const engine = readyWorld([EQUIPMENT_SKILL_ID], BLESSING_FAITH_POWER_COST);
+    engine.beginRebirth();
+    const envelope = JSON.parse(JSON.stringify(createEnvelope(serializeState(engine.getState()))));
+    const { pendingRebirth, prestige } = envelope.state;
+    pendingRebirth.compactedInfluence = pendingRebirth.blessings;
+    delete pendingRebirth.blessings;
+    prestige.compactionDone = prestige.storyBlessingDone;
+    delete prestige.storyBlessingDone;
+
+    const result = decodeEnvelopeText(JSON.stringify(envelope));
+    expect(result.ok).toBe(true);
+    if (!result.ok) {return;}
+    const loaded = deserializePayload(result.envelope.state);
+
+    expect(loaded.pendingRebirth?.blessings).toBe(1);
+    expect(loaded.prestige.storyBlessingDone).toBe(true);
   });
 });
 

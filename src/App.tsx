@@ -18,7 +18,7 @@ import ResearchPanel from './components/game/ResearchPanel.js';
 import CityCenterPanel from './components/game/CityCenterPanel.js';
 import MarketPanel from './components/game/MarketPanel.js';
 import RebirthPanel from './components/game/RebirthPanel.js';
-import RebirthView from './components/game/RebirthView.js';
+import LabLoopScreen from './components/game/LabLoopScreen.js';
 import SettingsPanel from './components/game/SettingsPanel.js';
 import DiplomacyPanel from './components/game/DiplomacyPanel.js';
 import { getChallenge } from './data/challenges.js';
@@ -275,7 +275,7 @@ const App: Component = () => {
         when={rebirthing()}
         fallback={<VillageView activeTab={activeTab} setActiveTab={setActiveTab} />}
       >
-        <RebirthView />
+        <LabLoopScreen />
       </Show>
     </div>
   );
@@ -354,7 +354,7 @@ const JumpButton: Component<{
 /**
  * The village: the resources on the left and the tabs on the right.
  *
- * It is a separate component so the rebirth view can take the player's
+ * It is a separate component so the LabLoopScreen can take the player's
  * place without either one having to know about the other.
  */
 const VillageView: Component<{
@@ -398,7 +398,7 @@ const VillageView: Component<{
   const monumentCounts = createMemo(() => gameState.getMonumentCounts());
   const idleCount = createMemo(() => gameState.getUnlimitedJobWorkerCount());
   const warningCount = createMemo(() => gameState.getJobWarnings().length);
-  const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor'));
+  const acolytesIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_acolyte'));
   const projectUnstaffed = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'unstaffed_project'));
   const onlyAetherWarnings = createMemo(() => {
     const warnings = gameState.getJobWarnings();
@@ -635,10 +635,10 @@ const VillageView: Component<{
                 {monumentCounts().startable > 0
                   ? `${monumentCounts().building} of ${monumentCounts().startable} monument${monumentCounts().startable === 1 ? '' : 's'} currently being built (toggled on)`
                   : 'Housing, storage and library at the heart of the village.'}
-                <Show when={compactionIdle()}>
+                <Show when={acolytesIdle()}>
                   <div class="tooltip-divider" />
                   {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                  Your compactors are idle: switch the compaction project on.
+                  Your acolytes are idle: switch Channelling Blessings on.
                 </Show>
                 <Show when={projectUnstaffed()}>
                   <div class="tooltip-divider" />
@@ -648,7 +648,7 @@ const VillageView: Component<{
             )}
             badge={(
               <>
-                {compactionIdle() || projectUnstaffed() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
+                {acolytesIdle() || projectUnstaffed() ? <span class="tab-warning"><WarningIcon size={14} /></span> : null}
                 {monumentCounts().startable > 0
                   ? <TabBadge value={`${monumentCounts().building} / ${monumentCounts().startable}`} />
                   : null}

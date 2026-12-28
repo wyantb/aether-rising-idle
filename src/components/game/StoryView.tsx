@@ -17,7 +17,7 @@ import Tooltip from '../ui/Tooltip.js';
  * dialog with the run's stats snapshot.
  *
  * Used in two places: as the body of the header's "Story History" dialog,
- * and embedded in the rebirth view's Avatar tab. When `embedded` is true
+ * and embedded in the LabLoopScreen's Avatar tab. When `embedded` is true
  * the list renders inline (no outer dialog); the stats sub-dialog still
  * pops over everything.
  */
@@ -35,7 +35,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
   // Opening the story dialog or landing on the rebirth Avatar tab counts as
   // seeing every entry, so mark them all read. The component is mounted
   // fresh each time either view opens (the dialog renders StoryView only
-  // while open; the rebirth view mounts it on the Avatar tab).
+  // while open; the LabLoopScreen mounts it on the Avatar tab).
   onSettled(() => gameState.markAllStoryRead());
 
   const closeStats = () => setSelectedEntry(null);

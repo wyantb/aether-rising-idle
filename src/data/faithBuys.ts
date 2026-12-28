@@ -5,7 +5,7 @@
  * `game_design/rebirth.md`). It is earned at rebirth
  * (the friendly-village count) and spent here on permanent upgrades that
  * apply to every future world. Faith buys are only purchased from the
- * rebirth view, outside the world.
+ * LabLoopScreen, outside the world.
  *
  * Two shapes:
  *  - **Simple buys** (Foundation, Hoarding, Scholarship, Insight, Yield,

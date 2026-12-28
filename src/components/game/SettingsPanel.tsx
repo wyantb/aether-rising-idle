@@ -568,7 +568,6 @@ const SettingsPanel: Component = () => {
         </div>
       </div>
 
-
       </Show>
 
       <Show when={activeTab() === 'data'}>

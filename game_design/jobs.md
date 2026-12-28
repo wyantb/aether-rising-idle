@@ -94,15 +94,15 @@ the world pool, and the aether caught boosts one district's production. The
 pull scales with the shaman's aether sensitivity, not the job stats. See
 `game_design/mana.md`.
 
-## Compactor
+## Acolyte
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Compactor | Compactor Hut | — | — | intelligence / dexterity (faith efficiency scales the build rate) |
+| Acolyte | Sanctum | — | — | intelligence / dexterity (faith efficiency scales the build rate) |
 
-The compactor makes nothing itself: staffed compactors build the influence
-compaction project in the City Center, at a rate set by their stats and, as a
-secondary mechanic, their faith efficiency. See `game_design/compaction.md`.
+The acolyte makes nothing itself: staffed acolytes work on
+Channelling Blessings in the City Center, at a rate set by their stats and, as a
+secondary mechanic, their faith efficiency. See `game_design/blessings.md`.
 
 ## Diviner
 
@@ -135,18 +135,18 @@ The oil infuser's twin: an aether puller (`aetherScaled`) on the same pull
 `starved_infuser` warning. It sits right behind the oil infuser in the default
 job order.
 
-## Lattice Tuner
+## Infusion Cantor
 
 | Job | Building | Production | Consumption | Boost |
 |-----|----------|------------|-------------|-------|
-| Lattice Tuner | Infusion Lattice | none | none | `1 + coef x log10(World Influence)` per tuner on both infusers' output |
+| Infusion Cantor | Infusion Chantry | none | none | `1 + coef x log10(World Influence)` per cantor on both infusers' output |
 
 A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
 and `steel_infuser` under Influenced Infusions). It reads the *current* World
 Influence, so the boost follows the world as it grows; the boost grows only logarithmically.
 Like a shaman's boost it multiplies production only: the infusers pull the
-same aether and burn the same oil or steel. A tuner's boost adds to other
-tuners' (the granter's workers sum).
+same aether and burn the same oil or steel. A cantor's boost adds to other
+cantors' (the granter's workers sum).
 
 ## Crystallizer
 
@@ -287,7 +287,7 @@ the net discourse rate below zero, so when discourse is already negative the poo
 
 A job's `JOB_STATS` entry may carry `requires: { stat, min }`
 (`REQUIRED_STAT_MINIMUM`). The shaman and diviner require aether
-sensitivity, the compactor faith efficiency. It is a priority, never a gate: a
+sensitivity, the acolyte faith efficiency. It is a priority, never a gate: a
 worker given to the job always gets some species. Among the species still free,
 those with at least `min` of the stat are tried first, then the rest, and each
 group is ordered by the required stat, then the primary stat, then the
@@ -324,15 +324,15 @@ every read, and nothing is saved.
   since births stall and time travel is locked until the people eat again (see
   `population.md`). It shows whether or not the job is staffed.
 
-- **Idle compactor.** A staffed compactor warns while the compaction project
-  is toggled off, since it then makes no progress (see `compaction.md`). It
+- **Idle acolyte.** A staffed acolyte warns while Channelling Blessings
+  is toggled off, since it then makes no progress (see `blessings.md`). It
   also shows on the City Center tab, the City Center's Projects tab and the
   project's heading. Unstaffed, or with the project on, it never warns.
 
 - **Unstaffed project.** A project that is switched on or has a target (the
-  compaction project) while the job that builds it has no workers warns on that
+  Channelling Blessings) while the job that builds it has no workers warns on that
   job, since it makes no progress. The project def names the job
-  (`COMPACTION_PROJECT.jobId`). It shows on the job's row, the City Center tab,
+  (`BLESSING_PROJECT.jobId`). It shows on the job's row, the City Center tab,
   the City Center's Projects tab and the project's heading. A project that is
   off with no target never warns.
 

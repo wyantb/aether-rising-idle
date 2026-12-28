@@ -3,7 +3,7 @@ import type { ResourceEnum } from './resources.js';
 /**
  * Equipment: per-loop gear the avatar carries into a new world.
  *
- * A piece of equipment is made of compacted influence at the time travel
+ * A piece of equipment is made of Blessings at the time travel
  * screen (see `game_design/rebirth.md`, Equipment) and lasts one loop: the
  * world it was made for wears it out, and it is not preserved into the next.
  *
@@ -26,7 +26,7 @@ export interface EquipmentType {
   effects: readonly EquipmentEffect[];
   /** The most copies one world can wear. Omitted for no limit. */
   maxCount?: number;
-  /** The compacted influence one copy takes. Omitted for 1. */
+  /** The Blessings one copy takes. Omitted for 1. */
   cost?: number;
   /** Skills the avatar must know before the equipment is offered. */
   requiresSkills?: readonly string[];
@@ -36,7 +36,8 @@ export const EQUIPMENT = {
   proto_diviners_staff: {
     id: 'proto_diviners_staff',
     name: 'Diviner\'s Staff',
-    description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it compacted influence, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it a Blessing, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
     effects: [],
     maxCount: 1,
   },
@@ -64,26 +65,26 @@ export const EQUIPMENT = {
 
 export type EquipmentId = keyof typeof EQUIPMENT;
 
-/** The equipment compacted influence is allocated to by default. */
-export const COMPACTED_INFLUENCE_EQUIPMENT: EquipmentId = 'proto_diviners_staff';
+/** The equipment Blessings are allocated to by default. */
+export const DEFAULT_BLESSING_EQUIPMENT: EquipmentId = 'proto_diviners_staff';
 
-/** The skill that makes the equipment option visible and compacts influence. */
+/** The skill that makes the equipment option visible and grants the story Blessing. */
 export const EQUIPMENT_SKILL_ID = 'faith_production_knowledge';
 
 /** Faith Power spent at time travel to compact one influence. */
-export const COMPACTION_FAITH_POWER_COST = 1;
+export const BLESSING_FAITH_POWER_COST = 1;
 
-/** Compacted influence one compaction makes. */
-export const COMPACTED_INFLUENCE_PER_COMPACTION = 1;
+/** Blessings the one-time story Blessing makes. */
+export const BLESSINGS_PER_STORY_BLESSING = 1;
 
 export const getEquipment = (id: string): EquipmentType | undefined =>
   (EQUIPMENT as Record<string, EquipmentType>)[id];
 
-/** The compacted influence one copy of the equipment takes. */
+/** The Blessings one copy of the equipment takes. */
 export const getEquipmentCost = (id: string): number => getEquipment(id)?.cost ?? 1;
 
-/** The compacted influence a set of equipment holds, by equipment id and copies. */
-export const getEquipmentInfluenceSpent = (equipment: Readonly<Record<string, number>>): number =>
+/** The Blessings a set of equipment holds, by equipment id and copies. */
+export const getEquipmentBlessingsSpent = (equipment: Readonly<Record<string, number>>): number =>
   Object.entries(equipment).reduce((sum, [id, count]) => sum + count * getEquipmentCost(id), 0);
 
 /**

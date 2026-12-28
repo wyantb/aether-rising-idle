@@ -150,7 +150,7 @@ const MIGRATIONS: Migration[] = [
         boostPreferences: {},
         templeBoostTargets: {},
         faithSeenOptions: [],
-        compactionDone: false,
+        storyBlessingDone: false,
         discoveredTechnologies: [],
         activeChallenge: null,
         challengeCompletions: {},
@@ -250,7 +250,7 @@ export const serializeState = (state: WorldState): SavePayload => {
         composition: { ...state.pendingRebirth.composition },
         faithPowerGained: state.pendingRebirth.faithPowerGained ?? 0,
         influenceSnapshot: { ...(state.pendingRebirth.influenceSnapshot ?? {}) },
-        compactedInfluence: state.pendingRebirth.compactedInfluence ?? 0,
+        blessings: state.pendingRebirth.blessings ?? 0,
         equipment: { ...(state.pendingRebirth.equipment ?? {}) },
       }
       : undefined,
@@ -277,7 +277,7 @@ export const serializeState = (state: WorldState): SavePayload => {
       boostPreferences: copyBoostPreferences(state.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(state.prestige.templeBoostTargets),
       faithSeenOptions: [...(state.prestige.faithSeenOptions ?? [])],
-      compactionDone: state.prestige.compactionDone ?? false,
+      storyBlessingDone: state.prestige.storyBlessingDone ?? false,
       discoveredTechnologies: [...state.prestige.discoveredTechnologies],
       activeChallenge: state.prestige.activeChallenge ?? null,
       challengeCompletions: { ...(state.prestige.challengeCompletions ?? {}) },
@@ -286,7 +286,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     monuments: Object.fromEntries(
       Object.entries(state.monuments).map(([id, m]) => [id, { ...m }]),
     ),
-    compaction: { ...state.compaction },
+    blessings: { ...state.blessings },
     rocket: copyRocket(state.rocket),
     worldMana: state.worldMana,
     worldManaSeed: state.worldManaSeed,
@@ -386,7 +386,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       composition,
       faithPowerGained: payload.pendingRebirth.faithPowerGained ?? 0,
       influenceSnapshot: { ...(payload.pendingRebirth.influenceSnapshot ?? {}) },
-      compactedInfluence: payload.pendingRebirth.compactedInfluence ?? 0,
+      blessings: payload.pendingRebirth.blessings ?? payload.pendingRebirth.compactedInfluence ?? 0,
       equipment: { ...(payload.pendingRebirth.equipment ?? {}) },
     };
   }
@@ -552,7 +552,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
       boostPreferences: copyBoostPreferences(payload.prestige.boostPreferences),
       templeBoostTargets: copyTempleBoostTargets(payload.prestige.templeBoostTargets),
       faithSeenOptions: [...(payload.prestige.faithSeenOptions ?? [])],
-      compactionDone: payload.prestige.compactionDone ?? false,
+      storyBlessingDone: payload.prestige.storyBlessingDone ?? payload.prestige.compactionDone ?? false,
       // A save written before the ledger existed knows only this world's
       // researched techs; the engine folds those in on load.
       discoveredTechnologies: [...(payload.prestige.discoveredTechnologies ?? [])],
@@ -572,9 +572,9 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   }
   ensureMonumentEntries(state.monuments);
 
-  // A save written before the compaction project existed loads it unbuilt.
-  state.compaction = payload.compaction
-    ? { ...payload.compaction }
+  // A save written before Channelling Blessings existed loads it unbuilt.
+  state.blessings = payload.blessings
+    ? { ...payload.blessings }
     : { completed: 0, progress: 0, building: false };
 
   // A save written before the rocket existed loads it unbuilt.

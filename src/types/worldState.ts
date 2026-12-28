@@ -148,7 +148,7 @@ export const PendingRebirthSchema = z.object({
   /**
    * Faith Power earned by this rebirth: the friendly-village count, gated
    * on the Spring-day-14 rebirth entry. Computed when the rebirth begins so
-   * it can be shown on the rebirth screen; banked onto `prestige.faithPower`
+   * it can be shown on the LabLoopScreen; banked onto `prestige.faithPower`
    * when the rebirth is confirmed. See `game_design/rebirth.md` (Faith Power).
    */
   faithPowerGained: z.number(),
@@ -168,13 +168,13 @@ export const PendingRebirthSchema = z.object({
     z.record(z.string(), z.number()).optional(),
   ),
   /**
-   * The compacted influence the rebirth made when it began (see
+   * The Blessings the rebirth made when it began (see
    * `data/equipment.ts`). Every one must be allocated to equipment before
-   * the rebirth can be confirmed. Absent when nothing was compacted.
+   * the rebirth can be confirmed. Absent when no Blessings were made.
    */
-  compactedInfluence: z.number().optional(),
+  blessings: z.number().optional(),
   /**
-   * The compacted influence allocated to each equipment, by equipment id. It
+   * The Blessings allocated to each equipment, by equipment id. It
    * becomes the next world's `equipment`. It starts with everything on the
    * Diviner's Staff and the player moves it on the confirm screen.
    */
@@ -305,7 +305,7 @@ export const VillageSchema = z.object({
    * ended pays out.
    *
    * - `rebirthSpecies` adds that many lives of each species to the rebirth
-   *   pool, making the species available on the rebirth screen.
+   *   pool, making the species available on the LabLoopScreen.
    * - `rebirthSpeciesLimit` caps the pool's total of those species: a grant
    *   adds only up to it, and a pool already past it is left as it is.
    */
@@ -518,12 +518,12 @@ export const PrestigeSchema = z.object({
    */
   faithSeenOptions: z.array(z.string()).default([]),
   /**
-   * Whether the one-time compaction (see `data/equipment.ts`) has happened.
+   * Whether the one-time story Blessing (see `data/equipment.ts`) has happened.
    * It is a story beat and a lesson, not an enduring mechanic, so it fires at
    * the first time travel with the Faith Production Knowledge skill and never
    * again. It never resets.
    */
-  compactionDone: z.boolean().default(false),
+  storyBlessingDone: z.boolean().default(false),
   /**
    * Every technology the avatar has researched in any loop, in the order it
    * was first researched. It never resets. With Instinctive Memory these
@@ -573,11 +573,11 @@ export const MonumentProgressSchema = z.object({
 export type MonumentProgress = z.infer<typeof MonumentProgressSchema>;
 
 /**
- * Progress on the influence compaction project in this world. Per-world: it
- * resets on rebirth with the rest of the world. See `game_design/compaction.md`.
+ * Progress on Channelling Blessings in this world. Per-world: it
+ * resets on rebirth with the rest of the world. See `game_design/blessings.md`.
  */
-export const CompactionProgressSchema = z.object({
-  /** Copies finished this loop. Each is compacted influence to spend at time travel. */
+export const BlessingProgressSchema = z.object({
+  /** Blessings finished this loop. Each is a Blessing to spend at time travel. */
   completed: z.number(),
   /** Continuous progress (0 to under 1) on the copy being built. */
   progress: z.number(),
@@ -590,7 +590,7 @@ export const CompactionProgressSchema = z.object({
   target: z.number().optional(),
 });
 
-export type CompactionProgress = z.infer<typeof CompactionProgressSchema>;
+export type BlessingProgress = z.infer<typeof BlessingProgressSchema>;
 
 /**
  * Build progress on the rocket in this world: each stage's whole-percent
@@ -773,7 +773,7 @@ export const WorldStateSchema = z.object({
   rebirthPool: RebirthPoolSchema,
   /**
    * The equipment this world wears, by equipment id (see `data/equipment.ts`).
-   * It lasts one loop: a rebirth replaces it with what that rebirth compacted.
+   * It lasts one loop: a rebirth replaces it with the Blessings that rebirth spent.
    */
   equipment: z.record(z.string(), z.number()),
   /**
@@ -846,8 +846,8 @@ export const WorldStateSchema = z.object({
    * time a monument is toggled on. Resets each rebirth.
    */
   monuments: z.record(z.string(), MonumentProgressSchema),
-  /** The influence compaction project. Resets each rebirth. */
-  compaction: CompactionProgressSchema,
+  /** The Channelling Blessings project. Resets each rebirth. */
+  blessings: BlessingProgressSchema,
   /** The rocket project. Resets each rebirth. */
   rocket: RocketProgressSchema,
   /**
@@ -1000,14 +1000,14 @@ export const createInitialState = (): WorldState => {
       boostPreferences: {},
       templeBoostTargets: {},
       faithSeenOptions: [],
-      compactionDone: false,
+      storyBlessingDone: false,
       discoveredTechnologies: [],
       activeChallenge: null,
       challengeCompletions: {},
       lastComposition: {},
     },
     monuments: Object.fromEntries(MONUMENTS.map((m) => [m.id, { completed: 0, progress: 0, building: false }])),
-    compaction: { completed: 0, progress: 0, building: false },
+    blessings: { completed: 0, progress: 0, building: false },
     rocket: createInitialRocket(),
     worldMana: 0,
     worldManaSeed: createRandomSeed(),

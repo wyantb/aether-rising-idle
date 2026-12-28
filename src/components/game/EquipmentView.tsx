@@ -19,8 +19,8 @@ const describeEffect = (effect: EquipmentEffect): string => {
 
 interface EquipmentViewProps {
   /**
-   * Offer every equipment with `<` and `>` buttons to move compacted
-   * influence onto it (the time travel confirm screen). Without it the view
+   * Offer every equipment with `<` and `>` buttons to move
+   * Blessings onto it (the time travel confirm screen). Without it the view
    * lists the equipment this world wears.
    */
   allocatable?: boolean;
@@ -42,9 +42,10 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
   return (
     <div class="equipment-view">
       <p class="rebirth-hint">
-        Equipment takes compacted influence and lasts one loop.
+        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+        Equipment takes Blessings and lasts one loop.
         <Show when={props.allocatable}>
-          {' '}{gameState.getUnallocatedCompactedInfluence()} unallocated.
+          {' '}{gameState.getUnallocatedBlessings()} unallocated.
         </Show>
       </p>
       <Show
@@ -57,7 +58,8 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
               <div class="faith-buy-row">
                 <div class="faith-buy-info">
                   <span class="faith-buy-name">{getEquipment(id)?.name ?? id}</span>
-                  <span class="faith-buy-owned">{getEquipmentCost(id)} compacted influence each</span>
+                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+                  <span class="faith-buy-owned">{getEquipmentCost(id)} {getEquipmentCost(id) === 1 ? 'Blessing' : 'Blessings'} each</span>
                   <span class="faith-buy-desc">{getEquipment(id)?.description}</span>
                   <For each={getEquipment(id)?.effects ?? []}>
                     {(effect) => <span class="faith-buy-owned">{describeEffect(effect)}</span>}
@@ -77,7 +79,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
                     <button
                       class="race-btn"
                       type="button"
-                      disabled={gameState.getUnallocatedCompactedInfluence() < getEquipmentCost(id) || (owned()[id] ?? 0) >= (getEquipment(id)?.maxCount ?? Infinity)}
+                      disabled={gameState.getUnallocatedBlessings() < getEquipmentCost(id) || (owned()[id] ?? 0) >= (getEquipment(id)?.maxCount ?? Infinity)}
                       onClick={() => gameState.setEquipmentAllocation(id, (owned()[id] ?? 0) + 1)}
                     >
                       {'›'}

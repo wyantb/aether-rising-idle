@@ -99,7 +99,7 @@ export const VICTORIAN_TECHS = [
  * The techs the `belleEpoque` scope researches beyond the victorian ones: the steel press and
  * academic organization that open the Belle Époque, then professional explorers, electricity
  * (hidden once its lesson is learned), zinc supply and the artisans with their dramatic works.
- * Influence compaction, crystallization and the diviner line stay out.
+ * Channelling Blessings, crystallization and the diviner line stay out.
  */
 export const BELLE_EPOQUE_TECHS = [
   'steel_press',
@@ -1728,7 +1728,7 @@ export const BANDS = {
    *  zinc supply and artisans (electricity too when its lesson is not yet
    *  learned), from the brian6Rebirth world. The `belleEpoque` scope also
    *  builds the second Shaman Hut (the second shaman tech) and staffs both
-   *  shamans, and leaves compaction, crystallization and the diviner line alone.
+   *  shamans, and leaves Blessings, crystallization and the diviner line alone.
    *
    *  ~p75: ~86 min across the five seeds (range 84-88), a few minutes behind
    *  Victorian complete. Village 4 turns friendly at 92-96 min in every run.

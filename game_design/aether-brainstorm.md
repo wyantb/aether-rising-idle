@@ -2,8 +2,8 @@
 
 Status: ideas only, nothing here is decided or built. Everything marked
 **OPEN** is a decision for Brian. The built pieces are described elsewhere:
-diviners and the world aether pool in `mana.md`, the compaction project and
-its banked charges in `compaction.md`, the monument and WI rules in
+diviners and the world aether pool in `mana.md`, Channelling Blessings and
+its banked charges in `blessings.md`, the monument and WI rules in
 `monuments.md` and `rebirth.md`. The oil sketch lives in
 `scaling-brainstorm.md`.
 
@@ -13,7 +13,7 @@ sim was run.
 ## Offtopic idea
 
 From old research chain; a deep influence job that improves stat gains after this loop
-requires exponential influence cost. (alt: Compaction spend option?)
+requires exponential influence cost. (alt: Blessing spend option?)
 
 ## 1. The supply constraint
 
@@ -30,7 +30,7 @@ requires exponential influence cost. (alt: Compaction spend option?)
 
 ## 2. The Diviner's Staff option menu
 
-Compaction banks charges (`compaction.md`); the screen that spends them is not
+Blessing banks charges (`blessings.md`); the screen that spends them is not
 built. Each charge buys one option for the next loop. The five options Brian
 named:
 
@@ -176,7 +176,7 @@ one-loop boosts or bursts rather than permanent benefits.
 | **Resonance burst** | For a short window, the pool refills each tick to a fixed value (for example 300) | Directly lifts shamans, diviners and the chain. Exponential repeat cost (`2^n` crystals for the nth burst in a loop). The cleanest burst. Recommend. |
 | **Pulse seed** | Starts the loop with a pool and a stronger first pulse | Smoothes the weak first minutes. Good for a loop-start pick on the time travel screen. |
 | **Oil stabilizer** | A one-loop reduction of infused-oil decay | Ties crystals to the oil chain and gives them a use that is not just "more aether". |
-| **Staff recharge** | Adds a charge to the staff for this loop, at a crystal price | Connects crystals to compaction. It makes the second currency feed the first. Risk: it lets crystals replace influence. Use a hard cap (at most 1 per loop). |
+| **Staff recharge** | Adds a charge to the staff for this loop, at a crystal price | Connects crystals to Blessings. It makes the second currency feed the first. Risk: it lets crystals replace influence. Use a hard cap (at most 1 per loop). |
 | **Echo** | Reapplies a previous loop's staff | The nuclear option. Probably too much. |
 
 **OPEN: what crystals buy.** I would ship the burst and the oil stabilizer, and
@@ -232,10 +232,10 @@ of accrual, +100 is out of reach early.
 
 ### Three currencies, one danger
 
-FP is permanent, compaction is one loop and burns influence, crystals are
+FP is permanent, a Blessing is one loop and burns influence, crystals are
 permanent but spent in loops. They need distinct jobs:
 - **FP** buys permanent capability.
-- **Compaction** is the per-loop *loadout* (chosen at the time travel screen).
+- **Blessing** is the per-loop *loadout* (chosen at the time travel screen).
 - **Crystals** are *fuel* you burn during a loop.
 If crystals also buy loadout, merge them (section 4, "Staff recharge") or
 drop one of them.

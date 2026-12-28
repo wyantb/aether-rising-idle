@@ -7,7 +7,7 @@ import Tooltip from '../ui/Tooltip.js';
 /**
  * The avatar and its skills.
  *
- * Shared by the rebirth view's Avatar tab (its left column) and the Avatar
+ * Shared by the LabLoopScreen's Avatar tab (its left column) and the Avatar
  * tab of the header's story dialog.
  */
 const AvatarSkills: Component = () => {

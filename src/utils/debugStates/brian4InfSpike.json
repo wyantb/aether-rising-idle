@@ -95,7 +95,7 @@
         "elf": 2
       }
     },
-    "compactor": {
+    "acolyte": {
       "workers": 0,
       "species": {}
     },
@@ -314,7 +314,7 @@
   },
   "jobOrder": [
     "shaman",
-    "compactor",
+    "acolyte",
     "diviner",
     "oil_driller",
     "ceramist",
@@ -1517,8 +1517,8 @@
     "limestone_quarry-6": {
       "id": "limestone_quarry"
     },
-    "compactor_hut-0": {
-      "id": "compactor_hut"
+    "sanctum-0": {
+      "id": "sanctum"
     },
     "scrying_pavilion-0": {
       "id": "scrying_pavilion"
@@ -1722,7 +1722,7 @@
     "zinc_mine": 7,
     "artisan_workshop": 11,
     "steam_works": 7,
-    "compactor_hut": 1,
+    "sanctum": 1,
     "scrying_pavilion": 2,
     "steam_engine_house": 1,
     "steam_drill_derrick": 1
@@ -1773,7 +1773,7 @@
     "steam_works",
     "steam_engine_house",
     "artisan_workshop",
-    "compactor_hut",
+    "sanctum",
     "scrying_pavilion",
     "steam_drill_derrick"
   ],
@@ -1854,7 +1854,7 @@
     "steam_steel",
     "optimized_coal",
     "steam_brass",
-    "influence_compaction",
+    "rites_of_blessing",
     "diviner_dedication",
     "divination_heavens",
     "divination_deep",
@@ -1863,7 +1863,7 @@
     "shamanist_expansion_2"
   ],
   "techLevels": {
-    "influence_compaction": 1,
+    "rites_of_blessing": 1,
     "diviner_dedication": 2
   },
   "researchQueue": [],
@@ -2306,7 +2306,7 @@
       "lineage:faithEfficiency",
       "city_vault:oil"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "compactionCharges": 0,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
@@ -2386,7 +2386,7 @@
       "steam_steel",
       "optimized_coal",
       "steam_brass",
-      "influence_compaction",
+      "rites_of_blessing",
       "diviner_dedication",
       "divination_heavens",
       "divination_deep",
@@ -2415,7 +2415,7 @@
       "lastStepTime": 4678.399999997936
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 3,
     "progress": 0,
     "building": false

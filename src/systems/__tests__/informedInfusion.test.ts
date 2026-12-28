@@ -10,11 +10,11 @@ import type { CappedResource } from '../../data/resources.js';
 import { SKILLS } from '../../data/skills.js';
 import type { WorldState } from '../../types/worldState.js';
 
-/** Infusion world: a chamber, a hall, a lattice and a rich pool so efficiency is full. */
+/** Infusion world: a chamber, a hall, a chantry and a rich pool so efficiency is full. */
 const infusionWorld = (workers: Record<string, number>, extra: Partial<Parameters<typeof createTestWorld>[0]> = {}): WorldState => {
   const world = createTestWorld({
     population: 20,
-    buildings: ['infusion_chamber', 'steel_infusion_hall', 'infusion_lattice'],
+    buildings: ['infusion_chamber', 'steel_infusion_hall', 'infusion_chantry'],
     researchedTechs: ['aether_infusion', 'steel_infuser', 'influenced_infusions'],
     skills: ['mana_knowledge'],
     workers,
@@ -52,27 +52,27 @@ describe('Aether Study and Informed Infusion', () => {
     expect(engine.getState().prestige.faithPower).toBe(0);
   });
 
-  it('the Infusion Lattice is limited by the levels of Influenced Infusions', () => {
+  it('the Infusion Chantry is limited by the levels of Influenced Infusions', () => {
     expect.assertions(3);
-    const lattice = getBuildingType('infusion_lattice')!;
+    const chantry = getBuildingType('infusion_chantry')!;
     const researched = new Set(['influenced_infusions']);
 
-    expect(lattice.requiresTechs).toEqual(['influenced_infusions']);
-    expect(getBuildingCap(lattice, researched, {}, { influenced_infusions: 1 })).toBe(1);
-    expect(getBuildingCap(lattice, researched, {}, { influenced_infusions: 3 })).toBe(3);
+    expect(chantry.requiresTechs).toEqual(['influenced_infusions']);
+    expect(getBuildingCap(chantry, researched, {}, { influenced_infusions: 1 })).toBe(1);
+    expect(getBuildingCap(chantry, researched, {}, { influenced_infusions: 3 })).toBe(3);
   });
 });
 
-describe('the lattice tuner', () => {
-  const coef = JOBS['lattice_tuner']!.boosts!.worldInfluenceCoef!;
+describe('the infusion cantor', () => {
+  const coef = JOBS['infusion_cantor']!.boosts!.worldInfluenceCoef!;
   const rate = (world: WorldState, key: 'infused_oil' | 'infused_steel' | 'oil' | 'steel'): number =>
     new GameEngine(world).getTickRates()[key];
 
   it('boosts infuser output by 1 + coef x log10(World Influence), tracking the current World Influence', () => {
     expect.assertions(3);
     const plain = infusionWorld({ infuser: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } });
-    const tuned = infusionWorld({ infuser: 1, lattice_tuner: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } });
-    const poorer = infusionWorld({ infuser: 1, lattice_tuner: 1 }, { resources: { oil: 100, cultural_influence: 1e6 } });
+    const tuned = infusionWorld({ infuser: 1, infusion_cantor: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } });
+    const poorer = infusionWorld({ infuser: 1, infusion_cantor: 1 }, { resources: { oil: 100, cultural_influence: 1e6 } });
 
     expect(rate(tuned, 'infused_oil') / rate(plain, 'infused_oil')).toBeCloseTo(1 + coef * 12, 6);
     expect(rate(poorer, 'infused_oil') / rate(plain, 'infused_oil')).toBeCloseTo(1 + coef * 6, 6);
@@ -82,7 +82,7 @@ describe('the lattice tuner', () => {
   it('adds nothing at or below 1 World Influence', () => {
     expect.assertions(1);
     const plain = infusionWorld({ infuser: 1 });
-    const tuned = infusionWorld({ infuser: 1, lattice_tuner: 1 });
+    const tuned = infusionWorld({ infuser: 1, infusion_cantor: 1 });
 
     expect(rate(tuned, 'infused_oil')).toBeCloseTo(rate(plain, 'infused_oil'), 12);
   });
@@ -91,7 +91,7 @@ describe('the lattice tuner', () => {
     expect.assertions(5);
     const resources = { oil: 100, steel: 100, cultural_influence: 1e12 };
     const plain = infusionWorld({ infuser: 1, steel_infuser: 1 }, { resources });
-    const tuned = infusionWorld({ infuser: 1, steel_infuser: 1, lattice_tuner: 1 }, { resources });
+    const tuned = infusionWorld({ infuser: 1, steel_infuser: 1, infusion_cantor: 1 }, { resources });
     const plainEngine = new GameEngine(plain);
     const tunedEngine = new GameEngine(tuned);
 
@@ -106,8 +106,8 @@ describe('the lattice tuner', () => {
 
   it('shows what it grants in the granter breakdown', () => {
     expect.assertions(2);
-    const engine = new GameEngine(infusionWorld({ infuser: 1, lattice_tuner: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } }));
-    const entries = engine.getGranterBreakdown('lattice_tuner')!.entries;
+    const engine = new GameEngine(infusionWorld({ infuser: 1, infusion_cantor: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } }));
+    const entries = engine.getGranterBreakdown('infusion_cantor')!.entries;
 
     expect(entries.map((entry) => entry.jobId)).toEqual(['infuser', 'steel_infuser']);
     expect(entries[0]!.boost).toBeCloseTo(coef * 12, 6);

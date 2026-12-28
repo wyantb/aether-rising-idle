@@ -52,11 +52,12 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
           </button>
           <button
             class={`tab ${showEquipment() ? 'active' : ''}`}
-            id="influence-equipment-tab"
+            id="blessed-equipment-tab"
             type="button"
             onClick={() => setConfirmSection('equipment')}
           >
-            Influence Equipment ({gameState.getUnallocatedCompactedInfluence()})
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            Blessed Equipment ({gameState.getUnallocatedBlessings()})
           </button>
           <Show when={hasAetherFloorSection()}>
             <button
@@ -72,10 +73,10 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
       </Show>
       <Show when={showEquipment()}>
         <EquipmentView allocatable />
-        <Show when={gameState.isCompactionAvailable() || gameState.getCompactionCompleted() > 0}>
+        <Show when={gameState.isBlessingAvailable() || gameState.getBlessingsCompleted() > 0}>
           {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="rebirth-hint">
-            Influence compaction: {gameState.getCompactionCompleted()} finished this loop, each ready to spend as compacted influence on equipment before you travel.
+            Blessings channelled this loop: {gameState.getBlessingsCompleted()}. Each is ready to spend on equipment before you travel.
           </p>
         </Show>
 

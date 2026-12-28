@@ -14,7 +14,7 @@ const visibleJobs = (engine: GameEngine): string[] =>
   );
 
 // After normalization, defaultable jobs (settler, unemployed) are at the end.
-const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'compactor', 'diviner', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'artisan', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'steel_infuser', 'lattice_tuner', 'crystallizer', 'oil_driller', 'settler', 'unemployed'];
+const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'acolyte', 'diviner', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'artisan', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'steel_infuser', 'infusion_cantor', 'crystallizer', 'oil_driller', 'settler', 'unemployed'];
 
 describe('the priority order of the jobs', () => {
   it('starts with the normalized catalog order', () => {
@@ -344,11 +344,11 @@ describe('the priority order through a save', () => {
       'crystallizer',
       'oil_driller',
       'shaman',
-      'compactor',
+      'acolyte',
       'diviner',
       'artisan',
       'steel_infuser',
-      'lattice_tuner',
+      'infusion_cantor',
       'settler',
       'unemployed',
     ]);

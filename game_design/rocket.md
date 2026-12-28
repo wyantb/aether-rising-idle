@@ -35,7 +35,7 @@ avatar's way off the world. Its defs live in `src/data/rocket.ts` (`ROCKET`,
 - **Status.** Per stage: Locked, Done, Paused, Storage too small, Waiting for
   resources, Building.
 - **Per-world.** Progress lives on `WorldState.rocket` and resets at time travel,
-  like monuments and compaction. No job is involved, so there is no job warning.
+  like monuments and Channelling Blessings. No job is involved, so there is no job warning.
 
 ## Screen
 

@@ -68,11 +68,11 @@ describe('divineParticles', () => {
     expect(getDivineMoteFrame(mote, ray, -1, 14).alpha).toBeGreaterThanOrEqual(0);
   });
 
-  it('tags the monuments and compaction techs and the compactor job', () => {
+  it('tags the monuments and Blessing techs and the acolyte job', () => {
     expect.assertions(2);
     const tagged = Object.values(TECHNOLOGIES).filter((t) => 'divinetech' in t && t.divinetech).map((t) => t.id);
 
-    expect(tagged).toEqual(['monuments', 'influence_compaction']);
-    expect(Object.values(JOBS).filter((j) => j.divinetech).map((j) => j.id)).toEqual(['compactor']);
+    expect(tagged).toEqual(['monuments', 'rites_of_blessing']);
+    expect(Object.values(JOBS).filter((j) => j.divinetech).map((j) => j.id)).toEqual(['acolyte']);
   });
 });

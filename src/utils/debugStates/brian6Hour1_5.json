@@ -101,7 +101,7 @@
         "elf": 2
       }
     },
-    "compactor": {
+    "acolyte": {
       "workers": 0,
       "species": {}
     },
@@ -314,7 +314,7 @@
       "workers": 0,
       "species": {}
     },
-    "lattice_tuner": {
+    "infusion_cantor": {
       "workers": 0,
       "species": {}
     },
@@ -331,7 +331,7 @@
     "shaman",
     "diviner",
     "infuser",
-    "compactor",
+    "acolyte",
     "crystallizer",
     "steam_fitter",
     "steel_infuser",
@@ -374,7 +374,7 @@
     "steelsmith",
     "librarian",
     "merchant",
-    "lattice_tuner",
+    "infusion_cantor",
     "settler",
     "unemployed"
   ],
@@ -1536,8 +1536,8 @@
     "research_club-8": {
       "id": "research_club"
     },
-    "compactor_hut-0": {
-      "id": "compactor_hut"
+    "sanctum-0": {
+      "id": "sanctum"
     },
     "explorers_guild-16": {
       "id": "explorers_guild"
@@ -1695,7 +1695,7 @@
     "scrying_pavilion": 2,
     "steam_works": 3,
     "school_supply_depot": 1,
-    "compactor_hut": 1,
+    "sanctum": 1,
     "steam_drill_derrick": 2,
     "infusion_chamber": 1,
     "steam_engine_house": 1,
@@ -1749,7 +1749,7 @@
     "scrying_pavilion",
     "steam_works",
     "steam_engine_house",
-    "compactor_hut",
+    "sanctum",
     "steam_drill_derrick",
     "infusion_chamber",
     "oil_tank"
@@ -1836,7 +1836,7 @@
     "infused_warehouses",
     "optimized_coal",
     "steam_brass",
-    "influence_compaction",
+    "rites_of_blessing",
     "divination_oil",
     "drill_oil",
     "aether_infusion",
@@ -1846,7 +1846,7 @@
   "techLevels": {
     "steel_infuser": 1,
     "diviner_dedication": 2,
-    "influence_compaction": 1
+    "rites_of_blessing": 1
   },
   "researchQueue": [],
   "market": {
@@ -2400,7 +2400,7 @@
       "city_vault:infused_oil",
       "foundation_informed_infusion"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",
@@ -2481,7 +2481,7 @@
       "steam_brass",
       "diviner_dedication",
       "divination_heavens",
-      "influence_compaction",
+      "rites_of_blessing",
       "divination_deep",
       "divination_oil",
       "shamanist_expansion_2",
@@ -2516,7 +2516,7 @@
       "lastStepTime": 5185.399999997475
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 0,
     "progress": 0,
     "building": false

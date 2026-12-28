@@ -8,12 +8,12 @@ import Tooltip from '../ui/Tooltip.js';
 import Dialog from '../ui/Dialog.js';
 
 /**
- * The Faith Power panel, shown as a tab in the rebirth view.
+ * The Faith Power panel, shown as a tab in the LabLoopScreen.
  *
  * Faith Power is the rebirth-type prestige currency: earned at rebirth
  * (the friendly-village count) and spent here on permanent upgrades that
  * apply to every future world. Per `game_design/rebirth.md`, Faith is only
- * spent in the rebirth view, outside the world.
+ * spent in the LabLoopScreen, outside the world.
  */
 const FaithPanel: Component = () => {
   const gameState = getGameState();

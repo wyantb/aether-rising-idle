@@ -33,7 +33,7 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   noTempleBoost?: boolean;
   /**
    * Marks a job without a `boosts` table whose work serves the whole
-   * population (the shaman, the compactor, the crystallizer), so the
+   * population (the shaman, the acolyte, the crystallizer), so the
    * population tab lists it with the global jobs.
    */
   globalPopJob?: true;
@@ -281,14 +281,15 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     globalPopJob: true,
     picksDistrict: true,
   },
-  'compactor': {
-    id: 'compactor',
-    name: 'Compactor',
+  'acolyte': {
+    id: 'acolyte',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Presses the influence your people have made into something denser. Works the compaction project in the City Center, faster the more faith efficient they are.',
+    name: 'Acolyte',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Prays the influence your people have made into Blessings. Works on Channelling Blessings in the City Center, faster the more faith efficient they are.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
-    buildingId: 'compactor_hut',
+    buildingId: 'sanctum',
     production: {},
     consumption: ZERO,
     divinetech: true,
@@ -855,14 +856,14 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: { infused_steel: 0.1 },
     consumption: { steel: 0.2 },
   },
-  lattice_tuner: {
-    id: 'lattice_tuner',
-    name: 'Lattice Tuner',
+  infusion_cantor: {
+    id: 'infusion_cantor',
+    name: 'Infusion Cantor',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Tunes a lattice of infused material to the standing of your whole world. The greater your current World Influence, the more every infuser makes; the infusers pull and burn no more than before.',
+    description: 'Sings over infused material in praise of the standing of your whole world. The greater your current World Influence, the more every infuser makes; the infusers pull and burn no more than before.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
-    buildingId: 'infusion_lattice',
+    buildingId: 'infusion_chantry',
     // The boost grows with the logarithm of World Influence.
     boosts: {
       perWorker: 0,
@@ -935,7 +936,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   merchant: null,
   chief: { primary: 'wisdom', secondary: 'charisma' },
   shaman: { primary: 'charisma', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
-  'compactor': { primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
+  'acolyte': { primary: 'intelligence', secondary: 'dexterity', requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
   'diviner': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   librarian: null,
   explorer: { primary: 'wisdom', secondary: 'constitution' },
@@ -970,7 +971,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   'crystallizer': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   'infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   'steel_infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
-  'lattice_tuner': null,
+  'infusion_cantor': null,
 };
 
 /**

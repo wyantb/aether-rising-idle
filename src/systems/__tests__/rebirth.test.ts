@@ -800,7 +800,7 @@ describe('the lives a village starts with', () => {
 
 describe('the first village friendlyBoost', () => {
 
-  it('puts an elf in the pool and on the rebirth screen when the village is friendly', () => {
+  it('puts an elf in the pool and on the LabLoopScreen when the village is friendly', () => {
     expect.assertions(2);
     const engine = worldReadyForRebirth();
 

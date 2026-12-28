@@ -18,7 +18,7 @@ unlock a new species (species will start getting FP buys to multiply against the
 ## Shared rules
 
 - **A standard challenge reset** (the `reset` type) clears World Influence from prior loops
-  (the history ring), aether crystals and compacted influence. Skills, Faith
+  (the history ring), aether crystals and Blessings. Skills, Faith
   Power and species survive, as in any time travel. A wiped player has no
   accrual multiplier and no staff, so the climb is slower by itself.
 - **Village and monument tech gates** (on by default in a challenge, a
@@ -56,8 +56,8 @@ unlock a new species (species will start getting FP buys to multiply against the
   Restart Challenge completion.
 - **Types.** A `reset` challenge starts under the standard challenge reset. An
   `infinite` challenge does not clear anything: World Influence history,
-  aether crystals, the aether floor, equipment and compacted influence carry
-  as in a normal loop, so unallocated compacted influence blocks its start
+  aether crystals, the aether floor, equipment and Blessings carry
+  as in a normal loop, so unallocated Blessings blocks its start
   like a normal Loop.
 - **Starting.** With the `quest_for_power` skill (granted by the rocket
   launch, see `rocket.md`), or while a challenge is active, the Time Travel
@@ -73,7 +73,7 @@ unlock a new species (species will start getting FP buys to multiply against the
   A challenge start is `confirmRebirth(challengeId)`: the ordinary time travel
   (same composition), under the standard challenge reset for a `reset`
   challenge. Equipment and the aether floor are not bought under a reset, so
-  unallocated compacted influence does not block it.
+  unallocated Blessings does not block it.
 - **Active challenge.** `prestige.activeChallenge` outlives the world. A
   normal Loop keeps it; the Challenge tab hides its choices while one is
   active.
@@ -135,7 +135,7 @@ AI Ideas: Let each completion also lower the research cost of one era a little, 
 Built as `research_surge`, type `infinite`.
 
 Type: Infinite; nothing is cleared (World Influence history, aether
-crystals, equipment and compacted influence carry).
+crystals, equipment and Blessings carry).
 Restrictions: None.
 Goal: acquire a target amount of research within one loop. Research counts
 as it is produced, overflow past the storage cap included

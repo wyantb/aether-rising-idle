@@ -1,5 +1,5 @@
 import { JOBS } from '../data/jobs.js';
-import { COMPACTION_PROJECT } from '../data/compaction.js';
+import { BLESSING_PROJECT } from '../data/blessings.js';
 import { isAetherJobWorkingState, isDivinerWorkingState } from './manaSystem.js';
 import { getEnabledBoostTechsState, isFoodStarvedState, isJobPoweredByState } from './engineLogic.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../data/jobWarnings.js';
@@ -22,10 +22,10 @@ export interface JobWarning {
  * An aether job (`aetherTech`) warns once per species that has at least one worker
  * staffed on it and a `manaSensitivity` below the threshold.
  *
- * A staffed compactor warns while the compaction project is toggled off, since
- * the compactor then makes no progress.
+ * A staffed acolyte warns while Channelling Blessings is toggled off, since
+ * the acolyte then makes no progress.
  *
- * A project that is switched on (the compaction project) while the job that
+ * A project that is switched on (Channelling Blessings) while the job that
  * builds it has no workers warns on that job, since it makes no progress. A
  * paused project does not warn, even with a target set.
  *
@@ -51,8 +51,8 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     if (job.id === 'farmer' && isFoodStarvedState(state)) {
       warnings.push({ kind: 'no_food', jobId: job.id });
     }
-    if (job.id === COMPACTION_PROJECT.jobId && job.workers > 0 && !state.compaction.building) {
-      warnings.push({ kind: 'idle_compactor', jobId: job.id });
+    if (job.id === BLESSING_PROJECT.jobId && job.workers > 0 && !state.blessings.building) {
+      warnings.push({ kind: 'idle_acolyte', jobId: job.id });
     }
     if (job.id === 'diviner' && job.workers > 0 && !isDivinerWorkingState(state)) {
       warnings.push({ kind: 'starved_diviner', jobId: job.id });
@@ -78,10 +78,10 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     }
   }
 
-  const compaction = state.compaction;
+  const blessings = state.blessings;
 
-  if (compaction.building && !((state.jobs[COMPACTION_PROJECT.jobId]?.workers ?? 0) > 0)) {
-    warnings.push({ kind: 'unstaffed_project', jobId: COMPACTION_PROJECT.jobId });
+  if (blessings.building && !((state.jobs[BLESSING_PROJECT.jobId]?.workers ?? 0) > 0)) {
+    warnings.push({ kind: 'unstaffed_project', jobId: BLESSING_PROJECT.jobId });
   }
 
   return warnings;

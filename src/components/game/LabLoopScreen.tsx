@@ -15,7 +15,7 @@ import Dialog from '../ui/Dialog.js';
 
 type RebirthTab = 'avatar' | 'species' | 'faith' | 'confirm' | 'challenge' | 'settings';
 
-const RebirthView: Component = () => {
+const LabLoopScreen: Component = () => {
   const gameState = getGameState();
 
   const pending = createMemo(() => gameState.getPendingRebirth());
@@ -193,8 +193,9 @@ const RebirthView: Component = () => {
 
             <LoopAllocations allocation={allocation} />
 
-            <Show when={gameState.getUnallocatedCompactedInfluence() > 0}>
-              <p class="rebirth-hint">Allocate all your compacted influence to equipment before you travel.</p>
+            <Show when={gameState.getUnallocatedBlessings() > 0}>
+              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+              <p class="rebirth-hint">Allocate all your Blessings to equipment before you travel.</p>
             </Show>
 
             <div>&nbsp;</div>
@@ -208,7 +209,7 @@ const RebirthView: Component = () => {
                   class="action-button"
                   id="confirm-rebirth-button"
                   type="button"
-                  disabled={usedLives() !== totalLives() || gameState.getUnallocatedCompactedInfluence() > 0}
+                  disabled={usedLives() !== totalLives() || gameState.getUnallocatedBlessings() > 0}
                   onClick={confirm}
                 >
                   Loop
@@ -259,4 +260,4 @@ const RebirthView: Component = () => {
   );
 };
 
-export default RebirthView;
+export default LabLoopScreen;

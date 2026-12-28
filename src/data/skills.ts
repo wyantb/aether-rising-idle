@@ -3,7 +3,7 @@
  *
  * A skill survives every rebirth (it lives on `prestige.skills`, saved as a
  * plain string array of ids). Once the avatar knows something, it knows it in
- * every future world. Skills are shown on the Avatar tab of the rebirth view.
+ * every future world. Skills are shown on the Avatar tab of the LabLoopScreen.
  *
  * A skill marked `hidden` works like any other skill (techs and Faith buys
  * can require it) but is left out of every player-facing skill list.

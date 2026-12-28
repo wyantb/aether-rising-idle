@@ -96,7 +96,7 @@
       "workers": 0,
       "species": {}
     },
-    "compactor": {
+    "acolyte": {
       "workers": 2,
       "species": {
         "gnome": 2
@@ -314,7 +314,7 @@
       "workers": 0,
       "species": {}
     },
-    "lattice_tuner": {
+    "infusion_cantor": {
       "workers": 1,
       "species": {
         "human": 1
@@ -335,7 +335,7 @@
     "shaman",
     "diviner",
     "infuser",
-    "compactor",
+    "acolyte",
     "crystallizer",
     "steam_fitter",
     "steel_infuser",
@@ -370,7 +370,7 @@
     "lime_miner",
     "zinc_miner",
     "research_assistant",
-    "lattice_tuner",
+    "infusion_cantor",
     "steam_engineer",
     "dramaturge",
     "brazier_tender",
@@ -1186,8 +1186,8 @@
     "farm-19": {
       "id": "farm"
     },
-    "compactor_hut-0": {
-      "id": "compactor_hut"
+    "sanctum-0": {
+      "id": "sanctum"
     },
     "steel_infusion_hall-0": {
       "id": "steel_infusion_hall"
@@ -1687,8 +1687,8 @@
     "academia-10": {
       "id": "academia"
     },
-    "infusion_lattice-0": {
-      "id": "infusion_lattice"
+    "infusion_chantry-0": {
+      "id": "infusion_chantry"
     },
     "hut-22": {
       "id": "hut"
@@ -1717,8 +1717,8 @@
     "library-18": {
       "id": "library"
     },
-    "compactor_hut-1": {
-      "id": "compactor_hut"
+    "sanctum-1": {
+      "id": "sanctum"
     },
     "sculpture_studio-10": {
       "id": "sculpture_studio"
@@ -1925,7 +1925,7 @@
     "painter_studio": 15,
     "research_lab": 12,
     "sculpture_studio": 14,
-    "compactor_hut": 2,
+    "sanctum": 2,
     "steel_infusion_hall": 2,
     "steelsmith": 2,
     "scrying_pavilion": 2,
@@ -1938,7 +1938,7 @@
     "infusion_chamber": 6,
     "steam_engine_house": 2,
     "steam_drill_derrick": 5,
-    "infusion_lattice": 1
+    "infusion_chantry": 1
   },
   "unlockedBuildings": [
     "hut",
@@ -1981,7 +1981,7 @@
     "sculpture_studio",
     "research_lab",
     "steel_infusion_hall",
-    "compactor_hut",
+    "sanctum",
     "scrying_pavilion",
     "school_supply_depot",
     "zinc_mine",
@@ -1992,7 +1992,7 @@
     "steam_drill_derrick",
     "infusion_chamber",
     "oil_tank",
-    "infusion_lattice"
+    "infusion_chantry"
   ],
   "researchedTechnologies": [
     "shamanist_mana_rituals",
@@ -2057,7 +2057,7 @@
     "steel_mixer",
     "steel_infuser",
     "medicine",
-    "influence_compaction",
+    "rites_of_blessing",
     "diviner_dedication",
     "academic_organization",
     "divination_heavens",
@@ -2087,7 +2087,7 @@
   ],
   "techLevels": {
     "steel_infuser": 2,
-    "influence_compaction": 2,
+    "rites_of_blessing": 2,
     "diviner_dedication": 2,
     "influenced_infusions": 1
   },
@@ -2800,7 +2800,7 @@
       "building_queue",
       "time_bank"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",
@@ -2881,7 +2881,7 @@
       "steam_brass",
       "diviner_dedication",
       "divination_heavens",
-      "influence_compaction",
+      "rites_of_blessing",
       "divination_deep",
       "divination_oil",
       "shamanist_expansion_2",
@@ -2922,7 +2922,7 @@
       "lastStepTime": 9334.199999998895
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 4,
     "progress": 0,
     "building": false

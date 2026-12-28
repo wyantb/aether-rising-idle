@@ -150,7 +150,7 @@ infused steel, and the pool is shared by job-priority order, with the steel
 infuser right behind the oil infuser. Its Steel Infuser tech needs only the
 village 5 skill (`mana_knowledge`).
 
-**The lattice tuner** boosts both infusers' output by `1 + coef x log10(World Influence)`, read live each tick. It changes neither the aether
+**The infusion cantor** boosts both infusers' output by `1 + coef x log10(World Influence)`, read live each tick. It changes neither the aether
 the infusers capture (so no extra pull from the pool) nor what they burn.
 
 **The fill-time design.** One infuser is meant to take a couple of real days
@@ -240,7 +240,7 @@ A district is a building category on the Buildings tab: the category headings
 are the options in the shaman fallback dropdown/prioritization. A building belongs to its category's
 district (`getBuildingDistrict` in `src/data/mana.ts`). The smiths sit in the
 category of the casters they boost, since they make nothing for the boost to
-multiply. The boost can never land on the Residential Block, Mystic Circle (Compactor
+multiply. The boost can never land on the Residential Block, Mystic Circle (Sanctum
 Hut, Scrying Pavilion, Infusion Chamber, Crystallization Hall), Storage or
 Commercial Core categories. The Steamworks Quarter (Brass Foundry, Steam Works,
 Steam Engine House) is a district of its own, apart from Metalworks, so one boost

@@ -1610,7 +1610,7 @@
       "production_influence",
       "capped_influence"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",

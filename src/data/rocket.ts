@@ -23,7 +23,7 @@ export interface RocketStage {
 export const ROCKET = {
   // brian loop6 test benchmark:
   //   ~3 hr 11min
-  // counterfactual, w/o diffused aether, aether siphons, or lattice tuner:
+  // counterfactual, w/o diffused aether, aether siphons, or infusion cantor:
   //   ~14.5 hr
   id: 'rocket',
   name: 'Rocket',

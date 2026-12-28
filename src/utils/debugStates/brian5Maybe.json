@@ -85,7 +85,7 @@
       "workers": 0,
       "species": {}
     },
-    "compactor": {
+    "acolyte": {
       "workers": 0,
       "species": {}
     },
@@ -241,7 +241,7 @@
   "jobOrder": [
     "shaman",
     "diviner",
-    "compactor",
+    "acolyte",
     "steam_fitter",
     "ceramist",
     "salon_host",
@@ -810,7 +810,7 @@
       "city_vault:oil",
       "city_vault:infused_oil"
     ],
-    "compactionDone": true,
+    "storyBlessingDone": true,
     "discoveredTechnologies": [
       "shamanist_mana_rituals",
       "clay_making",
@@ -891,7 +891,7 @@
       "steam_brass",
       "diviner_dedication",
       "divination_heavens",
-      "influence_compaction",
+      "rites_of_blessing",
       "divination_deep",
       "divination_oil",
       "shamanist_expansion_2",
@@ -916,7 +916,7 @@
       "building": false
     }
   },
-  "compaction": {
+  "blessings": {
     "completed": 0,
     "progress": 0,
     "building": false

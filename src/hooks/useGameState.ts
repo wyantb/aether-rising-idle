@@ -18,14 +18,14 @@ import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
 import GameEngine from '../systems/gameEngine.js';
 import { DEBUG } from '../utils/debug.js';
-import { COMPACTION_SOURCE_INFLUENCES } from '../data/compaction.js';
+import { BLESSING_SOURCE_INFLUENCES } from '../data/blessings.js';
 import { copyRocket, ROCKET } from '../data/rocket.js';
 import type { RocketStageStatus } from '../systems/rocket.js';
 import { getCurrentGoal, getGoalPartProgress } from '../systems/goals.js';
 import type { GoalPart } from '../data/goals.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
-import type { CompactionStatus } from '../systems/compaction.js';
+import type { BlessingStatus } from '../systems/blessings.js';
 import { isSkillHidden } from '../data/skills.js';
 import type { WiSlotEffect, WiPanelRow, ResearchQueueWarning, TempleBoostSlot } from '../systems/engineLogic.js';
 import { getShamanBoostState } from '../systems/manaSystem.js';
@@ -211,7 +211,7 @@ const syncPendingRebirth = (
     snapshot[key] = value;
   }
   state.pendingRebirth.influenceSnapshot = snapshot;
-  state.pendingRebirth.compactedInfluence = pending.compactedInfluence ?? 0;
+  state.pendingRebirth.blessings = pending.blessings ?? 0;
   state.pendingRebirth.equipment = { ...(pending.equipment ?? {}) };
   state.pendingRebirth.aetherFloor = pending.aetherFloor ?? 0;
 };
@@ -398,10 +398,10 @@ export const useGameState = () => {
           state.monuments[id] = { ...monument };
         }
       }
-      state.compaction.completed = engineState.compaction.completed;
-      state.compaction.progress = engineState.compaction.progress;
-      state.compaction.building = engineState.compaction.building;
-      state.compaction.target = engineState.compaction.target;
+      state.blessings.completed = engineState.blessings.completed;
+      state.blessings.progress = engineState.blessings.progress;
+      state.blessings.building = engineState.blessings.building;
+      state.blessings.target = engineState.blessings.target;
       for (const [id, stage] of Object.entries(engineState.rocket.stages)) {
         const mirrored = state.rocket.stages[id];
         if (mirrored) {
@@ -517,7 +517,7 @@ export const useGameState = () => {
       for (const [id, monument] of Object.entries(engineState.monuments)) {
         state.monuments[id] = { ...monument };
       }
-      state.compaction = { ...engineState.compaction };
+      state.blessings = { ...engineState.blessings };
       state.rocket = copyRocket(engineState.rocket);
       state.prestige.faithPower = engineState.prestige.faithPower;
       syncRecord(state.prestige.purchases, engineState.prestige.purchases);
@@ -776,15 +776,15 @@ export const useGameState = () => {
   const getOwnedEquipment = (): Record<string, number> =>
     state.pendingRebirth?.equipment ?? state.equipment;
 
-  /** Compacted influence made at time travel and not yet put into equipment. */
-  const getUnallocatedCompactedInfluence = (): number => {
-    void state.pendingRebirth?.compactedInfluence;
+  /** Blessings made at time travel and not yet put into equipment. */
+  const getUnallocatedBlessings = (): number => {
+    void state.pendingRebirth?.blessings;
     for (const id of Object.keys(EQUIPMENT)) {void state.pendingRebirth?.equipment?.[id];}
 
-    return gameEngine.getUnallocatedCompactedInfluence();
+    return gameEngine.getUnallocatedBlessings();
   };
 
-  /** Set how much compacted influence one equipment holds. */
+  /** Set how many Blessings one equipment holds. */
   const setEquipmentAllocation = (equipmentId: string, count: number): boolean => {
     const done = gameEngine.setEquipmentAllocation(equipmentId, count);
 
@@ -852,7 +852,7 @@ export const useGameState = () => {
 
   // ---------------------------------------------------------------------------
   // Faith Power — the rebirth-type prestige currency. Earned at rebirth,
-  // spent in the rebirth view on permanent upgrades that apply to every
+  // spent in the LabLoopScreen on permanent upgrades that apply to every
   // future world. Delegates to the engine, the single source of truth.
   // ---------------------------------------------------------------------------
 
@@ -2020,68 +2020,68 @@ export const useGameState = () => {
     return result;
   };
 
-  // Influence compaction. The engine owns every rule; these read the
+  // Channelling Blessings. The engine owns every rule; these read the
   // mirrored progress and delegate the rest.
-  const isCompactionAvailable = (): boolean => {
+  const isBlessingAvailable = (): boolean => {
     void state.researchedTechnologies.length;
 
-    return gameEngine.isCompactionAvailable();
+    return gameEngine.isBlessingAvailable();
   };
-  const getCompactionCompleted = (): number => state.compaction.completed;
-  const getCompactionProgress = (): number => state.compaction.progress;
-  const isCompactionBuilding = (): boolean => state.compaction.building;
+  const getBlessingsCompleted = (): number => state.blessings.completed;
+  const getBlessingProgress = (): number => state.blessings.progress;
+  const isBlessingBuilding = (): boolean => state.blessings.building;
 
   /** The build rate, per second; tracks the staffing and the stats it reads. */
-  const getCompactionRatePerSecond = (): number => {
-    const job = state.jobs['compactor'];
+  const getBlessingRatePerSecond = (): number => {
+    const job = state.jobs['acolyte'];
     void job?.workers;
     for (const speciesId of Object.keys(job?.species ?? {})) {
       void job?.species[speciesId];
       void state.species[speciesId]?.stats.faithEfficiency;
     }
 
-    return gameEngine.getCompactionRatePerSecond();
+    return gameEngine.getBlessingRatePerSecond();
   };
 
   /** The bill of the next copy; recomputed when the completed count moves. */
-  const getCompactionCopyCost = (): number => {
-    void state.compaction.completed;
+  const getBlessingCost = (): number => {
+    void state.blessings.completed;
 
-    return gameEngine.getCompactionCopyCost();
+    return gameEngine.getBlessingCost();
   };
 
   /** The influence the bill is drawn from; tracks the three stocks it compares. */
-  const getCompactionSource = (): InfluenceKey => {
-    for (const key of COMPACTION_SOURCE_INFLUENCES) {
+  const getBlessingSource = (): InfluenceKey => {
+    for (const key of BLESSING_SOURCE_INFLUENCES) {
       void state.resources[key];
     }
 
-    return gameEngine.getCompactionSource();
+    return gameEngine.getBlessingSource();
   };
 
   /** The project's status; tracks the toggle, the staffing and the stocks it compares. */
-  const getCompactionStatus = (): CompactionStatus => {
-    void state.compaction.building;
-    void state.compaction.progress;
-    void getCompactionRatePerSecond();
-    for (const key of COMPACTION_SOURCE_INFLUENCES) {
+  const getBlessingStatus = (): BlessingStatus => {
+    void state.blessings.building;
+    void state.blessings.progress;
+    void getBlessingRatePerSecond();
+    for (const key of BLESSING_SOURCE_INFLUENCES) {
       void state.resources[key];
     }
 
-    return gameEngine.getCompactionStatus();
+    return gameEngine.getBlessingStatus();
   };
 
-  const getCompactionTarget = (): number | null => state.compaction.target ?? null;
+  const getBlessingTarget = (): number | null => state.blessings.target ?? null;
 
-  const setCompactionTarget = (target: number | null): number | null => {
-    const result = gameEngine.setCompactionTarget(target);
+  const setBlessingTarget = (target: number | null): number | null => {
+    const result = gameEngine.setBlessingTarget(target);
     mirrorEngineState();
 
     return result;
   };
 
-  const setCompactionBuilding = (on: boolean): boolean => {
-    const result = gameEngine.setCompactionBuilding(on);
+  const setBlessingBuilding = (on: boolean): boolean => {
+    const result = gameEngine.setBlessingBuilding(on);
     mirrorEngineState();
 
     return result;
@@ -2207,8 +2207,8 @@ export const useGameState = () => {
     }
     // The no-food warning reads the food stock.
     void state.resources.food;
-    // The idle-compactor warning reads the project toggle.
-    void state.compaction.building;
+    // The idle-acolyte warning reads the project toggle.
+    void state.blessings.building;
     // The starved-diviner warning reads the pool and the pullers' order.
     void state.worldMana;
     void state.jobOrder.join(',');
@@ -2356,17 +2356,17 @@ export const useGameState = () => {
     canLaunchRocket,
     setRocketBuilding,
     launchRocket,
-    getCompactionTarget,
-    setCompactionTarget,
-    isCompactionAvailable,
-    getCompactionCompleted,
-    getCompactionProgress,
-    isCompactionBuilding,
-    getCompactionRatePerSecond,
-    getCompactionCopyCost,
-    getCompactionSource,
-    getCompactionStatus,
-    setCompactionBuilding,
+    getBlessingTarget,
+    setBlessingTarget,
+    isBlessingAvailable,
+    getBlessingsCompleted,
+    getBlessingProgress,
+    isBlessingBuilding,
+    getBlessingRatePerSecond,
+    getBlessingCost,
+    getBlessingSource,
+    getBlessingStatus,
+    setBlessingBuilding,
     getBuildableBuildingCount,
     getMonumentCounts,
     getMonumentLastStepAgo,
@@ -2396,7 +2396,7 @@ export const useGameState = () => {
     cancelChallenge,
     getRebirthPool,
     getOwnedEquipment,
-    getUnallocatedCompactedInfluence,
+    getUnallocatedBlessings,
     setEquipmentAllocation,
     getAetherCrystals,
     getAetherFloorSchedule,

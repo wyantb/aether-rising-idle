@@ -44,9 +44,10 @@ export const JOB_WARNING_KINDS = {
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     label: 'Project has no workers',
   },
-  idle_compactor: {
-    id: 'idle_compactor',
-    label: 'Compactor not compacting',
+  idle_acolyte: {
+    id: 'idle_acolyte',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    label: 'Acolyte not channelling',
   },
 } as const;
 
