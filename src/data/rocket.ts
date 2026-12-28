@@ -32,6 +32,8 @@ export const ROCKET = {
   requiresTechs: ['rocketry'],
   /** Held in stock and spent on launch; it takes a row of Oil Tanks to store it. */
   launchCost: { infused_oil: 10_000 } as ResourceOptional,
+  /** Faith Power the launch grants, in every loop that launches. */
+  launchFaithPower: 2,
   launchStoryTriggerId: STORIES.rocketLaunch.id,
   /** The skill the launch grants. */
   launchSkillId: SKILLS.quest_for_power.id,

@@ -4850,7 +4850,8 @@ class GameEngine {
 
   /**
    * Launch the rocket: needs every stage finished and the launch bill held in
-   * stock, spends it, and marks the rocket launched. Returns whether it launched.
+   * stock, spends it, marks the rocket launched and banks `ROCKET.launchFaithPower`.
+   * A launched rocket cannot launch again, so a loop pays once. Returns whether it launched.
    */
   launchRocket(): boolean {
     if (!this.canLaunchRocket()) {return false;}
@@ -4860,6 +4861,8 @@ class GameEngine {
     }
 
     this.state.rocket.launched = true;
+    this.state.prestige.faithPower += ROCKET.launchFaithPower;
+    this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + ROCKET.launchFaithPower;
     this.fireStoryOnce(ROCKET.launchStoryTriggerId);
 
     if (!this.state.prestige.skills.includes(ROCKET.launchSkillId)) {

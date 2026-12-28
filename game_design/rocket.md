@@ -53,7 +53,10 @@ description.
 After every stage is finished, the Launch action needs `ROCKET.launchCost` held
 in stock (infused oil; Oil Tanks hold it), spends it, sets
 `WorldState.rocket.launched` and fires the launch story beat
-(`ROCKET.launchStoryTriggerId`, once ever). The launch grants the
+(`ROCKET.launchStoryTriggerId`, once ever). Every launch banks Faith Power
+(`ROCKET.launchFaithPower`) as both spendable and earned, in any loop, with or
+without a challenge, and on top of a challenge's own Faith Power. A rocket
+launches once per world, so a loop pays it once. The launch grants the
 `quest_for_power` skill (`ROCKET.launchSkillId`), which opens the Challenge
 Loop, and completes the active challenge whose goal is the launch (see
 `challenges.md`). It does not touch time travel itself.

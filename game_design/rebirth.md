@@ -156,7 +156,8 @@ point-buys, never resets.
 14), `faithPowerGained = friendlyVillageCount`: each friendly village earns one Faith Power.
 The gain is banked onto `prestige.faithPower` (and counted in
 `prestige.faithPowerEarned`) when the time travel begins. Monument Faith
-grants count toward `faithPowerEarned` too. Each loop's history entry
+grants count toward `faithPowerEarned` too, as do challenge completions and the
+rocket launch (see `rocket.md`). Each loop's history entry
 snapshots the running total, shown in its stats as "Faith Power earned (all
 loops)"; the stats do not show final population.
 

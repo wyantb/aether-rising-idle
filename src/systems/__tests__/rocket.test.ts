@@ -178,6 +178,23 @@ describe('rocket', () => {
     expect(engine.hasStoryEntry(STORIES.rocketLaunch.id)).toBe(true);
   });
 
+  it('banks its Faith Power once per loop, without a challenge', () => {
+    expect.assertions(3);
+
+    const world = rocketWorld();
+    for (const stage of ROCKET.stages) {world.rocket.stages[stage.id]!.progress = MONUMENT_STEPS;}
+    const banked = world.prestige.faithPower;
+    const earned = world.prestige.faithPowerEarned ?? 0;
+
+    const engine = new GameEngine(world);
+    engine.launchRocket();
+    engine.launchRocket();
+
+    expect(engine.getState().prestige.activeChallenge).toBeNull();
+    expect(engine.getFaithPower()).toBe(banked + ROCKET.launchFaithPower);
+    expect(engine.getState().prestige.faithPowerEarned).toBe(earned + ROCKET.launchFaithPower);
+  });
+
   it('does not launch twice, and survives a save round trip', () => {
     expect.assertions(3);
 
