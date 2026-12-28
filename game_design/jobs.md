@@ -169,8 +169,8 @@ powering it, or it does nothing. The oil driller lists the steam engineer and
 the diviner. A booster powers a job when it is staffed, has a researched,
 switched-on target tech that lists the job (the steam engineer's `drill_oil`,
 the diviner's `divination_oil`; both are entries of rate 0), and, for a
-diviner, is working (see `mana.md`). The diviner lists
-`oil` in `affectsResources`, so it sits with the driller on the Oil tab. The engine gives an unpowered job a
+diviner, is working (see `mana.md`). Both list `oil` in
+`affectsResources`, so they sit with the driller on the Oil tab. The engine gives an unpowered job a
 production multiplier of 0, and a `unpowered_driller` job warning shows
 while the driller is staffed and not powered. The engineer's upkeep (coal and
 steam parts) is what the powered job costs; the driller consumes nothing itself.

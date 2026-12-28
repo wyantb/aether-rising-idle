@@ -778,6 +778,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     production: {},
     // Intentionally steep cost; it's hard to sustain even a single steam machine effort
     consumption: { coal: 0.6, steam_parts: 0.85 },
+    // The oil driller brings up nothing without an engineer on the drill.
+    affectsResources: ['oil'],
     // Each extra target adds 75% of the base consumption.
     targetConfig: { consumptionPerExtraTarget: 0.75 },
     boosts: {
