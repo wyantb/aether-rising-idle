@@ -184,12 +184,12 @@ resource that cannot simply be stockpiled.
   Foundation - Informed Infusion Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
   Infusion Lattices allowed. Unlocks the lattice tuner.
-- `infused_warehouses` (Infused Warehouses, placeholder research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
+- `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
 - `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
   oil): unlocks the Oil Tank.
-- `aether_crystallization` (Aether Crystallization, placeholder cost; needs
-  Divine for Oil, the `mana_knowledge` skill and the Aether Crystallizer
+- `aether_crystallization` (Aether Crystallization; needs
+  Steam Engine, the `mana_knowledge` skill and the Aether Crystallizer
   equipment): an `infinite` tech whose level is capped by the copies of Aether
   Crystallizer equipment the world wears (`levelCapEquipment`). Each level
   allows one more Crystallization Hall (`maxBuildingsFromTechLevel`) and

@@ -169,7 +169,7 @@ are the `MANA_*` values in `src/data/mana.ts` and the siphon's bonuses in
 ## Crystallizers and the aether floor
 
 The crystallizer (Crystallization Hall, Mystic Circle) is a fourth puller. It
-pulls its `aetherPull` (a placeholder) of the pool per worker,
+pulls its `aetherPull` of the pool per worker,
 last in the default job order, and turns what it captures into aether
 crystals: its production in `jobs.ts` is a crystal rate for each aether a worker
 captures per second (`aetherProportional`). Unlike
@@ -198,7 +198,7 @@ phases:
 
 The phase boundaries and the decay coefficient are constants in
 `src/data/mana.ts`. A normal loop is short, so the fade is felt only in long
-loops. The curve is a placeholder rule. The Resources header's aether number is the pool plus what is left of the floor
+loops. The Resources header's aether number is the pool plus what is left of the floor
 (`getAetherAvailable`). Its tooltip carries one line (what is left and
 when it next drops), and the City Center's Diffusing Aether tab, shown while a
 floor was bought, has the starting and current floor, the time until the first
@@ -206,7 +206,7 @@ drop, the crystals spent and a table of the curve.
 
 A floor gives each puller a constant extra supply (`aetherPull` times the
 floor per second), so a floor can lift a puller toward its `aetherNeed` without
-carrying it alone. The crystal yield is a placeholder; the crystallizer's
+carrying it alone. The crystallizer's
 aether capture and crystal output are measured by the engine tests, not
 restated here.
 

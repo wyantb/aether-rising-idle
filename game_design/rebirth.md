@@ -484,7 +484,7 @@ either default.
 ## What this is not yet
 
 The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
-(Srivijaya) has no building prereqs, but it is found only once enough divination time is built up (see `mana.md`), and its friendly threshold is a placeholder.
+(Srivijaya) has no building prereqs, but it is found only once enough divination time is built up (see `mana.md`).
 The reachability of the village-influence curve under the compounding
 accrual multiplier is tech debt to model via playtesting. See
 `tech_debt.md` for the planned work.

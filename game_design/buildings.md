@@ -67,14 +67,14 @@ storing wood, stone and clay. Three reinforcement techs expand it:
 | Bronze Reinforcement | Bronze | Bronze Alloy | Extra storage of the starting resources plus copper, tin, paper and bronze; adds bronze to the build cost |
 | Iron Reinforcement | Iron | Iron Smelting | The bronze tier again plus iron ore and iron; adds iron to the build cost |
 | Reinforced Concrete Shed | Classical | Iron Reinforcement, Urbanism | A little of every existing resource plus concrete and glass; adds concrete to the build cost |
-| Infused Warehouses | Fusion Age | Steel Infuser | Research plus infused steel; storage for every metal and bulk material and infused steel; no added build cost |
+| Infused Warehouses | Fusion Age | Steel Infuser | Research plus infused steel; storage for every metal and bulk material and infused steel; infused steel added to the build cost |
 
 Amounts live in `storageBonusUpgrades` / `costUpgrades` on the shed def
 (`src/data/buildings.ts`) and in the tech defs.
 
 The display name progresses: **Shed** → **Bronze Shed** → **Iron Shed** →
 **Reinforced Shed**, reflecting the highest tier whose tech is researched.
-Infused Warehouses ends the line: the building is a **Warehouse**. The Infused Warehouses numbers are placeholders.
+Infused Warehouses ends the line: the building is a **Warehouse**.
 
 The Shed and the Shaman Hut have tech-raised copy caps. A base cap applies before any reinforcement tech, and each reinforcement tech raises it (`maxBuildingUpgrades`). The cap is a
 hard limit, not a cost gate: the build button is disabled at the limit
