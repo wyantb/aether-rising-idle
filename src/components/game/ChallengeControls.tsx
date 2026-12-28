@@ -270,8 +270,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
                 <SpeciesAllocation allocation={allocation} />
               </Show>
               <Show when={!isResetChallenge(entry()) && gameState.getUnallocatedBlessings() > 0}>
-                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                <p class="rebirth-hint">Allocate all your Blessings to equipment (Blessed Equipment tab) before you start.</p>
+                <p class="rebirth-hint">Allocate all your Influence Blessings to equipment (Blessed Equipment tab) before you start.</p>
               </Show>
               <div class="action-buttons">
                 <button

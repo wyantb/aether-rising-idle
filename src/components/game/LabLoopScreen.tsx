@@ -194,8 +194,7 @@ const LabLoopScreen: Component = () => {
             <LoopAllocations allocation={allocation} />
 
             <Show when={gameState.getUnallocatedBlessings() > 0}>
-              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-              <p class="rebirth-hint">Allocate all your Blessings to equipment before you travel.</p>
+              <p class="rebirth-hint">Allocate all your Influence Blessings to equipment before you travel.</p>
             </Show>
 
             <div>&nbsp;</div>
@@ -234,9 +233,8 @@ const LabLoopScreen: Component = () => {
         </div>
       </div>
       <Dialog open={warnOpen()} onClose={() => setWarnOpen(false)} title="Cancel challenge?">
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
         <div class="tooltip-description">
-          This challenge does not allow loops. Time travelling now cancels it: you will not earn its rewards.
+          This challenge does not allow starting new loops. Time travelling now cancels it: you will not earn its rewards.
         </div>
         <div class="dialog-divider" />
         <div class="action-buttons">

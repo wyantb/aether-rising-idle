@@ -125,9 +125,9 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
             <div class="tooltip-requirement">{props.tech.skillLockedNote}</div>
           </Show>
           <Show when={props.tech.infinite}>
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            <div class="tooltip-divider" />
             <div class="tooltip-description">
-              Level {level()}. Can be bought again; each level costs {props.tech.scaleFactor}x the last. Later levels are not remembered or queued.
+              Level {level()}. Each level costs {props.tech.scaleFactor}x the last.
             </div>
           </Show>
           <div class="tooltip-divider" />
@@ -167,7 +167,6 @@ const ResearchTechButton: Component<{ tech: TechnologyEntry }> = (props) => {
             <div class="tooltip-available">Available in: {availableTime()}</div>
           </Show>
           <Show when={storageBlocked()}>
-            {/* TODO BRIAN: Claude-written copy (matches the building tooltip). */}
             <div class="tooltip-requirement">Insufficient research cap</div>
           </Show>
         </div>

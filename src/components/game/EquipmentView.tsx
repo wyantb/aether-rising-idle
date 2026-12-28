@@ -42,8 +42,7 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
   return (
     <div class="equipment-view">
       <p class="rebirth-hint">
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-        Equipment takes Blessings and lasts one loop.
+        All equipment requires Blessings and lasts one loop.
         <Show when={props.allocatable}>
           {' '}{gameState.getUnallocatedBlessings()} unallocated.
         </Show>
@@ -58,7 +57,6 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
               <div class="faith-buy-row">
                 <div class="faith-buy-info">
                   <span class="faith-buy-name">{getEquipment(id)?.name ?? id}</span>
-                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                   <span class="faith-buy-owned">{getEquipmentCost(id)} {getEquipmentCost(id) === 1 ? 'Blessing' : 'Blessings'} each</span>
                   <span class="faith-buy-desc">{getEquipment(id)?.description}</span>
                   <For each={getEquipment(id)?.effects ?? []}>

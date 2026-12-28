@@ -298,10 +298,8 @@ const BlessingGroup: Component = () => {
   const statusText = () => {
     switch (status()) {
       case 'paused': return 'Paused';
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       case 'unstaffed': return 'No acolyte at work';
       case 'waiting': return 'Waiting for influence';
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
       default: return 'Channelling';
     }
   };
@@ -314,38 +312,31 @@ const BlessingGroup: Component = () => {
           <Tooltip
             content={
               <div class="tooltip-city-item">
-                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                 <div class="tooltip-description">
-                  The acolytes invest prayer and influence into the objects around them. Each finished Blessing is yours to spend on equipment at time travel. Acolytes work continuously, and every tick's share of the bill is drawn from your largest non-world influence.
+                  The acolytes invest influence over time, using prayer and devoted works, into the objects around them. Each finished Blessing must be used for equipment in the lab when looping. Acolytes work continuously while influence is available, and every tick they will take from the largest non-world influence.
                 </div>
                 <div class="tooltip-divider" />
-                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                 <div>Staffed {gameState.state.jobs['acolyte']?.name ?? 'acolytes'} channel {formatRatePercent(rate())} of a Blessing per second.</div>
               </div>
             }
             placement="right"
           >
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <button class="info-button" type="button" aria-label="About Channelling Blessings">Info</button>
           </Tooltip>
           <Show when={idle()}>
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <Tooltip content="Your acolytes are idle: switch Channelling Blessings on." placement="right">
               <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
             </Tooltip>
           </Show>
           <Show when={unstaffed()}>
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <Tooltip content="Nobody is working as an acolyte, so this project makes no progress. Assign acolytes on the Jobs tab." placement="right">
               <span class="job-warning-icon" tabindex="0"><WarningIcon /></span>
             </Tooltip>
           </Show>
         </h3>
         <div class="monument-status">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <span>Blessings this loop: {completed()}</span>
           <TargetInput
-            // TODO BRIAN: Claude-written copy, needs a flavor pass.
             label="Blessing target"
             options={countRange(gameState.getBlessingsCompleted() + 1, gameState.getBlessingsCompleted() + 10)}
             value={gameState.getBlessingTarget()}
@@ -354,7 +345,7 @@ const BlessingGroup: Component = () => {
         </div>
         <div class="monument-cost">
           <span class="monument-cost-item">
-            {formatNumber(cost())} influence, from your largest{status() === 'waiting' ? ' (Waiting for influence)' : ''}
+            {formatNumber(cost())} influence, from your largest each tick{status() === 'waiting' ? ' (Waiting for influence)' : ''}
           </span>
         </div>
         <Tooltip
@@ -362,16 +353,12 @@ const BlessingGroup: Component = () => {
             <div class="tooltip-city-item">
               <div class="tooltip-description">
                 {building()
-                  // TODO BRIAN: Claude-written copy, needs a flavor pass.
                   ? 'Channelling: progress is kept when paused. Click to pause.'
-                  // TODO BRIAN: Claude-written copy, needs a flavor pass.
-                  : 'Click to start channelling. The toggle turns itself off when a Blessing is finished.'}
+                  : 'Click to start channelling. The toggle turns itself off when a Blessing has reached the indicated target.'}
               </div>
               <div class="tooltip-divider" />
-              {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
               <div>Rate: {formatRatePercent(rate())} of a Blessing per second</div>
               <Show when={rate() > 0}>
-                {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
                 <div>Time per Blessing: {formatTime(1 / rate())}</div>
               </Show>
             </div>

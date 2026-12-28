@@ -63,11 +63,9 @@ const GoalHelp: Component<{ goal: Goal }> = (props) => {
     <div class="goal-help">
       <For each={props.goal.help?.paragraphs ?? []}>{(text) => <p>{text}</p>}</For>
       <For each={jobSteps(props.goal)}>
-        {/* TODO BRIAN */}
         {(step) => <p>Build the {step.building}, then assign a {step.job} on the Jobs tab.</p>}
       </For>
       <Show when={path().techs.length > 0}>
-        {/* TODO BRIAN */}
         <h4>Research on the way</h4>
         <ul class="goal-help-techs">
           <For each={path().techs}>
@@ -80,7 +78,6 @@ const GoalHelp: Component<{ goal: Goal }> = (props) => {
           <For each={path().anyOf}>
             {(group) => (
               <li class={{ 'goal-part-met': group.some((id) => gameState.hasResearched(id)) }}>
-                {/* TODO BRIAN */}
                 {group.some((id) => gameState.hasResearched(id)) ? '✓' : '•'} Any one of: {group.map(techName).join(', ')}
               </li>
             )}
@@ -147,7 +144,6 @@ const GoalsBar: Component = () => {
             <button
               class="goals-close"
               type="button"
-              // TODO BRIAN
               aria-label="Hide the tutorial (turn it back on in Settings)"
               title="Hide the tutorial (turn it back on in Settings)"
               onClick={() => gameState.setShowFirstLoopTutorial(false)}

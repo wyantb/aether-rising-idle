@@ -574,12 +574,11 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'starved_diviner') {
-      return 'The aether is too thin to read the unknown: your diviners need more to do their work. Wait for the next pulse, staff fewer shamans, or set this job above them in the jobs tab.';
+      return 'The aether is too thin to read the unknown: your diviners need more to do their work. Wait for the next pulse, staff fewer shamans, and/or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'starved_infuser') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      return 'The aether is too thin to infuse: your infusers cannot capture enough of it, so they make nothing. Wait for the next pulse, staff fewer shamans and diviners, or set this job above them in the jobs tab.';
+      return 'The aether is too thin to infuse: your infusers cannot capture enough of it, so they make nothing. Wait for the next pulse, staff fewer shamans and diviners, and/or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'no_food') {
@@ -587,8 +586,7 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'idle_acolyte') {
-      // TODO BRIAN: Claude-written copy, needs a flavor pass.
-      return 'Your acolytes are idle: Channelling Blessings in the City Center is switched off. Switch it on to start channelling.';
+      return 'Your acolytes are idle: Channelling Blessings in the City Center is switched off. Switch it on to start channelling influence into Blessings.';
     }
 
     if (w.kind === 'unstaffed_project') {

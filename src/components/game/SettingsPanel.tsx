@@ -214,7 +214,7 @@ const SettingsPanel: Component = () => {
 
         <div class="settings-row">
           <label class="settings-label" for="resource-tab-icons">
-            Show the resource icon, not name, on the dedicated resource tab
+            Use icons, not names, on dedicated resource tabs
           </label>
           <input
             id="resource-tab-icons"
@@ -437,10 +437,9 @@ const SettingsPanel: Component = () => {
             />
           </div>
 
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="settings-help">
-            Off, queued buildings are built strictly in queue order, so a building waits for the ones
-            queued ahead of it. On, any queued building whose costs are met is built right away, whatever its place.
+            When unchecked, queued buildings are built strictly in queue order, meaning that a building waits for the ones
+            queued ahead of it. When checked, any queued building whose costs are met is built right away, whatever its place.
           </p>
         </div>
       </Show>
@@ -541,11 +540,11 @@ const SettingsPanel: Component = () => {
             </select>
           </div>
 
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="settings-help">
-            Once every resource a pool manages breaks even, the extra workers follow the pool's
-            ratios. Net income balances each resource's income against its ratio, so a cheap-to-gather
+            Once every resource a pool manages has rate/s > 0, the extra workers follow the pool&apos;s
+            ratios. Net income balances each resource&apos;s income against its ratio, so a cheap-to-gather
             resource does not soak up the workers; worker count balances the number of workers instead.
+            The default ratios configured in the game assume the "Net Income"-style setting is used.
           </p>
         </div>
       </Show>

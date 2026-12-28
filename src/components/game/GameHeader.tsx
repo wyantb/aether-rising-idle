@@ -259,7 +259,6 @@ const GameHeader: Component = () => {
           </button>
         </Tooltip>
 
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
         <Tooltip content="About &amp; Credits" placement="bottom">
           <button
             class="pause-toggle credits-toggle"
@@ -276,7 +275,6 @@ const GameHeader: Component = () => {
       </div>
 
       <div class="header-right">
-        {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
         <Tooltip content="About &amp; Credits" placement="bottom">
           <button
             class="header-version header-version-button"

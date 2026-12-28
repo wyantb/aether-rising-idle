@@ -637,8 +637,7 @@ const VillageView: Component<{
                   : 'Housing, storage and library at the heart of the village.'}
                 <Show when={acolytesIdle()}>
                   <div class="tooltip-divider" />
-                  {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-                  Your acolytes are idle: switch Channelling Blessings on.
+                  Your influence acolytes are idle: switch Channelling Blessings on.
                 </Show>
                 <Show when={projectUnstaffed()}>
                   <div class="tooltip-divider" />

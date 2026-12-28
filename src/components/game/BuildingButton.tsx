@@ -211,12 +211,10 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
           </Show>
           <Show when={inQueue()}>
             <div class="tooltip-divider" />
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <div class="tooltip-requirement">Click to take this off the building queue.</div>
           </Show>
           <Show when={queueable()}>
             <div class="tooltip-divider" />
-            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
             <div class="tooltip-requirement">Click to add this to the building queue.</div>
           </Show>
         </div>
