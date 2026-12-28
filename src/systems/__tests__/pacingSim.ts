@@ -512,12 +512,6 @@ const currentGoal = (engine: GameEngine): Goal | null => activeGoals.get(engine)
 const FOOD_RESERVE = 100;
 
 /**
- * Below this food stock, idle hands stay home (unemployed people feed
- * themselves exactly); above it, they gather as settlers.
- */
-const SETTLER_FOOD_FLOOR = 200;
-
-/**
  * The bronze stock the policy keeps banked before it lets the
  * bronzesmith light its forge.
  *
@@ -916,6 +910,8 @@ const CLASSICAL_JOB_PRIORITY: Array<{ jobId: string; cap: number }> = [
  *
  * Farmers are staffed to demand, not to capacity: an uncapped farmer
  * run absorbs every citizen and the bronzesmith never lights its forge.
+ * The floor is held by income alone, whatever the food stock: the policy
+ * never eats into the bank.
  */
 const FOOD_RATE_FLOOR = 0.5;
 
@@ -978,7 +974,38 @@ function pendingPlaysCost(engine: GameEngine, scope: Scope): number {
  * can actually draw workers — otherwise the first-staffed jobs absorb
  * every newborn and the bronzesmith never lights its forge.
  */
-function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): void {
+/**
+ * Hold the food rate at `FOOD_RATE_FLOOR`. Idle hands farm first; with none
+ * left, workers leave other jobs for the farms, settlers before the rest and
+ * then from the bottom of `priority` up. Settlers eat more than they gather,
+ * so they go home even when every farm is full.
+ */
+function keepFoodPositive(engine: GameEngine, priority: readonly string[]): void {
+  const donorOrder = [...new Set(['settler', ...[...priority].reverse(), ...Object.keys(JOBS)])];
+  let guard = 0;
+
+  while (guard++ < 500 && engine.getResourceRates().food < FOOD_RATE_FLOOR) {
+    const { jobs, defaultJob } = engine.getState();
+    const farm = jobs['farmer'];
+    const canFarm = farm !== undefined && farm.workers < farm.capacity;
+    const idle = jobs[defaultJob]?.workers ?? 0;
+
+    if (canFarm && idle > 0) {
+      engine.assignWorkers('farmer', 1);
+      continue;
+    }
+
+    const donor = donorOrder.find((id) => id !== 'farmer' && id !== defaultJob
+      && (canFarm || id === 'settler') && (jobs[id]?.workers ?? 0) > 0);
+
+    if (donor === undefined) {break;}
+
+    engine.assignWorkers(donor, -1);
+  }
+}
+
+/** Re-staff every job; returns the job ids in the order they were staffed. */
+function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): string[] {
   const state = engine.getState();
 
   // Return every worker to the default job.
@@ -1148,38 +1175,30 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     if (want > 0) {engine.assignWorkers(jobId, want);}
   }
 
-  // Farmers to demand: add farmers until the food rate clears the
-  // floor. An unemployed person feeds themselves exactly, so the loop
-  // can stop with people still idle.
-  const farmJob = engine.getState().jobs['farmer'];
+  // Farmers to demand, pulled from other jobs when nobody is idle.
+  const order = priority.map((entry) => entry.jobId);
+  keepFoodPositive(engine, order);
 
-  if (farmJob) {
-    let guard = 0;
+  // Idle hands gather as settlers, one at a time, while food stays at the floor.
+  let guard = 0;
 
-    while (guard++ < 200) {
-      const live = engine.getState();
-      const idle = live.jobs[live.defaultJob]?.workers ?? 0;
+  while (guard++ < 500) {
+    const { jobs, defaultJob } = engine.getState();
 
-      if (idle <= 0) {break;}
-      if (live.jobs['farmer']!.workers >= live.jobs['farmer']!.capacity) {break;}
-      if (engine.getResourceRates().food >= FOOD_RATE_FLOOR) {break;}
+    if ((jobs[defaultJob]?.workers ?? 0) <= 0) {break;}
 
-      engine.assignWorkers('farmer', 1);
+    const before = jobs['settler']?.workers ?? 0;
+    engine.assignWorkers('settler', 1);
+
+    if ((engine.getState().jobs['settler']?.workers ?? 0) === before) {break;}
+
+    if (engine.getResourceRates().food < FOOD_RATE_FLOOR) {
+      engine.assignWorkers('settler', -1);
+      break;
     }
   }
 
-  // Idle hands: gather as settlers while food is comfortable, stay home
-  // (feeding themselves exactly) when it runs low.
-  const live = engine.getState();
-  const idle = live.jobs[live.defaultJob]?.workers ?? 0;
-
-  if (live.resources.food > SETTLER_FOOD_FLOOR) {
-    if (idle > 0) {engine.assignWorkers('settler', idle);}
-  } else {
-    const settlers = live.jobs['settler']?.workers ?? 0;
-
-    if (settlers > 0) {engine.assignWorkers('settler', -settlers);}
-  }
+  return order;
 }
 
 /**
@@ -1354,7 +1373,7 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
   // staffed first. So the policy re-staffs from scratch, in priority
   // order, every step: the tools that feed and supply the era come
   // first, the era's specialists come last.
-  rebalanceWorkforce(engine, scope);
+  const jobOrder = rebalanceWorkforce(engine, scope);
 
   // 4b. Temple boosts: each slot goes to a staffed job whose output is still short of its cap
   // and feeds what the policy is working toward.
@@ -1362,6 +1381,9 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
 
   // 5. Market.
   marketStep(engine, scope);
+
+  // The boosts and trades above can move the food rate.
+  keepFoodPositive(engine, jobOrder);
 
   // 6. Monuments: once available, keep the Forge's build toggled on (it
   // turns itself off when a copy completes, and when storage cannot hold a step).
@@ -1628,11 +1650,10 @@ export const BANDS = {
    *  raising the playwright step-aside floor from 50 to 80 for the
    *  classical scope.
    *
-   *  ~p75: ~115 min across ten seeds (range 86.5-117.0; one seed lands
-   *  early at 86.5, the rest cluster at 100-117). Births roll at the real
+   *  ~p75: ~132 min across ten seeds (range 75-142). Births roll at the real
    *  25% chance, so population growth (which gates housing and thus
-   *  workforce size) sets the pace. Padded to 80-135. */
-  classicalAgeComplete: { min: 80, max: 135 },
+   *  workforce size) sets the pace. Padded to 80-155. */
+  classicalAgeComplete: { min: 80, max: 155 },
   /** The first Temple of the Grand Forge finished. The `monument` scope plays
    *  on from the Observatory: village 2 is discovered on the way (granting
    *  Faith Instinct, which Monuments research needs), the research cap is
@@ -1640,12 +1661,12 @@ export const BANDS = {
    *  available the smiths and the market stand down so the bronze, iron,
    *  concrete and glass bank into its 1% steps.
    *
-   *  ~p75: ~170 min across three seeds (range 150-170). The `forge` goal
+   *  ~p75: ~232 min across ten seeds (range 128-245). The `forge` goal
    *  staffs and builds up the bill's chain (metals, concrete, glass), and the
    *  `discover-village-2` goal puts explorers on village 2 once the
-   *  Observatory stands (discovery near 50-72 min). The last ~50 min are the
-   *  100 steps, throttled by the slowest bill input. Padded to 120-200. */
-  firstMonument: { min: 120, max: 200 },
+   *  Observatory stands. The 100 steps are throttled by the slowest bill
+   *  input. Padded to 120-270. */
+  firstMonument: { min: 120, max: 270 },
   /** The classical age complete on the second birth (Birth 2): the same
    *  milestone as `classicalAgeComplete`, started from the brianBirth2 world
    *  with its elf, +10% Foundation Productivity and improved human stats.
@@ -1653,7 +1674,7 @@ export const BANDS = {
    *  `BIRTH_2_SEEDS` fix when and what species are born.
    *
    *  ~p75: ~63.3 min across the five seeds (range 53.3-65.3), against the
-   *  first birth's ~115 (`classicalAgeComplete`). Padded to 45-75. The
+   *  first birth's ~132 (`classicalAgeComplete`). Padded to 45-75. The
    *  speedup is far past the 10% the productivity buy alone suggests: the
    *  elf's stats and the +10% each compound through the build chain. */
   classicalAgeCompleteBirth2: { min: 45, max: 75 },
@@ -1663,7 +1684,7 @@ export const BANDS = {
    *  is never gated on village 2.
    *
    *  ~p75: ~103 min across the five seeds (range 87-105), against the
-   *  first birth's ~170 (`firstMonument`). Padded to 75-125. */
+   *  first birth's ~232 (`firstMonument`). Padded to 75-125. */
   firstMonumentBirth2: { min: 75, max: 125 },
   /** Victorian complete on the second birth: the first Temple of the Grand
    *  Forge and the first Temple of the Unknown both finished, and Medicine
@@ -1713,6 +1734,12 @@ export const BANDS = {
    *  Victorian complete. Village 4 turns friendly at 92-96 min in every run.
    *  Padded to 68-110. */
   belleEpoqueDoneLoop6: { min: 68, max: 110 },
+  /** Belle Époque done on the twelfth loop: the same milestone, scope and
+   *  seeds as `belleEpoqueDoneLoop6`, from the brian12StartRsc1 world, the
+   *  start of the first Research Surge Challenge.
+   *
+   *  ~p75: ~70 min across the five seeds (range 68-72). Padded to 52-90. */
+  belleEpoqueDoneLoop12: { min: 52, max: 90 },
 } as const;
 
 /** Five fixed `rebirthSpeciesSeed`s, one per Birth 2 run, so a p75 across

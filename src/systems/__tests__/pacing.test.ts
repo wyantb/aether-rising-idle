@@ -7,6 +7,7 @@ import { loadDebugStatePayload } from '../../utils/debugState.js';
 import birth2Payload from '../../utils/debugStates/brianBirth2.json';
 import birth3Payload from '../../utils/debugStates/brian3Rebirth.json';
 import loop6Payload from '../../utils/debugStates/brian6Rebirth.json';
+import loop12Payload from '../../utils/debugStates/brian12StartRsc1.json';
 import type { SavePayload } from '../../types/saveFile.js';
 
 /**
@@ -230,6 +231,30 @@ describe('pacing simulator', () => {
     expect(result, 'victorian complete + belle techs researched').not.toBeNull();
     expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.belleEpoqueDoneLoop6.min);
     expect(result!.minutes).toBeLessThanOrEqual(BANDS.belleEpoqueDoneLoop6.max);
+    expect(shamansWorking, 'both shamans worked').toBeGreaterThanOrEqual(2);
+  }, 120_000);
+
+  it.each(BIRTH_2_SEEDS)('reaches Belle Époque done on the twelfth loop within the band (seed %s)', (seed) => {
+    expect.assertions(4);
+    // The sixth-loop milestone from the start of the first Research Surge Challenge.
+    const world = loadDebugStatePayload({ ...(loop12Payload as unknown as SavePayload), rebirthSpeciesSeed: seed });
+    let shamansWorking = 0;
+    const result = simulate(
+      (engine) => {
+        shamansWorking = Math.max(shamansWorking, engine.getState().jobs['shaman']?.workers ?? 0);
+
+        return victorianDone(engine)
+          && BELLE_EPOQUE_TECHS.every((id) => engine.isTechnologyResearched(id) || (id === 'electricity' && engine.hasSkill('electric_useless')));
+      },
+      BANDS.belleEpoqueDoneLoop12.max * TICKS_PER_MINUTE,
+      'belleEpoque',
+      1,
+      world,
+    );
+
+    expect(result, 'victorian complete + belle techs researched').not.toBeNull();
+    expect(result!.minutes).toBeGreaterThanOrEqual(BANDS.belleEpoqueDoneLoop12.min);
+    expect(result!.minutes).toBeLessThanOrEqual(BANDS.belleEpoqueDoneLoop12.max);
     expect(shamansWorking, 'both shamans worked').toBeGreaterThanOrEqual(2);
   }, 120_000);
 
