@@ -481,8 +481,8 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Infusion Chamber',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A sealed chamber where oil is steeped in the world aether. Provides work for infusers.',
-    // Placeholder cost.
-    cost: { concrete: 500, steel: 100, glass: 100 },
+    cost: { concrete: 600, steel: 100, glass: 100 },
+    scaleFactor: 2,
     requiresTechs: ['aether_infusion'],
     category: 'Mystic Circle',
   },
@@ -491,8 +491,8 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Steel Infusion Hall',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. You may build as many as you have levels of Steel Infuser.',
-    // Placeholder cost: the Infusion Chamber's.
-    cost: { concrete: 500, steel: 100, glass: 100 },
+    cost: { concrete: 600, steel: 100, coal: 10, steam_parts: 10 },
+    scaleFactor: 2,
     requiresTechs: ['steel_infuser'],
     maxBuildings: 1,
     maxBuildingsFromTechLevel: 'steel_infuser',
