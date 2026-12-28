@@ -12,7 +12,7 @@ import BuildingQueueList from './BuildingQueueList.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import MarketRow from './MarketRow.js';
 import JobPoolRow from './JobPoolRow.js';
-import { getPoolsForResource } from '../../data/jobPools.js';
+import { JOB_POOLS, getPoolsForResource } from '../../data/jobPools.js';
 import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechButton.js';
 
 /**
@@ -99,7 +99,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
 
   // The job pools the player owns that manage a job producing this resource;
   // their row sits once with the producer jobs.
-  const ownedPools = createMemo(() => getPoolsForResource(props.resource)
+  const ownedPools = createMemo(() => (isPopulation() ? Object.values(JOB_POOLS) : getPoolsForResource(props.resource))
     .map((pool) => pool.id)
     .filter((poolId) => gameState.isJobPoolOwned(poolId)));
 
@@ -136,7 +136,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
         <h3 class="category-heading">Jobs</h3>
         <div class="resource-tab-empty">No jobs use this resource yet.</div>
       </Show>
-      <Show when={producerJobs().length > 0}>
+      <Show when={producerJobs().length > 0 || ownedPools().length > 0}>
         <h3 class="category-heading">Producer Jobs</h3>
         <div class="job-panel">
           <JobTableHeader reorderable={false} />

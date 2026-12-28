@@ -43,7 +43,7 @@ import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
-import { JOB_POOLS, JOB_POOL_IDS, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
 import { allocateJobPool } from './jobPool.js';
 import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
@@ -557,7 +557,10 @@ class GameEngine {
   getJobPoolRatios(poolId: string): Record<string, number> {
     const saved = this.state.settings.jobPools[poolId];
 
-    return { ...(saved ? saved.ratios : JOB_POOLS[poolId]?.defaultRatios) };
+    const ratios: Record<string, number> = { ...(saved ? saved.ratios : JOB_POOLS[poolId]?.defaultRatios) };
+    for (const [resource, ratio] of Object.entries(ratios)) {ratios[resource] = clampJobPoolRatio(ratio);}
+
+    return ratios;
   }
 
   /** How many workers a pool holds: the workers of the jobs it manages. */
@@ -592,11 +595,11 @@ class GameEngine {
     this.notify();
   }
 
-  /** Set a pool's ratio for one resource; 0 (or less) gives the resource only break-even workers. */
+  /** Set a pool's ratio for one resource, a whole number from 0 to 100; 0 gives the resource only break-even workers. */
   setJobPoolRatio(poolId: string, resource: string, ratio: number): void {
     if (!JOB_POOLS[poolId] || !Number.isFinite(ratio)) {return;}
 
-    this.ensureJobPoolSettings(poolId).ratios[resource] = Math.max(0, ratio);
+    this.ensureJobPoolSettings(poolId).ratios[resource] = clampJobPoolRatio(ratio);
     this.jobPoolDirty = true;
     this.notify();
   }
@@ -667,16 +670,40 @@ class GameEngine {
       const key = member.resource;
       const category = getResourceCategory(key);
       const factor = job.workers > 0 ? this.getJobFactor(job) : 1;
+      const consumptionBoost = this.getJobToolBoost(job.id, granters, unlocked, true);
       const yieldPerWorker = (job.production[key] * factor
           * this.getJobToolBoost(job.id, granters, unlocked)
           * (category ? getFaithProductivityMultiplierState(state, category, key) : 1)
           * (boosts[key] ?? 1)
           * getJobShamanBoostState(state, job.id) * getJobTempleBoostState(state, job.id))
-        - job.consumption[key] * this.getJobToolBoost(job.id, granters, unlocked, true);
+        - job.consumption[key] * consumptionBoost;
 
-      baseNet[key] = (baseNet[key] ?? 0) - job.workers * yieldPerWorker;
+      // The inputs one worker eats. A staffed job that can pay for them has
+      // its output and its upkeep in `rates`; both come out so the planned
+      // staffing goes in against the rest of the world.
+      const consumes: Record<string, number> = {};
+      let paying = job.workers > 0;
+      for (const input of RESOURCE_DISPLAY_ORDER) {
+        const rate = job.consumption[input] * consumptionBoost;
+        if (rate > 0 && input !== key) {consumes[input] = rate;}
+        if (rate > 0 && rate * job.workers > state.resources[input]) {paying = false;}
+      }
+
+      if (paying) {
+        baseNet[key] = (baseNet[key] ?? 0) - job.workers * yieldPerWorker;
+        for (const [input, rate] of Object.entries(consumes)) {
+          baseNet[input] = (baseNet[input] ?? 0) + job.workers * rate;
+        }
+      }
       stock[key] = state.resources[key];
-      inputs.push({ jobId: job.id, resource: key, room: job.capacity, yieldPerWorker, current: job.workers });
+      inputs.push({
+        jobId: job.id,
+        resource: key,
+        room: job.capacity,
+        yieldPerWorker,
+        current: job.workers,
+        ...(Object.keys(consumes).length > 0 ? { consumes } : {}),
+      });
       this.updateJobPoolFull(key);
     }
 

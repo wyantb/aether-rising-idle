@@ -51,7 +51,9 @@ export type SimpleFaithBuyId =
   | 'craftsmanship'
   | 'time_bank'
   | 'build_bank'
-  | 'raw_job_pool';
+  | 'raw_job_pool'
+  | 'manufactured_job_pool'
+  | 'cultural_job_pool';
 
 /** A Faith buy, as the catalog holds it. */
 export interface FaithBuyEntry {
@@ -181,6 +183,24 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     description: 'Adds a job that hands its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
     cost: 20,
     repeatable: false,
+  },
+  manufactured_job_pool: {
+    id: 'manufactured_job_pool',
+    name: 'QoL: Manufactured Resource Job Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Adds a job that hands its people to the plain manufacturing jobs for you, assuming the inputs will be there. The cultural jobs and the philosopher stay by hand. Needs the Raw Resource Job Pool. One-time.',
+    cost: 20,
+    repeatable: false,
+    requiresBuys: ['raw_job_pool'],
+  },
+  cultural_job_pool: {
+    id: 'cultural_job_pool',
+    name: 'QoL: Cultural Resource Job Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Adds a job that hands its people to the cultural jobs (plays, manuscripts, discourse and art) for you, assuming the inputs will be there. Needs the Raw Resource Job Pool. One-time.',
+    cost: 20,
+    repeatable: false,
+    requiresBuys: ['raw_job_pool'],
   },
   capped_influence: {
     id: 'capped_influence',

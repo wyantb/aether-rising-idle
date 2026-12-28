@@ -37,6 +37,13 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * (oil) and the merchant. Such a job is always assigned by hand.
    */
   managedViaPool?: false;
+  /**
+   * Sets a job apart from the plain jobs of its pool's resource category: a
+   * pool manages only the jobs whose `poolGroup` is its own `group`. The
+   * cultural jobs (plays, manuscripts, discourse, art) carry 'cultural', so
+   * the manufactured pool leaves them for a pool of their own.
+   */
+  poolGroup?: 'cultural';
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
   /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
@@ -412,6 +419,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'theatre',
+    poolGroup: 'cultural',
     // Plays carry the productionInfluence flag (see RESOURCES.plays), so the
     // tick logic derives cultural influence from the realized plays output —
     // one influence per baseFactor of plays produced. No hardcoded influence
@@ -533,6 +541,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'academia',
+    managedViaPool: false,
     // Direct research production (the librarian boosts the rate instead).
     // Discourse is the second output: the recorded debates the Scriptorium
     // will bind into manuscripts.
@@ -546,6 +555,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scriptorium',
+    poolGroup: 'cultural',
     production: { manuscript: 0.18 },
     consumption: { discourse: 0.3, paper: 0.12 },
   },
@@ -592,6 +602,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'salon',
+    poolGroup: 'cultural',
     production: { discourse: 1.2 },
     // Half of what one trade position carries.
     consumption: { coffee: getUnitsPerTrade('coffee') / 2 },
@@ -603,6 +614,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'painter_studio',
+    poolGroup: 'cultural',
     production: { painting: 0.1 },
     consumption: { paper: 0.4, plays: 0.15 },
   },
@@ -613,6 +625,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sculpture_studio',
+    poolGroup: 'cultural',
     production: { sculpture: 0.1 },
     consumption: { clay: 0.6, plays: 0.15 },
   },
@@ -623,6 +636,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'artisan_workshop',
+    poolGroup: 'cultural',
     // Curios carry the productionInfluence flag, so cultural influence
     // follows the realized output at baseFactor per unit.
     production: { curios: 0.1 },
@@ -645,6 +659,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'research_lab',
+    managedViaPool: false,
     production: { research: 0.8, discourse: 0.15 },
     consumption: { paper: 0.5 },
     boosts: {

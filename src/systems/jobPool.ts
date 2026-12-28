@@ -11,6 +11,8 @@ export interface PoolJobInput {
   yieldPerWorker: number;
   /** The workers on the job now; ties go to the job that already has more. */
   current: number;
+  /** What one worker consumes per tick, by input resource. Omitted for a job with no inputs. */
+  consumes?: Readonly<Record<string, number>>;
 }
 
 export interface PoolAllocationInput {
@@ -47,6 +49,9 @@ const EPSILON = 1e-9;
  *  4. Workers that still have nowhere to go fill any job with room, so none
  *     are dropped while a job could take them.
  *
+ * A job's inputs are no gate: the pool assumes they will be there and tracks
+ * what its workers eat in the incomes it ranks, leaving a shortage to the pool
+ * that makes the input (the raw pool covers negative incomes first).
  * Fewer workers than `total` come back only when the jobs have no room left.
  */
 export const allocateJobPool = (input: PoolAllocationInput): Record<string, number> => {
@@ -60,9 +65,13 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
   const add = (job: PoolJobInput, count: number): void => {
     alloc[job.jobId] = (alloc[job.jobId] ?? 0) + count;
     net[job.resource] = (net[job.resource] ?? 0) + count * job.yieldPerWorker;
+    for (const [input, rate] of Object.entries(job.consumes ?? {})) {
+      net[input] = (net[input] ?? 0) - count * rate;
+    }
     remaining -= count;
   };
   const roomLeft = (job: PoolJobInput): number => job.room - (alloc[job.jobId] ?? 0);
+  const fits = (job: PoolJobInput): boolean => roomLeft(job) > 0;
 
   // 1. Break even, soonest to run out first.
   while (remaining > 0) {
@@ -71,7 +80,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
 
     for (const job of usable) {
       const rate = net[job.resource] ?? 0;
-      if (rate >= -EPSILON || roomLeft(job) <= 0) {continue;}
+      if (rate >= -EPSILON || !fits(job)) {continue;}
 
       const time = Math.max(0, input.stock[job.resource] ?? 0) / -rate;
       if (time < pickTime) {
@@ -92,7 +101,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
   // Short of workers, the jobs already staffed keep theirs first.
   for (const job of [...usable].sort((x, y) => y.current - x.current)) {
     if (remaining <= 0) {break;}
-    if (staffed.has(job.resource) || input.full.has(job.resource) || roomLeft(job) <= 0) {continue;}
+    if (staffed.has(job.resource) || input.full.has(job.resource) || !fits(job)) {continue;}
 
     add(job, 1);
     staffed.add(job.resource);
@@ -111,7 +120,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
       let pickScore = Infinity;
 
       for (const job of usable) {
-        if (roomLeft(job) <= 0 || !eligible(job)) {continue;}
+        if (!fits(job) || !eligible(job)) {continue;}
 
         const score = share(job);
         const close = Math.abs(score - pickScore) <= TIE_TOLERANCE * Math.max(Math.abs(score), Math.abs(pickScore));
@@ -134,11 +143,13 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
   // 4. Nowhere better: a full resource with a ratio, then any job.
   place(hasRatio);
   while (remaining > 0) {
-    const pick = input.jobs.find((job) => roomLeft(job) > 0);
+    let pick: PoolJobInput | undefined;
+    for (const job of input.jobs) {
+      if (job.yieldPerWorker > EPSILON && fits(job) && (!pick || (alloc[job.jobId] ?? 0) < (alloc[pick.jobId] ?? 0))) {pick = job;}
+    }
     if (!pick) {break;}
 
-    alloc[pick.jobId] = (alloc[pick.jobId] ?? 0) + 1;
-    remaining -= 1;
+    add(pick, 1);
   }
 
   return alloc;

@@ -21,6 +21,11 @@ export interface JobPoolDef {
   buyId: SimpleFaithBuyId;
   /** The resource category the pool's jobs produce. */
   category: ResourceCategory;
+  /** The jobs' `poolGroup` this pool takes; plain jobs when omitted. */
+  group?: 'cultural';
+  /** The Jobs tab category filter that keeps the pool's row (`raw`, `manufactured`), and the row's pill. */
+  filterCategory: string;
+  pill: { label: string; className: string; tooltip: string };
   /** The ratios a pool starts with; a resource not listed has none. */
   defaultRatios: Partial<Record<ResourceEnum, number>>;
 }
@@ -33,9 +38,41 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     description: 'Hands its people to the raw resource jobs: first so no raw resource runs short, then by the ratios set with the wrench.',
     buyId: 'raw_job_pool',
     category: 'rawMaterial',
+    filterCategory: 'raw',
+    pill: { label: 'Raw', className: 'pill pill-raw', tooltip: 'Manages raw material jobs' },
     defaultRatios: { wood: 10, stone: 10 },
   },
+  manufactured: {
+    id: 'manufactured',
+    name: 'Manufactured Resource Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Hands its people to the manufacturing jobs: first so no manufactured resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines have to keep up.',
+    buyId: 'manufactured_job_pool',
+    category: 'manufactured',
+    filterCategory: 'manufactured',
+    pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages manufacturing jobs' },
+    defaultRatios: {},
+  },
+  cultural: {
+    id: 'cultural',
+    name: 'Cultural Resource Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Hands its people to the cultural jobs: first so no cultural resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines have to keep up.',
+    buyId: 'cultural_job_pool',
+    category: 'manufactured',
+    group: 'cultural',
+    filterCategory: 'manufactured',
+    pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
+    defaultRatios: {},
+  },
 };
+
+/** The ratios are whole numbers from 0 to this. */
+export const MAX_JOB_POOL_RATIO = 100;
+
+/** A ratio as the pool uses it: a whole number from 0 to `MAX_JOB_POOL_RATIO`. */
+export const clampJobPoolRatio = (ratio: number): number =>
+  Number.isFinite(ratio) ? Math.min(MAX_JOB_POOL_RATIO, Math.max(0, Math.round(ratio))) : 0;
 
 /** How often, in seconds of ticks, a pool re-places its workers (it also does so when something it depends on changes). */
 export const JOB_POOL_INTERVAL_SECONDS = 5;
@@ -52,7 +89,7 @@ const buildMembers = (pool: JobPoolDef): JobPoolMember[] => {
   const members: JobPoolMember[] = [];
 
   for (const job of Object.values(JOBS)) {
-    if (job.buildingId === null || job.managedViaPool === false) {continue;}
+    if (job.buildingId === null || job.managedViaPool === false || job.poolGroup !== pool.group) {continue;}
 
     const resource = (Object.keys(job.production) as ResourceEnum[])
       .find((key) => (job.production[key] ?? 0) > 0 && RESOURCES[key]?.category === pool.category);

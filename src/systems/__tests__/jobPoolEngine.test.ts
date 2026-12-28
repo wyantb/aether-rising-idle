@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
-import { JOB_POOLS, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
+import { JOB_POOLS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
 
@@ -242,5 +242,80 @@ describe('ticking', () => {
     }
 
     expect(seen.size).toBe(1);
+  });
+});
+
+describe('ratios', () => {
+  it('are whole numbers from 0 to 100, on the way in and when an older save held more', () => {
+    expect.assertions(3);
+    const engine = poolEngine();
+    engine.setJobPoolRatio(POOL, 'wood', 250);
+    engine.setJobPoolRatio(POOL, 'stone', 3.6);
+    expect(engine.getJobPoolRatios(POOL)).toMatchObject({ wood: MAX_JOB_POOL_RATIO, stone: 4 });
+
+    engine.getState().settings.jobPools[POOL]!.ratios['wood'] = 4000;
+    expect(engine.getJobPoolRatios(POOL)['wood']).toBe(MAX_JOB_POOL_RATIO);
+    engine.getState().settings.jobPools[POOL]!.ratios['wood'] = -5;
+    expect(engine.getJobPoolRatios(POOL)['wood']).toBe(0);
+  });
+});
+
+describe('the cultural pool', () => {
+  it('manages the cultural jobs only, needs the raw buy, and no job has two pools', () => {
+    expect.assertions(5);
+    const ids = getJobPoolMembers('cultural').map((member) => member.jobId);
+
+    expect(ids).toContain('playwright');
+    expect(ids).not.toContain('bronze_caster');
+    expect(getPoolOfJob('playwright')?.id).toBe('cultural');
+    expect(getPoolOfJob('bronze_caster')?.id).toBe('manufactured');
+
+    const engine = new GameEngine(createTestWorld({ population: 5 }));
+    engine.getState().prestige.faithPower = FAITH_BUYS[JOB_POOLS['cultural']!.buyId].cost;
+    expect(engine.purchaseFaithBuy(JOB_POOLS['cultural']!.buyId)).toBe(false);
+  });
+});
+
+describe('the manufactured pool', () => {
+  const MFG = 'manufactured';
+  const CASTER = JOBS['bronze_caster']!;
+  const mfgEngine = (resources: Record<string, number>): GameEngine => {
+    const engine = new GameEngine(createTestWorld({
+      population: 10,
+      buildings: [CASTER.buildingId!, CASTER.buildingId!, CASTER.buildingId!],
+      resources: { food: 500, ...resources },
+    }));
+    engine.getState().prestige.purchases[JOB_POOLS[MFG]!.buyId] = 1;
+    engine.setJobPoolEnabled(MFG, true);
+
+    return engine;
+  };
+
+  it('needs the raw pool bought first', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({ population: 5 }));
+    engine.getState().prestige.faithPower = FAITH_BUYS[JOB_POOLS[MFG]!.buyId].cost;
+    expect(engine.purchaseFaithBuy(JOB_POOLS[MFG]!.buyId)).toBe(false);
+    engine.getState().prestige.purchases[BUY] = 1;
+    expect(engine.purchaseFaithBuy(JOB_POOLS[MFG]!.buyId)).toBe(true);
+    expect(engine.isJobPoolOwned(MFG)).toBe(true);
+  });
+
+  it('manages the plain manufacturing jobs, not the cultural ones or the philosopher', () => {
+    expect.assertions(4);
+    const ids = getJobPoolMembers(MFG).map((member) => member.jobId);
+
+    expect(ids).toContain('bronze_caster');
+    expect(ids).not.toContain('playwright');
+    expect(ids).not.toContain('philosopher');
+    expect(ids).not.toContain('infuser');
+  });
+
+  it('staffs a job without checking that its inputs are in stock', () => {
+    expect.assertions(1);
+    const starved = mfgEngine({ copper: 0, tin: 0 });
+    starved.assignJobPoolWorkers(MFG, 3);
+
+    expect(starved.getJobPoolWorkers(MFG)).toBe(3);
   });
 });

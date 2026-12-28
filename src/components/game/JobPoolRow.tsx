@@ -85,8 +85,8 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
         </div>
         <div class="job-row-pills">
           <Show when={!mobile()}>
-            <Tooltip content="Manages raw material jobs" placement="top">
-              <span class="pill pill-raw">Raw</span>
+            <Tooltip content={pool()!.pill.tooltip} placement="top">
+              <span class={pool()!.pill.className}>{pool()!.pill.label}</span>
             </Tooltip>
           </Show>
         </div>

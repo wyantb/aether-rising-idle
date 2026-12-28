@@ -112,7 +112,11 @@ const JobPanel: Component = () => {
     const category = getJobCategoryFilter();
     const members = getJobPoolMembers(poolId);
     if (filter !== null) {return members.some((member) => member.resource === filter);}
-    if (category !== null) {return category === JOB_POOLS[poolId]?.category.replace('rawMaterial', 'raw');}
+    if (category !== null) {
+      const own = JOB_POOLS[poolId]?.filterCategory ?? '';
+
+      return category === own || category.startsWith(`${own}:`);
+    }
 
     return true;
   }));

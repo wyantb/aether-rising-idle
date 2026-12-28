@@ -7,9 +7,9 @@ import { RESOURCE_PANEL_GROUPS } from '../../data/resourcePanel.js';
 const allVisible = (): boolean => true;
 
 describe('resource panel order', () => {
-  it('starts with population, then gold, research, food', () => {
+  it('starts with population, then research, food, gold', () => {
     expect.assertions(1);
-    expect(getResourcePanelOrder(allVisible, true).slice(0, 4)).toEqual(['population', 'gold', 'research', 'food']);
+    expect(getResourcePanelOrder(allVisible, true).slice(0, 4)).toEqual(['population', 'research', 'food', 'gold']);
   });
 
   it('lists each resource once, in group order, skipping targets without a tab', () => {
@@ -31,7 +31,7 @@ describe('resource panel order', () => {
     const order = getResourcePanelOrder((key) => key !== hidden, true);
 
     expect(order).not.toContain(hidden);
-    expect(order[2]).toBe('food');
+    expect(order.slice(1, 3)).toEqual(['food', 'gold']);
   });
 
   it('covers every catalog resource that has a tab when all are visible', () => {

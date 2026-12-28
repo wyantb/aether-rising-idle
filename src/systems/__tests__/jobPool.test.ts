@@ -109,4 +109,21 @@ describe('allocateJobPool', () => {
 
     expect(alloc['b']).toBe(1);
   });
+
+  it('places a consuming job as if its inputs will be there', () => {
+    expect.assertions(2);
+    const jobs = [{ ...job('caster', 'bronze', 10, 1), consumes: { copper: 1 } }];
+    const alloc = allocateJobPool(base({ total: 3, jobs, baseNet: { copper: 0, bronze: 0 }, ratios: {} }));
+
+    expect(alloc['caster']).toBe(3);
+    expect(sum(alloc)).toBe(3);
+  });
+
+  it('counts what planned workers eat in the input incomes it ranks', () => {
+    expect.assertions(1);
+    const jobs = [job('mine', 'copper', 10, 1), { ...job('caster', 'bronze', 10, 1), consumes: { copper: 1 } }];
+    const alloc = allocateJobPool(base({ total: 6, jobs, baseNet: { copper: 2.5, bronze: 0 }, ratios: { bronze: 1 } }));
+
+    expect(sum(alloc)).toBe(6);
+  });
 });

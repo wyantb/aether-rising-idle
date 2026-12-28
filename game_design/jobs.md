@@ -182,13 +182,22 @@ production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficienc
 A **job pool** is a virtual job that hands the workers put in it to a family
 of real jobs, so the player manages one number instead of many. Pools are data
 (`JOB_POOLS` in `src/data/jobPools.ts`), so a second pool, over another set of
-jobs, is another entry. The one built is the **Raw Resource Pool**, unlocked by the
-one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
+jobs, is another entry. Two are built: the **Raw Resource Pool**, unlocked by the
+one-time Faith buy *QoL: Raw Resource Job Pool*, and the **Manufactured Resource Pool**,
+unlocked by *QoL: Manufactured Resource Job Pool*, and the **Cultural Resource Pool**
+over the cultural jobs, unlocked by *QoL: Cultural Resource Job Pool*; each of those two
+needs the raw buy first and nothing else (see `rebirth.md`).
 
 - **Members.** A pool manages every job with a building whose production
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
-  tagged `managedViaPool: false`: the farmer (food), the oil driller (oil) and the
-  merchant. A job the pool manages is managed for that one resource.
+  tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the
+  merchant, and the philosopher and research assistant (whose research output goes
+  beyond a manufactured resource). A job also belongs to the pool only when its
+  `poolGroup` matches the pool's `group`: the cultural jobs (playwright, scribe, salon
+  host, painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
+  pool, which takes the plain group, leaves them to the cultural pool (`group: 'cultural'`). The
+  manufactured pool's category is `manufactured`, so the aether-manufactured infusers are
+  never members. A job the pool manages is managed for that one resource.
 - **The pool owns no workers.** Its size is the workers on its member jobs and its
   limit is the sum of their capacities; no job goes over its own. Putting a worker in
   the pool (`assignJobPoolWorkers`) places it on a member job, taking someone
@@ -197,7 +206,8 @@ one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
   starts with an empty pool, while the switch and ratios carry over like every
   setting.
 - **The switch and ratios** are `settings.jobPools[poolId]`: `enabled` and a
-  `ratios` record by resource. A pool starts off with its `defaultRatios`. Switching
+  `ratios` record by resource, each a whole number from 0 to `MAX_JOB_POOL_RATIO`
+  (`clampJobPoolRatio`; a saved value outside the range reads clamped). A pool starts off with its `defaultRatios`. Switching
   on leaves the workers already on the member jobs where they are (they count
   toward the pool at once); switching off does the same. While a pool is on, its
   member jobs' own worker buttons are locked and `assignWorkers` refuses them.
@@ -219,6 +229,12 @@ one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
      nothing else has room.
   4. **Anywhere.** Workers that still have no place fill any member job with room.
   A near-tie keeps the workers where they stand.
+- **Inputs.** The pool is optimistic: it places a member's workers as if its inputs will
+  be there, and counts what they eat in the input incomes it ranks. The rates shown
+  to the player stay the real ones, so a shortage is visible. The raw pool reacts to
+  negative incomes first the next time it runs; if it has no workers or slots left to
+  cover an input, that input drains and the jobs that eat it stand idle until the player
+  builds more or assigns more workers.
 - **Net income** is `getTickRates` with the pool's own jobs taken out and put back at
   the planned size, so what other jobs consume counts. A member's per-worker yield uses
   its current staff's stat factor (1 while empty), the tool, Faith, World Influence,
@@ -226,8 +242,10 @@ one-time Faith buy *QoL: Raw Resource Job Pool* (see `rebirth.md`).
   Species are re-dealt from the counts afterwards (`balanceWorkers`).
 - **Where it shows.** A pool row (`JobPoolRow.tsx`) sits above the jobs on the Jobs
   tab and once at the top of the Producer Jobs of each resource tab whose resource it
-  manages, shown once the Faith buy is owned. It has the wrench (switch and ratios,
-  one number per resource of the member jobs already built), `« ‹ › »` and a count
+  manages, once its Faith buy is owned. The population tab lists every owned pool's row, and
+  only those, under Producer Jobs, as one place to manage the pooled jobs. A row has the
+  wrench (switch and ratios, one number per resource of the member jobs already built),
+  `« ‹ › »` and a count
   (`Off` while switched off). The balance setting is the last section of Settings →
   Gameplay, shown once a pool is owned.
 

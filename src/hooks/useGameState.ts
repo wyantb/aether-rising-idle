@@ -4,7 +4,7 @@ import { createStore } from 'solid-js';
 import type { WorldState, Resource, Stats, Village, Settings } from '../types/worldState.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
-import { JOB_POOLS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import { JOB_POOLS, clampJobPoolRatio, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE, CAPPED_RESOURCES } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
@@ -1862,7 +1862,7 @@ export const useGameState = () => {
   const getJobPoolRatio = (poolId: string, resource: string): number => {
     const saved = state.settings.jobPools[poolId];
 
-    return saved ? saved.ratios[resource] ?? 0 : JOB_POOLS[poolId]?.defaultRatios[resource as ResourceEnum] ?? 0;
+    return clampJobPoolRatio(saved ? saved.ratios[resource] ?? 0 : JOB_POOLS[poolId]?.defaultRatios[resource as ResourceEnum] ?? 0);
   };
 
   const assignJobPoolWorkers = (poolId: string, delta: number): boolean => {

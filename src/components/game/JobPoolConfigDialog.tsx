@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { JOB_POOLS, getJobPoolMembers } from '../../data/jobPools.js';
+import { JOB_POOLS, MAX_JOB_POOL_RATIO, getJobPoolMembers } from '../../data/jobPools.js';
 import { RESOURCES } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
 
@@ -39,7 +39,7 @@ const JobPoolConfigDialog: Component<{
       </div>
       <div class="dialog-row">
         {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
-        While on, the pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Every resource is first brought to break even, the one running out soonest first. The rest of the workers follow the ratios below; a resource with no ratio gets only enough to break even, and a full one is skipped.
+        While on, the pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Every resource is first brought to break even, the one running out soonest first. The rest of the workers follow the ratios below; a resource with no ratio gets only enough to break even, and a full one is skipped. Ratios are whole numbers from 0 to 100. Jobs are staffed as if their inputs will be there, so keep the raw jobs that feed them running.
       </div>
       <div class="dialog-divider" />
       <For each={resources()}>
@@ -54,6 +54,7 @@ const JobPoolConfigDialog: Component<{
               type="number"
               inputmode="numeric"
               min={0}
+              max={MAX_JOB_POOL_RATIO}
               step={1}
               value={gameState.getJobPoolRatio(props.poolId, resource)}
               onChange={(e) => {

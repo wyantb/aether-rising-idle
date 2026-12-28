@@ -9,8 +9,8 @@ import type { ResourceEnum } from './resources.js';
  * both read it from here. The population row sits above the first group.
  */
 
-/** Gold and research are the economy; food is sustenance. */
-export const STANDARD_PANEL_RESOURCES: readonly ResourceEnum[] = ['gold', 'research', 'food'];
+/** Research and food are the core rows; gold, the least central, closes the group. */
+export const STANDARD_PANEL_RESOURCES: readonly ResourceEnum[] = ['research', 'food', 'gold'];
 
 /** Raw materials, minus food (listed with the standard rows). */
 export const RAW_PANEL_RESOURCES: readonly ResourceEnum[] = RAW_MATERIAL_RESOURCES.filter(
