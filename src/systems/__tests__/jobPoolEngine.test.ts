@@ -400,6 +400,30 @@ describe('research pool', () => {
     expect(engine.getResourceRates().discourse).toBeGreaterThanOrEqual(-1e-9);
   });
 
+  it('drops the scribes while manuscripts are full, unless research is full too', () => {
+    expect.assertions(3);
+    const scribeBuilding = JOBS['scribe']!.buildingId!;
+    const fullScribes = (researchFull: boolean): number => {
+      const engine = researchEngine({
+        buildings: [LIBRARY.buildingId!, CLUB.buildingId!, ACADEMIA.buildingId!, scribeBuilding, scribeBuilding],
+        resources: { food: 500, paper: 500, clay: 500, discourse: 1000 },
+        researchedTechs: ['manuscript_binding'],
+      });
+      engine.setJobPoolRatio(RES, 'scribe', 100);
+      engine.assignJobPoolWorkers(RES, 12);
+      const state = engine.getState();
+      state.resources.manuscript = engine.getMaxStorage('manuscript');
+      state.resources.research = researchFull ? engine.getMaxStorage('research') : 0;
+      engine.runTicks(25);
+
+      return workers(engine, 'scribe');
+    };
+
+    expect(JOBS['scribe']!.capacity).toBeDefined();
+    expect(fullScribes(false)).toBe(0);
+    expect(fullScribes(true)).toBeGreaterThan(0);
+  });
+
   it('does at least as well as a hand split of the same people, and keeps discourse up', () => {
     expect.assertions(2);
     const buildings = [LIBRARY.buildingId!, LIBRARY.buildingId!, CLUB.buildingId!, ACADEMIA.buildingId!, JOBS['research_assistant']!.buildingId!, JOBS['chief']!.buildingId!];

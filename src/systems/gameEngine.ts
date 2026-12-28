@@ -789,7 +789,10 @@ class GameEngine {
     // A member that makes something other than research is a feeder (the scribe's manuscripts).
     const feedKey = members.find(({ member }) => member.resource !== 'research')?.member.resource;
     const evaluate = this.createResearchPricer(members.map(({ job }) => job), feedKey);
-    if (feedKey) {this.updateJobPoolFull(feedKey);}
+    if (feedKey) {
+      this.updateJobPoolFull(feedKey);
+      this.updateJobPoolFull('research');
+    }
 
     const librarian = this.getResearchCapLibrarians(poolId);
     const counts = allocateResearchPool({
@@ -798,7 +801,7 @@ class GameEngine {
         jobId: job.id,
         room: job.capacity,
         consumesDiscourse: job.consumption.discourse > 0,
-        ...(member.resource !== 'research' ? { feeder: true, feedFull: this.jobPoolFull.has(member.resource) } : {}),
+        ...(member.resource !== 'research' ? { feeder: true, feedFull: this.jobPoolFull.has(member.resource) && !this.jobPoolFull.has('research') } : {}),
       })),
       ratios: this.getJobPoolRatios(poolId),
       evaluate,

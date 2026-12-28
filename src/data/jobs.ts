@@ -575,6 +575,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'scriptorium',
     poolGroup: 'research',
+    // Its manuscripts feed the research chain, so the research tab lists it.
+    affectsResources: ['research'],
     production: { manuscript: 0.18 },
     consumption: { discourse: 0.3, paper: 0.12 },
   },

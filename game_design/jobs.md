@@ -273,7 +273,8 @@ multiplications:
 2. **The scribe, a feeder.** The scribe makes manuscripts, not research, and is managed for manuscripts
    (the pool's member list gives it that resource). It gets workers while manuscripts' net income is negative
    (at most its slots, and within the discourse limit), and none while manuscript storage is full (full from 99% of
-   the cap until it falls under 90%). Beyond break-even it takes part by its ratio like any other job (step 3); with no ratio
+   the cap until it falls under 90%), unless research storage is full too (same margin): manuscripts pay
+   scientific influence as they are made, so a full store of them still earns, and the Scribes keep their slots. Beyond break-even it takes part by its ratio like any other job (step 3); with no ratio
    it gets only its break-even workers and the optimizer never places it.
 3. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
 4. **The optimizer.** Every other job except the scribe (the librarians included) gets workers one at a time wherever the
