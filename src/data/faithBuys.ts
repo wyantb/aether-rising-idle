@@ -180,35 +180,31 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   raw_job_pool: {
     id: 'raw_job_pool',
     name: 'QoL: Raw Resource Job Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
+    description: 'Adds a virtual job that allocates its people to the raw resource jobs for you: first so no raw resource runs short, then by the ratios you set. Switch it on and set the ratios with its wrench. One-time.',
     cost: 20,
     repeatable: false,
   },
   manufactured_job_pool: {
     id: 'manufactured_job_pool',
     name: 'QoL: Manufactured Resource Job Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the plain manufacturing jobs for you, assuming the inputs will be there. The cultural and research jobs stay by hand. Needs the Raw Resource Job Pool. One-time.',
-    cost: 20,
+    description: 'Adds a virtual job that allocates its people to the physical manufacturing jobs for you, assuming the inputs will be there. Prioritizes no produced resources having a negative rate/s, then by the ratios you set via the wrench settings. One-time.',
+    cost: 15,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],
   },
   cultural_job_pool: {
     id: 'cultural_job_pool',
     name: 'QoL: Cultural Resource Job Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the cultural jobs (plays, manuscripts and art) for you, assuming the inputs will be there. Needs the Raw Resource Job Pool. One-time.',
-    cost: 20,
+    description: 'Adds a virtual job that allocates its people to the cultural jobs for you, assuming the inputs will be there. Prioritizes no produced resources having a negative rate/s, then by the ratios you set via the wrench settings. One-time.',
+    cost: 15,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],
   },
   research_job_pool: {
     id: 'research_job_pool',
     name: 'QoL: Research Job Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the research jobs for you: philosophers first, then whichever of the rest adds the most research a second, never letting discourse run negative, and librarians when the research cap holds you back. Needs the Raw Resource Job Pool. One-time.',
-    cost: 20,
+    description: 'Adds a virtual job that allocates its people to the research jobs for you: jobs with a ratio, then whichever of the rest adds the most research a second while never letting discourse run negative. Can also boost librarians temporarily when research cap is needed. One-time.',
+    cost: 15,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],
   },
