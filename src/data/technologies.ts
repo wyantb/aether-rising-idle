@@ -508,7 +508,6 @@ export const TECHNOLOGIES = {
   smallholdings: makeTech({
     id: 'smallholdings',
     name: 'Smallholdings',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Every farm makes room for one more person under its roof.',
     researchCost: 4000,
     prereqs: ['farm_houses', 'masonry'],
@@ -629,8 +628,7 @@ export const TECHNOLOGIES = {
   steel_infuser: makeTech({
     id: 'steel_infuser',
     name: 'Steel Infuser',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'What Srivijaya taught you of the aether works on steel too. Unlocks the Steel Infusion Hall, its steel infuser and infused steel. Steel infusers pull as hard on the aether pool as oil infusers do. Each further level allows one more hall.',
+    description: 'What Srivijaya taught you of the aether, you find, is usable for strengthening steel as well. Unlocks the Steel Infusion Hall, its steel infuser, and infused steel. Steel infusers draw on the world aether pull as any aetheric job.',
     researchCost: 20_000,
     prereqs: ['steel_production'],
     period: 'steel',
@@ -642,8 +640,7 @@ export const TECHNOLOGIES = {
   infused_warehouses: makeTech({
     id: 'infused_warehouses',
     name: 'Infused Warehouses',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Frame your sheds in infused steel, and they become true warehouses. Every warehouse holds a little more of everything, and gains room for coal, zinc, lime, sand, steel, brass, steam parts and infused steel.',
+    description: 'Rebuild your sheds with infused steel in critical failure points and they become true warehouses. Every warehouse holds a little more of everything, especially more advanced manufactured resources.',
     researchCost: 40_000,
     materialCost: { infused_steel: 125 },
     prereqs: ['steel_infuser'],
@@ -661,8 +658,7 @@ export const TECHNOLOGIES = {
   diviner_dedication: makeTech({
     id: 'diviner_dedication',
     name: 'Diviner Dedication',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your staff hums when the right villager holds it. Dedicate your people to reading the unknown: unlocks the Scrying Pavilion and the diviner, who draws on the world aether to sharpen the work of astronomers, explorers and the miners of rare ores. Each further level allows one more Scrying Pavilion.',
+    description: 'Your staff hums when a devoted villager holds it. These diviners can explore the unknown, drawing on the world aether to sharpen the work of explorers and more. Each further level allows one more Scrying Pavilion.',
     researchCost: 15_000,
     materialCost: { scientific_influence: 20_000_000 },
     prereqs: ['salon'],
@@ -675,8 +671,7 @@ export const TECHNOLOGIES = {
   divination_heavens: makeTech({
     id: 'divination_heavens',
     name: 'Divine the Heavens',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
+    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench-configured settings.',
     researchCost: 17500,
     prereqs: ['diviner_dedication'],
     period: 'victorian',
@@ -685,8 +680,7 @@ export const TECHNOLOGIES = {
   divination_deep: makeTech({
     id: 'divination_deep',
     name: 'Divine the Deep',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
+    description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench-configured settings.',
     researchCost: 20000,
     prereqs: ['diviner_dedication'],
     period: 'victorian',

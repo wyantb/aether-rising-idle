@@ -149,10 +149,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   },
   {
     id: 'sanctum',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Sanctum',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A quiet room where an acolyte prays influence into whatever is at hand. Provides work for an acolyte, who channels Blessings in the City Center.',
+    description: 'A quiet room where an acolyte prays, channeling influence blessings into goods your people produced. Enables Channelling Blessings in the City Center.',
     cost: { wood: 10 },
     requiresTechs: ['rites_of_blessing'],
     housingBonus: 1,
@@ -163,8 +161,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'scrying_pavilion',
     name: 'Scrying Pavilion',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A clay-walled pavilion open to the sky, with a glass lens set in the roof. Provides work for a diviner, who draws on the world aether to read the unknown.',
+    description: 'An intentionally simple pavilion open to the sky, with glass lenses set to view in all directions. Provides work for a diviner, who draws on the world aether to read the unknown.',
     cost: { wood: 50, stone: 50, clay: 120, glass: 30 },
     requiresTechs: ['diviner_dedication'],
     maxBuildings: 1,
@@ -475,7 +472,6 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'steam_drill_derrick',
     name: 'Steam Drill Derrick',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A steam-driven derrick that sinks a drill into the deep. Provides work for oil drillers.',
     cost: { concrete: 650, steel: 150, steam_parts: 25 },
     scaleFactor: 2,
@@ -485,8 +481,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'infusion_chamber',
     name: 'Infusion Chamber',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A sealed chamber where oil is steeped in the world aether. Provides work for infusers.',
+    description: 'A sealed chamber where oil is steeped in powerful aetheric energy. Provides work for oil infusers, who draw on world aether.',
     cost: { concrete: 600, steel: 100, glass: 100 },
     scaleFactor: 2,
     requiresTechs: ['aether_infusion'],
@@ -495,8 +490,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'steel_infusion_hall',
     name: 'Steel Infusion Hall',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. You may build as many as you have levels of Steel Infuser.',
+    description: 'A sealed hall where steel is steeped in concentrated world aether. Provides work for a steel infuser.',
     cost: { concrete: 600, steel: 100, copper: 10, tin: 10, iron_ore: 10 },
     scaleFactor: 2,
     requiresTechs: ['steel_infuser'],
@@ -507,9 +501,8 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'infusion_chantry',
     name: 'Infusion Chantry',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A chantry of infused steel and glass, raised to the standing of your whole world. Provides work for an infusion cantor, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
-    cost: { concrete: 400, steel: 20, infused_steel: 10, glass: 100 },
+    description: 'A beautiful, resounding space of exposed infused steel, glass, and great works of your people. Provides work for an infusion cantor, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
+    cost: { concrete: 400, steel: 20, infused_steel: 10, glass: 100, curios: 10 },
     scaleFactor: 2,
     requiresTechs: ['influenced_infusions'],
     maxBuildings: 1,
@@ -528,8 +521,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'crystallization_hall',
     name: 'Crystallization Hall',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A high hall of glass and brass where the world aether is coaxed to settle as crystals. Provides work for two crystallizers. You may build as many as you have levels of Aether Crystallization.',
+    description: 'A high hall of glass and brass where the world aether is coaxed to forming crystals. Provides work for two crystallizers. You may build as many as you have levels of Aether Crystallization.',
     cost: { concrete: 300, brass: 80, glass: 150 },
     scaleFactor: 2,
     requiresTechs: ['aether_crystallization'],

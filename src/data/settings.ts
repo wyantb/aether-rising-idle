@@ -52,7 +52,6 @@ export const DEFAULT_RESOURCE_VIEWS: Record<Breakpoint, ResourceViewMode> = {
 };
 
 /** The settings label of each mode. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const RESOURCE_VIEW_LABELS: Record<ResourceViewMode, string> = {
   'grid-above-tabs': 'Resource Grid above Tabs',
   'list-in-sidepanel': 'Resource List in Sidepanel',
@@ -85,7 +84,6 @@ export const nextGridScheme = (scheme: GridScheme): GridScheme =>
   GRID_SCHEMES[(GRID_SCHEMES.indexOf(scheme) + 1) % GRID_SCHEMES.length] ?? DEFAULT_GRID_SCHEME;
 
 /** The grid header button's label for each scheme. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const GRID_SCHEME_LABELS: Record<GridScheme, string> = {
   rate: 'Rate',
   fill: 'Fill',
@@ -109,7 +107,6 @@ export type FontChoice = (typeof FONT_CHOICES)[number];
 export const DEFAULT_FONT_CHOICE: FontChoice = 'hyperlegible';
 
 /** The settings label of each font. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const FONT_CHOICE_LABELS: Record<FontChoice, string> = {
   hyperlegible: 'Atkinson Hyperlegible Next',
   classic: 'Classic (Segoe UI, Tahoma, Verdana)',
@@ -133,7 +130,6 @@ export type ColorPalette = (typeof COLOR_PALETTES)[number];
 export const DEFAULT_COLOR_PALETTE: ColorPalette = 'standard';
 
 /** The settings label of each palette. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const COLOR_PALETTE_LABELS: Record<ColorPalette, string> = {
   standard: 'Standard (green and red)',
   colorblind: 'Colorblind-safe (blue and orange)',
@@ -154,7 +150,6 @@ export type JobPoolBalanceMode = (typeof JOB_POOL_BALANCE_MODES)[number];
 export const DEFAULT_JOB_POOL_BALANCE: JobPoolBalanceMode = 'income';
 
 /** The settings label of each balance mode. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
 export const JOB_POOL_BALANCE_LABELS: Record<JobPoolBalanceMode, string> = {
   income: 'Net income',
   workers: 'Worker count',

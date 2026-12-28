@@ -127,8 +127,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     id: 'restricted_population',
     name: 'Restricted Population Challenge',
     shortName: 'RPC',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Do more with fewer. Start again with nothing carried over but what you have learned, and a limit on how many people your world can hold. Each completion tightens the limit, and gives your next loops one more life. Reach space once more.',
+    description: 'Chase efficiency; do more with fewer. Challenge yourself with a limit on how many people your world can hold. Each completion tightens the limit, and gives your next loops one more life. Reach space once more.',
     tab: 'reset',
     goal: { type: 'launchRocket' },
     rules: { newLoopAllowed: true, populationCaps: [150, 125, 100, 75, 50, 40, 30, 20, 10, 5] },
@@ -145,8 +144,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     id: 'research_surge',
     name: 'Research Surge Challenge',
     shortName: 'RSC',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Learn as much as you can in a single loop. Your influence history, aether crystals, equipment and Blessings all carry over as in any loop. Each completion raises the research target.',
+    description: 'Learn all that you can in a single loop. Your influence history, aether crystals, equipment and Blessings all carry over as in any regular loop. Each completion raises the research target.',
     tab: 'infinite',
     goal: { type: 'acquireResearch', amount: 50_000_000, scalePerCompletion: 5 },
     rules: { newLoopAllowed: false },

@@ -40,13 +40,11 @@ export const JOB_WARNING_KINDS = {
   },
   unstaffed_project: {
     id: 'unstaffed_project',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    label: 'Project has no workers',
+    label: 'An enabled Project has no workers',
   },
   idle_acolyte: {
     id: 'idle_acolyte',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    label: 'Acolyte not channelling',
+    label: 'Acolyte active, but the matching Channeling project is not',
   },
 } as const;
 

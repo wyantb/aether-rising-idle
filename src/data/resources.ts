@@ -503,14 +503,12 @@ export const RESOURCES = {
     revealedByVillage: 'village-2',
     revealedByTech: 'salon',
   }),
-  /** Drilled by oil drillers; unstable until a stabilization tech exists, so it dissipates in storage. */
+  /** Drilled by oil drillers; unstable in its natural form when exposed to aether so it dissipates in storage. */
   oil: makeResource({
     capped: true,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Oil',
     icon: 'skoll/oil-drum',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Crude oil drawn from deep reservoirs. Unstable: with no means to stabilize it, it dissipates from storage.',
+    description: 'Crude oil drawn from deep reservoirs, unexposed to the aether infusing the air here. It is unstable: with a separate means to stabilize it, it dissipates from storage over time, moreso with larger quantities of it.',
     baseFactor: 9,
     baseRarity: 5,
     tradeable: false,
@@ -523,11 +521,9 @@ export const RESOURCES = {
   /** Oil an infuser has steeped in aether; stable, so it keeps. */
   infused_oil: makeResource({
     capped: true,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Infused Oil',
     icon: 'lorc/chemical-drop',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Oil steeped in aether until it holds its shape. Unlike raw oil it does not dissipate.',
+    description: 'Oil steeped in aether; more powerful, ready to ignite, but containable with infused steel containers and does not dissipate when further exposed to aether.',
     // Priced well above the oil the infuser burns to make it.
     baseFactor: 70,
     baseRarity: 8,
@@ -540,11 +536,9 @@ export const RESOURCES = {
   /** Steel a steel infuser has steeped in aether; stable, so it keeps. */
   infused_steel: makeResource({
     capped: true,
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Infused Steel',
     icon: 'lorc/anvil-impact',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steel steeped in aether until it is harder and truer than any forge could make it. The stuff of tanks and warehouses that hold a great deal.',
+    description: 'Steel strengthened with aether until it\'s firmer and more resilient than any forge could make it.',
     // Priced well above the steel the steel infuser burns to make it.
     baseFactor: 290,
     baseRarity: 9,
@@ -640,8 +634,7 @@ export const RESOURCES = {
     capped: false,
     name: 'Aether Crystals',
     icon: 'lorc/crystal-cluster',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Aether settled into stone. They survive time travel, and can be spent before a loop begins to leave a little aether in the world that never fades.',
+    description: 'Aether coaxed into a stable crystal form. Stable enough that you can bring them back with you to your lab, and time travel with them still on hand.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
