@@ -86,7 +86,7 @@ describe('catalog value invariants', () => {
 
   it('the dramaturge produces cultural_influence at least 2× its consumed value', () => {
     expect.assertions(1);
-    // The baseFactor convention (see tech_debt.md) sets the dramaturge's
+    // The baseFactor convention sets the dramaturge's
     // rate at the consumed value doubled, since influence is a terminal,
     // rebirth-carried resource. That is a floor: a job may be overvalued,
     // but never take a serious haircut on what it consumes.

@@ -334,9 +334,9 @@ hidden or closed. Settings → Data holds the manual controls.
   version bump.
 
 
-See `tech_debt.md` for the known limits: compression needs a browser with the
-Compression Streams API, and it falls back to the main thread when a worker
-cannot be started.
+Compression falls back to the main thread when a worker cannot be started.
+See `tech_debt.md` for the known limit: it needs a browser with the
+Compression Streams API.
 
 ## Releases / GitHub Pages
 

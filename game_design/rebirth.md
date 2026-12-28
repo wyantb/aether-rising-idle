@@ -436,7 +436,7 @@ compacted influence is unallocated and some equipment could still take it.
 An equipment may carry a `cost` (compacted influence per copy) and
 `requiresSkills`: the **Aether Crystallizer** costs more than the default and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
-Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no `maxCount` (any number can be bought), needs the same skill, and each copy adds a flat amount to the base size of a world aether pulse and to the aether pool's half-life (see `mana.md`). More equipment options are planned.
+Aether Crystallization tech (see `technology.md`). The **Aether Siphon** has no `maxCount` (any number can be bought), needs the same skill, and each copy adds a flat amount to the base size of a world aether pulse and to the aether pool's half-life (see `mana.md`). More equipment options are planned as challenge rewards.
 
 **Aether floor.** When the world holds aether crystals, the Loop tab also
 has a Diffusing Aether section: `<` and `>` choose a floor (`setAetherFloor`),
@@ -461,7 +461,7 @@ tab has Species, Influence Equipment and Diffusing Aether sub-tabs, the latter l
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 
-The option menu in `aether-brainstorm.md` is not built. The Loop tab shows
+The Loop tab shows
 the copies finished this loop and the copies the last loop finished.
 
 ## The seeds
@@ -485,6 +485,3 @@ either default.
 
 The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
 (Srivijaya) has no building prereqs, but it is found only once enough divination time is built up (see `mana.md`).
-The reachability of the village-influence curve under the compounding
-accrual multiplier is tech debt to model via playtesting. See
-`tech_debt.md` for the planned work.

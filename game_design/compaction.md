@@ -6,10 +6,8 @@ compactors, with continuous progress. Constants live in
 `src/data/compaction.ts`; the read-only rules in `src/systems/compaction.ts`;
 the writes in `GameEngine.processCompaction`.
 
-The option menu for spending charges (the Diviner's Staff screen and its
-options) is **not built**. See `aether-brainstorm.md` for the design thinking.
-The one-time story compaction at time travel is separate (see "Equipment" in
-`rebirth.md`).
+Charges are spent on equipment on the time travel screen, including the
+one-time story compaction that introduces it (see "Equipment" in `rebirth.md`).
 
 ## Unlocking
 

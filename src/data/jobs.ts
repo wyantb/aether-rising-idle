@@ -588,7 +588,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'drama_guild',
     // Cultural influence is the only output. Its rate follows the
-    // baseFactor convention (see tech_debt.md), manually bumped for
+    // baseFactor convention, manually bumped for
     // significant increase
     production: {
       cultural_influence: 10,

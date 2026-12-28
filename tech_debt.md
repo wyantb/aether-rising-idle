@@ -27,3 +27,22 @@ and import buttons still work in a browser that has the API.
 **Related.** If the state ever grows past the localStorage quota, the storage
 backend should move to IndexedDB, which is asynchronous and has far more room.
 The save format does not need to change for that: only the transport does.
+
+## Long tick runs block the main thread
+
+**Status:** Open, accepted for now.
+
+**Where:** `GameEngine.runTicks`, called by the catch-up in `fire` and by
+`jumpAhead`.
+
+**The problem.** A catch-up (up to `CATCHUP_MAX_MS`) or a boost jump
+(`BOOST_JUMPS`) runs all its ticks in one synchronous block, and the cost of a
+tick grows with game progress, so the longest jump can stall the UI in a late
+world.
+
+**The fix.** Profile the per-tick path (`node --cpu-prof`) first: resource
+generation, the granter and tool boost lookups and `getMaxStorage` are the
+likely hot spots. If that is not enough, run the ticks in chunks or in a Web
+Worker.
+
+**Why it is not done now.** No stall has been measured in play.
