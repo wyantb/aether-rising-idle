@@ -621,7 +621,6 @@ export const TECHNOLOGIES = {
     name: 'Steel Infuser',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'What Srivijaya taught you of the aether works on steel too. Unlocks the Steel Infusion Hall, its steel infuser and infused steel. Steel infusers pull as hard on the aether pool as oil infusers do. Each further level allows one more hall.',
-    // TODO BRIAN: placeholder research cost.
     researchCost: 20_000,
     prereqs: ['steel_production'],
     period: 'steel',
@@ -668,10 +667,9 @@ export const TECHNOLOGIES = {
     name: 'Divine the Heavens',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench.',
-    // TODO BRIAN: placeholder research cost.
     researchCost: 17500,
     prereqs: ['diviner_dedication'],
-    period: 'belle_epoque',
+    period: 'victorian',
     aetherTech: true,
   }),
   divination_deep: makeTech({
@@ -679,10 +677,9 @@ export const TECHNOLOGIES = {
     name: 'Divine the Deep',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Diviners read the ground, sharpening the miners of copper, tin, iron, coal and zinc. Switch it on with the diviner\'s wrench.',
-    // TODO BRIAN: placeholder research cost.
     researchCost: 20000,
     prereqs: ['diviner_dedication'],
-    period: 'belle_epoque',
+    period: 'victorian',
     aetherTech: true,
   }),
   learned_society: makeTech({
@@ -935,7 +932,7 @@ export const TECHNOLOGIES = {
     name: 'Drill for Oil',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Now that the diviners know where it lies, sink a steam-driven drill to reach it. Unlocks the Steam Drill Derrick, its oil driller and the oil they bring up, and lets the steam engineer power the drillers. Oil dissipates quickly in storage.',
-    researchCost: 35000,
+    researchCost: 42500,
     prereqs: ['divination_oil'],
     period: 'fusion_age',
     steamtech: true,
@@ -945,7 +942,6 @@ export const TECHNOLOGIES = {
     name: 'Aether Infusion',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'What you learned of the aether lets you steep oil in it until it holds its shape. Unlocks the Infusion Chamber, its infuser and infused oil. Infusers pull hard on the aether pool and need a lot of it, so they starve the shaman and diviner.',
-    // TODO BRIAN: placeholder research cost.
     researchCost: 40000,
     prereqs: ['drill_oil'],
     period: 'fusion_age',
@@ -955,7 +951,6 @@ export const TECHNOLOGIES = {
   influenced_infusions: makeTech({
     id: 'influenced_infusions',
     name: 'Influenced Infusions',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'The people of Atlantis taught you how the standing of a whole world can be worked into what you infuse. Unlocks the Infusion Lattice and its lattice tuner, who make every infuser more productive the greater your current World Influence. Each further level allows one more lattice.',
     researchCost: 55_000,
     prereqs: ['aether_infusion'],
@@ -970,8 +965,7 @@ export const TECHNOLOGIES = {
     name: 'Secure Energy Storage',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Tanks of infused steel and concrete, built to hold infused oil safely in bulk. Unlocks the Oil Tank.',
-    // TODO BRIAN: placeholder research cost.
-    researchCost: 45_000,
+    researchCost: 47_500,
     prereqs: ['steel_infuser', 'aether_infusion'],
     period: 'fusion_age',
   }),

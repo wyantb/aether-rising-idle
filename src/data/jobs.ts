@@ -903,7 +903,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     steamtech: true,
     poweredBy: ['steam_engineer', 'diviner'],
     // Only gets full rate at full diviner efficiency
-    production: { oil: 2.0 },
+    production: { oil: 1.0 },
     consumption: ZERO,
   },
 };
