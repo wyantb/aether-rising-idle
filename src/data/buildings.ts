@@ -492,7 +492,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     name: 'Steel Infusion Hall',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'A sealed hall where steel is steeped in the world aether. Provides work for a steel infuser. You may build as many as you have levels of Steel Infuser.',
-    cost: { concrete: 600, steel: 100, coal: 10, steam_parts: 10 },
+    cost: { concrete: 600, steel: 100, copper: 10, tin: 10, iron_ore: 10 },
     scaleFactor: 2,
     requiresTechs: ['steel_infuser'],
     maxBuildings: 1,

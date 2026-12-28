@@ -170,14 +170,14 @@ resource that cannot simply be stockpiled.
   diviner's wrench. Researching it fires a story beat (`story-divine-oil`).
 - `drill_oil` (Drill for Oil; needs Divine for Oil): unlocks the Steam
   Drill Derrick, the oil driller and oil, and adds an entry to the steam
-  engineer's wrench. It costs less than the tech that unlocks it.
+  engineer's wrench.
 - The oil driller works only while a steam engineer and a diviner both power
   it, each with its oil option switched on; the two entries are boosts of rate
   0, which list the driller without boosting it. See `jobs.md`.
-- `aether_infusion` (Aether Infusion, placeholder cost; needs Drill for Oil
+- `aether_infusion` (Aether Infusion; needs Drill for Oil
   and the `mana_knowledge` skill from befriending village 5): unlocks the
   Infusion Chamber, the infuser and infused oil.
-- `steel_infuser` (Steel Infuser, placeholder cost, Steel Age; needs Steel Production and the `mana_knowledge` skill): an `infinite`
+- `steel_infuser` (Steel Infuser, Steel Age; needs Steel Production and the `mana_knowledge` skill): an `infinite`
   tech whose level is the number of Steel Infusion Halls allowed. Unlocks the
   steel infuser and infused steel.
 - `influenced_infusions` (Influenced Infusions, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
@@ -186,7 +186,7 @@ resource that cannot simply be stockpiled.
   Infusion Lattices allowed. Unlocks the lattice tuner.
 - `infused_warehouses` (Infused Warehouses, placeholder research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
-- `secure_energy_storage` (Secure Energy Storage, placeholder cost, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
+- `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
   oil): unlocks the Oil Tank.
 - `aether_crystallization` (Aether Crystallization, placeholder cost; needs
   Divine for Oil, the `mana_knowledge` skill and the Aether Crystallizer

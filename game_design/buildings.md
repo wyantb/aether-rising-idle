@@ -12,7 +12,7 @@ new capabilities.
 - **Some buildings grant no job slot.** A building that improves something
   else — the Caravanserai boosts trade capacity rather than adding a worker
   — has no entry in the building → job mapping. See `game_design/jobs.md`.
-- **Buildings have escalating costs.** Each additional building of the same type costs more by a default factor (`COST_SCALE_FACTOR`). A building may override the rate with `scaleFactor`: the smith forges (Bronzesmith, Blacksmith, Steelsmith), the School Supply Depot and the Steam Engine House declare a steep one as a design criterion, to limit how practical it is to boost and to make them obviously productive jobs to staff.
+- **Buildings have escalating costs.** Each additional building of the same type costs more by a default factor (`COST_SCALE_FACTOR`). A building may override the rate with `scaleFactor`: the smith forges (Bronzesmith, Blacksmith, Steelsmith), the School Supply Depot and the Steam Engine House declare a steep one as a design criterion, to limit how practical it is to boost and to make them obviously productive jobs to staff. The Steam Drill Derrick and the Mystic Circle infusion and crystallization halls declare a steep one too, so each further copy is a large commitment.
 - **Buildings are built instantly.** If the player can pay the cost, the
   building exists the moment they click it. There is no construction time and
   no construction state.
@@ -142,7 +142,7 @@ ingots alone, sized against the storage and production of each that a late save 
 | Infusion Lattice | Mystic Circle | Influenced Infusions | lattice_tuner, no housing; count limited by the levels of Influenced Infusions |
 | Oil Tank | Rural Countryside | Secure Energy Storage | no job; adds infused oil storage per copy, no copy limit |
 
-Costs live in `src/data/buildings.ts`; the Mystic Circle costs are placeholders.
+Costs live in `src/data/buildings.ts`.
 
 - The Oil Tank's storage and cost are sized so a run of tanks adds a large
   block of infused oil storage on top of the City Center's, at the default

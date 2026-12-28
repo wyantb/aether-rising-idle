@@ -942,7 +942,7 @@ export const TECHNOLOGIES = {
     name: 'Aether Infusion',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'What you learned of the aether lets you steep oil in it until it holds its shape. Unlocks the Infusion Chamber, its infuser and infused oil. Infusers pull hard on the aether pool and need a lot of it, so they starve the shaman and diviner.',
-    researchCost: 40000,
+    researchCost: 42500,
     prereqs: ['drill_oil'],
     period: 'fusion_age',
     requiresSkills: ['mana_knowledge'],

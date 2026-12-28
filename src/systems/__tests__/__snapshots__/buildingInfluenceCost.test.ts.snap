@@ -37,12 +37,12 @@ zinc_mine                      777.0          1423.1          2587.9         115
 brass_foundry                 5825.0         10619.5         19357.0         86766.0        389029.5
 steam_works                   4720.0         18880.0         75520.0
 steam_engine_house           12980.0        182542.0
-steam_drill_derrick          11250.0         20558.5         37467.5        167633.5        751367.0
-infusion_chamber              7700.0         14065.5         25607.0        114704.5        514266.0
-steel_infusion_hall           7700.0         14065.5         25607.0        114704.5        514266.0
-infusion_lattice              7350.0         13636.5         24653.0        109498.0        490918.5
+steam_drill_derrick          11250.0         45000.0        180000.0
+infusion_chamber              8550.0         34200.0        136800.0
+steel_infusion_hall           8380.0         33520.0        134080.0
+infusion_lattice              7830.0         31320.0        125280.0
 oil_tank                      6342.5         11672.5         21194.0         94536.5        423728.5
-crystallization_hall          5085.0          9278.5         16906.0         75758.0        339611.0
+crystallization_hall          5085.0         20340.0         81360.0
 academia                      2455.0          4484.6          8163.4         36568.8        163962.0
 scriptorium                   1347.0          2464.9          4482.5         20074.8         89971.6
 drama_guild                    967.5         13610.5        191336.2
