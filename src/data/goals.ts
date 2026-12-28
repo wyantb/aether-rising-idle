@@ -48,68 +48,76 @@ const techName = (id: TechnologyId): string => TECHNOLOGIES[id].name;
 export const GOALS: Goal[] = [
   {
     id: 'first-buildings',
-    // TODO BRIAN
     title: 'Build your first work sites',
     parts: [building('hut'), building('lumberjack'), building('quarry'), building('farm', 2)],
   },
   {
     id: 'first-workers',
-    // TODO BRIAN
     title: 'Put your people to work',
     parts: [job('lumberjack'), job('quarrier'), job('farmer', 2)],
     help: {
       paragraphs: [
-        // TODO BRIAN
         'Open the Jobs tab and use the arrows beside a job to assign your people to it. Each building you raise makes room for more of its workers.',
       ],
     },
   },
   {
     id: 'grow-village',
-    // TODO BRIAN
     title: 'Grow your village',
     parts: [building('hut', 3), building('lumberjack', 3), building('quarry', 3), building('farm', 3), building('shed', 2)],
+    help: {
+      paragraphs: [
+        'Huts, and other future housing, are vital to powering your village. Population will be born automatically; all you need is time.',
+      ],
+    },
   },
   {
     id: 'hierarchy',
-    // TODO BRIAN
     title: `Research ${techName('hierarchy')}`,
     parts: [{ kind: 'tech', id: 'hierarchy' }],
+    help: {
+      paragraphs: [
+        'The Chief is an early research-boosting job; they amplify natural population research production and grow more powerful as your population grows.',
+      ],
+    },
   },
   {
     id: 'estate',
-    // TODO BRIAN
     title: `Build an ${buildingName('estate')}`,
     parts: [building('estate')],
+    help: {
+      paragraphs: [
+        'The Chief is an early research-boosting job; they amplify natural population research production and grow more powerful as your population grows.',
+      ],
+    },
   },
   {
     id: 'chief',
-    // TODO BRIAN
     title: `Assign a ${jobName('chief')}`,
     parts: [job('chief')],
+    help: {
+      paragraphs: [
+        'The Chief is an early research-boosting job; they amplify natural population research production and grow more powerful as your population grows.',
+      ],
+    },
   },
   {
     id: 'food',
-    // TODO BRIAN
     title: 'Keep your food income positive',
     parts: [{ kind: 'food' }],
     help: {
       paragraphs: [
-        // TODO BRIAN
         `Your people eat all the time. Build more of the ${buildingName('farm')} and assign more of them as ${jobName('farmer')} until your Food rate is no longer negative.`,
       ],
     },
   },
   {
     id: 'library',
-    // TODO BRIAN
     title: `Build a ${buildingName('library')}`,
     parts: [building('library')],
     help: {
       paragraphs: [
-        // TODO BRIAN
         `A ${buildingName('library')} raises how much research you can store, which you need for every bigger idea to come.`,
-        // TODO BRIAN
         `It costs clay and paper. Keep at least one ${jobName('ceramist')} and one ${jobName('paper_maker')} at work, while your Food, Wood and Stone rates all stay positive.`,
       ],
       buildings: ['pottery_studio', 'paper_mill', 'library'],
@@ -117,139 +125,126 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'more-sheds',
-    // TODO BRIAN
-    title: 'Make more room',
+    title: 'Make more storage',
     parts: [building('shed', 5)],
     help: {
       paragraphs: [
-        // TODO BRIAN
-        `More of the ${buildingName('shed')} means more Wood, Stone and clay on hand for the bigger buildings ahead. Raise them now: once you reinforce them, new ones cost bronze too.`,
+        `More of the ${buildingName('shed')} means more Wood, Stone and other resources on hand for the more advanced buildings ahead. Raise a handful now: once you reinforce them, new ones will cost bronze as well.`,
       ],
     },
   },
   {
     id: 'mines',
-    // TODO BRIAN
     title: 'Mine copper and tin',
     parts: [job('copper_miner'), job('tin_miner')],
     help: {
-      // TODO BRIAN
       paragraphs: ['Deeper digging brings up the two metals that make bronze.'],
       buildings: ['copper_mine', 'tin_mine'],
     },
   },
   {
+    id: 'farm-houses',
+    title: `Research ${techName('farm_houses')}`,
+    parts: [{ kind: 'tech', id: 'farm_houses' }],
+    help: {
+      paragraphs: [
+        `${techName('farm_houses')} lets every ${buildingName('farm')} house people and employ a second ${jobName('farmer')}. If you cannot store enough research for it, build another ${buildingName('library')}.`,
+        `Food is vital - with a shortage, your population won't grow until your food reaches positive again.`,
+      ],
+      techs: ['farm_houses'],
+    },
+  },
+  {
     id: 'bronze',
-    // TODO BRIAN
-    title: 'Cast your first bronze',
+    title: 'Start casting bronze',
     parts: [job('bronze_caster')],
     help: {
-      // TODO BRIAN
-      paragraphs: [`A ${jobName('bronze_caster')} turns copper and tin into bronze. Keep both mines staffed so the kiln does not run out.`],
+      paragraphs: [`A ${jobName('bronze_caster')} turns copper and tin into bronze. Keep both mines staffed with enough population so the kiln does not run out.`],
       buildings: ['copper_kiln'],
     },
   },
   {
     id: 'smith',
-    // TODO BRIAN
     title: 'Forge bronze tools',
     parts: [job('brazier_tender')],
     help: {
-      // TODO BRIAN
       paragraphs: [`Each bronze tool you research lets your ${jobName('brazier_tender')} make one kind of worker more productive. The smith uses up metal, so keep the mines and the kiln working.`],
       buildings: ['brazier'],
     },
   },
   {
     id: 'theatre',
-    // TODO BRIAN
     title: 'Stage your first play',
     parts: [job('playwright')],
     help: {
-      // TODO BRIAN
-      paragraphs: [`A ${jobName('playwright')} turns paper into plays, and plays bring cultural influence.`],
+      paragraphs: [`A ${jobName('playwright')} turns paper into plays, and plays bring cultural influence. If you're having trouble maintaining all resources with a positive rate, remember to research all the tool-based skills for any smiths that are actively employed.`],
       buildings: ['theatre'],
     },
   },
   {
     id: 'explorers',
-    // TODO BRIAN
     title: 'Send out an explorer',
     parts: [job('explorer')],
     help: {
-      // TODO BRIAN
-      paragraphs: [`Explorers draw maps of the world beyond. They only work while a smith is at work making tools.`],
+      paragraphs: [`Explorers draw Maps of the world beyond. They only work while a smith is at work making tools and the relevant machete research is complete. Exploring will support you in discovering new villages to befriend.`],
       buildings: ['explorers_guild'],
     },
   },
   {
     id: 'discover-village',
-    // TODO BRIAN
     title: 'Discover another village',
     parts: [{ kind: 'village', id: 'village-1', status: 'discovered' }],
   },
   {
     id: 'befriend-village',
-    // TODO BRIAN
     title: 'Befriend your neighbors',
     parts: [{ kind: 'village', id: 'village-1', status: 'friendly' }],
     help: {
-      // TODO BRIAN
       paragraphs: ['A village turns friendly once your cultural influence is high enough. Keep plays coming, and watch the Diplomacy tab for how far you have to go.'],
     },
   },
   {
     id: 'iron',
-    // TODO BRIAN
     title: 'Enter the Iron Age',
     parts: [job('iron_miner'), job('iron_caster')],
     help: {
-      // TODO BRIAN
-      paragraphs: ['Mine iron ore, then smelt it into iron.'],
+      paragraphs: ['Mine iron ore, then smelt it into iron. Remember to keep food positive, so that your population grows.'],
       buildings: ['iron_mine', 'iron_smelter'],
     },
   },
   {
     id: 'blacksmith',
-    // TODO BRIAN
     title: 'Forge iron tools',
     parts: [job('blacksmith')],
     help: {
-      // TODO BRIAN
-      paragraphs: ['Iron tools stack on top of your bronze ones.'],
+      paragraphs: ['Blacksmiths operating with Iron tools stack multiplicatively with your active bronzesmiths.'],
       buildings: ['blacksmith'],
     },
   },
   {
     id: 'academia',
-    // TODO BRIAN
-    title: `Found an ${buildingName('academia')}`,
+    title: `Build an ${buildingName('academia')}`,
     parts: [building('academia'), job('philosopher')],
     help: {
-      // TODO BRIAN
       paragraphs: [`The biggest ideas ahead cost more research than you can store today. Each ${buildingName('academia')} and ${buildingName('library')} raises that limit.`],
       buildings: ['academia'],
     },
   },
   {
     id: 'concrete',
-    // TODO BRIAN
     title: 'Make concrete',
     parts: [job('lime_miner'), job('concrete_mixer_job')],
     help: {
-      // TODO BRIAN
-      paragraphs: ['Lime and stone make concrete, which your greatest works are built from.'],
+      paragraphs: ['Lime and stone make concrete, which more advanced buildings will require.'],
       buildings: ['limestone_quarry', 'concrete_mixer'],
     },
   },
   {
     id: 'insula',
-    // TODO BRIAN
     title: `Build an ${buildingName('insula')}`,
     parts: [building('insula')],
     help: {
       paragraphs: [
-        // TODO BRIAN
         `An ${buildingName('insula')} houses more people than a ${buildingName('hut')}. It needs concrete and plays.`,
       ],
       buildings: ['insula'],
@@ -257,34 +252,28 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'scriptorium',
-    // TODO BRIAN
-    title: `Open a ${buildingName('scriptorium')}`,
+    title: `Build a ${buildingName('scriptorium')}`,
     parts: [job('scribe')],
     help: {
-      // TODO BRIAN
       paragraphs: [`A ${jobName('scribe')} binds your scholars' debates into manuscripts.`],
       buildings: ['scriptorium'],
     },
   },
   {
     id: 'glass',
-    // TODO BRIAN
-    title: 'Blow your first glass',
+    title: 'Produce some glass',
     parts: [job('sand_miner'), job('glassblower')],
     help: {
-      // TODO BRIAN
       paragraphs: ['Sand becomes glass, which a monument needs.'],
       buildings: ['sand_quarry', 'glassworks'],
     },
   },
   {
     id: 'astronomy',
-    // TODO BRIAN
     title: `Research ${techName('astronomy')}`,
     parts: [{ kind: 'tech', id: 'astronomy' }],
     help: {
       paragraphs: [
-        // TODO BRIAN
         'This takes a lot of stored research. If it does not fit, build more places that store research first.',
       ],
       techs: ['astronomy'],
@@ -292,14 +281,11 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'observatory',
-    // TODO BRIAN
     title: `Build an ${buildingName('observatory')}`,
     parts: [building('observatory')],
     help: {
       paragraphs: [
-        // TODO BRIAN
         `It needs manuscripts from your ${jobName('scribe')} and discourse from a ${jobName('philosopher')} at your ${buildingName('academia')}.`,
-        // TODO BRIAN
         `The ${buildingName('observatory')} also raises how much research you can store.`,
       ],
       buildings: ['observatory'],
@@ -307,41 +293,37 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'monuments',
-    // TODO BRIAN
     title: `Research ${techName('monuments')}`,
     parts: [{ kind: 'tech', id: 'monuments' }],
     help: {
       paragraphs: [
-        // TODO BRIAN
-        `${techName('monuments')} stays locked until you have discovered a village that shows you what faith can do. The map knowledge from ${techName('astronomy')} leads you there.`,
+        `${techName('monuments')} stays locked until you have discovered a village that shows you what faith can do. The map knowledge from explorers and astronomers leads you there.`,
       ],
       techs: ['monuments'],
     },
   },
   {
     id: 'first-monument',
-    // TODO BRIAN
-    title: 'Raise your first monument',
+    title: 'Build your first monument',
     parts: [{ kind: 'monument', id: 'temple_of_the_grand_forge' }],
     help: {
       paragraphs: [
-        // TODO BRIAN
-        'Open the City Center tab and switch the monument on. It is built 1% at a time, whenever your stock covers the next step.',
-        // TODO BRIAN
-        'Each step takes resources and production influence. You gain that influence when production goes on after your storage is full.',
+        'Open the City Center tab and switch the monument build to `on`. It is built 1% at a time, whenever your stock covers the next chunk.',
+        'Each step takes both resources and production influence. You gain that influence when production goes on after your storage is full. (This gets upgraded later)',
       ],
       techs: ['monuments'],
     },
   },
   {
     id: 'time-travel',
-    // TODO BRIAN
     title: 'Time Travel',
     parts: [{ kind: 'rebirth' }],
     help: {
       paragraphs: [
-        // TODO BRIAN
-        'Your monument has opened the way back. Open the Time Travel tab to start your next Loop. You need some Food in stock to make the trip.',
+        'With your monument built, Dr Aether has enough knowledge and reason to return to his lab and jump back in time.',
+        'Open the Time Travel tab to start your next Loop. In general you need a monument built, some time to have progressed, and Food in stock to perform jumps.',
+        'In the New Loop screen, you will be able to choose from different boosts that will improve your power for the next loop. Try `Foundation - Steel` and `Foundation - Productivity` in the first pass.',
+        'If you still feel lost in your first handful of loops, check the Tips tab in the global info dialog, accessible from the book you see in the topbar header at any time.',
       ],
     },
   },
