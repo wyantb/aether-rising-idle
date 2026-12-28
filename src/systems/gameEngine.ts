@@ -43,7 +43,8 @@ import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
-import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getJobPoolRatioKey, getPoolOfJob } from '../data/jobPools.js';
+import { allocateResearchPool } from './researchPool.js';
 import { allocateJobPool } from './jobPool.js';
 import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
@@ -579,7 +580,7 @@ class GameEngine {
     return capacity;
   }
 
-  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number> } {
+  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean | undefined } {
     return this.state.settings.jobPools[poolId] ??= {
       enabled: false,
       ratios: { ...JOB_POOLS[poolId]?.defaultRatios },
@@ -604,6 +605,20 @@ class GameEngine {
     this.notify();
   }
 
+  /** Whether the research pool swaps librarians in when the research cap holds a tech back (on until the player turns it off). */
+  getJobPoolBoostCap(poolId: string): boolean {
+    return this.state.settings.jobPools[poolId]?.boostCap ?? true;
+  }
+
+  /** Turn the research pool's cap boost on or off. */
+  setJobPoolBoostCap(poolId: string, boostCap: boolean): void {
+    if (!JOB_POOLS[poolId]?.research) {return;}
+
+    this.ensureJobPoolSettings(poolId).boostCap = boostCap;
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
   /** Put every ratio of a pool back to the pool's defaults. */
   resetJobPoolRatios(poolId: string): void {
     const pool = JOB_POOLS[poolId];
@@ -611,7 +626,8 @@ class GameEngine {
 
     const ratios = this.ensureJobPoolSettings(poolId).ratios;
     for (const member of getJobPoolMembers(poolId)) {
-      ratios[member.resource] = clampJobPoolRatio(pool.defaultRatios[member.resource] ?? 0);
+      const key = getJobPoolRatioKey(poolId, member);
+      ratios[key] = clampJobPoolRatio(pool.defaultRatios[key] ?? 0);
     }
     this.jobPoolDirty = true;
     this.notify();
@@ -665,6 +681,12 @@ class GameEngine {
    * it and put back at the planned size.
    */
   private placeJobPoolWorkers(poolId: string, total: number): void {
+    if (JOB_POOLS[poolId]?.research) {
+      this.placeResearchPoolWorkers(poolId, total);
+
+      return;
+    }
+
     const state = this.state;
     const rates = this.getTickRates();
     const granters = this.getActiveGranters();
@@ -742,6 +764,213 @@ class GameEngine {
     // The species are re-dealt from the counts; the people the pool left off
     // go back to the default job.
     if (changed) {this.balanceWorkers();}
+  }
+
+  /**
+   * Place the research pool's workers (see `allocateResearchPool`). Each
+   * staffing is priced by putting it on the jobs for a moment and reading the
+   * world's net research and discourse rates, so the boosters, the upkeep and
+   * the chief's population bonus all count as they really play out.
+   */
+  private placeResearchPoolWorkers(poolId: string, total: number): void {
+    const state = this.state;
+    const members = getJobPoolMembers(poolId).flatMap((member) => {
+      const job = state.jobs[member.jobId];
+
+      return job ? [{ member, job }] : [];
+    });
+    const evaluate = this.createResearchPricer(members.map(({ job }) => job));
+
+    const librarian = this.getResearchCapLibrarians(poolId);
+    const counts = allocateResearchPool({
+      total,
+      jobs: members.map(({ job }) => ({
+        jobId: job.id,
+        room: job.capacity,
+        consumesDiscourse: job.consumption.discourse > 0,
+      })),
+      ratios: this.getJobPoolRatios(poolId),
+      evaluate,
+      ...(librarian ? { capLibrarians: librarian } : {}),
+    });
+
+    let changed = false;
+    for (const { job } of members) {
+      const next = counts[job.id] ?? 0;
+      if (next !== job.workers) {
+        job.workers = next;
+        changed = true;
+      }
+    }
+
+    if (changed) {this.balanceWorkers();}
+  }
+
+  /**
+   * A pricer for the research pool: given how many workers each member job
+   * holds, the net research and discourse a tick, the way `getTickRates`
+   * reads them but for these two resources only.
+   *
+   * What does not move with the staffing is read once: each job's stat
+   * factor, the district and temple boosts, the Faith and World Influence
+   * multipliers, the population's own research, the decay. What moves only
+   * with the boosters (the jobs that carry `boosts`: the research assistant,
+   * the librarian) is read once per count of them and kept, so a trial
+   * staffing costs a few multiplications.
+   */
+  private createResearchPricer(members: readonly Job[]): (counts: Record<string, number>) => { research: number; discourse: number } {
+    const state = this.state;
+    const memberIds = new Set(members.map((job) => job.id));
+    const unlocked = new Set(state.researchedTechnologies);
+    const prodBoost = this.getProductionBoostMultipliers();
+    const researchFaith = getFaithProductivityMultiplierState(state, getResourceCategory('research')!, 'research');
+    const discourseFaith = getFaithProductivityMultiplierState(state, getResourceCategory('discourse')!, 'discourse');
+    const crowd = Object.entries(state.species).sort((a, b) => b[1].count - a[1].count)[0]?.[0];
+
+    // The jobs whose output or upkeep touches research or discourse: everything else is not priced.
+    const jobs = Object.values(state.jobs).filter((job) => job.production.research !== 0
+      || job.production.discourse !== 0 || job.consumption.research !== 0 || job.consumption.discourse !== 0);
+    const boosters = members.filter((job) => JOBS[job.id]?.boosts);
+
+    // Per job, what a worker's stat factor and district boosts multiply: fixed for the pass.
+    const fixed = new Map(jobs.map((job) => {
+      const emptied = memberIds.has(job.id) && Object.keys(job.species).length === 0 && crowd !== undefined;
+      const species = job.species;
+      if (emptied) {job.species = { [crowd]: 1 };}
+      const factor = this.getJobFactor(job);
+      job.species = species;
+
+      return [job.id, {
+        factor,
+        district: getJobShamanBoostState(state, job.id) * getJobTempleBoostState(state, job.id),
+        aether: isAetherJobWorkingState(state, job.id),
+      }];
+    }));
+
+    let natural = 0;
+    for (const [speciesId, entry] of Object.entries(state.species)) {
+      if (entry.count <= 0) {continue;}
+
+      const speciesData = SPECIES.find((candidate) => candidate.id === speciesId);
+      if (speciesData) {natural += this.getPersonResearch(speciesData) * entry.count;}
+    }
+
+    const chief = state.jobs['chief'];
+    let chiefFactor = 0;
+    if (chief && natural > 0) {
+      const species = chief.species;
+      if (Object.keys(species).length === 0 && crowd !== undefined) {chief.species = { [crowd]: 1 };}
+      chiefFactor = getJobFactor({ primary: 'wisdom', secondary: 'charisma' }, this.getJobAverageStats(chief));
+      chief.species = species;
+    }
+    const decay = this.getDecayAmount('research', state.resources.research);
+    const discourseDecay = this.getDecayAmount('discourse', state.resources.discourse);
+
+    interface Booked { research: number; discourse: number; eats: [ResourceEnum, number][] }
+    interface Model { jobs: Map<string, Booked>; researchBoost: number }
+    const models = new Map<string, Model>();
+
+    const workersOf = (job: Job, counts: Record<string, number>): number => (memberIds.has(job.id) ? counts[job.id] ?? 0 : job.workers);
+
+    const modelFor = (counts: Record<string, number>): Model => {
+      const key = boosters.map((job) => counts[job.id] ?? 0).join(',');
+      const known = models.get(key);
+      if (known) {return known;}
+
+      // The boosters read the jobs' worker counts, so the trial counts go on for the reading.
+      const saved = members.map((job) => job.workers);
+      members.forEach((job) => {job.workers = counts[job.id] ?? 0;});
+      const granters = this.getActiveGranters();
+      const booked = new Map<string, Booked>();
+      for (const job of jobs) {
+        const entry = fixed.get(job.id)!;
+        const toolBoost = this.getJobToolBoost(job.id, granters, unlocked);
+        const consumptionBoost = this.getJobToolBoost(job.id, granters, unlocked, true);
+        const eats: [ResourceEnum, number][] = [];
+        for (const resource of RESOURCE_DISPLAY_ORDER) {
+          if (job.consumption[resource]) {eats.push([resource, job.consumption[resource] * consumptionBoost]);}
+        }
+
+        const gain = entry.factor * toolBoost * entry.district;
+        booked.set(job.id, {
+          research: job.production.research * gain * researchFaith * (prodBoost['research'] ?? 1) - job.consumption.research * consumptionBoost,
+          discourse: job.production.discourse * gain * discourseFaith * (prodBoost['discourse'] ?? 1) - job.consumption.discourse * consumptionBoost,
+          eats,
+        });
+      }
+      const model = { jobs: booked, researchBoost: this.getResearchBoost(granters) };
+      members.forEach((job, index) => {job.workers = saved[index]!;});
+      models.set(key, model);
+
+      return model;
+    };
+
+    return (counts) => {
+      const model = modelFor(counts);
+      let research = 0;
+      let discourse = 0;
+
+      for (const job of jobs) {
+        const workers = workersOf(job, counts);
+        const booked = model.jobs.get(job.id)!;
+        if (workers <= 0 || !fixed.get(job.id)!.aether) {continue;}
+        if (booked.eats.some(([resource, rate]) => rate * workers > state.resources[resource])) {continue;}
+
+        research += booked.research * workers;
+        discourse += booked.discourse * workers;
+      }
+
+      research += natural - decay;
+      discourse -= discourseDecay;
+      research += natural * (counts['chief'] ?? chief?.workers ?? 0) * chiefFactor;
+
+      return { research: research * model.researchBoost, discourse };
+    };
+  }
+
+  /**
+   * The librarians the research cap needs, or undefined for none: while
+   * research sits at the cap the pool holds without them, the cheapest tech
+   * above that cap which their storage could reach decides how many. Their
+   * own storage is left out of the cap this reads, so the answer does not
+   * move as they are placed, and it lapses once the tech is bought.
+   */
+  private getResearchCapLibrarians(poolId: string): { jobId: string; count: number } | undefined {
+    const state = this.state;
+    const librarian = state.jobs['librarian'];
+    if (!this.getJobPoolBoostCap(poolId) || !librarian || librarian.capacity <= 0) {return undefined;}
+
+    const saved = librarian.workers;
+    const capWith = (count: number): number => {
+      librarian.workers = count;
+
+      return this.getMaxStorage('research');
+    };
+    try {
+      const capWithout = capWith(0);
+      const reachable = capWith(librarian.capacity);
+      if (state.resources.research < capWithout * 0.99) {return undefined;}
+
+      let cheapest = Infinity;
+      for (const tech of Object.values(TECHNOLOGIES) as TechnologyEntry[]) {
+        if (tech.grantedOnly || this.isTechnologyResearched(tech.id)) {continue;}
+        if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
+        if (!hasRequiredSkillsState(state, tech.requiresSkills) || !hasRequiredEquipmentState(state, tech.requiresEquipment)) {continue;}
+        if (isTechHiddenBySkillState(state, tech)) {continue;}
+
+        const cost = getTechResearchCostState(state, tech.id);
+        if (cost > capWithout + 1e-6 && cost <= reachable + 1e-6) {cheapest = Math.min(cheapest, cost);}
+      }
+
+      if (!Number.isFinite(cheapest)) {return undefined;}
+
+      let count = 1;
+      while (count < librarian.capacity && capWith(count) < cheapest - 1e-6) {count++;}
+
+      return { jobId: 'librarian', count };
+    } finally {
+      librarian.workers = saved;
+    }
   }
 
   /** Track whether a resource's storage is full, with a margin so the answer does not flicker. */

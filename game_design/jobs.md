@@ -184,15 +184,16 @@ of real jobs, so the player manages one number instead of many. Pools are data
 (`JOB_POOLS` in `src/data/jobPools.ts`), so a second pool, over another set of
 jobs, is another entry. Two are built: the **Raw Resource Pool**, unlocked by the
 one-time Faith buy *QoL: Raw Resource Job Pool*, and the **Manufactured Resource Pool**,
-unlocked by *QoL: Manufactured Resource Job Pool*, and the **Cultural Resource Pool**
-over the cultural jobs, unlocked by *QoL: Cultural Resource Job Pool*; each of those two
-needs the raw buy first and nothing else (see `rebirth.md`).
+unlocked by *QoL: Manufactured Resource Job Pool*, the **Cultural Resource Pool**
+over the cultural jobs, unlocked by *QoL: Cultural Resource Job Pool*, and the
+**Research Pool**, unlocked by *QoL: Research Job Pool*; each of those three
+needs the raw buy first and nothing else (see `rebirth.md`). The research pool places
+its workers by its own rules (below).
 
 - **Members.** A pool manages every job with a building whose production
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
   tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the
-  merchant, the salon host (discourse stays by hand), and the philosopher and research
-  assistant (whose research output goes beyond a manufactured resource). A job also belongs to the pool only when its
+  merchant, and the salon host (discourse stays by hand). A job also belongs to the pool only when its
   `poolGroup` matches the pool's `group`: the cultural jobs (playwright, scribe,
   painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
   pool, which takes the plain group, leaves them to the cultural pool (`group: 'cultural'`). The
@@ -248,6 +249,32 @@ needs the raw buy first and nothing else (see `rebirth.md`).
   `« ‹ › »` and a count
   (`Off` while switched off). The balance setting is the last section of Settings →
   Gameplay, shown once a pool is owned.
+
+### The research pool
+
+The research pool (`group: 'research'`, `research: { resource: 'research' }` on its def) manages
+the jobs tagged `poolGroup: 'research'`: the philosopher, researcher, research assistant,
+librarian and chief. The astronomer, the explorer and the aether jobs (shaman, diviner,
+crystallizer) are not members. Its ratios are keyed by job id, not by resource, and
+`defaultRatios` gives only the philosopher one. Its placement is `allocateResearchPool`, which prices
+a staffing through the engine (`createResearchPricer`: the net research and discourse a
+tick, with boosters, upkeep and the chief's population bonus) instead of the net-income model of
+the other pools. The pricer reads what a staffing cannot change (stat factors, district, Faith and
+World Influence multipliers, the population's own research) once per pass, and what only the boosters
+change (the research assistant's and librarian's effects) once per count of them, so a trial staffing is a few
+multiplications:
+
+1. **The research cap.** With `settings.jobPools.research.boostCap` on (the default), when research
+   sits at the cap the pool holds without its librarians and some tech's research cost lies above that cap
+   but within what every librarian slot would reach, the fewest librarians that reach the cheapest such tech
+   are placed first. The cap is read with the librarians taken out, so the answer holds as they are placed, and
+   it lapses once the tech is bought, when the librarians go back to the other rules.
+2. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
+3. **The optimizer.** Every other job (the librarians included) gets workers one at a time wherever the
+   net research rate rises most, stopping when no job adds research. Workers who fit nowhere go to the default job.
+
+Discourse is a hard limit: a job that eats discourse (the researcher) is never given a worker that would take
+the net discourse rate below zero, so when discourse is already negative the pool places none of them.
 
 ## Required stats
 
@@ -402,5 +429,5 @@ Three jobs arrive with the Glass / Observatory chain (see
     nothing: it consumes nothing, boosts nothing, and raises the idle-booster
     job warning.
 - **Dramaturges** lift artists and sculptors with Dramatic Works.
-- **Explorers** with Professional Explorers produce a multiple of their base geo-knowledge and consume paper per worker; with no paper in stock they
+- **Explorers** also produce a trickle of research (the astronomer's rate), their survey notes, and are not in the research pool. With Professional Explorers they produce a multiple of their base geo-knowledge and consume paper per worker; with no paper in stock they
   stall like any consuming job. The tool-forge gate still applies.

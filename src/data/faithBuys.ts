@@ -53,7 +53,8 @@ export type SimpleFaithBuyId =
   | 'build_bank'
   | 'raw_job_pool'
   | 'manufactured_job_pool'
-  | 'cultural_job_pool';
+  | 'cultural_job_pool'
+  | 'research_job_pool';
 
 /** A Faith buy, as the catalog holds it. */
 export interface FaithBuyEntry {
@@ -188,7 +189,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     id: 'manufactured_job_pool',
     name: 'QoL: Manufactured Resource Job Pool',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the plain manufacturing jobs for you, assuming the inputs will be there. The cultural jobs and the philosopher stay by hand. Needs the Raw Resource Job Pool. One-time.',
+    description: 'Adds a job that hands its people to the plain manufacturing jobs for you, assuming the inputs will be there. The cultural and research jobs stay by hand. Needs the Raw Resource Job Pool. One-time.',
     cost: 20,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],
@@ -197,7 +198,16 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     id: 'cultural_job_pool',
     name: 'QoL: Cultural Resource Job Pool',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Adds a job that hands its people to the cultural jobs (plays, manuscripts, discourse and art) for you, assuming the inputs will be there. Needs the Raw Resource Job Pool. One-time.',
+    description: 'Adds a job that hands its people to the cultural jobs (plays, manuscripts and art) for you, assuming the inputs will be there. Needs the Raw Resource Job Pool. One-time.',
+    cost: 20,
+    repeatable: false,
+    requiresBuys: ['raw_job_pool'],
+  },
+  research_job_pool: {
+    id: 'research_job_pool',
+    name: 'QoL: Research Job Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Adds a job that hands its people to the research jobs for you: philosophers first, then whichever of the rest adds the most research a second, never letting discourse run negative, and librarians when the research cap holds you back. Needs the Raw Resource Job Pool. One-time.',
     cost: 20,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],

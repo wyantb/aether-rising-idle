@@ -22,7 +22,13 @@ export interface JobPoolDef {
   /** The resource category the pool's jobs produce. */
   category: ResourceCategory;
   /** The jobs' `poolGroup` this pool takes; plain jobs when omitted. */
-  group?: 'cultural';
+  group?: 'cultural' | 'research';
+  /**
+   * Set for the research pool, whose placement is its own (`allocateResearchPool`).
+   * Its members are every job of the `group`, all managed for `resource`, and
+   * its ratios are keyed by job id instead of resource.
+   */
+  research?: { resource: ResourceEnum };
   /** The Jobs tab category filter that keeps the pool's row (`raw`, `manufactured`), and the row's pill. */
   filterCategory: string;
   pill: { label: string; className: string; tooltip: string };
@@ -33,7 +39,7 @@ export interface JobPoolDef {
    * and cultural ones follow the bills of the first three monuments, scaled so
    * the largest is 100.
    */
-  defaultRatios: Partial<Record<ResourceEnum, number>>;
+  defaultRatios: Record<string, number>;
 }
 
 export const JOB_POOLS: Record<string, JobPoolDef> = {
@@ -71,6 +77,19 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
     defaultRatios: { plays: 100, manuscript: 21, painting: 17, sculpture: 17, curios: 11 },
   },
+  research: {
+    id: 'research',
+    name: 'Research Pool',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Hands its people to the research jobs: the philosophers by their ratio, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back.',
+    buyId: 'research_job_pool',
+    category: 'metaphysical',
+    group: 'research',
+    research: { resource: 'research' },
+    filterCategory: 'scientific',
+    pill: { label: 'Sci', className: 'pill pill-scientific', tooltip: 'Manages research jobs' },
+    defaultRatios: { philosopher: 50, researcher: 0, research_assistant: 0, librarian: 0, chief: 0 },
+  },
 };
 
 /** The ratios are whole numbers from 0 to this. */
@@ -97,6 +116,11 @@ const buildMembers = (pool: JobPoolDef): JobPoolMember[] => {
   for (const job of Object.values(JOBS)) {
     if (job.buildingId === null || job.managedViaPool === false || job.poolGroup !== pool.group) {continue;}
 
+    if (pool.research) {
+      members.push({ jobId: job.id, resource: pool.research.resource });
+      continue;
+    }
+
     const resource = (Object.keys(job.production) as ResourceEnum[])
       .find((key) => (job.production[key] ?? 0) > 0 && RESOURCES[key]?.category === pool.category);
     if (resource) {members.push({ jobId: job.id, resource });}
@@ -108,6 +132,10 @@ const buildMembers = (pool: JobPoolDef): JobPoolMember[] => {
 const MEMBERS: Record<string, JobPoolMember[]> = Object.fromEntries(
   Object.values(JOB_POOLS).map((pool) => [pool.id, buildMembers(pool)]),
 );
+
+/** The key a member's ratio is stored under: the resource, or the job for the research pool. */
+export const getJobPoolRatioKey = (poolId: string, member: JobPoolMember): string =>
+  JOB_POOLS[poolId]?.research ? member.jobId : member.resource;
 
 /** The jobs a pool manages, in catalog order. */
 export const getJobPoolMembers = (poolId: string): readonly JobPoolMember[] => MEMBERS[poolId] ?? [];
@@ -122,6 +150,10 @@ export const getPoolsForResource = (resource: string): JobPoolDef[] =>
 
 /** Copy a pool settings record so the copy shares no objects with the original. */
 export const copyJobPoolSettings = (
-  pools: Record<string, { enabled: boolean; ratios: Record<string, number> }> | undefined,
-): Record<string, { enabled: boolean; ratios: Record<string, number> }> =>
-  Object.fromEntries(Object.entries(pools ?? {}).map(([id, pool]) => [id, { enabled: pool.enabled, ratios: { ...pool.ratios } }]));
+  pools: Record<string, { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean | undefined }> | undefined,
+): Record<string, { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean }> =>
+  Object.fromEntries(Object.entries(pools ?? {}).map(([id, pool]) => [id, {
+    enabled: pool.enabled,
+    ratios: { ...pool.ratios },
+    ...(pool.boostCap === undefined ? {} : { boostCap: pool.boostCap }),
+  }]));

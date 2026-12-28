@@ -1,0 +1,129 @@
+/**
+ * The research job pool's placement: a pure function over a way to price a
+ * staffing. The engine supplies `evaluate`, which reports the real research
+ * and discourse net rates a staffing gives (boosters, upkeep and all).
+ *
+ * The order of the rules:
+ *  1. The librarians the research cap needs come first (`capLibrarians`).
+ *  2. Jobs with a ratio fill in proportion to it, up to their slots.
+ *  3. Every other job is added one worker at a time wherever the research
+ *     rate rises most, until a worker would add nothing or nobody is left.
+ *
+ * Discourse is a hard limit: no worker is placed in a job that eats discourse
+ * if the net discourse would then be below zero. Workers who fit nowhere
+ * under these rules are left out (they go back to the default job).
+ */
+export interface ResearchPoolJob {
+  jobId: string;
+  /** The most workers the job holds. */
+  room: number;
+  /** Whether the job eats discourse, so each worker has to be checked against the limit. */
+  consumesDiscourse: boolean;
+}
+
+export interface ResearchPoolRates {
+  /** Net research a tick. */
+  research: number;
+  /** Net discourse a tick. */
+  discourse: number;
+}
+
+export interface ResearchPoolInput {
+  total: number;
+  jobs: ResearchPoolJob[];
+  /** Whole-number ratios by job id; a job without one (or with 0) is left to the optimizer. */
+  ratios: Record<string, number>;
+  /** The rates of a staffing, by job id. */
+  evaluate: (counts: Record<string, number>) => ResearchPoolRates;
+  /** The librarian job and how many of it the research cap needs (0 for none). */
+  capLibrarians?: { jobId: string; count: number };
+}
+
+const EPSILON = 1e-9;
+
+export const allocateResearchPool = (input: ResearchPoolInput): Record<string, number> => {
+  const counts: Record<string, number> = {};
+  for (const job of input.jobs) {counts[job.jobId] = 0;}
+
+  let remaining = Math.max(0, Math.floor(input.total));
+  const byId = new Map(input.jobs.map((job) => [job.jobId, job]));
+
+  // The discourse limit: adding a worker to a discourse eater is only allowed
+  // while the net stays at or above zero.
+  const allowed = (job: ResearchPoolJob): ResearchPoolRates | null => {
+    counts[job.jobId]!++;
+    const rates = input.evaluate(counts);
+    counts[job.jobId]!--;
+
+    return job.consumesDiscourse && rates.discourse < -EPSILON ? null : rates;
+  };
+
+  // 1. The librarians the research cap needs.
+  const cap = input.capLibrarians;
+  const librarian = cap ? byId.get(cap.jobId) : undefined;
+  if (cap && librarian) {
+    const count = Math.min(cap.count, librarian.room, remaining);
+    counts[cap.jobId] = count;
+    remaining -= count;
+  }
+
+  // 2. The ratio'd jobs, one worker at a time to the one furthest below its share.
+  const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && job.jobId !== cap?.jobId);
+  const blocked = new Set<string>();
+  while (remaining > 0) {
+    let pick: ResearchPoolJob | undefined;
+    let pickScore = Infinity;
+
+    for (const job of ratioed) {
+      if (blocked.has(job.jobId) || counts[job.jobId]! >= job.room) {continue;}
+
+      const score = counts[job.jobId]! / input.ratios[job.jobId]!;
+      if (score < pickScore - EPSILON) {
+        pick = job;
+        pickScore = score;
+      }
+    }
+
+    if (!pick) {break;}
+
+    if (pick.consumesDiscourse && allowed(pick) === null) {
+      blocked.add(pick.jobId);
+      continue;
+    }
+
+    counts[pick.jobId]!++;
+    remaining--;
+  }
+
+  // 3. The rest to wherever research rises most.
+  const free = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) <= 0 && job.jobId !== cap?.jobId);
+  const candidates = cap && librarian ? [...free, librarian] : free;
+  let base = input.evaluate(counts);
+  while (remaining > 0) {
+    let best: ResearchPoolJob | undefined;
+    let bestRates = base;
+    let bestGain = EPSILON;
+
+    for (const job of candidates) {
+      if (counts[job.jobId]! >= job.room) {continue;}
+
+      const rates = allowed(job);
+      if (!rates) {continue;}
+
+      const gain = rates.research - base.research;
+      if (gain > bestGain) {
+        best = job;
+        bestRates = rates;
+        bestGain = gain;
+      }
+    }
+
+    if (!best) {break;}
+
+    counts[best.jobId]!++;
+    base = bestRates;
+    remaining--;
+  }
+
+  return counts;
+};

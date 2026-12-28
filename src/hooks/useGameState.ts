@@ -40,6 +40,7 @@ const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']
     target[id] ??= { enabled: pool.enabled, ratios: {} };
     if (target[id].enabled !== pool.enabled) {target[id].enabled = pool.enabled;}
     syncRecord(target[id].ratios, pool.ratios);
+    if (target[id].boostCap !== pool.boostCap) {target[id].boostCap = pool.boostCap;}
   }
 
   for (const id of Object.keys(target)) {
@@ -1882,6 +1883,13 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const getJobPoolBoostCap = (poolId: string): boolean => state.settings.jobPools[poolId]?.boostCap ?? true;
+
+  const setJobPoolBoostCap = (poolId: string, boostCap: boolean): void => {
+    gameEngine.setJobPoolBoostCap(poolId, boostCap);
+    mirrorEngineState();
+  };
+
   const resetJobPoolRatios = (poolId: string): void => {
     gameEngine.resetJobPoolRatios(poolId);
     mirrorEngineState();
@@ -2283,6 +2291,8 @@ export const useGameState = () => {
     setJobPoolEnabled,
     setJobPoolRatio,
     resetJobPoolRatios,
+    getJobPoolBoostCap,
+    setJobPoolBoostCap,
     setJobPoolBalance,
     setResearchQueueAnyOrder,
     setShortTabLabels,

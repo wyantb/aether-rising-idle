@@ -40,10 +40,11 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   /**
    * Sets a job apart from the plain jobs of its pool's resource category: a
    * pool manages only the jobs whose `poolGroup` is its own `group`. The
-   * cultural jobs (plays, manuscripts, discourse, art) carry 'cultural', so
-   * the manufactured pool leaves them for a pool of their own.
+   * cultural jobs (plays, manuscripts, art) carry 'cultural', so the
+   * manufactured pool leaves them for a pool of their own; the research jobs
+   * carry 'research'.
    */
-  poolGroup?: 'cultural';
+  poolGroup?: 'cultural' | 'research';
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
   /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
@@ -250,6 +251,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'estate',
+    poolGroup: 'research',
     production: ZERO,
     consumption: ZERO,
   },
@@ -370,6 +372,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'library',
+    poolGroup: 'research',
     production: {},
     consumption: { paper: 0.2 },
     boosts: {
@@ -405,7 +408,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'explorers_guild',
-    production: { geo_knowledge: 0.05 },
+    // The survey notes feed the research tab a little (very little!), like the astronomer's charts.
+    production: { geo_knowledge: 0.05, research: 0.075 },
     consumption: ZERO,
     techUpgrades: [
       // 0.08 paper/tick = 0.4 paper/s
@@ -541,7 +545,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'academia',
-    managedViaPool: false,
+    poolGroup: 'research',
     // Direct research production (the librarian boosts the rate instead).
     // Discourse is the second output: the recorded debates the Scriptorium
     // will bind into manuscripts.
@@ -649,6 +653,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'research_club',
+    poolGroup: 'research',
     production: { research: 8 },
     consumption: { discourse: 1.0 },
   },
@@ -659,7 +664,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'research_lab',
-    managedViaPool: false,
+    poolGroup: 'research',
     production: { research: 0.8, discourse: 0.15 },
     consumption: { paper: 0.5 },
     boosts: {
