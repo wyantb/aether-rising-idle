@@ -320,6 +320,15 @@ describe('the manufactured pool', () => {
   });
 });
 
+describe('discourse', () => {
+  it('is made by no job a pool manages', () => {
+    expect.assertions(1);
+    const managed = Object.values(JOBS).filter((job) => (job.production['discourse'] ?? 0) > 0 && getPoolOfJob(job.id));
+
+    expect(managed).toHaveLength(0);
+  });
+});
+
 describe('restoring default ratios', () => {
   it('puts every managed resource back to the pool default, 0 where none is listed', () => {
     expect.assertions(3);

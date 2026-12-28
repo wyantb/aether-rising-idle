@@ -21,6 +21,7 @@ export type JobCategoryFilter =
   | 'boost'
   | 'aether'
   | 'steam'
+  | 'unpooled'
   | 'manufactured'
   | `manufactured:${number}`;
 
@@ -48,7 +49,7 @@ export const JOB_SORT_OPTIONS: ReadonlyArray<{ key: JobSortKey; label: string }>
 /** True when a string is a category filter value, as a select reports it. */
 export const isJobCategoryFilter = (value: string): value is JobCategoryFilter => {
   if (value === 'raw' || value === 'scientific' || value === 'boost'
-    || value === 'aether' || value === 'steam' || value === 'manufactured') {
+    || value === 'aether' || value === 'steam' || value === 'unpooled' || value === 'manufactured') {
     return true;
   }
   if (!value.startsWith('manufactured:')) { return false; }
@@ -65,6 +66,8 @@ export const isJobSortKey = (value: string): value is JobSortKey =>
 export const jobMatchesCategory = (jobId: string, filter: JobCategoryFilter): boolean => {
   if (filter === 'aether') { return JOBS[jobId]?.aetherTech === true; }
   if (filter === 'steam') { return JOBS[jobId]?.steamtech === true; }
+  // Whether a job is pooled depends on the world, so the Jobs tab decides.
+  if (filter === 'unpooled') { return false; }
 
   const pills = getJobCategoryPills(jobId);
 

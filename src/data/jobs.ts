@@ -602,7 +602,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'salon',
-    poolGroup: 'cultural',
+    managedViaPool: false,
     production: { discourse: 1.2 },
     // Half of what one trade position carries.
     consumption: { coffee: getUnitsPerTrade('coffee') / 2 },

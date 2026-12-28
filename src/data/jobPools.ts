@@ -69,7 +69,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     group: 'cultural',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
-    defaultRatios: { plays: 100, manuscript: 21, discourse: 0, painting: 17, sculpture: 17, curios: 11 },
+    defaultRatios: { plays: 100, manuscript: 21, painting: 17, sculpture: 17, curios: 11 },
   },
 };
 

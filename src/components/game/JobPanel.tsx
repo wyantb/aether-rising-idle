@@ -52,7 +52,9 @@ const JobPanel: Component = () => {
     const narrowed = filter !== null
       ? result.filter((job) => jobUsesResource(job.id, filter))
       : category !== null
-        ? result.filter((job) => jobMatchesCategory(job.id, category))
+        ? result.filter((job) => (category === 'unpooled'
+          ? !gameState.isJobPoolManaged(job.id)
+          : jobMatchesCategory(job.id, category)))
         : result;
 
     return sortJobs(narrowed, getJobSort());
@@ -150,6 +152,9 @@ const JobPanel: Component = () => {
           <For each={categoryOptions()}>
             {(option) => <option value={option.value}>{option.label}</option>}
           </For>
+          <Show when={JOB_POOL_IDS.some((poolId) => gameState.isJobPoolOwned(poolId))}>
+            <option value="unpooled">Non-pooled</option>
+          </Show>
         </select>
         <label class="job-filter-label" for="job-sort">Sort</label>
         <select

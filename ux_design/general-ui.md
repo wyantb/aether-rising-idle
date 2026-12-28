@@ -529,7 +529,10 @@ them out (`.job-row-filtering`).
   `aetherTech`) and Steam (jobs flagged `steamtech`). It lists only
   categories among the jobs the player can currently see, so a tier the player
   has not reached is not named. A job matches a tier by its highest
-  manufactured tier, and a job with several pills matches each of them.
+  manufactured tier, and a job with several pills matches each of them. Once the
+  player owns any job pool, a last option, Non-pooled, keeps the jobs no switched-on
+  pool manages (so the jobs of a pool that is off or not yet bought, which the player
+  staffs by hand); the pool rows are hidden under it.
 - **Sort** — Priority order (the player's own order), or workers, value
   produced, or value consumed, each most-first or fewest-first. A value is the
   job's catalog rate times its workers, each resource weighted by its

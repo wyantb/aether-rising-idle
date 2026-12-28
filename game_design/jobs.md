@@ -191,10 +191,10 @@ needs the raw buy first and nothing else (see `rebirth.md`).
 - **Members.** A pool manages every job with a building whose production
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
   tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the
-  merchant, and the philosopher and research assistant (whose research output goes
-  beyond a manufactured resource). A job also belongs to the pool only when its
-  `poolGroup` matches the pool's `group`: the cultural jobs (playwright, scribe, salon
-  host, painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
+  merchant, the salon host (discourse stays by hand), and the philosopher and research
+  assistant (whose research output goes beyond a manufactured resource). A job also belongs to the pool only when its
+  `poolGroup` matches the pool's `group`: the cultural jobs (playwright, scribe,
+  painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
   pool, which takes the plain group, leaves them to the cultural pool (`group: 'cultural'`). The
   manufactured pool's category is `manufactured`, so the aether-manufactured infusers are
   never members. A job the pool manages is managed for that one resource.
