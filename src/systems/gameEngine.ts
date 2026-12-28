@@ -7,6 +7,7 @@ import { getCompactionCopyCostState, getCompactionRatePerSecond, getCompactionSo
 import type { CompactionStatus } from './compaction.js';
 import { getEquipment, getEquipmentInfluenceSpent, COMPACTED_INFLUENCE_EQUIPMENT, COMPACTED_INFLUENCE_PER_COMPACTION, COMPACTION_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
+import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
 import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, getAvailableJobIds, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
@@ -259,6 +260,8 @@ class GameEngine {
     this.state.prestige.boostPreferences ??= {};
     this.state.prestige.templeBoostTargets ??= {};
     this.state.equipment ??= {};
+    this.state.goalsDone ??= [];
+    this.state.settings.showFirstLoopTutorial ??= true;
     this.state.compaction ??= { completed: 0, progress: 0, building: false };
     this.state.rocket ??= createInitialRocket();
     ensureRocketEntries(this.state.rocket);
@@ -391,6 +394,8 @@ class GameEngine {
   }
 
   private notify(): void {
+    // Every tick and every player action ends here, paused or not.
+    updateGoalProgress(this.state, () => this.getTickRates().food);
     this.listeners.forEach((listener) => listener());
   }
 
@@ -416,6 +421,8 @@ class GameEngine {
     this.state.settings.offlineBank ??= 0;
     this.state.settings.jobPools ??= {};
     this.state.settings.jobPoolBalance ??= 'income';
+    this.state.settings.showFirstLoopTutorial ??= true;
+    this.state.goalsDone ??= [];
     this.jobPoolDirty = true;
     this.jobPoolFull.clear();
     this.state.prestige.boostPreferences ??= {};
@@ -1021,6 +1028,12 @@ class GameEngine {
   /** Choose the typeface of the interface. */
   setFont(font: FontChoice): void {
     this.state.settings.font = font;
+    this.notify();
+  }
+
+  /** Show or hide the first loop tutorial's goal header. */
+  setShowFirstLoopTutorial(show: boolean): void {
+    this.state.settings.showFirstLoopTutorial = show;
     this.notify();
   }
 

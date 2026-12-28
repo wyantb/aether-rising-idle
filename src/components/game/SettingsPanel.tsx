@@ -335,6 +335,24 @@ const SettingsPanel: Component = () => {
 
       <Show when={activeTab() === 'gameplay'}>
       <div class="settings-section">
+        <h3>Tutorial</h3>
+
+        <div class="settings-row">
+          <label class="settings-label" for="first-loop-tutorial">
+            {/* TODO BRIAN */}
+            Show first loop tutorial
+          </label>
+          <input
+            id="first-loop-tutorial"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().showFirstLoopTutorial}
+            onChange={(event) => gameState.setShowFirstLoopTutorial(event.currentTarget.checked)}
+          />
+        </div>
+      </div>
+
+      <div class="settings-section">
         <h3>Jobs</h3>
 
         <div class="settings-row">

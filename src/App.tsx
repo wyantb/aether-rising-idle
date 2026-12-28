@@ -7,6 +7,7 @@ import { useSaveSystem } from './hooks/useSaveSystem.js';
 import { useSettings } from './hooks/useSettings.js';
 import GameHeader from './components/game/GameHeader.js';
 import PausedBanner from './components/game/PausedBanner.js';
+import GoalsBar from './components/game/GoalsBar.js';
 import ResourcePanel from './components/game/ResourcePanel.js';
 import ResourceGrid from './components/game/ResourceGrid.js';
 import Dialog from './components/ui/Dialog.js';
@@ -266,6 +267,9 @@ const App: Component = () => {
         <GameHeader />
       </header>
       <PausedBanner />
+      <Show when={!rebirthing()}>
+        <GoalsBar />
+      </Show>
 
       <Show
         when={rebirthing()}

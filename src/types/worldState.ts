@@ -701,6 +701,8 @@ export const SettingsSchema = z.object({
   jobPoolBalance: z.enum(JOB_POOL_BALANCE_MODES).default(DEFAULT_JOB_POOL_BALANCE),
   /** How the shamans pick the district to boost. */
   shamanAttunement: ShamanAttunementSchema,
+  /** Whether the first loop tutorial's goal header shows. */
+  showFirstLoopTutorial: z.boolean().default(true),
   /** Story log settings. */
   story: StorySettingsSchema,
 });
@@ -806,6 +808,8 @@ export const WorldStateSchema = z.object({
   storyLog: z.array(StoryLogEntrySchema),
   /** The player's world-bound settings. They carry across rebirth. */
   settings: SettingsSchema,
+  /** Ids of the first loop tutorial's finished goals. Resets with the world. */
+  goalsDone: z.array(z.string()),
   /**
    * The highest population reached during this run.
    *
@@ -978,8 +982,10 @@ export const createInitialState = (): WorldState => {
       jobPools: {},
       jobPoolBalance: DEFAULT_JOB_POOL_BALANCE,
       shamanAttunement: defaultShamanAttunement(),
+      showFirstLoopTutorial: true,
       story: { maxRebirthEntries: 100 },
     },
+    goalsDone: [],
     peakPopulation: startingPopulation,
     researchAcquired: 0,
     challengesCompleted: [],

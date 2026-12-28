@@ -94,6 +94,7 @@ const copySettings = (settings: Settings): Settings => ({
   offlineBank: settings.offlineBank ?? 0,
   buildingQueueAnyOrder: settings.buildingQueueAnyOrder ?? false,
   shortTabLabels: settings.shortTabLabels ?? false,
+  showFirstLoopTutorial: settings.showFirstLoopTutorial ?? true,
   resourceTabIcons: settings.resourceTabIcons ?? true,
   resourceGridScheme: settings.resourceGridScheme ?? DEFAULT_GRID_SCHEME,
   colorPalette: settings.colorPalette ?? DEFAULT_COLOR_PALETTE,
@@ -261,6 +262,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     discoverySeed: state.discoverySeed,
     storyLog: state.storyLog.map((entry) => ({ ...entry })),
     settings: copySettings(state.settings),
+    goalsDone: [...state.goalsDone],
     peakPopulation: state.peakPopulation,
     researchAcquired: state.researchAcquired,
     challengesCompleted: [...state.challengesCompleted],
@@ -518,6 +520,10 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   if (payload.storyLog) {
     state.storyLog = payload.storyLog.map((entry) => ({ ...entry }));
   }
+
+  // A save without tutorial progress starts it empty; the engine records
+  // what the world has already done.
+  state.goalsDone = [...(payload.goalsDone ?? [])];
 
   // Peak population defaults to the current population when the save
   // predates the tracker, so the high-water mark is never below the load.

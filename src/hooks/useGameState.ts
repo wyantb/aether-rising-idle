@@ -21,6 +21,8 @@ import { DEBUG } from '../utils/debug.js';
 import { COMPACTION_SOURCE_INFLUENCES } from '../data/compaction.js';
 import { copyRocket, ROCKET } from '../data/rocket.js';
 import type { RocketStageStatus } from '../systems/rocket.js';
+import { getCurrentGoal, getGoalPartProgress } from '../systems/goals.js';
+import type { GoalPart } from '../data/goals.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import type { CompactionStatus } from '../systems/compaction.js';
@@ -58,6 +60,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.shortTabLabels = source.shortTabLabels;
   target.resourceTabIcons = source.resourceTabIcons;
+  target.showFirstLoopTutorial = source.showFirstLoopTutorial;
   target.resourceViews.mobile = source.resourceViews.mobile;
   target.resourceViews.tablet = source.resourceViews.tablet;
   target.resourceViews.desktop = source.resourceViews.desktop;
@@ -429,6 +432,8 @@ export const useGameState = () => {
       }
 
       mirrorSettingsLeaves(state.settings, engineState.settings);
+      syncArray(state.goalsDone, engineState.goalsDone);
+      state.prestige.rebirthCount = engineState.prestige.rebirthCount;
       state.peakPopulation = engineState.peakPopulation;
       state.researchAcquired = engineState.researchAcquired;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
@@ -538,6 +543,8 @@ export const useGameState = () => {
             : {}),
         },
       };
+      state.goalsDone = [...engineState.goalsDone];
+      state.prestige.rebirthCount = engineState.prestige.rebirthCount;
       state.peakPopulation = engineState.peakPopulation;
       state.researchAcquired = engineState.researchAcquired;
       state.cumulativeGameDays = engineState.cumulativeGameDays;
@@ -1373,6 +1380,16 @@ export const useGameState = () => {
 
   /** The player's shaman settings. Reads the reactive store. */
   const getShamanAttunement = () => state.settings.shamanAttunement;
+
+  /** The tutorial goal to show: `null` when it is switched off or the first loop is over. */
+  const getShownGoal = () => (state.settings.showFirstLoopTutorial ? getCurrentGoal(state) : null);
+  const getGoalProgress = (part: GoalPart) => getGoalPartProgress(state, part);
+  const hasResearched = (techId: string): boolean => state.researchedTechnologies.includes(techId);
+
+  const setShowFirstLoopTutorial = (show: boolean): void => {
+    gameEngine.setShowFirstLoopTutorial(show);
+    mirrorEngineState();
+  };
 
   /** Change the shaman settings. Mirrors the chosen district after. */
   const setShamanAttunement = (partial: Parameters<typeof gameEngine.setShamanAttunement>[0]) => {
@@ -2242,6 +2259,10 @@ export const useGameState = () => {
     getGameTime,
     getBuildingCounts,
     getResourceRates,
+    getShownGoal,
+    getGoalProgress,
+    hasResearched,
+    setShowFirstLoopTutorial,
     setResourceRates: setResourceRatesExternal,
     getBuildingCatalog,
     getTechnologyCatalog,

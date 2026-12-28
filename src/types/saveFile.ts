@@ -167,6 +167,7 @@ export const SavePayloadSchema = z.object({
   storyLog: z.array(StoryLogEntrySchema).optional(),
   /** The player's world-bound settings. */
   settings: SettingsSchema,
+  goalsDone: z.array(z.string()).optional(),
   /**
    * The highest population reached during this run.
    *

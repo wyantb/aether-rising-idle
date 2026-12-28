@@ -16,6 +16,11 @@ The whole game lives in `.game-container`, a full-viewport flex column:
   1. Game name (Aether Rising Idle) + theme toggle
   2. Season, day, and the play/pause button
   3. Game version
+- **Goals bar** (`.goals-bar`): in the first loop, a second header with one
+  tutorial goal, its progress, a Help button when the goal has help, and a
+  close button (see `game_design/goals.md`). Its viewport has a fixed height
+  (taller on mobile, where parts wrap), and a finished goal scrolls up as the
+  next scrolls in; with reduced motion the next one just replaces it.
 - **Body** (`.game-content`): a flex row on wide screens:
   - Left column: resources (`.resource-panel`)
   - Right/main: tabbed content (`.tab-content`)

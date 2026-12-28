@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import GameEngine from '../gameEngine.js';
+import { createTestWorld, type WorldOverrides } from './testWorld.js';
+import { GOALS } from '../../data/goals.js';
+import { getBuildingType } from '../../data/buildings.js';
+import { JOBS } from '../../data/jobs.js';
+import { getTechnology } from '../../data/technologies.js';
+import { getCurrentGoal, getGoalTechPath } from '../goals.js';
+import { deserializePayload, serializeState } from '../saveSystem.js';
+
+const goal = (id: string) => GOALS.find((g) => g.id === id)!;
+
+/** An engine that has had one notification, so its goals are up to date. */
+const settled = (overrides: WorldOverrides = {}) => {
+  const engine = new GameEngine(createTestWorld(overrides));
+  engine.setPaused(false);
+
+  return engine;
+};
+
+const done = (engine: GameEngine) => engine.getState().goalsDone;
+const current = (engine: GameEngine) => getCurrentGoal(engine.getState())?.id;
+
+const FIRST_BUILDINGS = ['hut', 'lumberjack', 'quarry', 'farm', 'farm'];
+const OPENING = GOALS.slice(0, GOALS.findIndex((g) => g.id === 'food')).map((g) => g.id);
+
+describe('first loop goals', () => {
+  it('start at the first goal in a new world', () => {
+    expect.assertions(2);
+    const engine = settled();
+    expect(current(engine)).toBe(GOALS[0]!.id);
+    expect(done(engine)).toEqual([]);
+  });
+
+  it('stay finished after the buildings are gone', () => {
+    expect.assertions(2);
+    const engine = settled({ buildings: FIRST_BUILDINGS });
+    expect(done(engine)).toContain('first-buildings');
+    engine.getState().buildingCounts['hut'] = 0;
+    engine.setPaused(false);
+    expect(current(engine)).toBe('first-workers');
+  });
+
+  it('pass over a goal met ahead of its turn', () => {
+    expect.assertions(2);
+    const engine = settled({ researchedTechs: ['hierarchy'] });
+    expect(done(engine)).toContain('hierarchy');
+    expect(current(engine)).toBe('first-buildings');
+  });
+
+  it('pass over the food goal when the village is feeding itself', () => {
+    expect.assertions(1);
+    const engine = settled({ resources: { food: 100 }, workers: { farmer: 5 } });
+    engine.getState().goalsDone.push(...OPENING);
+    engine.setPaused(false);
+    expect(current(engine)).toBe('library');
+  });
+
+  it('hold the food goal until income is no longer negative', () => {
+    expect.assertions(2);
+    // Nobody makes food, so the people eat into the stock.
+    const engine = settled({ resources: { food: 100 }, workers: { lumberjack: 5 } });
+    engine.getState().goalsDone.push(...OPENING);
+    engine.setPaused(false);
+    expect(current(engine)).toBe('food');
+    const { jobs } = engine.getState();
+    jobs['lumberjack']!.workers = 0;
+    jobs['lumberjack']!.species = {};
+    jobs['farmer']!.workers = 5;
+    jobs['farmer']!.species = { human: 5 };
+    engine.setPaused(false);
+    expect(current(engine)).toBe('library');
+  });
+
+  it('leave only time travel once a monument stands', () => {
+    expect.assertions(1);
+    const engine = settled({ monuments: { temple_of_the_grand_forge: 1 } });
+    expect(current(engine)).toBe('time-travel');
+  });
+
+  it('are gone after the first loop', () => {
+    expect.assertions(1);
+    const world = createTestWorld();
+    world.prestige.rebirthCount = 1;
+    expect(getCurrentGoal(world)).toBeNull();
+  });
+
+  it('keep tracking while the header is switched off', () => {
+    expect.assertions(2);
+    const world = createTestWorld({ buildings: FIRST_BUILDINGS });
+    world.settings.showFirstLoopTutorial = false;
+    const engine = new GameEngine(world);
+    engine.setPaused(false);
+    expect(done(engine)).toContain('first-buildings');
+    engine.setShowFirstLoopTutorial(true);
+    expect(current(engine)).toBe('first-workers');
+  });
+
+  it('survive a save, and load from a save that has none', () => {
+    expect.assertions(3);
+    const engine = settled({ buildings: FIRST_BUILDINGS });
+    engine.setShowFirstLoopTutorial(false);
+    const payload = serializeState(engine.getState());
+    const loaded = deserializePayload(payload);
+    expect(loaded.goalsDone).toEqual(done(engine));
+    expect(loaded.settings.showFirstLoopTutorial).toBe(false);
+
+    const old = structuredClone(payload) as Partial<typeof payload>;
+    delete old.goalsDone;
+    delete (old.settings as Partial<typeof payload.settings>).showFirstLoopTutorial;
+    const world = deserializePayload(old as typeof payload);
+    expect([world.goalsDone, world.settings.showFirstLoopTutorial]).toEqual([[], true]);
+  });
+
+  it('name only things the game has', () => {
+    const parts = GOALS.flatMap((g) => g.parts);
+    expect.assertions(1 + parts.filter((p) => p.kind === 'building' || p.kind === 'job' || p.kind === 'tech').length);
+    expect(new Set(GOALS.map((g) => g.id)).size).toBe(GOALS.length);
+    for (const part of parts) {
+      if (part.kind === 'building') {expect(getBuildingType(part.id)).toBeDefined();}
+      if (part.kind === 'job') {expect(JOBS[part.id]).toBeDefined();}
+      if (part.kind === 'tech') {expect(getTechnology(part.id)).toBeDefined();}
+    }
+  });
+
+  it('list the library\'s techs from the tech tree, prerequisites first', () => {
+    const { techs } = getGoalTechPath(goal('library'));
+    const needed = ['pottery_studio', 'paper_mill', 'library'].flatMap((id) => getBuildingType(id)!.requiresTechs as string[]);
+    expect.assertions(needed.length + techs.flatMap((id) => getTechnology(id)!.prereqs).length);
+    for (const id of needed) {expect(techs).toContain(id);}
+    techs.forEach((id, index) => {
+      for (const prereq of getTechnology(id)!.prereqs) {
+        expect(techs.slice(0, index)).toContain(prereq);
+      }
+    });
+  });
+});
