@@ -446,11 +446,12 @@ the hut, and each building with a base `housingBonus` or a researched
 sources `getHousingBreakdownState` sums. Its Producer Jobs section holds only
 the owned job pools' rows.
 
-Below those come two sections of jobs that serve the whole population, each left
-out when empty, both picked by `getGlobalJobEntries` in `data/jobs.ts`: **Global
-Buildings**, the unlocked buildings that house a global job, built or not, and
-**Global Jobs**, the rows of the visible global jobs, in the player's job order.
-A global job has `boosts` or `globalPopJob` (the shaman, the compactor, the
+Below those come two sections for what serves the whole population, each left
+out when empty: **Global Buildings**, the unlocked buildings that house a global
+job or give only storage (`isStorageOnlyBuilding` in `data/buildings.ts`: no job
+slots, no housing), built or not, and **Global Jobs**, the rows of the visible
+global jobs, in the player's job order. `getGlobalJobEntries` in `data/jobs.ts`
+picks the global jobs and their buildings. A global job has `boosts` or `globalPopJob` (the shaman, the compactor, the
 crystallizer) and is in no job pool, since the pool's row manages it. The
 Building Queue list on this tab covers both building sections.
 

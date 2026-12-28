@@ -6,6 +6,7 @@ import {
   buildingStoresResource,
   buildingRelevantToResource,
   buildingProvidesHousing,
+  isStorageOnlyBuilding,
 } from '../buildings.js';
 import type { ResourceEnum } from '../resources.js';
 import { isResourceFocusable, focusResource, getFocusedResource, clearResourceFocus } from '../../hooks/useResourceFocus.js';
@@ -499,6 +500,16 @@ describe('gold tab', () => {
     expect(entries.buildingIds.has(JOBS['blacksmith']!.buildingId!)).toBe(true);
     expect(entries.buildingIds.has(JOBS['lumberjack']!.buildingId!)).toBe(false);
     expect(entries.buildingIds.has(JOBS['librarian']!.buildingId!)).toBe(false);
+  });
+
+  it('counts a building as storage-only when it gives no job slots or housing', () => {
+    expect.assertions(4);
+    const isStorageOnly = (id: string) => isStorageOnlyBuilding(BUILDING_TYPES.find((b) => b.id === id)!);
+
+    expect(isStorageOnly('shed')).toBe(true);
+    expect(isStorageOnly('oil_tank')).toBe(true);
+    expect(isStorageOnly('library')).toBe(false);
+    expect(isStorageOnly('painter_studio')).toBe(false);
   });
 
   it('pinned trades stay listed after their orders are cleared, and new orders are added', () => {

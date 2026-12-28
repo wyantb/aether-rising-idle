@@ -941,6 +941,16 @@ export const buildingProvidesHousing = (
 };
 
 /**
+ * True when storage is all a building gives: no job slots and no housing.
+ */
+export const isStorageOnlyBuilding = (type: BuildingType): boolean =>
+  (type.storageBonus !== undefined || type.storageBonusUpgrades !== undefined)
+  && type.housingBonus === undefined
+  && type.housingBonusUpgrades === undefined
+  && type.extraJobSlots === undefined
+  && !Object.values(BUILDING_FOR_JOB).includes(type.id);
+
+/**
  * The buildings whose mapped job *produces* a given resource, keyed by
  * resource id.
  *

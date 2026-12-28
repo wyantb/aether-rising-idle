@@ -2,7 +2,7 @@ import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
-import { buildingProvidesHousing } from '../../data/buildings.js';
+import { buildingProvidesHousing, isStorageOnlyBuilding } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
 import { getListedTrades, getMaintainedTrades } from '../../data/market.js';
@@ -41,7 +41,7 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, the owned job pools' rows, and then the global jobs
  * (those serving the whole population, outside any pool): the buildings that
- * house one and the visible jobs.
+ * house one, along with the storage-only buildings, and the visible jobs.
  */
 const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influence'> }> = (props) => {
   const gameState = getGameState();
@@ -89,8 +89,11 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
     )
     : { jobIds: [], buildingIds: new Set<string>() }));
 
-  const globalBuildings = createMemo(() =>
-    gameState.getBuildingCatalog().filter((type) => globalEntries().buildingIds.has(type.id)));
+  // Storage-only buildings have no job to bring them in, but serve everyone too.
+  const globalBuildings = createMemo(() => (isPopulation()
+    ? gameState.getBuildingCatalog().filter((type) =>
+      globalEntries().buildingIds.has(type.id) || isStorageOnlyBuilding(type))
+    : []));
 
   // The buildings on this tab that are also in the building queue.
   const queuedHere = createMemo(() => {
