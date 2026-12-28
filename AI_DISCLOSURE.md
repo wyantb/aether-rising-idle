@@ -16,6 +16,34 @@ I do think Evolve Idle (I consider this a fork of that), Kittens Game, and Idlin
 
 ## Example Prompts
 
+### Space Project
+
+ok, so, getting to space. dr aether knows it's a significant effort, he's gotta put a life up there. that means a big boy rocket, since he doesn't have computers/video/comms.
+
+in our model, that's...a project? maybe a multistage project. like stage1 engine, no sense building the rest til that's done. each 1% chunk of this stage requires infused steel, steam parts (?), and some miscellaneous metals useful for a steam-aether engine (?). stage2, chassis/body, pretty much just metals here, a bit of infused steel for sensitive parts. small amount of glass maybe. stage3, chassis/cockpit, similar but ehhhh also wood for seating, and food to stock? stage4, fuel tank, here's alllll the infused steel. maybe a few other metals for valves knobs whatever.
+
+any missing? landing pad stage before fuel tank? and require 5k infused oil for the actual launch.
+
+current pragmatic balance for incomes amortized - steam parts ~2/s, infused steel maybe ~0.3/s, infused oil maybe ~0.9/s. testable against build-grow-save_2026-12-21T22-13-25-219Z.json.gz if you give it the lattice tuner. (I built up more steam works for quoting these numbers, playing it out a bit, can give you a better space-optimized production chain if it would help testing)
+
+what's that build look like, and what do numbers look like for a 3.5 hour project+launch? (there may be too much oil production right now, if we can only burn it during engine R&D; but note we can also have that be the most expensive stage in general, engines ain't easy)
+
+oh right, engine should also require some research. maybe others too, but lesser amounts they're just stuff. the peeps gotta learn too
+
+...
+
+build-grow-save_2026-12-22T00-25-01-926Z.json.gz has a better baseline for the space project to build from. research is 1k/s even here, cap's kinda irrelevant.
+
+agreed, fusion age gets a tech that unlocks the project. 55k research cost for now. requires drill for oil, secure energy storage, and steel infuser researched
+
+...
+
+"unlock in order"? if I hit 'go' I should be able to see the project complete overnight, conceptually unlocking the launch for when I checkin in the morning
+
+...
+
+etc
+
 ### QoL Job Pool Buildout
 
 let's add a QoL FP buy for a kinda of "virtual job". this job can be allocated up to a number of jobs equal to the buildings that underlie the virtual job.
@@ -43,3 +71,30 @@ when an enabled virtual job is managing a resource, the individual job's << < > 
 
 any qs before start?
 
+### Challenge Requirements
+
+ok, let's update challenges a bit. each challenge has kinda sorta eligibility requirements; e.g. the research surge challenge would have unlockRequirements: `[{ challenge: 'basic_restart_challenge', challengeCount: 1 }]` i.e. it doesn't show up until after the first brc has been completed
+
+### Research Job Pool Buildout
+
+that said let's add another job pool - one for research. this excludes the aetherized jobs shaman/diviner/crystallizer. 20 FP buy unlocked by the raw pool, same as the others.
+
+librarian gets bundled into this role. astronomer...excluded? because their research effect is tiny. (give a similar tiny effect to explorers, modelling their discoveries and getting them included into research tab? not the job pool tho)
+
+philosopher is maybe the only one that gets a default ratio, say of 50.
+
+I expect the rules for the research job pool are a little wonkier than the others - like here we could have both an "enabled" toggle in the dialog along with "Boost research cap when required" (?). or just take a look at the pacing sim rules around librarian - a similar thing here is relevant.
+
+my usual priorities for the research jobs are something like:
+max out on philosophers, they produce discourse research cap and research - a great generalist
+then researcher/research assistant/librarian/chief to optimize research/s
+sub some librarians for some of the above research/s optimization only if we'd be at research cap without them and adding them would get us to the research cap of another tech
+all while never allocating researchers that would put discourse/s into the negatives
+
+it's the researcher/assistant/etc balancing that's the real QoL, few if any players would bother doing that juggle. though it does make the prioritization rules of this more specialized than the other three pools, it still adds value.
+
+make a fork of build-grow-save_jobpool-playtest_2026-12-28T00-08-21-200Z.json.gz that has the research job pool, too
+
+...
+
+is there a trick we could take from dynamic or linear programming? if we're simulating allocating different job combinations, that's excessive; a good approximation of the best research/s (given fun rules like the librarian 5% boost) is plenty enough
