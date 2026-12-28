@@ -721,7 +721,7 @@ describe('World Influence — discourse and manuscript co-production', () => {
     expect(rates.scientific_influence).toBeCloseTo(influence * 0.5);
   });
 
-  it('manuscript feeds scientific influence only', () => {
+  it('manuscript splits its influence by the shares in its def', () => {
     expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       workers: { scribe: 1 },
@@ -731,8 +731,10 @@ describe('World Influence — discourse and manuscript co-production', () => {
     }));
     const rates = engine.getResourceRates();
     expect(rates.manuscript).toBeGreaterThan(0);
-    expect(rates.scientific_influence).toBeCloseTo(rates.manuscript * RESOURCES.manuscript.baseFactor);
-    expect(rates.cultural_influence).toBe(0);
+    const influence = rates.manuscript * RESOURCES.manuscript.baseFactor;
+    const shares = RESOURCES.manuscript.productionInfluence;
+    expect(rates.scientific_influence).toBeCloseTo(influence * shares.scientific_influence);
+    expect(rates.cultural_influence).toBeCloseTo(influence * shares.cultural_influence);
   });
 
   it('the accrual multiplier scales cultural and scientific co-production, rate, tick and breakdown', () => {

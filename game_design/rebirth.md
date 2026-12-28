@@ -300,7 +300,8 @@ each loop and accumulate tick by tick:
 - **`cultural_influence`** — co-produced: a resource's `productionInfluence`
   flag yields influence in proportion to the base factor produced. `plays` (the
   Theatre/Drama Guild chain) feeds it fully; `discourse` feeds it half (the
-  other half goes to scientific influence). Together with scientific
+  other half goes to scientific influence), and `manuscript` a smaller share
+  (the rest is scientific). Together with scientific
   influence it promotes outsider villages to friendly (see `game_design/market.md`).
 - **`production_influence`** — accrued every tick, before resources are
   clamped to their caps. When a capped raw-material or manufactured
@@ -319,7 +320,7 @@ each loop and accumulate tick by tick:
   production influence.
 - **`scientific_influence`** — accrued every tick, before the clamp.
   When research is capped but still generating, the discarded research
-  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`. It is also co-produced: `manuscript` feeds it fully and `discourse` feeds half of its
+  becomes `overflow × SCIENTIFIC_INFLUENCE_FACTOR`. It is also co-produced: `manuscript` feeds it most of its influence and `discourse` half of its
   influence, in proportion to the base factor of net production.
 
 - **`aetheric_influence`** — accrued every tick by the jobs that pull aether

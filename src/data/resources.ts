@@ -481,7 +481,8 @@ export const RESOURCES = {
     tier: 4,
     production: 'scribe',
     unlocksTech: 'manuscript_binding',
-    productionInfluence: 'scientific_influence',
+    // Books cover both grounds, mostly the scholarly one.
+    productionInfluence: { cultural_influence: 0.25, scientific_influence: 0.75 },
   }),
   /** Bought from the second village; no job grows it. */
   coffee: makeResource({
