@@ -51,7 +51,7 @@ import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -2607,20 +2607,21 @@ class GameEngine {
 
   /** Whether the next City Vault buy for a resource is affordable. */
   canAffordCityVault(resource: CappedResource): boolean {
-    return this.state.prestige.faithPower >= this.getCityVaultCost(resource);
+    return isCityVaultOfferedState(this.state)
+      && this.state.prestige.faithPower >= this.getCityVaultCost(resource);
   }
 
   /**
    * Buy a City Vault: +flat storage to the city center for one resource.
    * The flat addend is derived from the purchase count (see
    * `getCityVaultAddendState`), so it re-applies every world. Returns false
-   * if not affordable.
+   * if the City Vault buys are not offered or the buy is not affordable.
    */
   purchaseCityVault(resource: CappedResource): boolean {
-    const cost = this.getCityVaultCost(resource);
-    if (this.state.prestige.faithPower < cost) {
+    if (!this.canAffordCityVault(resource)) {
       return false;
     }
+    const cost = this.getCityVaultCost(resource);
     this.state.prestige.faithPower -= cost;
     const key = cityVaultBuyKey(resource);
     this.state.prestige.purchases[key] = (this.state.prestige.purchases[key] ?? 0) + 1;

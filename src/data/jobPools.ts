@@ -41,7 +41,7 @@ export interface JobPoolDef {
    * the largest is 100.
    *
    * Most pools manage resource's rate/s net income; research behaves differently and optimizes a few goals,
-   * principally among them research/s while not losing discourse, or influence/s while research is capped.
+   * principally research/s while not losing discourse, plus librarians when the research cap holds a tech back.
    * Via listed jobs instead of listed resources.
    */
   defaultRatios: Record<string, number>;

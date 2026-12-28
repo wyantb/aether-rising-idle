@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
-import { FAITH_BUYS, cityVaultCost, lineageCost, LINEAGE_STAT_GAIN, CITY_VAULT_FLAT_STORAGE, devotionBuyKey, devotionCost, faithPurchaseName, SMITH_PERKS, smithPerkBuyKey, smithPerkCost } from '../../data/faithBuys.js';
+import { FAITH_BUYS, cityVaultCost, lineageCost, LINEAGE_STAT_GAIN, CITY_VAULT_FLAT_STORAGE, devotionBuyKey, cityVaultBuyKey, devotionCost, faithPurchaseName, SMITH_PERKS, smithPerkBuyKey, smithPerkCost, CITY_VAULT_REQUIRED_SKILLS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
 import { getTechnology } from '../../data/technologies.js';
 import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
@@ -21,6 +21,13 @@ const worldWithFaith = (faith: number): GameEngine => {
     species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
   }));
   engine.getState().prestige.faithPower = faith;
+
+  return engine;
+};
+
+const vaultWorld = (faith: number): GameEngine => {
+  const engine = worldWithFaith(faith);
+  engine.getState().prestige.skills.push(...CITY_VAULT_REQUIRED_SKILLS);
 
   return engine;
 };
@@ -210,7 +217,7 @@ describe('Faith productivity buys', () => {
 describe('City Vault', () => {
   it('adds flat storage to one resource, derived from purchases', () => {
     expect.assertions(2);
-    const engine = worldWithFaith(cityVaultCost(0));
+    const engine = vaultWorld(cityVaultCost(0));
     const before = engine.getMaxStorage('wood');
     engine.purchaseCityVault('wood');
     expect(engine.getMaxStorage('wood')).toBe(before + CITY_VAULT_FLAT_STORAGE);
@@ -219,7 +226,7 @@ describe('City Vault', () => {
 
   it('tracks each resource independently', () => {
     expect.assertions(3);
-    const engine = worldWithFaith(cityVaultCost(0) * 2);
+    const engine = vaultWorld(cityVaultCost(0) * 2);
     engine.purchaseCityVault('wood');
     engine.purchaseCityVault('stone');
     expect(engine.getCityVaultCount('wood')).toBe(1);
@@ -231,7 +238,7 @@ describe('City Vault', () => {
 
   it('re-applies the addend every world (survives rebirth)', () => {
     expect.assertions(3);
-    const engine = worldWithFaith(cityVaultCost(0));
+    const engine = vaultWorld(cityVaultCost(0));
     engine.purchaseCityVault('wood');
     expect(engine.getCityVaultCount('wood')).toBe(1);
     engine.beginRebirth();
@@ -245,9 +252,26 @@ describe('City Vault', () => {
 
   it('refuses an unaffordable buy', () => {
     expect.assertions(2);
-    const engine = worldWithFaith(cityVaultCost(0) - 1);
+    const engine = vaultWorld(cityVaultCost(0) - 1);
     expect(engine.purchaseCityVault('wood')).toBe(false);
     expect(engine.getCityVaultCount('wood')).toBe(0);
+  });
+
+  it('refuses and hides the buys while its required skill is unknown', () => {
+    expect.assertions(4);
+    const engine = worldWithFaith(cityVaultCost(0));
+    expect(engine.canAffordCityVault('wood')).toBe(false);
+    expect(engine.purchaseCityVault('wood')).toBe(false);
+    expect(engine.getFaithPower()).toBe(cityVaultCost(0));
+    expect(engine.getFaithTabOptions().vault).toEqual([]);
+  });
+
+  it('keeps the storage of owned vaults without the skill', () => {
+    expect.assertions(1);
+    const engine = worldWithFaith(0);
+    const before = engine.getMaxStorage('wood');
+    engine.getState().prestige.purchases[cityVaultBuyKey('wood')] = 2;
+    expect(engine.getMaxStorage('wood')).toBe(before + 2 * CITY_VAULT_FLAT_STORAGE);
   });
 });
 

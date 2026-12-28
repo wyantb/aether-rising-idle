@@ -183,7 +183,7 @@ boosts that target `manufactured`: the Faith productivity buys and the
 challenge reward leave it out.
 
 Base factors, rarities, City Center storage and the oil half-life live on the
-resource defs; the infused steel numbers are placeholders. Oil's half-life is
+resource defs. Oil's half-life is
 set by `halfLifeSeconds`.
 
 Oil is revealed, and has storage, once Drill for Oil is researched. It is

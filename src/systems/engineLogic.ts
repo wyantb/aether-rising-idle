@@ -38,6 +38,7 @@ import { getChallengeStorageMultiplierState } from './challenges.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
   cityVaultBuyKey,
+  CITY_VAULT_REQUIRED_SKILLS,
   EXTRA_TRADE_ROUTES_BUY_ID,
   extraTradeRoutesCost,
   devotionBuyKey,
@@ -487,6 +488,11 @@ export function getSmithPerkLevelState(state: WorldState, smithJobId: string): n
   if (!getSmithPerk(smithJobId)) {return 0;}
 
   return Math.min(state.prestige.purchases[smithPerkBuyKey(smithJobId)] ?? 0, SMITH_PERK_MAX_LEVEL);
+}
+
+/** Whether the City Vault buys are offered: the avatar knows every skill they require. */
+export function isCityVaultOfferedState(state: WorldState): boolean {
+  return hasRequiredSkillsState(state, CITY_VAULT_REQUIRED_SKILLS);
 }
 
 /** Whether a smith perk line is offered: the avatar knows every skill it requires. */
@@ -1542,7 +1548,9 @@ export function getFaithTabOptionsState(state: WorldState): Record<FaithTabId, s
         isSimpleFaithBuyOfferedState(state, id) && !isSimpleFaithBuyMaxed(id, purchases[id] ?? 0)),
       ...getOfferedLineageStatsState(state).map((stat) => lineageOptionId(stat)),
     ],
-    vault: CITY_VAULT_ELIGIBLE_RESOURCES.map((resource) => cityVaultBuyKey(resource)),
+    vault: isCityVaultOfferedState(state)
+      ? CITY_VAULT_ELIGIBLE_RESOURCES.map((resource) => cityVaultBuyKey(resource))
+      : [],
     trade: tradeUnlocked
       ? [...TRADE_PARTNER_ELIGIBLE_RESOURCES.map((resource) => tradePartnerBuyKey(resource)), EXTRA_TRADE_ROUTES_BUY_ID]
       : [],

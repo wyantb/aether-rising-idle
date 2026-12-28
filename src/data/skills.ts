@@ -62,6 +62,13 @@ export const SKILLS = {
     description: 'You have mastered the forge. Opens the Smithing Perks Faith buys.',
     hidden: true,
   },
+  vault_keeping: {
+    id: 'vault_keeping',
+    name: 'Vault Keeping',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass. Nothing grants this yet.
+    description: 'You have mastered the city vaults. Opens the City Vault Faith buys.',
+    hidden: true,
+  },
   mana_instinct: {
     id: 'mana_instinct',
     name: 'Aether Instinct',

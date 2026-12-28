@@ -85,8 +85,8 @@ pool, flagged `aetherTech`. Its stats are wisdom (primary) and intelligence
 (secondary), like any job: they rank species for the slot and scale its
 divination time; aether sensitivity governs only the pull.
 
-- **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Belle
-  Époque, infinite) shows only while the world wears the Diviner's Staff (see
+- **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Victorian
+  Age, infinite) shows only while the world wears the Diviner's Staff (see
   `rebirth.md`, Equipment). Level 1 costs research and
   scientific influence, and each level multiplies both by the tech's `scaleFactor`
   (see `technologies.ts`). It
@@ -161,7 +161,7 @@ The City Center holds a small amount and Oil Tanks add the rest.
 Efficiency (the aether captured against the need) does not depend on the
 production rate, so retuning production rescales the fill time without
 touching the aether constants. The infuser's production and consumption are
-on its job def in `src/data/jobs.ts` and are placeholders; the consumption
+on its job def in `src/data/jobs.ts`; the consumption
 ratio of oil per infused oil is set by those two rates. The pool constants
 are the `MANA_*` values in `src/data/mana.ts` and the siphon's bonuses in
 `src/data/equipment.ts`.

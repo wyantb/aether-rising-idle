@@ -528,7 +528,7 @@ export const RESOURCES = {
     icon: 'lorc/chemical-drop',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Oil steeped in aether until it holds its shape. Unlike raw oil it does not dissipate.',
-    // Five oil per unit (see the infuser), at 1.5x the oil's value with margin.
+    // Priced well above the oil the infuser burns to make it.
     baseFactor: 70,
     baseRarity: 8,
     tradeable: false,
@@ -545,7 +545,7 @@ export const RESOURCES = {
     icon: 'lorc/anvil-impact',
     // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Steel steeped in aether until it is harder and truer than any forge could make it. The stuff of tanks and warehouses that hold a great deal.',
-    // Placeholder: eight steel per unit (see the steel infuser), at 1.5x the steel's value.
+    // Priced well above the steel the steel infuser burns to make it.
     baseFactor: 290,
     baseRarity: 9,
     tradeable: false,

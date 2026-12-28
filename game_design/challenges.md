@@ -3,9 +3,9 @@
 Status: the Plain Rebirth Challenge (the Basic Restart Challenge) and the
 Research Surge Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
 every other challenge below is ideas only. Challenges are the game's main long-term lever: a repeatable loop
-with a rule changed, a goal, and a reward that survives. Every number below is
-a placeholder.
-// TODO BRIAN: every count, percentage and reward here is a placeholder.
+with a rule changed, a goal, and a reward that survives. The built challenges'
+numbers live in `CHALLENGES`; every number in an unbuilt idea is a placeholder.
+// TODO BRIAN: every count, percentage and reward of an unbuilt idea is a placeholder.
 
 Each challenge lists its **Type** (what the loop resets), **Restrictions**,
 **Goal**, **Limit** (how many times it can be cleared) and **Reward**.
@@ -142,7 +142,6 @@ Limit: unlimited.
 Reward: a research storage cap bonus per completion (`reward.storageResource`),
 multiplying with the Faith cap buys (shown as a "Challenges" line in the cap
 breakdown).
-// TODO BRIAN: the scaling per completion and the reward are placeholders.
 
 ## Restricted Pop Challenge
 

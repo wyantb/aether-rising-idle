@@ -282,6 +282,12 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
 /** The flat addend a single City Vault buy grants to one resource. */
 export const CITY_VAULT_FLAT_STORAGE = 200;
 
+/**
+ * The hidden skill that opens the City Vault buys. Nothing grants it yet.
+ * Vaults already owned add their storage without it.
+ */
+export const CITY_VAULT_REQUIRED_SKILLS: readonly string[] = ['vault_keeping'];
+
 /** The Faith Power cost of the n-th City Vault buy for one resource (1-based). */
 export const cityVaultCost = (ownedForResource: number): number => 3 * 2 ** (ownedForResource + 1);
 

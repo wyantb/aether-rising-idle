@@ -139,14 +139,14 @@ job order.
 
 | Job | Building | Production | Consumption | Boost |
 |-----|----------|------------|-------------|-------|
-| Lattice Tuner | Infusion Lattice | none | none (placeholder) | `1 + coef x log10(World Influence)` per tuner on both infusers' output |
+| Lattice Tuner | Infusion Lattice | none | none | `1 + coef x log10(World Influence)` per tuner on both infusers' output |
 
 A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
 and `steel_infuser` under Influenced Infusions). It reads the *current* World
 Influence, so the boost follows the world as it grows; the boost grows only logarithmically.
 Like a shaman's boost it multiplies production only: the infusers pull the
 same aether and burn the same oil or steel. A tuner's boost adds to other
-tuners' (the granter's workers sum). The coefficient is a placeholder.
+tuners' (the granter's workers sum).
 
 ## Crystallizer
 

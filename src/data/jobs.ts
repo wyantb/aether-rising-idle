@@ -831,10 +831,9 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     aetherTech: true,
     aetherScaled: true,
     noTempleBoost: true,
-    // Placeholder rates (see `game_design/mana.md`, Infusers). Production is
-    // sized so one infuser, competing with a shaman and a diviner for aether,
-    // takes about two real days to fill the 1000 cap. Consumption is 5 oil per
-    // unit made at full efficiency, and it is paid whenever the job works.
+    // Production is sized for a full pile of tanks to be a long commitment (see
+    // `game_design/mana.md`, Infusers). The ratio of the two rates is the oil
+    // burned per unit made at full efficiency, paid whenever the job works.
     production: { infused_oil: 0.25 },
     consumption: { oil: 0.5 },
   },
@@ -864,7 +863,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_lattice',
-    // Placeholder coefficient: 1 + log10(World Influence) / 50, about 1.24x at 1e12.
+    // The boost grows with the logarithm of World Influence.
     boosts: {
       perWorker: 0,
       worldInfluenceCoef: 0.02,

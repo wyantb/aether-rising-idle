@@ -62,10 +62,10 @@ describe('Faith screen tabs and unseen options', () => {
   it('keeps seen options through time travel', () => {
     expect.assertions(2);
     const engine = makeEngine();
-    engine.markFaithTabSeen('vault');
+    engine.markFaithTabSeen('devotion');
     engine.beginRebirth();
     engine.confirmRebirth();
-    expect(engine.getFaithTabsWithNewOptions()).not.toContain('vault');
+    expect(engine.getFaithTabsWithNewOptions()).not.toContain('devotion');
     expect(engine.getState().prestige.faithSeenOptions.length).toBeGreaterThan(0);
   });
 

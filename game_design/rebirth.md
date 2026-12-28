@@ -207,7 +207,7 @@ monument defs for Devotion); this table names the mechanism.
   simple buys and Single Yield), Monument Devotion, Smithing Perks, Lineage,
   City Vault and Trade (Trade Partners and Extra Trade Routes, once the
   `merchant_expertise` skill is known). A tab that offers nothing is hidden
-  (Smithing Perks until the hidden `smithing_mastery` skill is known, and again once every line is maxed). Upgrades is the default tab.
+  (Smithing Perks until the hidden `smithing_mastery` skill is known, and again once every line is maxed; City Vault until the hidden `vault_keeping` skill is known). Upgrades is the default tab.
 - **Seen options** are tracked in `prestige.faithSeenOptions`, a list of option
   ids that never resets, so it survives time travel and is saved with the world.
   The ids are the simple buy id, `single_yield`, `devotion:<monumentId>`,
@@ -265,7 +265,10 @@ monument defs for Devotion); this table names the mechanism.
   only, and never applies to consumption.
 - **City Vault** adds flat storage to the city center for one named resource. The *n*-th buy of a given resource costs exponentially more than the last. Different resources track
   independently. Only capped resources are eligible; gold is excluded by
-  its `capped` flag.
+  its `capped` flag. The buys require the hidden `vault_keeping` skill
+  (`CITY_VAULT_REQUIRED_SKILLS`), which nothing grants yet. Without it the tab
+  is hidden and `purchaseCityVault` refuses; vaults already owned keep their
+  storage and stay listed among the owned purchases.
 
 The % storage and productivity boosts stack as **terminal multipliers**
 on the cap / net rate, never folded into `getJobFactor`. The stacking
