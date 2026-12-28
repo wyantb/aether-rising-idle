@@ -3561,7 +3561,10 @@ body.light-mode .research-queue-badge {
    cap rises: red border (wins over the queued accent). */
 .research-btn.research-btn-over-cap,
 .research-btn.research-btn-over-cap:hover:not(:disabled),
-.research-btn.research-btn-over-cap:disabled {
+.research-btn.research-btn-over-cap:disabled,
+body.light-mode .research-btn.research-btn-over-cap,
+body.light-mode .research-btn.research-btn-over-cap:hover:not(:disabled),
+body.light-mode .research-btn.research-btn-over-cap:disabled {
   border-color: var(--negative);
 }
 
