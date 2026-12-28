@@ -505,6 +505,16 @@ export const TECHNOLOGIES = {
     period: 'islamic_golden_age',
     grant: { geo_knowledge: 350 },
   }),
+  smallholdings: makeTech({
+    id: 'smallholdings',
+    name: 'Smallholdings',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Every farm makes room for one more person under its roof.',
+    researchCost: 4000,
+    prereqs: ['farm_houses', 'masonry'],
+    period: 'islamic_golden_age',
+    requiresSkills: ['mastery_of_restraint'],
+  }),
   monuments: makeTech({
     id: 'monuments',
     name: 'Monuments',
@@ -740,6 +750,16 @@ export const TECHNOLOGIES = {
     prereqs: ['monuments', 'steel_production'],
     requiresSkills: ['inspiring_faith'],
     period: 'victorian',
+  }),
+  crowded_insulae: makeTech({
+    id: 'crowded_insulae',
+    name: 'Crowded Insulae',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your people learn to share their blocks well. Every insula houses two more.',
+    researchCost: 20_000,
+    prereqs: ['urbanism', 'steel_production'],
+    period: 'victorian',
+    requiresSkills: ['mastery_of_restraint'],
   }),
   medicine: makeTech({
     id: 'medicine',

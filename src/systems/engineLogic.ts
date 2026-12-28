@@ -34,7 +34,7 @@ import {
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEntry, ResourceEnum } from '../data/resources.js';
 import { RESOURCES } from '../data/resources.js';
-import { getChallengeStorageMultiplierState } from './challenges.js';
+import { getActiveChallengeState, getChallengeLivesBonusState, getChallengePopulationCapState, getChallengeStorageMultiplierState } from './challenges.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
   cityVaultBuyKey,
@@ -1075,16 +1075,22 @@ export function canAffordResearchState(
   return true;
 }
 
+/** The people the city center houses: its own housing plus the challenge rewards. */
+export function getCityHousingState(state: WorldState): number {
+  return state.cityCenter.housing + getChallengeLivesBonusState(state);
+}
+
 /**
  * Every housing source and the people it holds: the city center first, then
  * huts, then each building with a housing bonus whose tech gate (if any) is
- * met. Sources holding nothing are left out. The population cap is the sum.
+ * met. Sources holding nothing are left out. The population cap is the sum,
+ * so a challenge's population cap is listed last as what it takes away.
  */
 export function getHousingBreakdownState(
   state: WorldState,
 ): Array<{ label: string; value: number }> {
   const entries: Array<{ label: string; value: number }> = [
-    { label: 'City Housing', value: state.cityCenter.housing },
+    { label: 'City Housing', value: getCityHousingState(state) },
   ];
 
   const researched = new Set(state.researchedTechnologies);
@@ -1111,6 +1117,13 @@ export function getHousingBreakdownState(
     const copies = getMonumentCompleted(state, type.id);
     if (copies === 0) {continue;}
     entries.push({ label: `${type.name} (${copies})`, value: copies * MONUMENT_HOUSING });
+  }
+
+  const challenge = getActiveChallengeState(state);
+  const cap = challenge && getChallengePopulationCapState(state, challenge);
+  const total = entries.reduce((sum, e) => sum + e.value, 0);
+  if (challenge && cap !== undefined && total > cap) {
+    entries.push({ label: `${challenge.name} limit`, value: cap - total });
   }
 
   return entries;

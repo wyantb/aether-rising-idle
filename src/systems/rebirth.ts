@@ -23,6 +23,9 @@
 import type { Stats } from '../data/species.js';
 import { STAT_NAMES } from '../data/species.js';
 
+/** The lives of a new village before any challenge reward adds to them. */
+export const REBIRTH_LIVES = 5;
+
 /**
  * The stats a rebirth can improve.
  *

@@ -177,6 +177,7 @@ export const BUILDING_TYPES: BuildingType[] = [
     cost: { wood: 50, stone: 150, clay: 90, plays: 10, concrete: 20 },
     requiresTechs: ['urbanism'],
     housingBonus: 4,
+    housingBonusUpgrades: [{ requiresTech: 'crowded_insulae', housing: 2 }],
     category: 'Residential Block',
   },
   {
@@ -199,7 +200,10 @@ export const BUILDING_TYPES: BuildingType[] = [
     description: 'Provides work for farmers, increasing food production.',
     cost: { wood: 35 },
     category: 'Rural Countryside',
-    housingBonusUpgrades: [{ requiresTech: 'farm_houses', housing: 2 }],
+    housingBonusUpgrades: [
+      { requiresTech: 'farm_houses', housing: 2 },
+      { requiresTech: 'smallholdings', housing: 1 },
+    ],
     // Farm houses (the same tech that adds farm housing) let a farm support
     // a second farmer.
     jobBonusUpgrades: [

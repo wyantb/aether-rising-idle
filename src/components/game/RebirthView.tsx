@@ -221,7 +221,7 @@ const RebirthView: Component = () => {
         <div class={`tab-pane ${activeTab() === 'challenge' ? 'active' : ''}`} id="rebirth-challenge-tab">
           <div class="equipment-panel">
             <h2>Challenge</h2>
-            <ChallengeStartControl allocation={allocation} onStartChallenge={startChallenge} />
+            <ChallengeStartControl onStartChallenge={startChallenge} />
           </div>
         </div>
 

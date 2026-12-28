@@ -574,7 +574,7 @@ const CityCenterPanel: Component = () => {
   const compactionIdle = createMemo(() => gameState.getJobWarnings().some((w) => w.kind === 'idle_compactor' || w.kind === 'unstaffed_project'));
 
   const popCapacity = createMemo(() => gameState.getPopulationCapacity());
-  const cityHousing = createMemo(() => gameState.state.cityCenter.housing);
+  const cityHousing = createMemo(() => gameState.getCityHousing());
 
   const openDialog = (dialog: ActiveDialog) => setActiveDialog(dialog);
   const closeDialog = () => setActiveDialog(null);

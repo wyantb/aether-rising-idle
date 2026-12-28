@@ -196,7 +196,7 @@ export const populationTooltip = (): JSX.Element => {
       <For each={gameState.getHousingBreakdown()}>
         {(entry) => (
           <div class="tooltip-storage-line">
-            +{formatExact(entry.value)} from {entry.label.toLowerCase()}
+            {entry.value < 0 ? '−' : '+'}{formatExact(Math.abs(entry.value))} from {entry.label.toLowerCase()}
           </div>
         )}
       </For>

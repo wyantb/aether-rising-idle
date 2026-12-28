@@ -1,7 +1,7 @@
 # Challenges
 
-Status: the Plain Rebirth Challenge (the Basic Restart Challenge) and the
-Research Surge Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
+Status: the Plain Rebirth Challenge (the Basic Restart Challenge), the
+Research Surge Challenge and the Restricted Population Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
 every other challenge below is ideas only. Challenges are the game's main long-term lever: a repeatable loop
 with a rule changed, a goal, and a reward that survives. The built challenges'
 numbers live in `CHALLENGES`; every number in an unbuilt idea is a placeholder.
@@ -107,6 +107,10 @@ unlock a new species (species will start getting FP buys to multiply against the
   Faith buys and every other boost. Job tooltips show it as its own
   "challenges" line. It applies to `manufactured` resources only: the
   `aetherManufactured` infuser outputs get no challenge bonus.
+- **Lives reward and capstone.** A reward may instead set `startingLives`
+  (see the Restricted Population Challenge). A def's `capstone` is what
+  reaching the reward limit grants on top: a skill, Faith Power and production
+  bonuses.
 - **Storage reward.** A reward may instead name a `storageResource`:
   `getChallengeStorageMultiplierState` reads the same bonus (completions up to
   the limit, times the at-limit boost) as `1 + bonus` on that resource's cap.
@@ -143,17 +147,38 @@ Reward: a research storage cap bonus per completion (`reward.storageResource`),
 multiplying with the Faith cap buys (shown as a "Challenges" line in the cap
 breakdown).
 
-## Restricted Pop Challenge
+## Restricted Population Challenge
+
+Built as `restricted_population`, type `reset`.
 
 Type: Standard challenge reset.
-Restrictions: a population cap of 100 lives, then 90, 80 and so on down to
-10, then 5.
+Restrictions: a population cap for the run (`rules.populationCaps`), indexed by
+the completions so far, so each run is tighter than the last. The last cap
+holds for every run after it.
 Goal: reach space under the cap.
-Limit: one completion per cap step, in order.
-Reward: big reward at the end of the sequence; bonus is increased housing.
-// TODO BRIAN: per-step reward and the final housing bonus.
+Limit: the reward limit; it can be repeated past it.
+Reward: each completion (`reward.startingLives`) adds a place to the City
+Center, a life to every new village and one more life to what each species in
+the rebirth pool may take. A species with no lives in the pool gains none.
+Also a flat Faith Power gain per completion (`faithPowerPerCompletion`), past
+the limit too.
+Capstone (`capstone`): reaching the limit grants the hidden Mastery of
+Restraint skill, which opens the Smallholdings (more housing per farm) and
+Crowded Insulae (more housing per insula) techs, and holds production bonuses
+on raw, manufactured and aether-manufactured resources and on the whole
+research yield (`capstone.productionBoosts`). The completion that reaches the
+limit also banks Faith Power once (`capstone.faithPower`).
 
-AI Ideas: Pay a small housing bonus (+1 per Hut, say) at every third step, with the full multiplier on the final 5-person run. Cap the species roster at the cap size, so the 5-person run forces the player to pick their five best species and jobs. A completed run could also unlock a skill that keeps one worker per job productive while housing is short.
+- **The cap limits the population capacity** (`getPopulationCapacityState`),
+  whatever housing stands, so births stop at it and every population read-out
+  shows it. The housing breakdown lists what the cap takes away. It applies in
+  every loop while the challenge is active, normal ones included, and lifts
+  when the challenge completes or is cancelled.
+- **A village starts within the cap.** The lives to place
+  (`getStartingLivesState`) are the base lives plus the reward, held to the cap
+  of the challenge the village will be in. The challenge dialog drops chosen
+  lives past that budget as it opens, and `confirmRebirth` refuses a
+  composition over it.
 
 ## Great Influence Challenge
 
@@ -218,7 +243,7 @@ Limit: 5 clears, with the hoard target rising 10x per clear.
 Reward: unlocks the Monument of the Trader, a commerce monument that
 reads production influence.
 
-AI Ideas: Pair it with the Restricted Pop series, since a small population
+AI Ideas: Pair it with the Restricted Population series, since a small population
 forces fewer, better trades. The hard part is a market that punishes the
 canonical sell-everything policy, so a player has to plan trade holds.
 
@@ -233,7 +258,7 @@ Reward: unlocks the Monument of the Mystic, a faith monument that reads
 cultural influence.
 
 AI Ideas: This is the one that asks for everything: the accrual multipliers
-from Great Influence, the housing from Restricted Pop, and the aether pulse
+from Great Influence, the housing from Restricted Population, and the aether pulse
 from the Arcane Ascent. Treat a clear as the proof of mastery rather than a
 repeatable grind.
 

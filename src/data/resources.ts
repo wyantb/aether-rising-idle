@@ -12,8 +12,8 @@
 /**
  * Where a resource comes from. `aetherManufactured` is the infusers' output:
  * it behaves like `manufactured` everywhere (see `isManufacturedCategory`)
- * except the Faith productivity buys and the challenge production reward,
- * which leave it out.
+ * except the Faith productivity buys and the per-completion challenge
+ * production reward, which leave it out.
  */
 export type ResourceCategory = 'rawMaterial' | 'manufactured' | 'aetherManufactured' | 'metaphysical' | 'influence';
 
@@ -824,7 +824,7 @@ export const MANUFACTURED_RESOURCES = (
   .filter(([, r]) => isManufacturedCategory(r.category))
   .map(([key]) => key);
 
-/** Aether-manufactured resources: the infusers' output. They take no Faith productivity or challenge boost. */
+/** Aether-manufactured resources: the infusers' output. They take no Faith productivity or per-completion challenge boost. */
 export const AETHER_MANUFACTURED_RESOURCES = (
   Object.entries(RESOURCES) as [ResourceEnum, ResourceEntry][]
 )

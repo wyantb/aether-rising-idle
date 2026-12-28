@@ -1,5 +1,6 @@
 import { SKILLS } from './skills.js';
 import { STORIES } from './story.js';
+import type { SkillId } from './skills.js';
 import type { CappedResource, ResourceCategory } from './resources.js';
 
 /**
@@ -35,9 +36,11 @@ export const CHALLENGE_TABS: readonly { id: ChallengeTabId; label: string; descr
 ];
 
 /**
- * A permanent bonus: each completion adds `perCompletion` to it. It is either
- * a production bonus on resources of `category`, or a storage cap bonus on
- * `storageResource`. Completions count toward it only up to `limit`
+ * A permanent bonus: each completion adds `perCompletion` to it. It is a
+ * production bonus on resources of `category`, a storage cap bonus on
+ * `storageResource`, or (`startingLives`) extra lives for a new loop: each one
+ * is a place in the City Center, a life in the next village and one more life
+ * any known species may take. Completions count toward it only up to `limit`
  * (`Infinity` for none), and reaching `limit` multiplies the whole bonus by
  * `atLimitCompletedBoost`. A challenge can be completed past its limit; only
  * this reward stops growing.
@@ -47,9 +50,23 @@ export type ChallengeReward = {
   limit: number;
   atLimitCompletedBoost: number;
 } & (
-  | { category: ResourceCategory; storageResource?: undefined }
-  | { storageResource: CappedResource; category?: undefined }
+  | { category: ResourceCategory; storageResource?: undefined; startingLives?: undefined }
+  | { storageResource: CappedResource; category?: undefined; startingLives?: undefined }
+  | { startingLives: true; category?: undefined; storageResource?: undefined }
 );
+
+/** What the capstone's production boosts can name: a resource category, or research. */
+export type ChallengeBoostKey = ResourceCategory | 'research';
+
+/** What reaching the reward's `limit` grants on top of the reward. */
+export interface ChallengeCapstone {
+  /** Faith Power banked once, on the completion that reaches the limit. */
+  faithPower: number;
+  /** A skill gained on the completion that reaches the limit. */
+  grantsSkill: SkillId;
+  /** Production bonuses (0.1 is 10%) held from the limit on. */
+  productionBoosts: Partial<Record<ChallengeBoostKey, number>>;
+}
 
 /** One condition on a challenge being offered: `challenge` completed at least `challengeCount` times. */
 export interface ChallengeUnlockRequirement {
@@ -64,6 +81,11 @@ export interface ChallengeRules {
    * active. When false, time travelling cancels the challenge.
    */
   newLoopAllowed: boolean;
+  /**
+   * The most people the world can hold while the challenge is active, by the
+   * completions so far. The last entry holds for every later run.
+   */
+  populationCaps?: readonly number[];
 }
 
 export interface ChallengeDef {
@@ -76,6 +98,7 @@ export interface ChallengeDef {
   goal: ChallengeGoal;
   rules: ChallengeRules;
   reward: ChallengeReward;
+  capstone?: ChallengeCapstone;
   /** Faith Power banked on every completion, past the reward's limit too. */
   faithPowerPerCompletion?: number;
   /**
@@ -99,6 +122,24 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     reward: { category: 'manufactured', perCompletion: 0.02, limit: 10, atLimitCompletedBoost: 2 },
     faithPowerPerCompletion: 5,
     completionStories: { 1: STORIES.basicRestart1.id },
+  },
+  {
+    id: 'restricted_population',
+    name: 'Restricted Population Challenge',
+    shortName: 'RPC',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Do more with fewer. Start again with nothing carried over but what you have learned, and a limit on how many people your world can hold. Each completion tightens the limit, and gives your next loops one more life. Reach space once more.',
+    tab: 'reset',
+    goal: { type: 'launchRocket' },
+    rules: { newLoopAllowed: true, populationCaps: [150, 125, 100, 75, 50, 40, 30, 20, 10, 5] },
+    unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
+    reward: { startingLives: true, perCompletion: 1, limit: 10, atLimitCompletedBoost: 1 },
+    faithPowerPerCompletion: 10,
+    capstone: {
+      grantsSkill: SKILLS.mastery_of_restraint.id,
+      faithPower: 25,
+      productionBoosts: { rawMaterial: 0.1, manufactured: 0.1, aetherManufactured: 0.05, research: 0.15 },
+    },
   },
   {
     id: 'research_surge',

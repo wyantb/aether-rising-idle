@@ -30,7 +30,7 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
   no resources. The player is out of the world until they confirm. A time travel
   is irreversible: once the second click starts it, there is no way back to
   the village that was left behind.
-- **Confirming starts a new world.** The new world is a fresh game: the same starting population, housed by the City Center, and no huts. The species carry the
+- **Confirming starts a new world.** The new world is a fresh game: the chosen lives, housed by the City Center, and no huts. The number of lives is `REBIRTH_LIVES` plus any challenge reward, within any challenge population cap (`challenges.md`). The species carry the
   stats the time travel gave them. The world may end up exactly as it started:
   a time travel with no luck improves nothing.
 - **The allocation is remembered.** Confirming a time travel, normal or

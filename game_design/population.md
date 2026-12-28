@@ -8,6 +8,8 @@ house them, and they grow when there is room for another one.
 - **A new game starts with maxed capacity.** The City Center houses the starting people, and there are no starting huts. More pop housing will
   need to be built for new pops to be born, to populate new jobs.
 - **Each hut houses a fixed number of people** (its housing on the building def). The City Center's housing comes on top of the huts. With Urban Rowhomes researched, a hut is called a Rowhome and houses more.
+- **A challenge may cap the capacity** below what the housing holds (see
+  `challenges.md`).
 - **Every hut counts.** A building is finished the moment it is paid for, so
   a new hut adds its capacity straight away.
 - **The population never exceeds the capacity.** A birth needs somewhere to

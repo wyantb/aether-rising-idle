@@ -20,7 +20,7 @@ import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js
 import type { Village } from '../types/worldState.js';
 import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
 import { getAverageStats, getJobFactor } from './stats.js';
-import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition } from './rebirth.js';
+import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, getJumpCostMs, getOfflineBankCapMs } from '../data/offlineBoost.js';
 import { DEBUG } from '../utils/debug.js';
@@ -37,7 +37,7 @@ import { createSeededSource } from './seededRandom.js';
 import { getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
 import type { ChallengeProgress } from './challenges.js';
-import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState } from './challenges.js';
+import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -150,7 +150,7 @@ export interface ResourceBreakdown {
  * Every rebirth the pool is reset to this many humans; any elves earned
  * from previous villages are carried forward on top.
  */
-export const REBIRTH_LIVES = 5;
+export { REBIRTH_LIVES };
 
 /**
  * Research overflow converts to scientific influence at this factor: half a
@@ -2057,10 +2057,13 @@ class GameEngine {
 
   /**
    * The whole research multiplier this tick: the librarians' boost times the
-   * Insight Faith buy. Both scale the tick's total research yield.
+   * Insight Faith buy and the challenge capstones. All scale the tick's total
+   * research yield.
    */
   private getResearchBoost(activeGranters: ReadonlyMap<string, number>): number {
-    return this.getResourceBoost('research', activeGranters) * getFaithResearchMultiplierState(this.state);
+    return this.getResourceBoost('research', activeGranters)
+      * getFaithResearchMultiplierState(this.state)
+      * getChallengeResearchMultiplierState(this.state);
   }
 
   /**
@@ -3630,19 +3633,20 @@ class GameEngine {
     // earned, taken in catalog order while places remain. The player can
     // change the split before confirming.
     const remembered = this.state.prestige.lastComposition ?? {};
+    const lives = getStartingLivesState(this.state);
     let composition: Record<string, number> = {};
 
     if (Object.values(remembered).some((lives) => lives > 0)) {
-      composition = prefillComposition(remembered, pool, REBIRTH_LIVES, SPECIES.map((species) => species.id));
+      composition = prefillComposition(remembered, getRebirthPoolState(this.state), lives, SPECIES.map((species) => species.id));
     } else {
-      let remaining = pool[DEFAULT_SPECIES_ID] ?? REBIRTH_LIVES;
+      let remaining = lives;
 
       for (const species of SPECIES) {
         if (species.id === DEFAULT_SPECIES_ID) {continue;}
-        const lives = Math.min(pool[species.id] ?? 0, remaining);
-        if (lives <= 0) {continue;}
-        composition[species.id] = lives;
-        remaining -= lives;
+        const taken = Math.min(pool[species.id] ?? 0, remaining);
+        if (taken <= 0) {continue;}
+        composition[species.id] = taken;
+        remaining -= taken;
       }
       composition[DEFAULT_SPECIES_ID] = remaining;
     }
@@ -3845,6 +3849,12 @@ class GameEngine {
     // Every compacted influence must be spent on equipment first, unless the
     // challenge reset drops it.
     if (!resets && this.getUnallocatedCompactedInfluence() > 0) {
+      return false;
+    }
+
+    // A village never starts with more lives than its loop allows.
+    const chosenLives = Object.values(pending.composition).reduce((sum, count) => sum + count, 0);
+    if (chosenLives > getStartingLivesState(this.state, challengeId)) {
       return false;
     }
 
@@ -4180,7 +4190,19 @@ class GameEngine {
    * Tells the UI what races the player can pick from.
    */
   getRebirthPool(): WorldState['rebirthPool'] {
-    return this.state.rebirthPool;
+    return getRebirthPoolState(this.state);
+  }
+
+  /** The lives of the next village, for a loop that starts `challengeId` or a normal one. */
+  getStartingLives(challengeId?: string): number {
+    return getStartingLivesState(this.state, challengeId);
+  }
+
+  /** The population cap a challenge plays under this time round, or undefined for none. */
+  getChallengePopulationCap(challengeId: string): number | undefined {
+    const challenge = getChallenge(challengeId);
+
+    return challenge && getChallengePopulationCapState(this.state, challenge);
   }
 
   /**
@@ -4861,11 +4883,16 @@ class GameEngine {
 
     const completions = this.state.prestige.challengeCompletions;
     completions[challenge.id] = getChallengeCompletionsState(this.state, challenge.id) + 1;
-    const faithPower = challenge.faithPowerPerCompletion ?? 0;
+    const capstone = completions[challenge.id] === challenge.reward.limit ? challenge.capstone : undefined;
+    const faithPower = (challenge.faithPowerPerCompletion ?? 0) + (capstone?.faithPower ?? 0);
     this.state.prestige.faithPower += faithPower;
     this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + faithPower;
     this.state.prestige.activeChallenge = null;
     this.state.challengesCompleted.push(challenge.id);
+    const skill = capstone?.grantsSkill;
+    if (skill && !this.state.prestige.skills.includes(skill)) {
+      this.state.prestige.skills.push(skill);
+    }
     this.fireStoryOnce(challenge.completionStories?.[completions[challenge.id]!]);
   }
 
@@ -5772,6 +5799,11 @@ class GameEngine {
       const insight = getFaithResearchMultiplierState(this.state);
       if (insight !== 1) {
         multipliers.push({ label: 'Insight', value: insight });
+      }
+
+      const challenges = getChallengeResearchMultiplierState(this.state);
+      if (challenges !== 1) {
+        multipliers.push({ label: 'Challenges', value: challenges });
       }
     }
 

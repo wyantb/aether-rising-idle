@@ -33,8 +33,8 @@ import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
-import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState } from '../systems/challenges.js';
-import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
+import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -750,6 +750,19 @@ export const useGameState = () => {
 
     return challenge ? getChallengeResearchTargetState(state, challenge) : undefined;
   };
+
+  /** The lives of the next village, for a loop that starts `challengeId` or a normal one. */
+  const getStartingLives = (challengeId?: string): number => getStartingLivesState(state, challengeId);
+
+  /** The population cap a challenge plays under this time round, or undefined for none. */
+  const getChallengePopulationCap = (challengeId: string): number | undefined => {
+    const challenge = getChallenge(challengeId);
+
+    return challenge && getChallengePopulationCapState(state, challenge);
+  };
+
+  /** The people the city center houses, challenge rewards included. */
+  const getCityHousing = (): number => getCityHousingState(state);
 
   /** Give up the active challenge; no reward is granted and the world is left as it is. */
   const cancelChallenge = (): boolean => {
@@ -2377,6 +2390,9 @@ export const useGameState = () => {
     getChallengeProgress,
     isChallengeUnlocked,
     getChallengeResearchTarget,
+    getStartingLives,
+    getChallengePopulationCap,
+    getCityHousing,
     cancelChallenge,
     getRebirthPool,
     getOwnedEquipment,

@@ -180,7 +180,7 @@ manufactured good that is not a cultural product. Each job clears the manufactur
 category. It counts as manufactured everywhere (influence from overflow and
 co-production, job pills with their tier, panel lists) except the production
 boosts that target `manufactured`: the Faith productivity buys and the
-challenge reward leave it out.
+per-completion challenge reward leave it out (a challenge capstone may name it).
 
 Base factors, rarities, City Center storage and the oil half-life live on the
 resource defs. Oil's half-life is

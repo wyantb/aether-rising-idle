@@ -134,6 +134,13 @@ export const SKILLS = {
     description: 'You learned, divining for oil, that it will not keep: left unstabilized it dissipates from storage.',
     hidden: true,
   },
+  mastery_of_restraint: {
+    id: 'mastery_of_restraint',
+    name: 'Mastery of Restraint',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'You have led the smallest of peoples to the stars. Opens the Smallholdings and Crowded Insulae techs.',
+    hidden: true,
+  },
   quest_for_power: {
     id: 'quest_for_power',
     name: 'Quest for Power',

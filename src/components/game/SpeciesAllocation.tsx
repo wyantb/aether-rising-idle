@@ -3,26 +3,25 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { SPECIES, STAT_LABELS } from '../../data/species.js';
 import type { Stats } from '../../data/species.js';
-import { REBIRTH_DISPLAY_STATS } from '../../systems/rebirth.js';
-import { REBIRTH_LIVES } from '../../systems/gameEngine.js';
+import { prefillComposition, REBIRTH_DISPLAY_STATS } from '../../systems/rebirth.js';
 import Tooltip from '../ui/Tooltip.js';
 
 /**
  * The people chosen for the next village: how many lives of each species,
  * read from the pending rebirth so the choice survives a save and reload.
- * The Loop tab and the challenge start dialog share one allocation.
+ * The Loop tab and the challenge start dialog share one allocation. With a
+ * `challengeId` the budget is that of a loop starting that challenge.
  */
-export const createSpeciesAllocation = () => {
+export const createSpeciesAllocation = (challengeId?: () => string | undefined) => {
   const gameState = getGameState();
   const pending = createMemo(() => gameState.getPendingRebirth());
   const pool = createMemo(() => gameState.getRebirthPool());
 
   /**
-   * Total lives available for the next village. The number of lives per
-   * village is fixed; it does not grow with the pool. The pool only caps how
-   * many of each species may be chosen.
+   * Total lives available for the next village. It does not grow with the
+   * pool, which only caps how many of each species may be chosen.
    */
-  const totalLives = (): number => REBIRTH_LIVES;
+  const totalLives = (): number => gameState.getStartingLives(challengeId?.());
 
   /**
    * The composition: how many lives of each race the player chose.
@@ -111,7 +110,14 @@ export const createSpeciesAllocation = () => {
     return result;
   });
 
-  return { totalLives, usedLives, composition, pool, availableRaces, raceAfterStats, increaseRace, decreaseRace };
+  /** Drop the lives past the budget, so no more are chosen than the loop allows. */
+  const trimToBudget = () => {
+    if (usedLives() > totalLives()) {
+      gameState.setComposition(prefillComposition(composition(), pool(), totalLives(), SPECIES.map((s) => s.id)));
+    }
+  };
+
+  return { totalLives, usedLives, composition, pool, availableRaces, raceAfterStats, increaseRace, decreaseRace, trimToBudget };
 };
 
 export type SpeciesAllocationState = ReturnType<typeof createSpeciesAllocation>;

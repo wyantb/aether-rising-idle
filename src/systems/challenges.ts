@@ -4,7 +4,9 @@
  * the writes. See `game_design/challenges.md`.
  */
 import { CHALLENGES, CHALLENGE_SKILL_ID, getChallenge } from '../data/challenges.js';
-import type { ChallengeDef } from '../data/challenges.js';
+import type { ChallengeBoostKey, ChallengeDef } from '../data/challenges.js';
+import { DEFAULT_SPECIES_ID } from '../data/species.js';
+import { REBIRTH_LIVES } from './rebirth.js';
 import type { CappedResource, ResourceCategory } from '../data/resources.js';
 import type { WorldState } from '../types/worldState.js';
 
@@ -73,15 +75,28 @@ export function getChallengeBonusState(state: WorldState, challenge: ChallengeDe
   return completions >= challenge.reward.limit ? bonus * challenge.reward.atLimitCompletedBoost : bonus;
 }
 
+/** The multiplier the capstones reached so far give a resource category or research. */
+function getCapstoneMultiplierState(state: WorldState, key: ChallengeBoostKey): number {
+  let mult = 1;
+  for (const challenge of CHALLENGES) {
+    if (getChallengeCompletionsState(state, challenge.id) >= challenge.reward.limit) {
+      mult *= 1 + (challenge.capstone?.productionBoosts[key] ?? 0);
+    }
+  }
+
+  return mult;
+}
+
 /**
  * The production multiplier the challenges' rewards give resources of a
- * category. Each challenge rewarding the category contributes `1 + bonus`;
- * they multiply with each other, and with every other boost.
+ * category. Each challenge rewarding the category contributes `1 + bonus`, and
+ * each capstone reached its boost; they multiply with each other, and with
+ * every other boost.
  */
 export function getChallengeMultiplierState(state: WorldState, category: ResourceCategory | undefined): number {
   if (!category) {return 1;}
 
-  let mult = 1;
+  let mult = getCapstoneMultiplierState(state, category);
   for (const challenge of CHALLENGES) {
     if (challenge.reward.category !== undefined && challenge.reward.category === category) {
       mult *= 1 + getChallengeBonusState(state, challenge);
@@ -89,6 +104,51 @@ export function getChallengeMultiplierState(state: WorldState, category: Resourc
   }
 
   return mult;
+}
+
+/** The multiplier the capstones give the tick's whole research yield. */
+export const getChallengeResearchMultiplierState = (state: WorldState): number =>
+  getCapstoneMultiplierState(state, 'research');
+
+/** The extra starting lives the challenge rewards have earned. */
+export function getChallengeLivesBonusState(state: WorldState): number {
+  return CHALLENGES.reduce(
+    (sum, challenge) => sum + (challenge.reward.startingLives ? getChallengeBonusState(state, challenge) : 0),
+    0,
+  );
+}
+
+/** The population cap a challenge plays under this time round, or undefined for none. */
+export function getChallengePopulationCapState(state: WorldState, challenge: ChallengeDef): number | undefined {
+  const caps = challenge.rules.populationCaps;
+
+  return caps?.[Math.min(getChallengeCompletionsState(state, challenge.id), caps.length - 1)];
+}
+
+/**
+ * The lives a new village is made of: the base lives plus the challenge
+ * rewards, held to the population cap of the challenge the village will be
+ * in (`startingChallengeId`, or else the active one).
+ */
+export function getStartingLivesState(state: WorldState, startingChallengeId?: string): number {
+  const challenge = startingChallengeId ? getChallenge(startingChallengeId) : getActiveChallengeState(state);
+  const cap = challenge && getChallengePopulationCapState(state, challenge);
+
+  return Math.min(REBIRTH_LIVES + getChallengeLivesBonusState(state), cap ?? Infinity);
+}
+
+/**
+ * The lives of each species a new village may take: what the pool holds, plus
+ * the challenge rewards for every species in it. The default species is always
+ * in it.
+ */
+export function getRebirthPoolState(state: WorldState): Record<string, number> {
+  const bonus = getChallengeLivesBonusState(state);
+  const held = { [DEFAULT_SPECIES_ID]: REBIRTH_LIVES, ...state.rebirthPool };
+
+  return Object.fromEntries(
+    Object.entries(held).map(([speciesId, lives]) => [speciesId, lives > 0 ? lives + bonus : lives]),
+  );
 }
 
 /**

@@ -2,18 +2,15 @@ import { createSignal, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { CHALLENGES, CHALLENGE_TABS, getChallenge } from '../../data/challenges.js';
-import type { ChallengeDef, ChallengeTabId } from '../../data/challenges.js';
+import type { ChallengeCapstone, ChallengeDef, ChallengeTabId } from '../../data/challenges.js';
 import { isResetChallenge } from '../../systems/challenges.js';
-import SpeciesAllocation from './SpeciesAllocation.js';
+import SpeciesAllocation, { createSpeciesAllocation } from './SpeciesAllocation.js';
 import LoopAllocations from './LoopAllocations.js';
-import type { SpeciesAllocationState } from './SpeciesAllocation.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceCategory } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
 
 interface ChallengeStartProps {
-  /** The people chosen for the next village, shared with the Loop tab. */
-  allocation: SpeciesAllocationState;
   /** Called with the chosen challenge's id when its start is confirmed in the dialog. */
   onStartChallenge: (challengeId: string) => void;
 }
@@ -27,18 +24,32 @@ const REWARD_CATEGORY_LABELS: Record<ResourceCategory, string> = {
   influence: 'influence',
 };
 
+/** "+10% raw material production, ..." for a capstone's boosts. */
+const boostsText = (boosts: ChallengeCapstone['productionBoosts']): string => Object.entries(boosts)
+  .map(([key, bonus]) => `+${Math.round(bonus * 100)}% ${key === 'research' ? 'research' : `${REWARD_CATEGORY_LABELS[key as ResourceCategory]} production`}`)
+  .join(', ');
+
 /** The "Limit(s):" text of a challenge, or an empty string when its rules limit nothing. */
-// TODO BRIAN: Claude-written copy, needs a flavor pass.
-const limitsText = (challenge: ChallengeDef): string => (challenge.rules.newLoopAllowed ? '' : 'No loops allowed.');
+const limitsText = (challenge: ChallengeDef, populationCap: number | undefined): string => [
+  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  challenge.rules.newLoopAllowed ? '' : 'No loops allowed.',
+  // TODO BRIAN: Claude-written copy, needs a flavor pass.
+  populationCap === undefined ? '' : `Population limited to ${populationCap}.`,
+].filter(Boolean).join(' ');
 
 /** The "Limit(s):" line of a challenge, on its own line; nothing when the rules limit nothing. */
-export const ChallengeLimitsLine: Component<{ challenge: ChallengeDef }> = (props) => (
-  <Show when={limitsText(props.challenge)}>
-    <span>
-      <span class="dialog-label">Limit(s):</span> {limitsText(props.challenge)}
-    </span>
-  </Show>
-);
+export const ChallengeLimitsLine: Component<{ challenge: ChallengeDef }> = (props) => {
+  const gameState = getGameState();
+  const limits = () => limitsText(props.challenge, gameState.getChallengePopulationCap(props.challenge.id));
+
+  return (
+    <Show when={limits()}>
+      <span>
+        <span class="dialog-label">Limit(s):</span> {limits()}
+      </span>
+    </Show>
+  );
+};
 
 /**
  * The "Goal:" line of a challenge. With `withLimits` the limits follow on the
@@ -56,12 +67,14 @@ export const ChallengeGoalLine: Component<{ challenge: ChallengeDef; withLimits?
     return `Acquire ${target.toLocaleString('en-US')} research in one loop.`;
   };
 
+  const limits = () => limitsText(props.challenge, gameState.getChallengePopulationCap(props.challenge.id));
+
   return (
     <span>
       <span class="dialog-label">Goal:</span> {goalText()}
-      <Show when={props.withLimits && limitsText(props.challenge)}>
+      <Show when={props.withLimits && limits()}>
         {' '}
-        <span class="dialog-label">Limit(s):</span> {limitsText(props.challenge)}
+        <span class="dialog-label">Limit(s):</span> {limits()}
       </Show>
     </span>
   );
@@ -108,12 +121,30 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       <div class="standard-font">
         <span class="dialog-label">Reward:</span>
         <div class="standard-font">
-          +{Math.round(props.challenge.reward.perCompletion * 100)}% {rewardTarget()}
-          {' '}per completion
-          <Show when={Number.isFinite(limit())}>
-            , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
+          <Show
+            when={props.challenge.reward.startingLives}
+            fallback={(
+              <>
+                +{Math.round(props.challenge.reward.perCompletion * 100)}% {rewardTarget()}
+                {' '}per completion
+                <Show when={Number.isFinite(limit())}>
+                  , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
+                </Show>
+              </>
+            )}
+          >
+            {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
+            +{props.challenge.reward.perCompletion} City Center housing, starting life and lives of each known species per completion, up to {limit()} completed
           </Show>
         </div>
+        <Show when={props.challenge.capstone}>
+          {(capstone) => (
+            // TODO BRIAN: Claude-written copy, needs a flavor pass.
+            <div class="standard-font">
+              At {limit()} completed: {boostsText(capstone().productionBoosts)}, {capstone().faithPower} Faith Power once, and new housing technologies
+            </div>
+          )}
+        </Show>
         <Show when={props.challenge.faithPowerPerCompletion}>
           {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <div class="standard-font">+{props.challenge.faithPowerPerCompletion} Faith Power per completion</div>
@@ -123,7 +154,7 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
       <div class="dialog-row">
         <ChallengeGoalLine challenge={props.challenge} />
       </div>
-      <Show when={limitsText(props.challenge)}>
+      <Show when={limitsText(props.challenge, gameState.getChallengePopulationCap(props.challenge.id))}>
         <div class="dialog-row">
           <ChallengeLimitsLine challenge={props.challenge} />
         </div>
@@ -164,11 +195,17 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
     setPickedType(id);
     setPickedId(null);
   };
+  /** The shared species choice, with the budget of the chosen challenge's loop. */
+  const allocation = createSpeciesAllocation(() => challenge()?.id);
+  const openDialog = () => {
+    allocation.trimToBudget();
+    setOpen(true);
+  };
   const canStart = (): boolean => {
     const chosen = challenge();
 
     return !!chosen
-      && props.allocation.usedLives() === props.allocation.totalLives()
+      && allocation.usedLives() === allocation.totalLives()
       && gameState.canStartChallenge(chosen.id)
       && (isResetChallenge(chosen) || gameState.getUnallocatedCompactedInfluence() <= 0);
   };
@@ -220,7 +257,7 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
             <>
               <ChallengeDetails challenge={entry()} />
               <div class="action-buttons">
-                <button class="action-button" id="select-challenge-button" type="button" onClick={() => setOpen(true)}>
+                <button class="action-button" id="select-challenge-button" type="button" onClick={openDialog}>
                   Select Challenge
                 </button>
               </div>
@@ -235,8 +272,8 @@ export const ChallengeStartControl: Component<ChallengeStartProps> = (props) => 
               <div class="dialog-resource-header">{entry().name}</div>
               <ChallengeDetails challenge={entry()} />
               <div class="dialog-divider" />
-              <Show when={isResetChallenge(entry())} fallback={<LoopAllocations allocation={props.allocation} />}>
-                <SpeciesAllocation allocation={props.allocation} />
+              <Show when={isResetChallenge(entry())} fallback={<LoopAllocations allocation={allocation} />}>
+                <SpeciesAllocation allocation={allocation} />
               </Show>
               <Show when={!isResetChallenge(entry()) && gameState.getUnallocatedCompactedInfluence() > 0}>
                 {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
