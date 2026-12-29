@@ -65,6 +65,10 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
   // tech (the shed: 10/15/20 by reinforcement tier).
   const capRemaining = () => gameState.getBuildingBuildRemaining(props.type.id);
   const capBlocked = () => capRemaining() <= 0;
+  const capReachedText = () => {
+    const tech = gameState.getNextBuildingCapTechName(props.type.id);
+    return tech === null ? 'Building limit reached.' : `Building limit reached. Research ${tech} higher to raise the limit.`;
+  };
   const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
   // Building Queue: a building that cannot be built right now goes on the queue.
   const queueable = () => !inQueue() && !canBuild() && gameState.canQueueBuilding(props.type.id);
@@ -193,7 +197,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
               {capBlocked()
                 ? (props.type.maxBuildingsFromBuilding
                   ? `Building limit reached. Build another ${getBuildingType(props.type.maxBuildingsFromBuilding!)?.name} to raise it.`
-                  : `Building limit reached. Research more technology to raise it.`)
+                  : capReachedText())
                 : `Building limit: ${count()} / ${gameState.getBuildingCap(props.type.id)} (${capRemaining()} more can be built).`}
             </div>
           </Show>

@@ -9,9 +9,9 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost, getBuildingCap } from '../data/buildings.js';
 import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
-import type { Technology } from '../data/technologies.js';
+import type { Technology, TechnologyId } from '../data/technologies.js';
 import { getAvailableJobIds, JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
@@ -774,6 +774,31 @@ export function isBelowTechLevelCapState(state: WorldState, tech: Technology): b
   if (!tech.levelCapEquipment) {return true;}
 
   return getTechLevelState(state, tech.id) < (state.equipment?.[tech.levelCapEquipment] ?? 0);
+}
+
+/**
+ * The tech to research next to raise a building's copy limit, or null when no
+ * research in this world can raise it. Tiered `maxBuildingUpgrades` come
+ * first, lowest limit first, then the next level of the
+ * `maxBuildingsFromTechLevel` tech.
+ */
+export function getNextBuildingCapTechState(state: WorldState, type: BuildingType): TechnologyId | null {
+  const cap = getBuildingCap(type, new Set(state.researchedTechnologies), state.buildingCounts, state.techLevels);
+  const upgrade = (type.maxBuildingUpgrades ?? [])
+    .filter(({ max, requiresTech }) => max > cap
+      && !isTechnologyResearchedState(state, requiresTech)
+      && getTechQueuePlanState(state, requiresTech) !== null)
+    .sort((a, b) => a.max - b.max)[0];
+  if (upgrade) {return upgrade.requiresTech;}
+
+  const tech = type.maxBuildingsFromTechLevel && getTechnology(type.maxBuildingsFromTechLevel);
+  if (!tech) {return null;}
+  const id = tech.id as TechnologyId;
+  if (!isTechnologyResearchedState(state, id)) {
+    return getTechQueuePlanState(state, id) !== null ? id : null;
+  }
+
+  return tech.infinite && canResearchState(state, id) ? id : null;
 }
 
 /** Whether the world wears every piece of equipment in the list (an absent list is met). */

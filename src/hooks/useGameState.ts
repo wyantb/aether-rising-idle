@@ -13,6 +13,7 @@ import { BUILDING_TYPES, getBuildingType } from '../data/buildings.js';
 import { EQUIPMENT } from '../data/equipment.js';
 import type { BuildingType } from '../data/buildings.js';
 import type { TechnologyEntry } from '../data/technologies.js';
+import { getTechnology } from '../data/technologies.js';
 import type { MarketResource } from '../data/market.js';
 import type { MarketAction, MarketFlow } from '../systems/marketSystem.js';
 import type { ResourceBreakdown, BreakdownEntry, ProductionStall } from '../systems/gameEngine.js';
@@ -1581,6 +1582,17 @@ export const useGameState = () => {
     return gameEngine.getBuildingCap(buildingId);
   };
 
+  /** The name of the tech to research next to raise a building's limit, or null when none can. */
+  const getNextBuildingCapTechName = (buildingId: string): string | null => {
+    void getBuildingCap(buildingId);
+    void state.prestige.skills.length;
+    for (const key of Object.keys(state.equipment ?? {})) {void state.equipment?.[key];}
+
+    const techId = gameEngine.getNextBuildingCapTech(buildingId);
+
+    return techId === null ? null : (getTechnology(techId)?.name ?? null);
+  };
+
   /**
    * How many more of a capped building the player may build. Zero means
    * the button stays disabled; a non-capped building returns Infinity.
@@ -2512,6 +2524,7 @@ export const useGameState = () => {
     getVillageCounts,
     getVillages,
     getBuildingCap,
+    getNextBuildingCapTechName,
     getBuildingBuildRemaining,
     getMarketTradeCapacity,
     getFreeMarketTrades,
