@@ -4,9 +4,14 @@
  *
  * Usage: npm run sync:story-debug [-- <file> ...]
  *
- * With no arguments it covers every `src/utils/debugStates/*.json` and every
- * `*.json.gz` save in the repo root. A `.json.gz` is a save envelope: it is
- * gunzipped, patched, and gzipped again with the envelope intact.
+ * With no arguments it covers every `src/utils/debugStates/*.json`, every
+ * `*.json.gz` save in the repo root, and every `*.gz` save under `__saves__/`
+ * at any depth. A gzipped file is a save envelope: it is gunzipped, patched,
+ * and gzipped again with the envelope intact. A file that cannot be read as a
+ * world is named and skipped, and the run exits non-zero.
+ *
+ * A save under `__saves__/` gets the story log changes only; every other value
+ * stays as it is.
  *
  * The conditions come from the village catalog (`src/data/villages.ts`): a
  * village that is discovered or friendly is owed its `discoveryStoryId`, and a
@@ -17,17 +22,19 @@
  * refreshed from `story.ts` (or `skills.ts` for a skill-gain entry) by matching
  * id; its read state and timestamps are kept. A second run changes nothing.
  *
- * It also fills `prestige.faithSeenOptions` for a world past its first loop
- * (see `seedFaithSeen`). A first-loop world keeps its list as it is.
+ * Outside `__saves__/` it also fills `prestige.faithSeenOptions` for a world
+ * past its first loop (see `seedFaithSeen`). A first-loop world keeps its list
+ * as it is.
  */
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve, join, basename } from 'node:path';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerHooks } from 'node:module';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const debugDir = join(root, 'src/utils/debugStates');
+const savesDir = join(root, '__saves__');
 
 // The sources import each other with `.js` extensions that name `.ts` files
 // (moduleResolution node16). Node does not map those, so a resolve hook does.
@@ -167,21 +174,33 @@ function seedFaithSeen(state) {
   return added.length > 0 ? [`seeded ${added.length} faith options seen`] : [];
 }
 
+const savedGames = existsSync(savesDir)
+  ? readdirSync(savesDir, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile() && f.name.endsWith('.gz'))
+    .map((f) => join(f.parentPath, f.name))
+    .sort()
+  : [];
+
 const args = process.argv.slice(2).map((p) => resolve(root, p));
 const files = args.length > 0
   ? args
   : [
     ...readdirSync(debugDir).filter((f) => f.endsWith('.json')).sort().map((f) => join(debugDir, f)),
     ...readdirSync(root).filter((f) => f.endsWith('.json.gz')).sort().map((f) => join(root, f)),
+    ...savedGames,
   ];
 
-for (const path of files) {
+/** Patch one file in place; returns the change notes. */
+function sync(path) {
   const bytes = readFileSync(path);
   const gz = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
   const doc = JSON.parse((gz ? gunzipSync(bytes) : bytes).toString('utf8'));
   // A save envelope wraps the payload in `state`; a debug state is bare.
   const state = doc.state ?? doc;
-  const added = [...backfill(state), ...seedFaithSeen(state)];
+
+  if (typeof state.gameTime !== 'number') {throw new Error('not a saved world');}
+  const storyOnly = path.startsWith(savesDir + sep);
+  const added = [...backfill(state), ...(storyOnly ? [] : seedFaithSeen(state))];
 
   if (added.length > 0) {
     if (gz) {
@@ -190,5 +209,23 @@ for (const path of files) {
       writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`);
     }
   }
-  console.info(`${basename(path)}: ${added.length > 0 ? added.join(', ') : 'nothing to add'}`);
+
+  return added;
 }
+
+let changed = 0;
+
+for (const path of files) {
+  const name = relative(root, path);
+
+  try {
+    const added = sync(path);
+
+    if (added.length > 0) {changed += 1;}
+    console.info(`${name}: ${added.length > 0 ? added.join(', ') : 'nothing to add'}`);
+  } catch (error) {
+    process.exitCode = 1;
+    console.error(`${name}: skipped, could not sync (${error.message})`);
+  }
+}
+console.info(`${changed} of ${files.length} files changed`);
