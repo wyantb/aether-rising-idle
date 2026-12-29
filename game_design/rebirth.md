@@ -419,7 +419,7 @@ Both multipliers clamp to `≥1` so a fresh player is never penalized.
 
 **Villages do not gate on World Influence.** A discovered village turns
 friendly when `cultural_influence` **or** `scientific_influence` reaches its
-threshold (whichever is higher; they do not add). Each village's `friendlyThreshold` is on its def in `src/data/villages.ts`, rising steeply from village to village. Village 5 grants `mana_knowledge` when friendly; village 6 (Atlantis) needs some infused oil held to turn friendly and grants `aether_study`. The thresholds are sized around the village multiplier so each loop reaches about one more village. World Influence drives the accrual multiplier and the production
+threshold (whichever is higher; they do not add). Each village's `friendlyThreshold` is on its def in `src/data/villages.ts`, rising steeply from village to village. Village 5 grants `mana_knowledge` when friendly; village 6 (Atlantis) needs some infused oil and infused steel held to turn friendly and grants `aether_study`. The thresholds are sized around the village multiplier so each loop reaches about one more village. World Influence drives the accrual multiplier and the production
 boost, not village thresholds.
 See `game_design/market.md` for village diplomacy.
 

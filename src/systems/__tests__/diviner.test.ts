@@ -249,18 +249,20 @@ describe('village 5', () => {
 describe('village 6', () => {
   const village6 = () => createInitialVillages().find((v) => v.id === 'village-6')!;
   const oilNeeded = () => village6().friendlyRequiresResources!['infused_oil']!;
+  const steelNeeded = () => village6().friendlyRequiresResources!['infused_steel']!;
   const timeNeeded = () => village6().requiresResources!['divination_time']!;
 
   // Every other village is friendly; village 6 is discovered-eligible by
   // geo-knowledge and holds the given divination time and infused oil, with
   // influence far past its friendly threshold.
-  const world6 = (time: number, oil: number, discovered = false): GameEngine => {
+  const world6 = (time: number, oil: number, discovered = false, steel = steelNeeded()): GameEngine => {
     const world = divinerWorld(0, 1000, {
-      researchedTechs: ['aether_infusion'],
+      researchedTechs: ['aether_infusion', 'steel_infuser'],
       resources: {
         geo_knowledge: 1e9,
         divination_time: time,
         infused_oil: oil,
+        infused_steel: steel,
         cultural_influence: village6().friendlyThreshold * 2,
       },
     });
@@ -291,12 +293,17 @@ describe('village 6', () => {
     expect(status(enough)).not.toBe('undiscovered');
   });
 
-  it('turns friendly only while the infused oil is held', () => {
-    expect.assertions(2);
-    const short = world6(timeNeeded(), oilNeeded() - 1, true);
-    short.runTicks(1);
+  it('turns friendly only while both infused oil and infused steel are held', () => {
+    expect.assertions(3);
+    const shortOil = world6(timeNeeded(), oilNeeded() - 1, true);
+    shortOil.runTicks(1);
 
-    expect(status(short)).toBe('discovered');
+    expect(status(shortOil)).toBe('discovered');
+
+    const shortSteel = world6(timeNeeded(), oilNeeded(), true, steelNeeded() - 1);
+    shortSteel.runTicks(1);
+
+    expect(status(shortSteel)).toBe('discovered');
 
     const enough = world6(timeNeeded(), oilNeeded(), true);
     enough.runTicks(1);
@@ -304,12 +311,13 @@ describe('village 6', () => {
     expect(status(enough)).toBe('friendly');
   });
 
-  it('does not spend the infused oil when it turns friendly', () => {
-    expect.assertions(1);
+  it('does not spend the infused resources when it turns friendly', () => {
+    expect.assertions(2);
     const engine = world6(timeNeeded(), oilNeeded(), true);
     engine.runTicks(1);
 
     expect(engine.getState().resources.infused_oil).toBe(oilNeeded());
+    expect(engine.getState().resources.infused_steel).toBe(steelNeeded());
   });
 });
 
