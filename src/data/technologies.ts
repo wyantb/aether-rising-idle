@@ -959,16 +959,15 @@ export const TECHNOLOGIES = {
   }),
   influenced_infusions: makeTech({
     id: 'influenced_infusions',
-    name: 'Influenced Infusions',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The people of Atlantis taught you how the standing of a whole world can be worked into what you infuse. Unlocks the Infusion Chantry and its infusion cantor, who make every infuser more productive the greater your current World Influence. Each further level allows one more chantry.',
+    name: 'Infusion Cantors',
+    description: 'The people of Atlantis taught you more about your own influence, with it you\'ve found how your most devoted people might harness it from dedicated chantrys.',
     researchCost: 55_000,
     prereqs: ['aether_infusion'],
     period: 'fusion_age',
     requiresSkills: ['informed_infusion'],
     infinite: true,
     scaleFactor: 2.5,
-    aetherTech: true,
+    divinetech: true,
   }),
   secure_energy_storage: makeTech({
     id: 'secure_energy_storage',

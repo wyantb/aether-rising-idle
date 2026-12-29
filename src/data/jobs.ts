@@ -859,11 +859,11 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   infusion_cantor: {
     id: 'infusion_cantor',
     name: 'Infusion Cantor',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Sings over infused material in praise of the standing of your whole world. The greater your current World Influence, the more every infuser makes; the infusers pull and burn no more than before.',
+    description: 'Working together with your infusers, cantors sing to attune themselves with your influence over the world, creating infused resources more efficiently.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_chantry',
+    divinetech: true,
     // The boost grows with the logarithm of World Influence.
     boosts: {
       perWorker: 0,
