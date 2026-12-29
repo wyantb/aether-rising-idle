@@ -1243,6 +1243,7 @@
       "rebirthNumber": 3,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steam_age",
         "finalPopulation": 229,
         "peakPopulation": 229,
         "gameDays": 130,
@@ -1309,6 +1310,7 @@
       "rebirthNumber": 2,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "victorian",
         "finalPopulation": 204,
         "peakPopulation": 204,
         "gameDays": 110,
@@ -1398,6 +1400,7 @@
       "rebirthNumber": 1,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steel",
         "finalPopulation": 131,
         "peakPopulation": 131,
         "gameDays": 104,

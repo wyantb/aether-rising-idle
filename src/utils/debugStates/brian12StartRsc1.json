@@ -380,6 +380,7 @@
       "gameTime": 15533.400000021447,
       "rebirthNumber": 11,
       "stats": {
+        "highestResearchPeriod": "fusion_age",
         "finalPopulation": 311,
         "peakPopulation": 311,
         "gameDays": 258,
@@ -415,6 +416,7 @@
       "rebirthNumber": 10,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "fusion_age",
         "finalPopulation": 283,
         "peakPopulation": 311,
         "gameDays": 232,
@@ -511,6 +513,7 @@
       "rebirthNumber": 6,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "fusion_age",
         "finalPopulation": 313,
         "peakPopulation": 313,
         "gameDays": 647,
@@ -552,6 +555,7 @@
       "rebirthNumber": 5,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "fusion_age",
         "finalPopulation": 286,
         "peakPopulation": 287,
         "gameDays": 225,
@@ -601,6 +605,7 @@
       "rebirthNumber": 4,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "fusion_age",
         "finalPopulation": 261,
         "peakPopulation": 261,
         "gameDays": 338,
@@ -659,6 +664,7 @@
       "rebirthNumber": 3,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steam_age",
         "finalPopulation": 229,
         "peakPopulation": 229,
         "gameDays": 130,
@@ -725,6 +731,7 @@
       "rebirthNumber": 2,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "victorian",
         "finalPopulation": 204,
         "peakPopulation": 204,
         "gameDays": 110,
@@ -814,6 +821,7 @@
       "rebirthNumber": 1,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steel",
         "finalPopulation": 131,
         "peakPopulation": 131,
         "gameDays": 104,

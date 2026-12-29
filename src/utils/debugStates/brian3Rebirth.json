@@ -288,6 +288,7 @@
       "gameTime": 6610.7999999961785,
       "rebirthNumber": 2,
       "stats": {
+        "highestResearchPeriod": "victorian",
         "finalPopulation": 204,
         "peakPopulation": 204,
         "gameDays": 110,
@@ -371,6 +372,7 @@
       "rebirthNumber": 1,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steel",
         "finalPopulation": 131,
         "peakPopulation": 131,
         "gameDays": 104,

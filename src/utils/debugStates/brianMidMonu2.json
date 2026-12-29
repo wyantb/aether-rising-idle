@@ -1066,6 +1066,7 @@
       "gameTime": 6282.199999996477,
       "rebirthType": "observatory",
       "stats": {
+        "highestResearchPeriod": "steel",
         "finalPopulation": 131,
         "peakPopulation": 131,
         "gameDays": 104,

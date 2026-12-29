@@ -1114,6 +1114,7 @@
       "text": "You enter your lab, ready to time travel again. Year 1, Winter, Day 15.\nVillages befriended: Riverrun\nNew skills: Faith Instinct, Inspiring Faith",
       "gameTime": 6282.199999996477,
       "stats": {
+        "highestResearchPeriod": "steel",
         "finalPopulation": 131,
         "peakPopulation": 131,
         "gameDays": 104,
