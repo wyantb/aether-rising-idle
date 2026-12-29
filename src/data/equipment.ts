@@ -36,16 +36,14 @@ export const EQUIPMENT = {
   proto_diviners_staff: {
     id: 'proto_diviners_staff',
     name: 'Diviner\'s Staff',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A manifestation of your will to seek, to know, to understand; while you were studying the influence converter the gnomes maintained, your frustration spilled out as a gem. You call it a Blessing, and topped a staff with it. A more aether-aware villager can use it to divine the unknown and uncertain.',
+    description: 'A manifestation of your will to seek, to know, to understand; first discovered while you were studying the influence converter the gnomes maintained, your frustration and people\'s faith coalesced into a gem. A more aether-aware villager can use it to divine the unknown and uncertain.',
     effects: [],
     maxCount: 1,
   },
   aether_crystallizer: {
     id: 'aether_crystallizer',
     name: 'Aether Crystallizer',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A lattice of gem and glass that hums when the world aether is thick. Each one the loop wears lets your people research Aether Crystallization one level deeper, to build a Crystallization Hall and set crystallizers to coax the aether into crystals.',
+    description: 'A lattice of gem and glass that hums when the world aether is thick. Each one you bring into a loop lets your people research Aether Crystallization one level deeper, to build a Crystallization Hall and set crystallizers to coax aether into a stable crystal form.',
     effects: [],
     cost: 2,
     requiresSkills: ['mana_knowledge'],
@@ -53,8 +51,7 @@ export const EQUIPMENT = {
   aether_siphon: {
     id: 'aether_siphon',
     name: 'Aether Siphon',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'A overwrought contraption of coils, bellows and more. It draws the world\'s aether to your people with every pulse and makes it linger longer before it fades.',
+    description: 'A overwrought contraption of coils, bellows and more. It draws the world\'s aether to your people\'s village with every pulse and makes it linger longer before it fades.',
     effects: [
       { kind: 'aetherPulse', amount: 10 },
       { kind: 'aetherHalfLife', seconds: 15 },

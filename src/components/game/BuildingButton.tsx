@@ -193,7 +193,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
               {capBlocked()
                 ? (props.type.maxBuildingsFromBuilding
                   ? `Building limit reached. Build another ${getBuildingType(props.type.maxBuildingsFromBuilding!)?.name} to raise it.`
-                  : `Building limit reached. Research a reinforcement tech to raise it.`)
+                  : `Building limit reached. Research more technology to raise it.`)
                 : `Building limit: ${count()} / ${gameState.getBuildingCap(props.type.id)} (${capRemaining()} more can be built).`}
             </div>
           </Show>

@@ -82,10 +82,9 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
 
       <Show when={showAetherFloor()}>
         <div class="equipment-view">
-          {/* TODO BRIAN: Claude-written copy, needs a flavor pass. */}
           <p class="rebirth-hint">
-            Spend aether crystals to settle aether into the next world: your pullers draw on the pool plus this floor. It holds for the first six hours of the loop, then diffuses away over about two weeks.
-            The first five points cost 1 crystal each, the next five 4 each, then 9, 16 and so on, and past forty points each one costs more again.
+            Use your aether crystals to boost the nearby ambient aether in the next world: your aether-job workers make use of the global aether pulses which consumes it, along with this flat aether amount. The amount holds steady for the first six hours of the loop, then diffuses away over about two weeks in the loop.
+            Costs increase as you aim to boost more and more aether; the effect of crystallized aether clearly does not scale linearly.
           </p>
           <div class="faith-buy-row">
             <div class="faith-buy-info">

@@ -628,7 +628,7 @@ export const TECHNOLOGIES = {
   steel_infuser: makeTech({
     id: 'steel_infuser',
     name: 'Steel Infuser',
-    description: 'What Srivijaya taught you of the aether, you find, is usable for strengthening steel as well. Unlocks the Steel Infusion Hall, its steel infuser, and infused steel. Steel infusers draw on the world aether pull as any aetheric job.',
+    description: 'What Srivijaya taught you of the aether, you find, is usable for strengthening steel as well. Unlocks the Steel Infusion Hall, its steel infuser, and infused steel. Steel infusers, as any aetheric job, draw on the world aether; they need a good deal of aether to perform this advanced work.',
     researchCost: 20_000,
     prereqs: ['steel_production'],
     period: 'steel',
@@ -748,8 +748,7 @@ export const TECHNOLOGIES = {
   crowded_insulae: makeTech({
     id: 'crowded_insulae',
     name: 'Crowded Insulae',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your people learn to share their blocks well. Every insula houses two more.',
+    description: 'Your people learn to share their blocks more efficiently. Every insula houses two more.',
     researchCost: 20_000,
     prereqs: ['urbanism', 'steel_production'],
     period: 'victorian',
@@ -836,10 +835,8 @@ export const TECHNOLOGIES = {
   }),
   rites_of_blessing: makeTech({
     id: 'rites_of_blessing',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Rites of Blessing',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The device the gnomes maintained taught you to invest prayer and influence into the objects around you. Unlocks the Sanctum and the acolyte, and Channelling Blessings in the City Center. Each further level allows one more Sanctum.',
+    description: 'The device the gnomes maintained taught you to invest prayer and influence into the objects around you. Unlocks the Sanctum and the acolyte, who channel Influence into Blessings for equipment in your next loop. Each further level allows one more Sanctum.',
     researchCost: 25_000,
     prereqs: ['monuments'],
     period: 'belle_epoque',
@@ -933,8 +930,7 @@ export const TECHNOLOGIES = {
     //  58.2k with first 2 temples to 2, all buildings built
     id: 'divination_oil',
     name: 'Divine for Oil',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Diviners read the ground for what lies far below the ore: pools of oil. Switch it on with the diviner\'s wrench; an oil driller works only with a diviner and a steam engineer both powering it. The better the aether reaching the diviners, the more oil each driller pulls.',
+    description: 'Diviners seek inspiration to find a most elusive resource: underground, stable pools of oil. Switch it on with the diviner\'s wrench configurations; an oil driller works only with a diviner and a steam engineer both powering it.',
     researchCost: 42500,
     prereqs: ['professional_explorers', 'steam_engine', 'divination_deep'],
     period: 'fusion_age',
@@ -945,8 +941,7 @@ export const TECHNOLOGIES = {
   drill_oil: makeTech({
     id: 'drill_oil',
     name: 'Drill for Oil',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Now that the diviners know where it lies, sink a steam-driven drill to reach it. Unlocks the Steam Drill Derrick, its oil driller and the oil they bring up, and lets the steam engineer power the drillers. Oil dissipates quickly in storage.',
+    description: 'Now that the diviners know where useful oil pools lie, we can sink steam-driven drills to reach them. We\'ll need an immediate use for the oil, with how fast it dissipates.',
     researchCost: 42500,
     prereqs: ['divination_oil'],
     period: 'fusion_age',
@@ -954,9 +949,8 @@ export const TECHNOLOGIES = {
   }),
   aether_infusion: makeTech({
     id: 'aether_infusion',
-    name: 'Aether Infusion',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'What you learned of the aether lets you steep oil in it until it holds its shape. Unlocks the Infusion Chamber, its infuser and infused oil. Infusers pull hard on the aether pool and need a lot of it, so they starve the shaman and diviner.',
+    name: 'Aether Oil Infusion',
+    description: 'What you learned of the aether lets you steep oil in it; more stable, yet more dangerous and difficult to store. Infusers need a good deal of aether to perform this fine detailed work.',
     researchCost: 42500,
     prereqs: ['drill_oil'],
     period: 'fusion_age',

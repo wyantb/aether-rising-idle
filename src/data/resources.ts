@@ -508,7 +508,7 @@ export const RESOURCES = {
     capped: true,
     name: 'Oil',
     icon: 'skoll/oil-drum',
-    description: 'Crude oil drawn from deep reservoirs, unexposed to the aether infusing the air here. It is unstable: with a separate means to stabilize it, it dissipates from storage over time, moreso with larger quantities of it.',
+    description: 'Crude oil drawn from deep reservoirs, unexposed to the aether infusing the air here. It is unstable: without a separate means to stabilize it, it dissipates from storage over time, moreso with larger quantities of it.',
     baseFactor: 9,
     baseRarity: 5,
     tradeable: false,
