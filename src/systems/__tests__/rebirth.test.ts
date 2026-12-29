@@ -210,15 +210,41 @@ describe('the rebirth gate', () => {
     expect(engine.canRebirth()).toBe(false);
   });
 
-  it('does not need a friendly village', () => {
-    expect.assertions(1);
+  it('stays locked until a village is friendly', () => {
+    expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
       monuments: { temple_of_the_grand_forge: 1 },
-      friendlyVillages: 0,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
 
+    expect(engine.canRebirth()).toBe(false);
+    expect(engine.beginRebirth()).toBe(false);
+    engine.getState().exploration.villages[0]!.status = 'friendly';
     expect(engine.canRebirth()).toBe(true);
+  });
+
+  it('asks for a friendly village again in the next loop', () => {
+    expect.assertions(3);
+    const engine = worldReadyForRebirth();
+
+    expect(engine.beginRebirth()).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+    const next = engine.getState();
+    next.monuments['temple_of_the_grand_forge'] = { completed: 1, progress: 0, building: false };
+    next.gameTime = REBIRTH_SPRING_DAY_TIME;
+    engine.loadState(next);
+    expect(engine.canRebirth()).toBe(false);
+  });
+
+  // The lock guarantees Riverrun only while no village can turn friendly first.
+  it('cannot be opened by a village befriended before the first one', () => {
+    const [first, ...others] = createInitialState().exploration.villages;
+    expect.assertions(others.length * 2);
+
+    for (const village of others) {
+      expect(village.discoveryThreshold).toBeGreaterThan(first!.discoveryThreshold);
+      expect(village.friendlyThreshold).toBeGreaterThan(first!.friendlyThreshold);
+    }
   });
 
   it('opens once a monument is complete and Spring day 14 is reached', () => {
@@ -814,11 +840,12 @@ describe('the first village friendlyBoost', () => {
     expect.assertions(3);
     const world = createTestWorld({
       monuments: { temple_of_the_grand_forge: 1 },
-      friendlyVillages: 0,
       gameTime: REBIRTH_SPRING_DAY_TIME,
       species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
     });
     world.rebirthPool = { [DEFAULT_SPECIES_ID]: REBIRTH_LIVES, gnome: 2 };
+    // Hephaestia opens time travel and adds no species to the pool.
+    world.exploration.villages[1]!.status = 'friendly';
     const engine = new GameEngine(world);
 
     engine.beginRebirth();
@@ -879,12 +906,14 @@ describe('remembering the last allocation', () => {
   const rememberedWorld = (remembered: Record<string, number>, pool: Record<string, number>) => {
     const world = createTestWorld({
       monuments: { temple_of_the_grand_forge: 1 },
-      friendlyVillages: 0,
       gameTime: REBIRTH_SPRING_DAY_TIME,
       species: { [DEFAULT_SPECIES_ID]: HUMAN_BASE_STATS },
     });
     world.rebirthPool = { [DEFAULT_SPECIES_ID]: REBIRTH_LIVES, ...pool };
     world.prestige.lastComposition = { ...remembered };
+
+    // Hephaestia opens time travel and adds no species to the pool.
+    world.exploration.villages[1]!.status = 'friendly';
 
     return new GameEngine(world);
   };

@@ -86,6 +86,9 @@ const RebirthPanel: Component = () => {
           <li class={reachedSpringDay14() ? 'met' : 'unmet'}>
             Reached Spring day 14: {reachedSpringDay14() ? 'yes' : 'no'}
           </li>
+          <li class={gameState.hasFriendlyVillage() ? 'met' : 'unmet'}>
+            Befriended a village this loop: {gameState.hasFriendlyVillage() ? 'yes' : 'no'}
+          </li>
           <li class={hasFood() ? 'met' : 'unmet'}>
             Food in stock: {hasFood() ? 'yes' : 'no'}
           </li>

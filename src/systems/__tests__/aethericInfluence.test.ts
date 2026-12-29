@@ -134,6 +134,7 @@ describe('aetheric influence as a component of World Influence', () => {
     expect.assertions(3);
     const world = pullerWorld({ shaman: 3 }, {
       monuments: { [MONUMENTS[0]!.id]: 1 },
+      friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     });
 

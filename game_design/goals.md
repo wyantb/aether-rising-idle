@@ -22,7 +22,8 @@ goal.
 - The food goal is judged only on its turn: it finishes when food income is
   not negative, so a village already feeding itself passes over it.
 - A finished monument finishes everything before time travel, since those
-  steps exist to reach it.
+  steps exist to reach it. Befriending a village is the exception: time travel
+  needs it too, so it is still asked for.
 - A save with no `goalsDone` records what its world already meets.
 
 ## Writing goals

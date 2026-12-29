@@ -88,7 +88,8 @@ export const getCurrentGoal = (state: WorldState): Goal | null => {
  * Record what the first loop has achieved. A finished goal stays finished. A
  * goal met ahead of its turn is recorded at once and never asked for, except
  * the food goal, which is judged only on its turn. A finished monument makes
- * every step towards it moot.
+ * every step towards it moot, apart from befriending a village, which time
+ * travel also needs.
  *
  * `getFoodRate` is asked only on the food goal's turn.
  */
@@ -103,7 +104,8 @@ export const updateGoalProgress = (state: WorldState, getFoodRate: () => number)
     if (done.has(goal.id)) {continue;}
 
     let met: boolean;
-    if (monument) {
+    const befriends = goal.parts.some((part) => part.kind === 'village' && part.status === 'friendly');
+    if (monument && !befriends) {
       met = !goal.parts.some((part) => part.kind === 'rebirth');
     } else if (goal.parts.some((part) => part.kind === 'food')) {
       // Judged only on its turn, so a village that is feeding itself by then

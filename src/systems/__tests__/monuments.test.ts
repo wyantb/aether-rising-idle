@@ -200,6 +200,7 @@ describe('persistence', () => {
     expect.assertions(5);
     const engine = new GameEngine(richWorld({
       monuments: { [FORGE]: 1 },
+      friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
     engine.getState().prestige.faithPower = 3;

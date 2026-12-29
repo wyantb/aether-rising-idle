@@ -13,15 +13,19 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
 ## The rules
 
 - **A time travel is earned, not bought.** A time travel opens
-  once three things are true at once:
+  once four things are true at once:
   1. **A monument is complete (100%)** — building the first monument opens the
      time travel (see `monuments.md`). Unfinished progress does not count.
   2. **The world has reached Spring day 14** — the `gameTime` gate in `canRebirth` (the calendar reads day 14 of Spring, the first season).
   3. **The people have food** — the food stock is above zero, so a starving
      world cannot time travel.
+  4. **A village is friendly** — in this loop, since friendships end with it
+     (`hasFriendlyVillageState`). Challenge loops are no exception. Riverrun,
+     the first village, is always the first to turn friendly: every other
+     village needs more exploration and more influence.
 
 - **The Time Travel tab appears once the world can time travel.** It is hidden until
-  the first two conditions are met (a starving world keeps the tab, with the food line unmet), so the mechanic stays out of the way until it
+  the first two conditions are met (with the others unmet, the tab shows and their lines say so), so the mechanic stays out of the way until it
   matters. The panel lists the conditions and which are still unmet.
 - **The button takes two clicks.** The first click on "Time Travel" reveals a
   second button, "Really Time Travel?". The second click starts the time travel. A

@@ -35,7 +35,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { canRebirthState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -675,6 +675,8 @@ export const useGameState = () => {
 
     return canRebirthState(state);
   };
+
+  const hasFriendlyVillage = (): boolean => hasFriendlyVillageState(state);
 
   /**
    * The rebirth the player is in the middle of, if any.
@@ -2408,6 +2410,7 @@ export const useGameState = () => {
     moveJob,
     reorderJob,
     canRebirth,
+    hasFriendlyVillage,
     isRebirthUnlocked,
     getPendingRebirth,
     beginRebirth,

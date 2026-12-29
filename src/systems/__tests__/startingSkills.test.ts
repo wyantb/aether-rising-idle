@@ -75,6 +75,7 @@ describe('the starting skills', () => {
       researchedTechs: ['astronomy'],
       buildings: ['observatory'],
       monuments: { temple_of_the_grand_forge: 1 },
+      friendlyVillages: 1,
       gameTime: REBIRTH_SPRING_DAY_TIME,
     }));
 

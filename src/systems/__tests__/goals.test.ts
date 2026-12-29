@@ -72,10 +72,16 @@ describe('first loop goals', () => {
     expect(current(engine)).toBe('library');
   });
 
-  it('leave only time travel once a monument stands', () => {
+  it('leave only time travel once a monument stands and a village is friendly', () => {
+    expect.assertions(1);
+    const engine = settled({ monuments: { temple_of_the_grand_forge: 1 }, friendlyVillages: 1 });
+    expect(current(engine)).toBe('time-travel');
+  });
+
+  it('still ask to befriend a village when a monument stands first', () => {
     expect.assertions(1);
     const engine = settled({ monuments: { temple_of_the_grand_forge: 1 } });
-    expect(current(engine)).toBe('time-travel');
+    expect(current(engine)).toBe('befriend-village');
   });
 
   it('are gone after the first loop', () => {

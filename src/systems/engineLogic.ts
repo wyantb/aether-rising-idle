@@ -86,15 +86,6 @@ import { getPopulationCapacity as getCapacityFromHuts } from './population.js';
 export const REBIRTH_SPRING_DAY_TIME = 780;
 
 /**
- * Whether the world may rebirth.
- *
- * A rebirth opens once both are true:
- *   1. At least one monument is complete (100%). Building the first monument
- *      is what makes the rebirth method available at all.
- *   2. The world has reached Spring day 14 (`gameTime >= 780`).
- *   3. The people have food (`food > 0`).
- */
-/**
  * Whether the people have no food. Births stall and time travel is locked
  * while this holds (see `population.md`).
  */
@@ -102,14 +93,24 @@ export function isFoodStarvedState(state: WorldState): boolean {
   return state.resources.food <= 0;
 }
 
-export function canRebirthState(state: WorldState): boolean {
-  return isRebirthUnlockedState(state) && !isFoodStarvedState(state);
+/** Whether a village is friendly in this loop. */
+export function hasFriendlyVillageState(state: WorldState): boolean {
+  return state.exploration.villages.some((village) => village.status === 'friendly');
 }
 
 /**
- * Whether the world has earned time travel (conditions 1 and 2 above), food
- * aside. The Time Travel tab shows from here, so a starving world sees the tab
- * and the unmet food line instead of the tab vanishing.
+ * Whether the world may time travel: it has earned it, the people have food
+ * and a village is friendly.
+ */
+export function canRebirthState(state: WorldState): boolean {
+  return isRebirthUnlockedState(state) && !isFoodStarvedState(state) && hasFriendlyVillageState(state);
+}
+
+/**
+ * Whether the world has earned time travel: a monument is complete and the
+ * world has reached Spring day 14. The Time Travel tab shows from here, so a
+ * world that is starving or has no friend sees the tab and the unmet line
+ * instead of the tab vanishing.
  */
 export function isRebirthUnlockedState(state: WorldState): boolean {
   if (state.gameTime < REBIRTH_SPRING_DAY_TIME) {
