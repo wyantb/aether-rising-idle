@@ -51,6 +51,44 @@ describe('equipment effects', () => {
   });
 });
 
+describe('the Staff of Bounty', () => {
+  const staff = EQUIPMENT.staff_of_bounty;
+
+  it.each([1, 2])('sums the bonus of %i copies', (copies) => {
+    expect.assertions(staff.effects.length);
+    for (const effect of staff.effects) {
+      expect(getEquipmentResourceMultiplier({ staff_of_bounty: copies }, effect.resource))
+        .toBeCloseTo(1 + copies * effect.bonus);
+    }
+  });
+
+  it('raises the production rate of a job', () => {
+    expect.assertions(1);
+    const rate = (copies: number): number => {
+      const engine = new GameEngine(createTestWorld({ workers: { lumberjack: 1 } }));
+      engine.getState().equipment['staff_of_bounty'] = copies;
+
+      return engine.getResourceRates().wood;
+    };
+    const bonus = staff.effects.find((effect) => effect.resource === 'wood')!.bonus;
+
+    expect(rate(2) / rate(0)).toBeCloseTo(1 + 2 * bonus);
+  });
+
+  it('takes every leftover Blessing without the mana knowledge skill', () => {
+    expect.assertions(4);
+    const engine = readyWorld([EQUIPMENT_SKILL_ID]);
+    Object.assign(engine.getState().prestige, { storyBlessingDone: true });
+    engine.getState().blessings.completed = 7;
+    engine.beginRebirth();
+
+    expect(engine.confirmRebirth()).toBe(false);
+    expect(engine.setEquipmentAllocation('staff_of_bounty', 7)).toBe(true);
+    expect(engine.confirmRebirth()).toBe(true);
+    expect(engine.getEquipmentOwned()).toEqual({ staff_of_bounty: 7 });
+  });
+});
+
 describe('Blessings at time travel', () => {
   it('spends Faith Power and allocates the staff by default for the next loop', () => {
     expect.assertions(5);

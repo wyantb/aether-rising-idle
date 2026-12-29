@@ -443,7 +443,9 @@ Staff. In every loop, each one Channelling Blessings finished (see
 The Loop tab's Blessed Influence Equipment sub-tab spends it with `<` and `>`
 buttons like the species lives (`setEquipmentAllocation`; an allocation past
 the Blessings made, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
-Blessing is unallocated and some equipment could still take it.
+Blessing is unallocated. The **Staff of Bounty** has no `maxCount`, no
+`requiresSkills` and the default cost, so any number of Blessings can always be
+spent; it raises the production of food, wood, stone, clay and paper.
 An equipment may carry a `cost` (Blessings per copy) and
 `requiresSkills`: the **Aether Crystallizer** costs more than the default and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
@@ -458,9 +460,9 @@ floor, and its standard reset zeroes the crystals, the equipment and the World
 Influence history.
 
 **Effects are data.** An `EquipmentEffect` is one of three kinds.
-`resourceProduction` is a multiplier: every job's production of one resource is
-multiplied (consumption is untouched), folded in with the engine's per-resource
-production multipliers, and owned copies multiply. `aetherPulse` and
+`resourceProduction` is a fractional bonus to every job's production of one
+resource (consumption is untouched). Owned copies of one equipment sum, and the
+result multiplies with the engine's other production bonuses. `aetherPulse` and
 `aetherHalfLife` are flat additions to the base pulse size and the half-life in
 seconds; owned copies sum. The Diviner's Staff only opens the Diviner
 Dedication tech, the Aether Crystallizer only the Aether Crystallization tech,

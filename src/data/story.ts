@@ -100,6 +100,7 @@ export const STORIES = {
     text: '(Srivijaya) These elves seem to have great skill in working with the aether; they have some water dancers that seem to command the sea and sky to do their bidding. Your people also report some Being, sometimes walking among the people, that the elves all defer to. Once again - curious...',
   },
   village5Friendly: {
+    // grants mana knowledge, i.e. steel and oil infusion; required diviner to get there
     id: 'story-village-5-friendly',
     // TODO BRIAN
     text: '(Srivijaya) story-village-5-friendly',

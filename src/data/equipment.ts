@@ -8,14 +8,14 @@ import type { ResourceEnum } from './resources.js';
  * world it was made for wears it out, and it is not preserved into the next.
  *
  * An effect is data, so new gear reuses the same engine path. The kinds are
- * `resourceProduction` (a multiplier on every job's production of one
+ * `resourceProduction` (a fractional bonus to every job's production of one
  * resource), `aetherPulse` (a flat addition to the base size of a world
  * aether pulse) and `aetherHalfLife` (a flat addition, in seconds, to the
- * half-life of the world aether pool). Owned copies of the additive kinds sum.
+ * half-life of the world aether pool). Owned copies of one equipment sum.
  */
 
 export type EquipmentEffect =
-  | { kind: 'resourceProduction'; resource: ResourceEnum; multiplier: number }
+  | { kind: 'resourceProduction'; resource: ResourceEnum; bonus: number }
   | { kind: 'aetherPulse'; amount: number }
   | { kind: 'aetherHalfLife'; seconds: number };
 
@@ -39,6 +39,19 @@ export const EQUIPMENT = {
     description: 'A manifestation of your will to seek, to know, to understand; first discovered while you were studying the influence converter the gnomes maintained, your frustration and people\'s faith coalesced into a gem. A more aether-aware villager can use it to divine the unknown and uncertain.',
     effects: [],
     maxCount: 1,
+  },
+  staff_of_bounty: {
+    id: 'staff_of_bounty',
+    name: 'Staff of Bounty',
+    // TODO BRIAN
+    description: 'A staff that carries your blessing into the fields, forests, quarries and workshops. Your people produce more wherever it is raised.',
+    effects: [
+      { kind: 'resourceProduction', resource: 'food', bonus: 0.1 },
+      { kind: 'resourceProduction', resource: 'wood', bonus: 0.1 },
+      { kind: 'resourceProduction', resource: 'stone', bonus: 0.1 },
+      { kind: 'resourceProduction', resource: 'clay', bonus: 0.05 },
+      { kind: 'resourceProduction', resource: 'paper', bonus: 0.05 },
+    ],
   },
   aether_crystallizer: {
     id: 'aether_crystallizer',
@@ -86,7 +99,8 @@ export const getEquipmentBlessingsSpent = (equipment: Readonly<Record<string, nu
 
 /**
  * The combined production multiplier the owned equipment gives one resource.
- * Each owned copy multiplies; a resource no equipment touches gives 1.
+ * Copies of one equipment sum (`1 + copies × bonus`), different equipment
+ * multiply, and a resource no equipment touches gives 1.
  */
 export const getEquipmentResourceMultiplier = (
   owned: Readonly<Record<string, number>>,
@@ -98,7 +112,7 @@ export const getEquipmentResourceMultiplier = (
     if (!type || count <= 0) {continue;}
     for (const effect of type.effects) {
       if (effect.kind === 'resourceProduction' && effect.resource === resource) {
-        mult *= effect.multiplier ** count;
+        mult *= 1 + effect.bonus * count;
       }
     }
   }

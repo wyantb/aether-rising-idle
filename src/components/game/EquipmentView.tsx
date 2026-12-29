@@ -9,7 +9,7 @@ import { RESOURCES } from '../../data/resources.js';
 const describeEffect = (effect: EquipmentEffect): string => {
   switch (effect.kind) {
     case 'resourceProduction':
-      return `x${effect.multiplier} ${RESOURCES[effect.resource].name} production`;
+      return `+${Math.round(effect.bonus * 100)}% ${RESOURCES[effect.resource].name} production`;
     case 'aetherPulse':
       return `+${effect.amount} aether per world pulse`;
     case 'aetherHalfLife':
