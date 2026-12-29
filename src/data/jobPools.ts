@@ -51,8 +51,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   raw: {
     id: 'raw',
     name: 'Raw Resource Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Hands its people to the raw resource jobs: first so no raw resource runs short, then by the ratios set with the wrench.',
+    description: 'A virtual job pool; the people allocated here work raw resource production. First so no raw resource runs short for the jobs that need it, and then by the ratios set with the wrench.',
     buyId: 'raw_job_pool',
     category: 'rawMaterial',
     filterCategory: 'raw',
@@ -62,8 +61,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   manufactured: {
     id: 'manufactured',
     name: 'Manufactured Resource Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Hands its people to the manufacturing jobs: first so no manufactured resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines have to keep up.',
+    description: 'A virtual job pool; the people allocated here work manufactured resource production. First so no manufactured resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines are simply assumed to be sufficient.',
     buyId: 'manufactured_job_pool',
     category: 'manufactured',
     filterCategory: 'manufactured',
@@ -73,8 +71,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   cultural: {
     id: 'cultural',
     name: 'Cultural Resource Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Hands its people to the cultural jobs: first so no cultural resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines have to keep up.',
+    description: 'A virtual job pool; the people allocated here work cultural resource production. First so no cultural resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines are simply assumed to be sufficient.',
     buyId: 'cultural_job_pool',
     category: 'manufactured',
     group: 'cultural',
@@ -85,8 +82,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   research: {
     id: 'research',
     name: 'Research Pool',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Hands its people to the research jobs: the jobs with a ratio, the scribes enough to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back.',
+    description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back; ratios and options available with the wrench.',
     buyId: 'research_job_pool',
     category: 'metaphysical',
     group: 'research',

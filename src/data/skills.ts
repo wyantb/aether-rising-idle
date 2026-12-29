@@ -58,15 +58,13 @@ export const SKILLS = {
   smithing_mastery: {
     id: 'smithing_mastery',
     name: 'Smithing Mastery',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass. Nothing grants this yet; it is meant for a future challenge.
-    description: 'You have mastered the forge. Opens the Smithing Perks Faith buys.',
+    description: 'HIDDEN EDIT IF CHANGED You have mastered the forge. Opens the Smithing Perks Faith buys.',
     hidden: true,
   },
   vault_keeping: {
     id: 'vault_keeping',
     name: 'Vault Keeping',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass. Nothing grants this yet.
-    description: 'You have mastered the city vaults. Opens the City Vault Faith buys.',
+    description: 'HIDDEN EDIT IF CHANGED You have mastered the city vaults. Opens the City Vault Faith buys.',
     hidden: true,
   },
   mana_instinct: {
@@ -115,8 +113,7 @@ export const SKILLS = {
   building_queue: {
     id: 'building_queue',
     name: 'Building Queue',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your people remember what you asked them to raise. A building you cannot afford yet goes on a queue and is built as soon as its costs are met.',
+    description: 'HIDDEN EDIT IF CHANGED Your people remember what you asked them to raise. A building you cannot afford yet goes on a queue and is built as soon as its costs are met.',
     hidden: true,
   },
   electric_useless: {
@@ -128,22 +125,19 @@ export const SKILLS = {
   knows_oil_dissipates: {
     id: 'knows_oil_dissipates',
     name: 'Knows Oil Dissipates',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You learned, divining for oil, that it will not keep: left unstabilized it dissipates from storage.',
+    description: 'HIDDEN EDIT IF CHANGED You learned, divining for oil, that it will not keep: left unstabilized it dissipates from storage.',
     hidden: true,
   },
   mastery_of_restraint: {
     id: 'mastery_of_restraint',
     name: 'Mastery of Restraint',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You have led the smallest of peoples to the stars. Opens the Smallholdings and Crowded Insulae techs.',
+    description: 'HIDDEN EDIT IF CHANGED You have led the smallest of peoples to the stars. Opens the Smallholdings and Crowded Insulae techs.',
     hidden: true,
   },
   quest_for_power: {
     id: 'quest_for_power',
     name: 'Quest for Power',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'You have left the world once, and know you can do it again. You may start a loop under a challenge: nothing carried over but what you know, and a lasting reward for reaching space once more.',
+    description: 'Your people have the knowledge, the power, to build rockets and escape this world. This only revealed the dangers to overcome are close, and watching. Knowledge is power, and you have the will to seek far more of it than these creatures ever will. You commit to challenging yourself in new ways; only through self-imposed limits can you reach greater heights and break through these controlling abominations. Leviathons - they must fall. You cannot fail.',
   },
   research_skill: {
     id: 'research_skill',

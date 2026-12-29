@@ -283,10 +283,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   },
   'acolyte': {
     id: 'acolyte',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     name: 'Acolyte',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Prays the influence your people have made into Blessings. Works on Channelling Blessings in the City Center, faster the more faith efficient they are.',
+    description: 'Channels the Influence your people have made into material Blessings for equipment in future loops.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sanctum',
@@ -298,8 +296,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   'diviner': {
     id: 'diviner',
     name: 'Diviner',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Draws on the world aether to read what is hidden. Works only while enough aether reaches them. Choose what they divine with the wrench; each diviner adds to the boost.',
+    description: 'Draws on the world aether to read what is hidden, above and below.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scrying_pavilion',
@@ -822,8 +819,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     // after tweaks v2: half that
     id: 'infuser',
     name: 'Oil Infuser',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steeps oil in the world aether until it holds its shape. Pulls harder on the aether pool than any other job, and works only while enough of it reaches them; the more they capture, the more they make. Needs oil on hand.',
+    description: 'Steeps oil in the available aether until stable, explosive, and powerful. Needs both oil and a good deal of aether available to do their work.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_chamber',
@@ -841,8 +837,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   steel_infuser: {
     id: 'steel_infuser',
     name: 'Steel Infuser',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Steeps steel in the world aether until it is harder and truer than any forge could make it. Pulls on the aether pool as hard as the oil infuser, and works only while enough of it reaches them; the more they capture, the more they make. Needs steel on hand.',
+    description: 'Strengthens steel with the available aether, firmer and more resilient, enough to hold even volatile infused oil. Needs both steel and a good deal of aether available to do their work.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steel_infusion_hall',
@@ -876,8 +871,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   crystallizer: {
     id: 'crystallizer',
     name: 'Crystallizer',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Coaxes the world aether to settle into crystals. The more aether they capture, the more crystals they make; they have no minimum, so even a thin pool yields some. Aether crystals survive time travel.',
+    description: 'Coaxes the world aether to settle into stable crystals. The more aether available to draw on, the more crystals they make.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'crystallization_hall',
@@ -894,8 +888,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   oil_driller: {
     id: 'oil_driller',
     name: 'Oil Driller',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Sinks a steam-driven drill to the pools the diviners found. Works only while a steam engineer powers the drill and a diviner reads the ground, both set with their wrenches; the more aether the diviners capture, the more oil each driller brings up. Oil dissipates in storage.',
+    description: 'Operates a steam drill to bring up oil. Works only while a steam engineer powers the drill and a diviner is informing the process, both configured via their wrenches. Oil dissipates in storage; have a plan for its use.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_drill_derrick',
