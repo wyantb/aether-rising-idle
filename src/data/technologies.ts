@@ -960,7 +960,7 @@ export const TECHNOLOGIES = {
   influenced_infusions: makeTech({
     id: 'influenced_infusions',
     name: 'Infusion Cantors',
-    description: 'The people of Atlantis taught you more about your own influence, with it you\'ve found how your most devoted people might harness it from dedicated chantrys.',
+    description: 'The people of Atlantis taught you more about your own influence, with it you\'ve found how your most devoted people might harness it from dedicated chantries.',
     researchCost: 55_000,
     prereqs: ['aether_infusion'],
     period: 'fusion_age',

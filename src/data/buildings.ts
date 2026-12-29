@@ -501,7 +501,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'infusion_chantry',
     name: 'Infusion Chantry',
-    description: 'A beautiful, resounding space of exposed infused steel, glass, and select great works of your people. Provides work for an infusion cantor, who makes every infuser more productive the greater your World Influence. You may build as many as you have levels of Influenced Infusions.',
+    description: 'A beautiful, resounding space of exposed infused steel, glass, and select great works of your people. Provides work for an infusion cantor, who makes every infuser more productive the greater your World Influence.',
     cost: { concrete: 400, steel: 20, infused_steel: 10, glass: 100, curios: 10 },
     scaleFactor: 2,
     requiresTechs: ['influenced_infusions'],

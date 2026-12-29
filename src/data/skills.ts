@@ -92,14 +92,12 @@ export const SKILLS = {
   aether_study: {
     id: 'aether_study',
     name: 'Aether Study',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The people of Atlantis teach you much about aether, the properties of the materials of this universe, and more. You can better work aether into hardened, infused materials. Opens the Foundation - Informed Infusion Faith upgrade.',
+    description: 'The people of Atlantis teach you much about aether, the properties of the materials of this universe, how faith and Influence affect both, and more.',
   },
   informed_infusion: {
     id: 'informed_infusion',
-    name: 'Informed Infusion',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'What Atlantis taught you about infusion is now second nature. Opens the Influenced Infusions tech.',
+    name: 'Infusion Cantors',
+    description: 'What Atlantis taught you about Influence, and its link to aether, is now second nature. Opens the Infusion Cantors tech.',
     hidden: true,
   },
   merchant_expertise: {

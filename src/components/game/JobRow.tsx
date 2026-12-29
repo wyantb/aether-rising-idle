@@ -630,11 +630,11 @@ const JobRow: Component<{
     }
 
     if (w.kind === 'starved_diviner') {
-      return 'The aether is too thin to read the unknown: your diviners need more to do their work. Wait for the next pulse, staff fewer shamans, and/or set this job above them in the jobs tab.';
+      return 'The aether is too thin to read the unknown: your diviners need more to do their work. Wait for the next pulse, staff fewer aether drawing jobs, and/or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'starved_infuser') {
-      return 'The aether is too thin to infuse: your infusers cannot capture enough of it, so they make nothing. Wait for the next pulse, staff fewer shamans and diviners, and/or set this job above them in the jobs tab.';
+      return 'The aether is too thin to infuse: your infusers cannot capture enough of it, so they make nothing. Wait for the next pulse, staff fewer aether drawing jobs and diviners, and/or set this job above them in the jobs tab.';
     }
 
     if (w.kind === 'no_food') {

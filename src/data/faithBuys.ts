@@ -129,9 +129,8 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   foundation_informed_infusion: {
     id: 'foundation_informed_infusion',
-    name: 'Foundation - Informed Infusion',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Grants the Informed Infusion skill, which opens the Influenced Infusions tech. One-time.',
+    name: 'Foundation - Infusion Cantors',
+    description: 'Grants access to the Infusion Cantors research, empowering infuser productivity. One-time.',
     cost: 1,
     repeatable: false,
     grantsSkill: 'informed_infusion',
