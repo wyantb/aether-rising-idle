@@ -2045,7 +2045,10 @@
       "city_vault:coffee",
       "city_vault:painting",
       "city_vault:sculpture",
-      "city_vault:curios"
+      "city_vault:curios",
+      "building_queue",
+      "raw_job_pool",
+      "time_bank"
     ]
   },
   "monuments": {
