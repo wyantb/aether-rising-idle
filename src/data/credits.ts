@@ -13,7 +13,7 @@ export const COPYRIGHT_YEAR = 2026;
 
 export const COPYRIGHT_HOLDER = 'Brian Wyant';
 
-export const SOURCE_URL = 'https://github.com/wyantb/build-grow';
+export const SOURCE_URL = 'https://github.com/wyantb/aether-rising-idle';
 
 /** The license the game's own source is released under. */
 export const GAME_LICENSE = { name: 'MPL-2.0', url: 'https://www.mozilla.org/MPL/2.0/' } as const;

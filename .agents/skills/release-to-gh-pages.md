@@ -1,15 +1,15 @@
 ---
 name: release-to-gh-pages
-description: Publish a new playable version of Build &amp; Grow to GitHub Pages. Use when the user asks to "release", "publish", "deploy", "ship", or "push a new version" of the game, or to bump the game version and put a build on gh-pages.
+description: Publish a new playable version of Aether Rising Idle to GitHub Pages. Use when the user asks to "release", "publish", "deploy", "ship", or "push a new version" of the game, or to bump the game version and put a build on gh-pages.
 ---
 
 # Release a new version to GitHub Pages
 
 Playable builds of Aether Rising Idle live on the `gh-pages` branch, one directory
 per version, served by GitHub Pages at
-`https://wyantb.github.io/build-grow/<version>/index.html`. The newest publish
-is also at `https://wyantb.github.io/build-grow/latest/index.html`. A landing
-page at `https://wyantb.github.io/build-grow/` lists every released version and
+`https://wyantb.github.io/aether-rising-idle/<version>/index.html`. The newest publish
+is also at `https://wyantb.github.io/aether-rising-idle/latest/index.html`. A landing
+page at `https://wyantb.github.io/aether-rising-idle/` lists every released version and
 links to `latest`.
 
 A release is a two-step operation: bump the version, then deploy. There is no
@@ -63,7 +63,8 @@ directory on `gh-pages`, so old URLs stay playable.
      a broken build never ships,
    - builds with `VITE_BASE=./` so asset URLs are relative,
    - replaces `gh-pages/<version>/` and `gh-pages/latest/` with that build,
-     leaving every other released version intact,
+     leaving every other released version intact apart from repointing any
+     `/build-grow/<version>/` asset paths at `/aether-rising-idle/<version>/`,
    - rewrites the root landing page to list every release with the new one as
      "latest",
    - commits and pushes `gh-pages` in one commit.
@@ -74,10 +75,10 @@ directory on `gh-pages`, so old URLs stay playable.
 4. **Point the player at the live URL.**
 
    ```
-   https://wyantb.github.io/build-grow/<version>/index.html
+   https://wyantb.github.io/aether-rising-idle/<version>/index.html
    ```
 
-   The landing page is at `https://wyantb.github.io/build-grow/`.
+   The landing page is at `https://wyantb.github.io/aether-rising-idle/`.
 
 ## The deploy never touches `main`
 
@@ -98,7 +99,7 @@ run the deploy from a non-shallow clone.
 ## Verification (optional)
 
 - `git ls-remote origin gh-pages` shows the deploy commit.
-- `curl -s https://api.github.com/repos/wyantb/build-grow/contents/?ref=gh-pages | grep name`
+- `curl -s https://api.github.com/repos/wyantb/aether-rising-idle/contents/?ref=gh-pages | grep name`
   lists the version directories on the branch.
 - The live URL can take a minute or two to propagate through the GitHub Pages
   CDN after the push; a 404 immediately after a push usually clears on its

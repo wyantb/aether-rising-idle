@@ -1,8 +1,10 @@
 # Project Conventions
 
-The game is **Aether Rising Idle**. The repo, package
-and deploy paths keep the `build-grow` name. Player-facing text says "Aether"
-for the world's latent magic; internal ids, save keys and file names keep the
+The game is **Aether Rising Idle**, and the repo,
+package and deploy paths are `aether-rising-idle`. Browser storage keys, the
+save format id and the export file name keep the `build-grow` spelling, so
+saves stay compatible. Player-facing text says "Aether" for the world's latent
+magic; internal ids, save keys and file names keep the
 older "mana" spelling (`mana_instinct`, `worldMana`, `src/data/mana.ts`, and so
 on), so saves stay compatible. Player-facing text is "Time Travel" and "Loop"
 in the same way: code keeps "rebirth".
@@ -344,9 +346,9 @@ Compression Streams API.
 
 ## Releases / GitHub Pages
 
-Playable builds ship to `https://wyantb.github.io/build-grow/<version>/index.html`,
+Playable builds ship to `https://wyantb.github.io/aether-rising-idle/<version>/index.html`,
 one directory per release on the `gh-pages` branch. The newest publish is also
-served at `.../build-grow/latest/index.html`, and a root landing page lists
+served at `.../aether-rising-idle/latest/index.html`, and a root landing page lists
 every version and links to `latest`.
 
 - `npm run deploy` reads `GAME_VERSION` from `src/systems/gameVersion.ts`, runs
@@ -356,10 +358,13 @@ every version and links to `latest`.
   `major.minor.patch`.
 - `VITE_BASE=./` makes asset URLs relative, so each folder loads its own files;
   never hand-edit the built `index.html`.
-- The deploy never touches `main`, and the only directories it replaces are the
-  target version's and `latest`, so a save (which records `gameVersion`) always
-  has the build that wrote it at its original URL. `latest` is removed and
-  rewritten on every publish, including a publish of an older version number.
+- Releases built with an absolute `/build-grow/<version>/` base get those paths
+  pointed at `/aether-rising-idle/<version>/` by the deploy.
+- The deploy never touches `main`, and apart from that path repair the only
+  directories it changes are the target version's and `latest`, so a save
+  (which records `gameVersion`) always has the build that wrote it under its
+  version number. `latest` is removed and rewritten on every publish, including
+  a publish of an older version number.
 - All the folders share one origin, so they share one browser save.
 - Pages must be enabled once in the GitHub UI (Settings → Pages → Source:
   `gh-pages`); the deploy token cannot do it.

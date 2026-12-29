@@ -2,9 +2,9 @@
 /**
  * Build a versioned release and publish it to the `gh-pages` branch.
  *
- * The release lands at https://<user>.github.io/build-grow/<version>/, and the
- * same build replaces https://<user>.github.io/build-grow/latest/. A fresh
- * index page at https://<user>.github.io/build-grow/ links to both.
+ * The release lands at https://<user>.github.io/aether-rising-idle/<version>/, and the
+ * same build replaces https://<user>.github.io/aether-rising-idle/latest/. A fresh
+ * index page at https://<user>.github.io/aether-rising-idle/ links to both.
  *
  * Usage:
  *   node scripts/deploy.mjs                # deploys GAME_VERSION from src
@@ -24,14 +24,18 @@
  *   5. Replace `gh-pages/<version>/` and `gh-pages/latest/` with the new
  *      build, keep every other version directory intact, and rewrite the root
  *      index landing page.
+ *      Older releases also get their `/build-grow/<version>/` asset paths
+ *      pointed at the current subpath; nothing else in them changes.
  *   6. Commit and push `gh-pages`: one commit, so `latest/` is never missing.
  */
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const REPO = 'wyantb/build-grow';
-const PAGES_SUBPATH = 'build-grow';
+const REPO = 'wyantb/aether-rising-idle';
+const PAGES_SUBPATH = 'aether-rising-idle';
+// Releases built with an absolute base carry this subpath in their files.
+const OLD_PAGES_SUBPATH = 'build-grow';
 const ROOT = resolve(import.meta.dirname, '..');
 
 const sh = (cmd, opts = {}) => execSync(cmd, { stdio: 'inherit', cwd: ROOT, ...opts });
@@ -65,7 +69,7 @@ function landingIndex(latestVersion, versions) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Build &amp; Grow</title>
+  <title>Aether Rising Idle</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #1a1a1a; color: #ddd; margin: 0; padding: 2rem; }
     h1 { color: #4d9de0; }
@@ -75,7 +79,7 @@ function landingIndex(latestVersion, versions) {
   </style>
 </head>
 <body>
-  <h1>Build &amp; Grow</h1>
+  <h1>Aether Rising Idle</h1>
   <p>An incremental civilization game.</p>
   <p><a class="play" href="${latestVersion}/index.html">Play v${latestVersion}</a></p>
   ${latestLink}
@@ -159,6 +163,33 @@ for (const name of [version, 'latest']) {
   console.info(`   wrote ${name}/`);
 }
 
+/**
+ * Point a release's absolute asset paths at the current Pages subpath. Files
+ * are read and written as latin1, so every other byte is preserved.
+ */
+function repairAssetPaths(versionName) {
+  const dir = resolve(ghPages, versionName);
+  const oldPath = `/${OLD_PAGES_SUBPATH}/${versionName}/`;
+  const newPath = `/${PAGES_SUBPATH}/${versionName}/`;
+  let repaired = 0;
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.(html|js|css)$/.test(entry.name)) {
+      continue;
+    }
+
+    const file = resolve(entry.parentPath, entry.name);
+    const text = readFileSync(file, 'latin1');
+    if (text.includes(oldPath)) {
+      writeFileSync(file, text.replaceAll(oldPath, newPath), 'latin1');
+      repaired += 1;
+    }
+  }
+
+  if (repaired > 0) {
+    console.info(`   repaired asset paths in ${versionName}/ (${repaired} files)`);
+  }
+}
+
 // 5. Rewrite the root landing page listing every release on disk.
 const versions = readdirSync(ghPages, { withFileTypes: true })
   .filter((e) => e.isDirectory() && /^\d+\.\d+\.\d+$/.test(e.name))
@@ -170,6 +201,7 @@ const versions = readdirSync(ghPages, { withFileTypes: true })
 
     return aM - bM || am - bm || ap - bp;
   });
+versions.forEach(repairAssetPaths);
 writeFileSync(resolve(ghPages, 'index.html'), landingIndex(version, versions));
 console.info('   rewrote root index.html (release list)');
 
