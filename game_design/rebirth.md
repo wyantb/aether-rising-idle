@@ -192,8 +192,8 @@ monument defs for Devotion); this table names the mechanism.
 | Smith Perks (bronze / iron / steel) | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
 | Production Influence | one-time; needs the `faith_production_knowledge` skill (village 4, friendly) | Raw and manufactured production co-produces production influence at the overflow rate, in place of overflow influence; a source at its cap takes the capped multiplier and cap bonus |
 | Capped Influence | levels bought in order; needs the `faith_production_knowledge` skill | Raises the capped multiplier a level at a time |
-| Building Queue | one-time | Grants the hidden `building_queue` skill, which opens the building queue (see `buildings.md`, "Building queue") |
-| Build Bank | forever; needs the Building Queue buy | Raises the building queue's size by `BUILD_BANK_PER_BUY` per buy (see `buildings.md`, "Building queue") |
+| Building Managers | one-time | Grants the hidden `building_queue` skill, which opens the building queue (see `buildings.md`, "Building queue") |
+| Build Bank | forever; needs the Building Managers buy | Raises the building queue's size by `BUILD_BANK_PER_BUY` per buy (see `buildings.md`, "Building queue") |
 | QoL: Raw Resource Job Pool | one-time | Adds the Raw Resource Pool, a virtual job that places its workers on the raw resource jobs (see `jobs.md`, "Job pools") |
 | QoL: Manufactured Resource Job Pool | one-time; needs the Raw Resource Job Pool buy | Adds the Manufactured Resource Pool over the plain manufacturing jobs (see `jobs.md`, "Job pools") |
 | QoL: Cultural Resource Job Pool | one-time; needs the Raw Resource Job Pool buy | Adds the Cultural Resource Pool over the cultural jobs (see `jobs.md`, "Job pools") |
@@ -430,7 +430,7 @@ and fires `story-proto-diviners-staff`. That one is forced onto the Diviner's
 Staff. In every loop, each one Channelling Blessings finished (see
 `game_design/blessings.md`) adds one more Blessing, left unspent.
 
-The Loop tab's Influence Equipment sub-tab spends it with `<` and `>`
+The Loop tab's Blessed Influence Equipment sub-tab spends it with `<` and `>`
 buttons like the species lives (`setEquipmentAllocation`; an allocation past
 the Blessings made, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
 Blessing is unallocated and some equipment could still take it.
@@ -458,7 +458,7 @@ and the Aether Siphon carries the two aether effects.
 
 **Visibility.** Both views need the `faith_production_knowledge` skill and
 show the pending equipment during time travel, else the world's. The Confirm
-tab has Species, Influence Equipment and Diffusing Aether sub-tabs, the latter listing every
+tab has Species, Blessed Influence Equipment and Diffusing Aether sub-tabs, the latter listing every
 equipment option; the in-game info dialog has an Equipment tab between Dr Aether
 and Story. See `ux_design/general-ui.md`.
 

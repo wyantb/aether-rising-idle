@@ -149,8 +149,8 @@ its need (the job's `aetherNeed` in `data/jobs.ts`: `need` aether a second, `min
 `aetherScaled` flag multiplies its production by that efficiency (the
 infuser); the oil driller scales by its diviners' efficiency instead.
 
-**The steel infuser** (Steel Infusion Hall, Mystic Circle) is the same puller on
-the same `aetherPull` and `aetherNeed` values: it turns steel into
+**The steel infuser** (Steel Infusion Hall, Mystic Circle) is the same kind of
+puller on its own `aetherPull` and `aetherNeed` values: it turns steel into
 infused steel, and the pool is shared by job-priority order, with the steel
 infuser right behind the oil infuser. Its Steel Infuser tech needs only the
 village 5 skill (`mana_knowledge`).

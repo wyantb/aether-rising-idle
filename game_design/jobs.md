@@ -113,11 +113,11 @@ secondary mechanic, their faith efficiency. See `game_design/blessings.md`.
 The diviner pulls world aether like a shaman and, while it captures enough,
 boosts astronomers, explorers and the rare-ore miners by the divinations the wrench switches on. See `game_design/mana.md`.
 
-## Infuser
+## Oil Infuser
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Infuser | Infusion Chamber | infused oil | oil | intelligence / wisdom; needs aether sensitivity |
+| Oil Infuser | Infusion Chamber | infused oil | oil | intelligence / wisdom; needs aether sensitivity |
 
 An aether job (`aetherTech`, `aetherScaled`): it pulls aether, works only
 while each worker captures its need, and scales its production by the aether
@@ -130,8 +130,8 @@ while it is staffed and not working.
 |-----|----------|------------|-------------|---------------------------|
 | Steel Infuser | Steel Infusion Hall | infused steel | steel | intelligence / wisdom; needs aether sensitivity |
 
-The oil infuser's twin: an aether puller (`aetherScaled`) on the same pull
-`aetherPull` and `aetherNeed`, so the two infusers share the
+The oil infuser's twin: an aether puller (`aetherScaled`) with its own
+`aetherPull` and `aetherNeed`; the two infusers share the
 `starved_infuser` warning. It sits right behind the oil infuser in the default
 job order.
 

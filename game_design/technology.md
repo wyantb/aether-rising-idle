@@ -174,19 +174,19 @@ resource that cannot simply be stockpiled.
 - The oil driller works only while a steam engineer and a diviner both power
   it, each with its oil option switched on; the two entries are boosts of rate
   0, which list the driller without boosting it. See `jobs.md`.
-- `aether_infusion` (Aether Infusion; needs Drill for Oil
+- `aether_infusion` (Aether Oil Infusion; needs Drill for Oil
   and the `mana_knowledge` skill from befriending village 5): unlocks the
   Infusion Chamber, the infuser and infused oil.
 - `steel_infuser` (Steel Infuser, Steel Age; needs Steel Production and the `mana_knowledge` skill): an `infinite`
   tech whose level is the number of Steel Infusion Halls allowed. Unlocks the
   steel infuser and infused steel.
-- `influenced_infusions` (Infusion Cantors, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
+- `influenced_infusions` (Infusion Cantors, Fusion Age; needs Aether Oil Infusion and the `informed_infusion` skill, which the
   Foundation - Infusion Cantors Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
   Infusion Chantries allowed. Unlocks the infusion cantor.
 - `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
-- `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Infusion, since the tanks hold infused
+- `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Oil Infusion, since the tanks hold infused
   oil): unlocks the Oil Tank.
 - `aether_crystallization` (Aether Crystallization; needs
   Steam Engine, the `mana_knowledge` skill and the Aether Crystallizer

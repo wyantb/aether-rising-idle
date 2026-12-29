@@ -136,7 +136,7 @@ ingots alone, sized against the storage and production of each that a late save 
 | Steam Works | Steamworks Quarter | Steam Parts | steam_fitter |
 | Steam Engine House | Steamworks Quarter | Steam Engine | steam_engineer |
 | Steam Drill Derrick | Mines | Drill for Oil | oil_driller |
-| Infusion Chamber | Mystic Circle | Aether Infusion | infuser |
+| Infusion Chamber | Mystic Circle | Aether Oil Infusion | infuser |
 | Crystallization Hall | Mystic Circle | Aether Crystallization | crystallizer slots, no housing |
 | Steel Infusion Hall | Mystic Circle | Steel Infuser | steel_infuser, no housing; count limited by the levels of Steel Infuser |
 | Infusion Chantry | Mystic Circle | Infusion Cantors | infusion_cantor, no housing; count limited by the levels of Infusion Cantors |
@@ -184,7 +184,7 @@ The Salon of the Theatre tech gives every Theatre a second playwright slot.
 
 ## Building queue
 
-The **Building Queue** Faith buy grants the hidden `building_queue` skill,
+The **Building Managers** Faith buy grants the hidden `building_queue` skill,
 which opens an ordered queue of buildings built automatically as their costs
 are met.
 

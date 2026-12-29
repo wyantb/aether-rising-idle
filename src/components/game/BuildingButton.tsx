@@ -67,6 +67,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
   const capBlocked = () => capRemaining() <= 0;
   const capReachedText = () => {
     const tech = gameState.getNextBuildingCapTechName(props.type.id);
+
     return tech === null ? 'Building limit reached.' : `Building limit reached. Research ${tech} higher to raise the limit.`;
   };
   const canBuild = () => affordable() && !villageBlocked() && !capBlocked();

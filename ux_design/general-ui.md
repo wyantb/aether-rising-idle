@@ -143,7 +143,7 @@ Rules:
   avatar holds (`EquipmentView`, one standard Faith buy row per item: name,
   description and effects) under a one-line note that all equipment takes
   Blessings and lasts one loop. The time travel Loop tab shows the
-  same view with `allocatable` in an "Influence Equipment" sub-tab, next to a
+  same view with `allocatable` in a "Blessed Influence Equipment" sub-tab, next to a
   "Species" sub-tab holding the lives picker (the sub-tabs only appear with the
   same skill gate). Each option row carries `<` and `>` buttons like the species
   rows; Confirm Time Travel stays disabled, with a reason line, while any
