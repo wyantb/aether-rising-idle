@@ -3674,19 +3674,20 @@ class GameEngine {
     this.state.prestige.faithPowerEarned
       = (this.state.prestige.faithPowerEarned ?? 0) + this.state.pendingRebirth.faithPowerGained;
 
+    // A rebirth is functionally done the moment the player enters the
+    // LabLoopScreen: the world they are leaving is set aside. Record its
+    // story entry now, so the history already reflects the rebirth while
+    // the player is choosing their next village, and ahead of anything that
+    // happens in the lab. A rebirth is irreversible, so the entry is never
+    // rolled back.
+    this.recordRebirthBegin();
+
     // The story Blessing (paid in Faith Power just banked) is forced onto
     // the Diviner's Staff. Every Blessing this loop finished is a further
     // one, left for the player to spend.
     const storyBlessings = this.makeStoryBlessing();
     this.state.pendingRebirth.blessings = storyBlessings + this.state.blessings.completed;
     this.state.pendingRebirth.equipment = storyBlessings > 0 ? { [DEFAULT_BLESSING_EQUIPMENT]: storyBlessings } : {};
-
-    // A rebirth is functionally done the moment the player enters the
-    // LabLoopScreen: the world they are leaving is set aside. Record its
-    // story entry now, so the history already reflects the rebirth while
-    // the player is choosing their next village. A rebirth is
-    // irreversible, so the entry is never rolled back.
-    this.recordRebirthBegin();
 
     this.notify();
 
@@ -4428,7 +4429,7 @@ class GameEngine {
       : 0;
 
     const date = getCalendarDate(this.state.gameTime);
-    const text = rebirthStoryText(date, speciesInVillage);
+    const text = rebirthStoryText(date, this.getLoopGains());
 
     const entry: StoryLogEntry = {
       id: generateStoryId(),
@@ -4455,6 +4456,34 @@ class GameEngine {
     this.state.cumulativeGameDays = cumulativeGameDays;
 
     this.trimRebirthLog(this.state.settings.story.maxRebirthEntries);
+  }
+
+  /**
+   * Names of what the current loop gained, oldest first: the villages
+   * befriended for the first time ever and the non-hidden skills learned.
+   * Read off the story log, where each is entered once ever under the loop it
+   * happened in.
+   */
+  private getLoopGains(): { villages: string[]; skills: string[] } {
+    const villageByStory = new Map(
+      this.state.exploration.villages.map((village) => [village.friendlyStoryId, village.name]),
+    );
+    const villages: string[] = [];
+    const skills: string[] = [];
+
+    for (const entry of [...this.state.storyLog].reverse()) {
+      if (entry.rebirthNumber !== this.state.prestige.rebirthCount) {continue;}
+
+      if (entry.type === 'story') {
+        const village = villageByStory.get(entry.id);
+        if (village) {villages.push(village);}
+      } else if (entry.type === 'skill') {
+        const skill = getSkill(entry.id.slice(SKILL_ENTRY_ID_PREFIX.length));
+        if (skill && !skill.hidden) {skills.push(skill.name);}
+      }
+    }
+
+    return { villages, skills };
   }
 
   // ---------------------------------------------------------------------
@@ -4870,9 +4899,7 @@ class GameEngine {
     this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + ROCKET.launchFaithPower;
     this.fireStoryOnce(ROCKET.launchStoryTriggerId);
 
-    if (!this.state.prestige.skills.includes(ROCKET.launchSkillId)) {
-      this.state.prestige.skills.push(ROCKET.launchSkillId);
-    }
+    this.grantSkill(ROCKET.launchSkillId);
 
     this.completeChallengeGoal('launchRocket');
     this.notify();
@@ -4898,9 +4925,7 @@ class GameEngine {
     this.state.prestige.activeChallenge = null;
     this.state.challengesCompleted.push(challenge.id);
     const skill = capstone?.grantsSkill;
-    if (skill && !this.state.prestige.skills.includes(skill)) {
-      this.state.prestige.skills.push(skill);
-    }
+    if (skill) {this.grantSkill(skill);}
     this.fireStoryOnce(challenge.completionStories?.[completions[challenge.id]!]);
   }
 

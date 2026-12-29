@@ -3,7 +3,9 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld } from './testWorld.js';
 import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
-import { STORIES, getStoryHint } from '../../data/story.js';
+import { STORIES, SKILL_ENTRY_ID_PREFIX, getStoryHint } from '../../data/story.js';
+import { SKILLS } from '../../data/skills.js';
+import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /**
@@ -245,7 +247,7 @@ describe('rebirth entry recording', () => {
       .toBeCloseTo((statTotal * 2 + (statTotal + 100)) / 3, 5);
   });
 
-  it('lists the species in the village and in the entry text', () => {
+  it('records the species in the village in the stats only', () => {
     expect.assertions(2);
     const world = createTestWorld({ population: 5, maxPopulation: 50 });
     world.species['human']!.count = 3;
@@ -260,7 +262,49 @@ describe('rebirth entry recording', () => {
     expect(rebirth!.stats?.speciesInVillage).toEqual(
       expect.arrayContaining(['Human', 'Elf']),
     );
-    expect(rebirth!.text).toMatch(/Species in village: Human, Elf/);
+    expect(rebirth!.text).not.toMatch(/Elf/);
+  });
+
+  it('lists the villages befriended and skills learned in this loop, oldest first', () => {
+    expect.assertions(5);
+    const world = createTestWorld({ population: 5, maxPopulation: 50 });
+    satisfyRebirthGate(world);
+    world.prestige.rebirthCount = 1;
+    const [first, second] = world.exploration.villages;
+    const logged = (id: string, type: 'story' | 'skill', rebirthNumber: number) =>
+      ({ id, type, text: id, gameTime: 0, rebirthNumber });
+    // Newest first, like the engine's log.
+    world.storyLog = [
+      logged(`${SKILL_ENTRY_ID_PREFIX}${SKILLS.shamanism.id}`, 'skill', 1),
+      logged(second!.friendlyStoryId!, 'story', 1),
+      logged(`${SKILL_ENTRY_ID_PREFIX}${SKILLS.faith_instinct.id}`, 'skill', 1),
+      logged(first!.friendlyStoryId!, 'story', 0),
+      logged(`${SKILL_ENTRY_ID_PREFIX}${SKILLS.steel.id}`, 'skill', 0),
+    ];
+    const engine = engineFromWorld(world);
+
+    engine.beginRebirth();
+
+    const text = engine.getStoryLog()[0]!.text;
+    expect(text).toContain(second!.name);
+    expect(text).not.toContain(first!.name);
+    expect(text).toContain(`${SKILLS.faith_instinct.name}, ${SKILLS.shamanism.name}`);
+    expect(text).not.toContain(SKILLS.steel.name);
+    expect(text.split('\n')).toHaveLength(3);
+  });
+
+  it('enters the time travel before the story beat the lab fires', () => {
+    expect.assertions(2);
+    const world = createTestWorld({ population: 5, maxPopulation: 50 });
+    satisfyRebirthGate(world);
+    world.prestige.skills.push(EQUIPMENT_SKILL_ID);
+    const engine = engineFromWorld(world);
+
+    engine.beginRebirth();
+
+    const [newest, older] = engine.getStoryLog();
+    expect(newest!.id).toBe(STORIES.protoDivinersStaff.id);
+    expect(older!.type).toBe('rebirth');
   });
 
   it('accumulates cumulative game-days across runs', () => {

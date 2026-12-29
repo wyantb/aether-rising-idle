@@ -141,10 +141,15 @@ export const SKILL_ENTRY_ID_PREFIX = 'skill-gained-';
 export const getStoryHint = (storyId: string): string | undefined =>
   (Object.values(STORIES) as readonly StoryBeat[]).find((b) => b.id === storyId)?.hint;
 
-/** Text for the rebirth log entry. */
+/**
+ * Text for the rebirth log entry. Under the opening line it lists what the loop
+ * gained, one line per kind; a kind with nothing to list is left out.
+ */
 export const rebirthStoryText = (
   date: { year: number; seasonName: string; day: number },
-  speciesInVillage: readonly string[],
-): string =>
-  `You traveled through time on Year ${date.year}, ${date.seasonName}, Day ${date.day}.`
-  + ` Species in village: ${speciesInVillage.join(', ')}`;
+  gained: { villages: readonly string[]; skills: readonly string[] },
+): string => [
+  `You enter your lab, ready to time travel again. Year ${date.year}, ${date.seasonName}, Day ${date.day}.`,
+  ...(gained.villages.length > 0 ? [`Villages befriended: ${gained.villages.join(', ')}`] : []),
+  ...(gained.skills.length > 0 ? [`New skills: ${gained.skills.join(', ')}`] : []),
+].join('\n');
