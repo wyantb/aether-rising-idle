@@ -859,7 +859,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   infusion_cantor: {
     id: 'infusion_cantor',
     name: 'Infusion Cantor',
-    description: 'Working together with your infusers, cantors sing to attune themselves with your influence over the world, creating infused resources more efficiently.',
+    description: 'Working together with your infusers, cantors sing to attune themselves with your influence over the world, creating infused resources more efficiently. The effect per worker scales with World Influence.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'infusion_chantry',

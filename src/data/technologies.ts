@@ -972,8 +972,7 @@ export const TECHNOLOGIES = {
   secure_energy_storage: makeTech({
     id: 'secure_energy_storage',
     name: 'Secure Energy Storage',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Tanks of infused steel and concrete, built to hold infused oil safely in bulk. Unlocks the Oil Tank.',
+    description: 'Sturdy tanks of infused steel and concrete, built to hold infused oil safely in bulk.',
     researchCost: 47_500,
     prereqs: ['steel_infuser', 'aether_infusion'],
     period: 'fusion_age',
@@ -981,8 +980,7 @@ export const TECHNOLOGIES = {
   aether_crystallization: makeTech({
     id: 'aether_crystallization',
     name: 'Aether Crystallization',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'The Aether Crystallizer you carry lets your people settle the world aether into stone. Unlocks the Crystallization Hall, its crystallizers and aether crystals. Each level allows one more hall, and needs one more Aether Crystallizer worn this loop.',
+    description: 'Aether Crystallizers empower your people to coax available aether into a stable crystal form.',
     researchCost: 52_500,
     prereqs: ['steam_engine'],
     period: 'fusion_age',
@@ -996,8 +994,7 @@ export const TECHNOLOGIES = {
   rocketry: makeTech({
     id: 'rocketry',
     name: 'Rocketry',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Infused steel, infused oil and steam enough to lift a life off the world. Unlocks the rocket project in the City Center: an engine, a chassis, a cockpit, a landing pad and a fuel tank, built one stage at a time.',
+    description: 'Infused steel, infused oil, steam, and research; lots of all of it. Your ambitions are great, but you WILL find all there is to know of this universe. Unlocks the rocket project in the City Center: a multistage project with the goal of sending one pop offworld to learn.',
     researchCost: 60_000,
     prereqs: ['drill_oil', 'secure_energy_storage', 'steel_infuser'],
     period: 'fusion_age',
