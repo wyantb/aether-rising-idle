@@ -132,7 +132,8 @@ export const STORIES = {
   },
   researchSurge3: {
     id: 'story-research-surge-3',
-    text: 'Your research prowess is undeniable. With your skill an intelligence, you have no limits.',
+    text: 'Your research prowess is undeniable. With your skill and intelligence, you have no limits. You\'ve proven your skill; this gives you ideas on achieving yet more.',
+    hint: 'NOTE: If you got this far, congratulations and thank you! Let me know so that when I add post-RSC#3 content, I can ensure your reward is backfilled on future versions.',
   },
 } as const satisfies Record<string, StoryBeat>;
 
