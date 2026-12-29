@@ -549,23 +549,24 @@ const SettingsPanel: Component = () => {
         </div>
       </Show>
 
-      {/* TODO hide when not in first loop? */}
-      <div class="settings-section">
-        <h3>Tutorial</h3>
+      <Show when={gameState.getIsFirstLoop()}>
+        <div class="settings-section">
+          <h3>Tutorial</h3>
 
-        <div class="settings-row">
-          <label class="settings-label" for="first-loop-tutorial">
-            Show first loop tutorial
-          </label>
-          <input
-            id="first-loop-tutorial"
-            class="settings-checkbox"
-            type="checkbox"
-            checked={gameState.getSettings().showFirstLoopTutorial}
-            onChange={(event) => gameState.setShowFirstLoopTutorial(event.currentTarget.checked)}
-          />
+          <div class="settings-row">
+            <label class="settings-label" for="first-loop-tutorial">
+              Show first loop tutorial
+            </label>
+            <input
+              id="first-loop-tutorial"
+              class="settings-checkbox"
+              type="checkbox"
+              checked={gameState.getSettings().showFirstLoopTutorial}
+              onChange={(event) => gameState.setShowFirstLoopTutorial(event.currentTarget.checked)}
+            />
+          </div>
         </div>
-      </div>
+      </Show>
 
       </Show>
 

@@ -10,6 +10,7 @@ rules.
 Only in the first loop (`prestige.rebirthCount` is 0) and while
 `settings.showFirstLoopTutorial` is on. The header's close button and
 Settings → Gameplay → "Show first loop tutorial" write that one setting.
+The Settings control is there only in the first loop.
 Progress is recorded either way, so switching it back on resumes at the right
 goal.
 

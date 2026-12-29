@@ -73,9 +73,11 @@ export const getGoalPartProgress = (state: WorldState, part: GoalPart): GoalPart
   }
 };
 
+export const isFirstLoop = (state: WorldState): boolean => state.prestige.rebirthCount === 0;
+
 /** The goal to show, or `null` once the first loop is over. */
 export const getCurrentGoal = (state: WorldState): Goal | null => {
-  if (state.prestige.rebirthCount > 0) {return null;}
+  if (!isFirstLoop(state)) {return null;}
 
   const done = new Set(state.goalsDone);
 
@@ -91,7 +93,7 @@ export const getCurrentGoal = (state: WorldState): Goal | null => {
  * `getFoodRate` is asked only on the food goal's turn.
  */
 export const updateGoalProgress = (state: WorldState, getFoodRate: () => number): void => {
-  if (state.prestige.rebirthCount > 0) {return;}
+  if (!isFirstLoop(state)) {return;}
 
   const done = new Set(state.goalsDone);
   const monument = hasMonument(state);

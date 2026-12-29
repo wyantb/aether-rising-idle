@@ -21,7 +21,7 @@ import { DEBUG } from '../utils/debug.js';
 import { BLESSING_SOURCE_INFLUENCES } from '../data/blessings.js';
 import { copyRocket, ROCKET } from '../data/rocket.js';
 import type { RocketStageStatus } from '../systems/rocket.js';
-import { getCurrentGoal, getGoalPartProgress } from '../systems/goals.js';
+import { getCurrentGoal, getGoalPartProgress, isFirstLoop } from '../systems/goals.js';
 import type { GoalPart } from '../data/goals.js';
 import { INFLUENCE_KEYS, MONUMENTS } from '../data/monuments.js';
 import type { InfluenceKey } from '../data/monuments.js';
@@ -1412,6 +1412,7 @@ export const useGameState = () => {
 
   /** The tutorial goal to show: `null` when it is switched off or the first loop is over. */
   const getShownGoal = () => (state.settings.showFirstLoopTutorial ? getCurrentGoal(state) : null);
+  const getIsFirstLoop = () => isFirstLoop(state);
   const getGoalProgress = (part: GoalPart) => getGoalPartProgress(state, part);
   const hasResearched = (techId: string): boolean => state.researchedTechnologies.includes(techId);
 
@@ -2289,6 +2290,7 @@ export const useGameState = () => {
     getBuildingCounts,
     getResourceRates,
     getShownGoal,
+    getIsFirstLoop,
     getGoalProgress,
     hasResearched,
     setShowFirstLoopTutorial,
