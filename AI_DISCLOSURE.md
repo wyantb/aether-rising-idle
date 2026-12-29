@@ -4,7 +4,7 @@
 * Story text: no
 * Proofreading text/grammar: yes
 * Building/job/resource text: yes
-* Game design: mostly no (see below)
+* Game design: mostly no (it's 95+% my beast; see below)
 * Balance: some yes (20% influence? It could infer things like resource values well enough based on the invariants I described)
 * Graphics/sound: N/A
 * UI design: yes
