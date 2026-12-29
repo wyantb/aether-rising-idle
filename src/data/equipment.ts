@@ -36,15 +36,14 @@ export const EQUIPMENT = {
   proto_diviners_staff: {
     id: 'proto_diviners_staff',
     name: 'Diviner\'s Staff',
-    description: 'A manifestation of your will to seek, to know, to understand; first discovered while you were studying the influence converter the gnomes maintained, your frustration and people\'s faith coalesced into a gem. A more aether-aware villager can use it to divine the unknown and uncertain.',
+    description: 'A manifestation of your will to seek, to know, to understand. First discovered while you were studying the influence converter the gnomes maintained, your frustration and people\'s faith coalesced into a gem. More aether-aware villagers can use it to divine the unknown and uncertain. You expect some exploration and goals will require this divination power.',
     effects: [],
     maxCount: 1,
   },
   staff_of_bounty: {
     id: 'staff_of_bounty',
-    name: 'Staff of Bounty',
-    // TODO BRIAN
-    description: 'A staff that carries your blessing into the fields, forests, quarries and workshops. Your people produce more wherever it is raised.',
+    name: 'Bountiful Staff',
+    description: 'A staff that spreads your blessing to support the most basic of needs. Your people produce more whenever it is raised.',
     effects: [
       { kind: 'resourceProduction', resource: 'food', bonus: 0.1 },
       { kind: 'resourceProduction', resource: 'wood', bonus: 0.1 },

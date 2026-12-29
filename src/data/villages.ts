@@ -67,7 +67,7 @@ export const VILLAGE_PARTNERED_RESOURCES: readonly ResourceEnum[] = [
 ].filter((r) => MARKET_RESOURCES.includes(r as (typeof MARKET_RESOURCES)[number]));
 
 const EXPLORE_MORE_HINT = 'Hmm, maybe we could explore more.';
-const FAITH_POWERED_HINT = 'Hmm, maybe we need some aether-powered exploration to find more.';
+const FAITH_POWERED_HINT = 'Hmm, maybe we need some divination-boosted exploration to find more.';
 
 /**
  * The outsider villages on the world map.
