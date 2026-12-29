@@ -48,7 +48,7 @@ import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, 
 import { allocateResearchPool } from './researchPool.js';
 import { allocateJobPool } from './jobPool.js';
 import type { PoolJobInput } from './jobPool.js';
-import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
+import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
 import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
@@ -3761,6 +3761,11 @@ class GameEngine {
   /** The aether the pullers can draw on: the pool plus what is left of the floor. */
   getAetherAvailable(): number {
     return this.state.worldMana + getAetherFloorScheduleState(this.state).current;
+  }
+
+  /** What one worker of a puller job pulls and needs (see `getAetherDrawState`). */
+  getAetherDraw(jobId: string): ReturnType<typeof getAetherDrawState> {
+    return getAetherDrawState(this.state, jobId);
   }
 
   /** The aether floor this loop: purchased, what is left, and when it next steps. */

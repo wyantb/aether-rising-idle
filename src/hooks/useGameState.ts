@@ -804,6 +804,22 @@ export const useGameState = () => {
     return gameEngine.getAetherAvailable();
   };
 
+  /** What one worker of a puller job pulls and needs; null for other jobs. */
+  const getAetherDraw = (jobId: string) => {
+    void state.worldMana;
+    void state.aetherFloor;
+    void state.gameTime;
+    // The draw order, staffing and divinations also move it, paused or not.
+    void state.jobOrder.join();
+    for (const id of Object.keys(state.jobs)) {
+      void state.jobs[id]!.workers;
+    }
+    void state.prestige.boostPreferences;
+    void state.researchedTechnologies.length;
+
+    return gameEngine.getAetherDraw(jobId);
+  };
+
   /** The aether floor this loop: purchased, what is left, and when it next steps. */
   const getAetherFloorSchedule = () => {
     void state.aetherFloor;
@@ -2401,6 +2417,7 @@ export const useGameState = () => {
     getAetherCrystals,
     getAetherFloorSchedule,
     getAetherAvailable,
+    getAetherDraw,
     getPendingAetherFloor,
     setAetherFloor,
     setComposition,

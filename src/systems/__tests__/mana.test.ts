@@ -727,3 +727,30 @@ describe('the district boost', () => {
     expect(gained(engine, 'wood')).toBeGreaterThan(0);
   });
 });
+
+describe('what a puller job draws', () => {
+  it('reports the share pulled and the amount each worker captures', () => {
+    expect.assertions(4);
+    const engine = new GameEngine(shamanWorld(2, {}, 100));
+    const draw = engine.getAetherDraw('shaman')!;
+
+    expect(draw.share).toBeGreaterThan(0);
+    expect(draw.captured).toBeCloseTo(100 * draw.share);
+    expect(draw.captured * 2).toBeCloseTo(engine.getManaCapturePerSecond());
+    expect(draw.need).toBeUndefined();
+  });
+
+  it('gives an unstaffed job its base share and its need', () => {
+    expect.assertions(3);
+    const draw = new GameEngine(shamanWorld(0)).getAetherDraw('infuser')!;
+
+    expect(draw.share).toBeCloseTo(JOBS['infuser']!.aetherPull!);
+    expect(draw.captured).toBe(0);
+    expect(draw.need).toBeCloseTo(JOBS['infuser']!.aetherNeed!.need);
+  });
+
+  it('is null for a job that pulls no aether', () => {
+    expect.assertions(1);
+    expect(new GameEngine(shamanWorld(0)).getAetherDraw('farmer')).toBeNull();
+  });
+});

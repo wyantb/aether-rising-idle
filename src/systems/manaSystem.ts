@@ -34,6 +34,41 @@ export function getAetherPullMultiplierState(state: WorldState, jobId: string): 
 }
 
 /**
+ * The share of the aether on offer that one worker of a puller job pulls per
+ * second: the job's `aetherPull`, scaled by its workers' aether sensitivity
+ * (neutral for an unstaffed job) and its aether pull multiplier. 0 for a job
+ * that pulls none.
+ */
+export function getAetherPullShareState(state: WorldState, jobId: string): number {
+  const rate = JOBS[jobId]?.aetherPull ?? 0;
+  const job = state.jobs[jobId];
+  const factor = job && job.workers > 0
+    ? getStatFactor(getAverageStats(job.species, (speciesId) =>
+      state.species[speciesId]?.stats ?? NEUTRAL_STATS).manaSensitivity)
+    : 1;
+
+  return rate * factor * getAetherPullMultiplierState(state, jobId);
+}
+
+/**
+ * What one worker of a puller job asks of the pool and gets: `share` of it per
+ * second, the aether per second each one captures right now (after the pullers
+ * above it in the job order), and the aether per second each needs to work, if
+ * the job has a need. Null for a job that pulls none.
+ */
+export function getAetherDrawState(state: WorldState, jobId: string): { share: number; captured: number; need: number | undefined } | null {
+  if (JOBS[jobId]?.aetherPull === undefined) {return null;}
+
+  const need = JOBS[jobId]?.aetherNeed?.need;
+
+  return {
+    share: getAetherPullShareState(state, jobId),
+    captured: getAetherCapturePerWorkerState(state, jobId),
+    need: need === undefined ? undefined : need * getAetherPullMultiplierState(state, jobId),
+  };
+}
+
+/**
  * The aether each puller job captures per second. Pullers draw in job
  * priority order: each takes its job's `aetherPull` rate of what is left in the pool per worker, scaled by the workers' aether sensitivity, so a puller higher in the
  * job order leaves less for the ones below it. Never more than the pool holds.
@@ -58,10 +93,7 @@ export function getManaCaptures(state: WorldState): Map<string, number> {
       continue;
     }
 
-    const stats = getAverageStats(job.species, (speciesId) =>
-      state.species[speciesId]?.stats ?? NEUTRAL_STATS);
-    const pull = job.workers * getStatFactor(stats.manaSensitivity) * (JOBS[jobId]?.aetherPull ?? 0)
-      * getAetherPullMultiplierState(state, jobId);
+    const pull = job.workers * getAetherPullShareState(state, jobId);
     const captured = Math.min(remaining, Math.max(0, pull) * remaining);
 
     captures.set(jobId, captured);

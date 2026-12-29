@@ -43,6 +43,11 @@ knows the `mana_instinct` skill.
   the worn equipment: each tick it is multiplied by `0.5^(tickSeconds / halfLife)`. Each Aether Siphon adds a flat amount to the half-life.
 - **Tick order.** Production reads the pool as the last tick left it. Then the
   tick adds any due pulse, takes the shamans' pull, and decays what is left.
+- **Job tooltips.** Every puller job's row tooltip lists aether under
+  "Consumes", per worker: the share of the pool pulled each second
+  (`aetherPull`, scaled by aether sensitivity and the pull multiplier), the
+  amount each worker captures now, and the need of a job that has an
+  `aetherNeed` (`getAetherDrawState`).
 - **Aetheric influence.** Every job that pulls from the pool (shaman, diviner,
   infuser, crystallizer) earns `aetheric_influence` at
   `AETHERIC_INFLUENCE_PER_AETHER` per unit of aether it actually draws:

@@ -19,6 +19,7 @@ import { TICKS_PER_SECOND } from '../../systems/ticks.js';
 import { WarningIcon, WrenchIcon } from '../ui/icons.js';
 import { LOW_MANA_SENSITIVITY_THRESHOLD } from '../../data/jobWarnings.js';
 import Tooltip from '../ui/Tooltip.js';
+import { formatRatePercent } from '../../utils/formatNumber.js';
 import AetherParticles from './AetherParticles.js';
 import DivineParticles from './DivineParticles.js';
 import SteamParticles from './SteamParticles.js';
@@ -114,6 +115,47 @@ const renderCategoryPills = (jobId: string, showTags: boolean): JSX.Element => {
 const HEADLINE_RESOURCE: Record<string, string> = { astronomer: 'geo_knowledge' };
 
 /**
+ * What a puller job's workers each take from the aether: the share of the pool
+ * they pull per second, what that is catching now, and the least they need to
+ * work. Nothing for a job that pulls none. The values are read inside the JSX
+ * so an open tooltip follows the pool.
+ */
+const AetherDrawLines: Component<{
+  jobId: string;
+  draw: ReturnType<typeof getGameState>['getAetherDraw'];
+}> = (props) => {
+  const draw = () => props.draw(props.jobId);
+
+  // What is caught rounds down and the need rounds up, so a starved job never
+  // reads as having enough.
+  const nowText = (captured: number): string => (Math.floor(captured * 100 + 1e-9) / 100).toFixed(2);
+  const needText = (need: number): string => (Math.ceil(need * 100 - 1e-9) / 100).toFixed(2);
+
+  const status = (): string => {
+    const current = draw();
+    if (!current) {return '';}
+
+    const parts: string[] = [];
+    // TODO BRIAN: Claude-written copy.
+    if (current.captured > 0 || current.need !== undefined) {parts.push(`now ${nowText(current.captured)}/sec`);}
+    // TODO BRIAN: Claude-written copy.
+    if (current.need !== undefined) {parts.push(`needs ${needText(current.need)}/sec`);}
+
+    return parts.join(', ');
+  };
+
+  return (
+    <Show when={draw()}>
+      {/* TODO BRIAN: Claude-written copy. */}
+      <div class="tooltip-stat">{`${formatRatePercent(draw()?.share ?? 0)} of Aether/sec`}</div>
+      <Show when={status()}>
+        <div class="tooltip-stat">{`(${status()})`}</div>
+      </Show>
+    </Show>
+  );
+};
+
+/**
  * Build the tooltip content for a job row.
  *
  * Shows the job description, the average stats of its workers (with a
@@ -126,6 +168,7 @@ const getJobTooltip = (
   species: Record<string, number>,
   state: ReturnType<typeof getGameState>['state'],
   engine: GameEngine,
+  getAetherDraw: ReturnType<typeof getGameState>['getAetherDraw'],
 ): JSX.Element => {
   const job = state.jobs[jobId];
 
@@ -146,10 +189,20 @@ const getJobTooltip = (
     .some((key) => RESOURCES[key as keyof typeof RESOURCES]?.category !== 'influence'
       && !(RESOURCES[key as keyof typeof RESOURCES] as ResourceEntry | undefined)?.hidden);
   const isByTechGranter = Boolean(JOBS[jobId]?.boosts?.byTech) && !producesGoods;
+  const pullsAether = JOBS[jobId]?.aetherPull !== undefined;
   if (isByTechGranter) {
+    // A granter that pulls aether (the diviner) consumes it in every state.
+    const aetherConsumed = pullsAether && (
+      <>
+        <div class="tooltip-divider" />
+        <div class="tooltip-stat">Consumes:</div>
+        <AetherDrawLines jobId={jobId} draw={getAetherDraw} />
+      </>
+    );
+
     const breakdown = engine.getGranterBreakdown(jobId);
 
-    // The consumed resource, for the "forge is cold" message.
+    // The consumed resource, for the "cannot afford" message.
     const consumedName = Object.keys(JOBS[jobId]?.consumption ?? {})
       .map((key) => RESOURCES[key as keyof typeof RESOURCES]?.name ?? key)
       .join(', ');
@@ -161,6 +214,7 @@ const getJobTooltip = (
           <div class="tooltip-divider" />
           <div class="tooltip-stat">No workers assigned.</div>
           <div class="tooltip-stat">Grants tool boosts when staffed.</div>
+          {aetherConsumed}
         </div>
       );
     }
@@ -174,8 +228,11 @@ const getJobTooltip = (
             {breakdown.activeWorkers} worker{breakdown.activeWorkers > 1 ? 's' : ''} assigned.
           </div>
           <div class="tooltip-stat">
-            {`Cold — cannot afford ${consumedName}. No boosts granted.`}
+            {pullsAether
+              ? 'Not enough aether, no boosts granted.'
+              : `Cannot afford ${consumedName}. No boosts granted.`}
           </div>
+          {aetherConsumed}
         </div>
       );
     }
@@ -199,6 +256,7 @@ const getJobTooltip = (
         {breakdown.entries.length === 0 && (
           <div class="tooltip-stat">None yet — research tool techs.</div>
         )}
+        {aetherConsumed}
       </div>
     );
   }
@@ -407,7 +465,7 @@ const getJobTooltip = (
           </For>
         </>
       )}
-      {consumedResources.length > 0 && (
+      {(consumedResources.length > 0 || pullsAether) && (
         <>
           <div class="tooltip-divider" />
           <div class="tooltip-stat">Consumes:</div>
@@ -418,6 +476,7 @@ const getJobTooltip = (
               </div>
             )}
           </For>
+          <AetherDrawLines jobId={jobId} draw={getAetherDraw} />
         </>
       )}
       {granted && granted.entries.length > 0 && (
@@ -618,7 +677,7 @@ const JobRow: Component<{
       {props.leading}
       <div class="job-row-job">
         <div class="job-row-name">
-          <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine)} placement="top">
+          <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine, gameState.getAetherDraw)} placement="top">
             <span class="job-label">{job().name}</span>
           </Tooltip>
           <Show when={jobWarnings().length > 0}>
