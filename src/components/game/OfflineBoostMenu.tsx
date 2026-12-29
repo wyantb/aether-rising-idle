@@ -91,7 +91,7 @@ const OfflineBoostMenu: Component = () => {
       </Tooltip>
       {open() && (
         <div class="debug-state-dropdown offline-boost-dropdown" role="menu">
-          <div class="offline-boost-info">{hasBank() ? `${formatBank(bank())} of time boost available` : 'No time boost available'}</div>
+          <div class="offline-boost-info">{hasBank() ? `${formatBank(bank())} of offline time boost available` : 'No offline time boost available'}</div>
           <hr class="offline-boost-divider" />
           <For each={BOOST_SPEEDS}>
             {(option) => (

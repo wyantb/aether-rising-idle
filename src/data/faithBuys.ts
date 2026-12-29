@@ -146,7 +146,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   build_bank: {
     id: 'build_bank',
     name: 'Build Bank',
-    description: 'Raises the buildings you can queue can hold by another 5 per buy. Repeatable, flat cost.',
+    description: 'Raises the buildings your queue can hold by another 5 per buy. Repeatable, flat cost.',
     cost: 6,
     repeatable: true,
     requiresBuys: ['building_queue'],

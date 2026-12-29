@@ -653,7 +653,7 @@ const JobRow: Component<{
       return 'This driller is bringing up no oil. It needs a working steam engineer and a working diviner, each working its oil driller option.';
     }
 
-    return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for a mana sensitive species to work.`;
+    return `One or more workers have a low aether efficiency (${w.value} < ${LOW_MANA_SENSITIVITY_THRESHOLD}). Consider setting this job to the topmost position in the jobs tab to prioritize it for an aether sensitive species to work.`;
   };
 
   // One block per warning so entries sit on separate lines.
