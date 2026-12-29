@@ -1,4 +1,4 @@
-import { Show, createEffect, onCleanup } from 'solid-js';
+import { Show, createEffect } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
@@ -7,7 +7,7 @@ import type { JSX } from '@solidjs/web';
  *
  * Renders into a fixed overlay that covers the viewport, with a centered
  * panel. Clicking the overlay (outside the panel) or pressing Escape closes
- * it. The panel uses the `.dialog-*` CSS classes already shared by the city
+ * it; with dialogs stacked, Escape closes only the topmost. The panel uses the `.dialog-*` CSS classes already shared by the city
  * center breakdowns, so every dialog looks the same.
  */
 interface DialogProps {
@@ -25,25 +25,35 @@ interface DialogProps {
   panelId?: string;
 }
 
+/** The close callbacks of the open dialogs, the topmost (last opened) last. */
+const openDialogs: (() => void)[] = [];
+
+// One listener for every dialog, so a key press closes exactly one of them.
+const closeTopmostOnEscape = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    openDialogs[openDialogs.length - 1]?.();
+  }
+};
+
 const Dialog: Component<DialogProps> = (props) => {
-  // Close on Escape. The effect only adds the listener while open, and
-  // removes it on close or cleanup, so two dialogs do not both react.
+  // Join the stack of open dialogs while open, and leave it on close or cleanup.
   createEffect(
     () => props.open,
     (open) => {
       if (!open) return;
 
-      const handler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          props.onClose();
+      const close = () => props.onClose();
+      if (openDialogs.length === 0) {
+        document.addEventListener('keydown', closeTopmostOnEscape);
+      }
+      openDialogs.push(close);
+
+      return () => {
+        openDialogs.splice(openDialogs.indexOf(close), 1);
+        if (openDialogs.length === 0) {
+          document.removeEventListener('keydown', closeTopmostOnEscape);
         }
       };
-
-      document.addEventListener('keydown', handler);
-
-      onCleanup(() => {
-        document.removeEventListener('keydown', handler);
-      });
     },
   );
 

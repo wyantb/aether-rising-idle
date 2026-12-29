@@ -518,8 +518,8 @@ fixed overlay covering the viewport, with a centered panel using the
 shared `.dialog-*` classes.
 
 - Clicking the overlay (outside the panel) or pressing **Escape** closes
-  it. The Escape listener is added only while open and removed on
-  close/cleanup, so two dialogs don't both react.
+  it. With dialogs stacked, each press or click closes only the topmost one
+  (the last opened): open dialogs share one stack and one Escape listener.
 - The dialog owns its open state via the `open` prop + `onClose` callback;
   the caller holds the signal.
 - Story/Time Travel views and city-center breakdowns all use Dialog, so every
