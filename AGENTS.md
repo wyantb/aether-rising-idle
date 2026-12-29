@@ -90,6 +90,10 @@ Use sed, not str_replace, on this platform. str_replace often fails due to missi
   each `RESOURCES` entry (SVGs in `src/assets/icons/`); the interface icons are
   `UI_ICONS` in `src/data/icons.ts`; the displayed author list derives from the
   icons in use plus `RETIRED_ICON_AUTHORS`.
+- **License texts ship as `licenses.html`**, written by `scripts/licensesPage.mjs`
+  at build time from the bundled packages. The build fails on a package with no
+  license file until its text is added to `MISSING_TEXTS`; a vendored asset that
+  needs its license shipped goes in `ASSETS`.
 
 ### Icons
 - **Icons are game-icons.net icons from `vendor/game-icons.net.svg/`.** Pick one

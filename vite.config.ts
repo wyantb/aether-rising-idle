@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import solidPlugin from '@solidjs/vite-plugin';
+import { LICENSE_DATA_FILE, licensesPage } from './scripts/licensesPage.mjs';
 import { SLOW_TESTS } from './vitest.slow.js';
 
 export default defineConfig({
-  plugins: [solidPlugin()],
+  plugins: [solidPlugin(), licensesPage()],
   // Vite rewrites every asset URL to start with `base`. The default `/`
   // keeps `dev` and local `preview` working. For a GitHub Pages project
   // site (served at https://<user>.github.io/build-grow/<version>/), set
@@ -13,6 +14,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // Collects the bundled packages' licenses for `licensesPage`.
+    license: { fileName: LICENSE_DATA_FILE },
   },
   server: {
     port: 3000,
