@@ -136,9 +136,7 @@ const AetherDrawLines: Component<{
     if (!current) {return '';}
 
     const parts: string[] = [];
-    // TODO BRIAN: Claude-written copy.
     if (current.captured > 0 || current.need !== undefined) {parts.push(`now ${nowText(current.captured)}/sec`);}
-    // TODO BRIAN: Claude-written copy.
     if (current.need !== undefined) {parts.push(`needs ${needText(current.need)}/sec`);}
 
     return parts.join(', ');
@@ -146,7 +144,6 @@ const AetherDrawLines: Component<{
 
   return (
     <Show when={draw()}>
-      {/* TODO BRIAN: Claude-written copy. */}
       <div class="tooltip-stat">{`${formatRatePercent(draw()?.share ?? 0)} of Aether/sec`}</div>
       <Show when={status()}>
         <div class="tooltip-stat">{`(${status()})`}</div>
