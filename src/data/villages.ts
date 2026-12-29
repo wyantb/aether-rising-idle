@@ -182,11 +182,11 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyBoost: { rebirthSpecies: { gnome: 1 }, rebirthSpeciesLimit: 10 },
   },
   {
-    id: 'village-5',
     // Srivijaya: the maritime kingdom of Sumatra, a seat of Buddhist
     // scholarship and a crossroads of the sea trade, whose rulers were said
     // to command unseen powers of the sea and sky.
     // Aside: In the modern world, has great species diversity
+    id: 'village-5',
     name: 'Srivijaya',
     // 3x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
     discoveryThreshold: 200000,
