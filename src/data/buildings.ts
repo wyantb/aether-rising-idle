@@ -521,7 +521,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'crystallization_hall',
     name: 'Crystallization Hall',
-    description: 'A high hall of glass and brass where the world aether is coaxed to forming crystals. Provides work for two crystallizers. You may build as many as you have levels of Aether Crystallization.',
+    description: 'A high hall of glass and brass where the world aether is coaxed into forming crystals. Provides work for two crystallizers. You may build as many as you have levels of Aether Crystallization.',
     cost: { concrete: 300, brass: 80, glass: 150 },
     scaleFactor: 2,
     requiresTechs: ['aether_crystallization'],

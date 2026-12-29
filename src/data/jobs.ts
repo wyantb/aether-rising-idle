@@ -284,7 +284,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   'acolyte': {
     id: 'acolyte',
     name: 'Acolyte',
-    description: 'Channels the Influence your people have made into material Blessings for equipment in future loops.',
+    description: 'Channels the Influence your people have made into material Blessings for equipment in your next loop.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sanctum',

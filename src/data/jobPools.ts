@@ -61,7 +61,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   manufactured: {
     id: 'manufactured',
     name: 'Manufactured Resource Pool',
-    description: 'A virtual job pool; the people allocated here work manufactured resource production. First so no manufactured resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines are simply assumed to be sufficient.',
+    description: 'A virtual job pool; the people allocated here work manufactured resource production. First so no manufactured resource runs short, then by the ratios set with the wrench. It assumes each job can be staffed usefully; jobs may get overallocated if any resource inputs are actually running short.',
     buyId: 'manufactured_job_pool',
     category: 'manufactured',
     filterCategory: 'manufactured',
@@ -71,7 +71,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   cultural: {
     id: 'cultural',
     name: 'Cultural Resource Pool',
-    description: 'A virtual job pool; the people allocated here work cultural resource production. First so no cultural resource runs short, then by the ratios set with the wrench. It assumes the inputs will be there; the raw pool and your own mines are simply assumed to be sufficient.',
+    description: 'A virtual job pool; the people allocated here work cultural resource production. First so no cultural resource runs short, then by the ratios set with the wrench. It assumes each job can be staffed usefully; jobs may get overallocated if any resource inputs are actually running short.',
     buyId: 'cultural_job_pool',
     category: 'manufactured',
     group: 'cultural',

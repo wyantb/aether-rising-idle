@@ -83,7 +83,7 @@ const LoopAllocations: Component<{ allocation: SpeciesAllocationState }> = (prop
       <Show when={showAetherFloor()}>
         <div class="equipment-view">
           <p class="rebirth-hint">
-            Use your aether crystals to boost the nearby ambient aether in the next world: your aether-job workers make use of the global aether pulses which consumes it, along with this flat aether amount. The amount holds steady for the first six hours of the loop, then diffuses away over about two weeks in the loop.
+            Use your aether crystals to boost the nearby ambient aether in the next world: your aetheric jobs make use of the global aether pulses which consumes it, along with this flat aether amount. The amount holds steady for the first six hours of the loop, then diffuses away over about two weeks in the loop.
             Costs increase as you aim to boost more and more aether; the effect of crystallized aether clearly does not scale linearly.
           </p>
           <div class="faith-buy-row">

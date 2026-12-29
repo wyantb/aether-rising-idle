@@ -137,7 +137,7 @@ export const SKILLS = {
   quest_for_power: {
     id: 'quest_for_power',
     name: 'Quest for Power',
-    description: 'Your people have the knowledge, the power, to build rockets and escape this world. This only revealed the dangers to overcome are close, and watching. Knowledge is power, and you have the will to seek far more of it than these creatures ever will. You commit to challenging yourself in new ways; only through self-imposed limits can you reach greater heights and break through these controlling abominations. Leviathons - they must fall. You cannot fail.',
+    description: 'Your people have the knowledge, the power, to build rockets and escape this world. This only revealed that the dangers to overcome are close, and watching. Knowledge is power, and you have the will to seek far more of it than these creatures ever will. You commit to challenging yourself in new ways; only through self-imposed limits can you reach greater heights and break through these controlling abominations. Leviathons - they must fall. You cannot fail.',
   },
   research_skill: {
     id: 'research_skill',

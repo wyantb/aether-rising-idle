@@ -170,7 +170,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   building_queue: {
     id: 'building_queue',
     name: 'QoL: Building Managers',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
     description: 'Your people are more self-sufficient; they can be told what to build, and will build it. A building you cannot afford yet goes on a queue and is built as soon as its costs are met.',
     cost: 15,
     repeatable: false,
