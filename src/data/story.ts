@@ -91,6 +91,10 @@ export const STORIES = {
     id: 'story-village-4-friendly',
     text: '(Per-Thoth) You have impressed yet another people; they feel your influence permeating the land, they willingly submit to your authority, even unto sharing all they know about the device. They were tasked with guarding it by their former "liege", who you gather is some kind of...demigod? Like yourself. You are unsure if they\'ll make an appearance, but you commit yourself to making great gains in collaborating with these gnomes. You collect DNA; you collect the device; you start running experiments and exploring the functions of this..."influence converter". With this as a foundation, you know you can gauge the depths of this faith, this demi-natural power infusing the world, granted by your people\'s belief in you.',
   },
+  protoDivinersStaff: {
+    id: 'story-proto-diviners-staff',
+    text: 'Actually working with this influence converter in your lab manages to be slow, painful. It resonated with the gnomes; it may yet resonate with your own people, yet...it\'s frustrating, yet again. It hardly seems to have some real, physical effect that you can see and measure. You just sense it, with some sixth sense, doing...something.\n\nSomething. Fantastic. All your powers of observation; all your tools; all your knowledge - something. In a quiet moment, you put your hands on the converter, lean on it, and curse in desperation. "BULL, I MUST know! This device has a purpose, I WILL see into it!"\n\nA moment of weakness. You close your eyes for a moment; you feel...tired. Drained. As you slump to the floor, you bump a cloudy gem on the floor. Confusing; it wasn\'t there before. Picking it up, you can see - you can intuit the flow of the land, you sense where there are different pockets of materials, so much data you mind just digests fluidly. You stop focusing through the gem; if you set this on a staff, perhaps your people could work it as well for greater works. Perhaps there are yet more people, and rare resources like oil, to be found.\n\nSo. The converter helps make your people\'s faith material. You smirk. Power. That will do.',
+  },
   village5: {
     id: 'story-village-5',
     // TODO BRIAN
@@ -100,11 +104,6 @@ export const STORIES = {
     id: 'story-village-5-friendly',
     // TODO BRIAN
     text: '(Srivijaya) story-village-5-friendly',
-  },
-  protoDivinersStaff: {
-    id: 'story-proto-diviners-staff',
-    // TODO BRIAN
-    text: 'story-proto-diviners-staff TODO. Meaningful loop 4 content, like the diviner, is yet to come!',
   },
   divineOil: {
     id: 'story-divine-oil',

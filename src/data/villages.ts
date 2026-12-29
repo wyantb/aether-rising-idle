@@ -202,6 +202,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
     friendlyStoryId: STORIES.village5Friendly.id,
   },
   {
+    // concept: FF8's hidden country; tech-advanced fusion of aether and tech
     id: 'village-6',
     name: 'Atlantis',
     discoveryThreshold: 400000,
