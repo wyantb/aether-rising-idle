@@ -14,6 +14,8 @@ Editorialized, that's: I'm a professional software engineer. Objectively, LLMs a
 
 I do think Evolve Idle (I consider this a fork of that), Kittens Game, and Idling to Rule the Gods are the largest influences into the game you see. These influences feel far greater to me in the result than LLM's raw/latent knowledge space/reproduction of other games embedded in the LLM's weights. So, take it or leave it as you will. It's open source, so this is given back to the community in any case.
 
+----------
+
 ## Example Prompts
 
 ### Space Project
@@ -98,3 +100,9 @@ make a fork of build-grow-save_jobpool-playtest_2026-12-28T00-08-21-200Z.json.gz
 ...
 
 is there a trick we could take from dynamic or linear programming? if we're simulating allocating different job combinations, that's excessive; a good approximation of the best research/s (given fun rules like the librarian 5% boost) is plenty enough
+
+### Text Edit Q&A
+
+outside of story, how does all text hang together? like earlier we did analysis of voice, descriptive text vs flavor tech, etc within categories of data like jobs vs resources vs ...
+
+same thing here
