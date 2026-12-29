@@ -131,8 +131,8 @@ divination time; aether sensitivity governs only the pull.
 - **Village 6.** Atlantis is found once geo-knowledge crosses its threshold and its `requiresResources` of divination time is held (not spent), so it comes after village 5; it shares village 5's
   hint. It turns friendly only while some infused oil is held (not spent), set by
   the village's `friendlyRequiresResources`. Befriending it grants the
-  `aether_study` skill, which offers the Foundation - Informed Infusion Faith buy. That buy grants the hidden `informed_infusion` skill,
-  which opens the Influenced Infusions tech (see `technology.md`). Its story
+  `aether_study` skill, which offers the Foundation - Infusion Cantors Faith buy. That buy grants the hidden `informed_infusion` skill,
+  which opens the Infusion Cantors tech (see `technology.md`). Its story
   beats are placeholders.
 
 ## Infusers

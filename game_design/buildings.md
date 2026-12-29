@@ -139,7 +139,7 @@ ingots alone, sized against the storage and production of each that a late save 
 | Infusion Chamber | Mystic Circle | Aether Infusion | infuser |
 | Crystallization Hall | Mystic Circle | Aether Crystallization | crystallizer slots, no housing |
 | Steel Infusion Hall | Mystic Circle | Steel Infuser | steel_infuser, no housing; count limited by the levels of Steel Infuser |
-| Infusion Chantry | Mystic Circle | Influenced Infusions | infusion_cantor, no housing; count limited by the levels of Influenced Infusions |
+| Infusion Chantry | Mystic Circle | Infusion Cantors | infusion_cantor, no housing; count limited by the levels of Infusion Cantors |
 | Oil Tank | Rural Countryside | Secure Energy Storage | no job; adds infused oil storage per copy, no copy limit |
 
 Costs live in `src/data/buildings.ts`.

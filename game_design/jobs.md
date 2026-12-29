@@ -142,7 +142,7 @@ job order.
 | Infusion Cantor | Infusion Chantry | none | none | `1 + coef x log10(World Influence)` per cantor on both infusers' output |
 
 A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
-and `steel_infuser` under Influenced Infusions). It reads the *current* World
+and `steel_infuser` under Infusion Cantors). It reads the *current* World
 Influence, so the boost follows the world as it grows; the boost grows only logarithmically.
 Like a shaman's boost it multiplies production only: the infusers pull the
 same aether and burn the same oil or steel. A cantor's boost adds to other

@@ -179,7 +179,7 @@ monument defs for Devotion); this table names the mechanism.
 | Foundation Productivity | once | Percentage boost to raw and manufactured production (not the aether-manufactured infuser outputs) |
 | Foundation Craftsmanship | once | Percentage boost to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
 | Foundation - Shamanist Aether Rituals | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
-| Foundation - Informed Infusion | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Influenced Infusions tech (see `mana.md`) |
+| Foundation - Infusion Cantors | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Infusion Cantors tech (see `mana.md`) |
 | Time Bank | forever | Raises the offline bank's cap by a fixed span per buy (see `offline-boost.md`) |
 | Hoarding | forever | Percentage boost to non-research storage cap per buy |
 | Scholarship | forever | Percentage boost to research storage cap per buy |

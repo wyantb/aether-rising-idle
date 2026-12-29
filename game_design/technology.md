@@ -180,8 +180,8 @@ resource that cannot simply be stockpiled.
 - `steel_infuser` (Steel Infuser, Steel Age; needs Steel Production and the `mana_knowledge` skill): an `infinite`
   tech whose level is the number of Steel Infusion Halls allowed. Unlocks the
   steel infuser and infused steel.
-- `influenced_infusions` (Influenced Infusions, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
-  Foundation - Informed Infusion Faith buy grants once Atlantis taught the
+- `influenced_infusions` (Infusion Cantors, Fusion Age; needs Aether Infusion and the `informed_infusion` skill, which the
+  Foundation - Infusion Cantors Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
   Infusion Chantries allowed. Unlocks the infusion cantor.
 - `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
