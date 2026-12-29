@@ -13,6 +13,9 @@
  * A save under `__saves__/` gets the story log changes only; every other value
  * stays as it is.
  *
+ * Nothing under `__compat_saves__/` is read or written, even when a file there
+ * is named: those saves stay as the game wrote them.
+ *
  * The conditions come from the village catalog (`src/data/villages.ts`): a
  * village that is discovered or friendly is owed its `discoveryStoryId`, and a
  * friendly one its `friendlyStoryId` as well (and its `secondLifeFriendlyStoryId`
@@ -35,6 +38,7 @@ import { registerHooks } from 'node:module';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const debugDir = join(root, 'src/utils/debugStates');
 const savesDir = join(root, '__saves__');
+const compatSavesDir = join(root, '__compat_saves__');
 
 // The sources import each other with `.js` extensions that name `.ts` files
 // (moduleResolution node16). Node does not map those, so a resolve hook does.
@@ -217,6 +221,11 @@ let changed = 0;
 
 for (const path of files) {
   const name = relative(root, path);
+
+  if (path === compatSavesDir || path.startsWith(compatSavesDir + sep)) {
+    console.info(`${name}: left alone (compatibility save)`);
+    continue;
+  }
 
   try {
     const added = sync(path);
