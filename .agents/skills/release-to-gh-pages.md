@@ -7,9 +7,10 @@ description: Publish a new playable version of Build &amp; Grow to GitHub Pages.
 
 Playable builds of Aether Rising Idle live on the `gh-pages` branch, one directory
 per version, served by GitHub Pages at
-`https://wyantb.github.io/build-grow/<version>/index.html`. A landing page at
-`https://wyantb.github.io/build-grow/` lists every released version and links
-to the latest.
+`https://wyantb.github.io/build-grow/<version>/index.html`. The newest publish
+is also at `https://wyantb.github.io/build-grow/latest/index.html`. A landing
+page at `https://wyantb.github.io/build-grow/` lists every released version and
+links to `latest`.
 
 A release is a two-step operation: bump the version, then deploy. There is no
 back-and-forth and no manual file copying — the deploy script does it all.
@@ -60,12 +61,12 @@ directory on `gh-pages`, so old URLs stay playable.
    - reads `GAME_VERSION` from source,
    - runs the full gate (`npm run check`: lint + typecheck + tests + build) so
      a broken build never ships,
-   - builds with `VITE_BASE=/build-grow/<version>/` so assets resolve,
-   - replaces only `gh-pages/<version>/` on the `gh-pages` branch, leaving
-     every other released version intact,
+   - builds with `VITE_BASE=./` so asset URLs are relative,
+   - replaces `gh-pages/<version>/` and `gh-pages/latest/` with that build,
+     leaving every other released version intact,
    - rewrites the root landing page to list every release with the new one as
      "latest",
-   - commits and pushes `gh-pages`.
+   - commits and pushes `gh-pages` in one commit.
 
    To deploy a version that differs from `GAME_VERSION` (rare), pass it
    explicitly: `node scripts/deploy.mjs 0.2.0`.
@@ -89,7 +90,7 @@ the GitHub UI: `Settings → Pages → Source: gh-pages`).
 
 Each deploy must preserve every prior version directory. The script fetches
 `gh-pages` at full depth and checks out its current tree into the worktree
-before replacing only the target version. If a deploy ever drops old releases,
+before replacing the target version and `latest`. If a deploy ever drops old releases,
 the cause is a worktree that did not materialize prior files (a shallow-clone
 symptom) — `git fetch origin +gh-pages:refs/remotes/origin/gh-pages` first, or
 run the deploy from a non-shallow clone.

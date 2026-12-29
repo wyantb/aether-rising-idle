@@ -6,10 +6,9 @@ import { SLOW_TESTS } from './vitest.slow.js';
 export default defineConfig({
   plugins: [solidPlugin(), licensesPage()],
   // Vite rewrites every asset URL to start with `base`. The default `/`
-  // keeps `dev` and local `preview` working. For a GitHub Pages project
-  // site (served at https://<user>.github.io/build-grow/<version>/), set
-  // `VITE_BASE=/build-grow/<version>/` so the browser finds the assets.
-  // Trailing slash required.
+  // keeps `dev` and local `preview` working. A release is served from a
+  // subfolder of a GitHub Pages project site, and from more than one, so
+  // `scripts/deploy.mjs` sets `VITE_BASE=./` to make asset URLs relative.
   base: process.env.VITE_BASE ?? '/',
   build: {
     outDir: 'dist',

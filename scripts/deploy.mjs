@@ -2,9 +2,9 @@
 /**
  * Build a versioned release and publish it to the `gh-pages` branch.
  *
- * The release lands at https://<user>.github.io/build-grow/<version>/, and a
- * fresh index page is written at the repo root so
- * https://<user>.github.io/build-grow/ links to the latest version.
+ * The release lands at https://<user>.github.io/build-grow/<version>/, and the
+ * same build replaces https://<user>.github.io/build-grow/latest/. A fresh
+ * index page at https://<user>.github.io/build-grow/ links to both.
  *
  * Usage:
  *   node scripts/deploy.mjs                # deploys GAME_VERSION from src
@@ -18,11 +18,13 @@
  * What it does, in order:
  *   1. Read the version (argument, else GAME_VERSION from src).
  *   2. Run the full gate (`npm run check`) so a broken build never ships.
- *   3. `vite build` with `VITE_BASE=/build-grow/<version>/`.
+ *   3. `vite build` with `VITE_BASE=./`, so asset URLs are relative and one
+ *      build runs from either folder.
  *   4. Fetch `gh-pages` (creating the orphan branch on the first run).
- *   5. Replace `gh-pages/<version>/` with the new build, keep every other
- *      version directory intact, and rewrite the root index landing page.
- *   6. Commit and push `gh-pages`.
+ *   5. Replace `gh-pages/<version>/` and `gh-pages/latest/` with the new
+ *      build, keep every other version directory intact, and rewrite the root
+ *      index landing page.
+ *   6. Commit and push `gh-pages`: one commit, so `latest/` is never missing.
  */
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -56,6 +58,8 @@ function landingIndex(latestVersion, versions) {
     })
     .join('\n');
 
+  const latestLink = '<p><a href="latest/index.html">Newest release at a permanent evergreen link</a></p>';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,6 +78,7 @@ function landingIndex(latestVersion, versions) {
   <h1>Build &amp; Grow</h1>
   <p>An incremental civilization game.</p>
   <p><a class="play" href="${latestVersion}/index.html">Play v${latestVersion}</a></p>
+  ${latestLink}
   <h2>All releases</h2>
   <ul>
 ${items}
@@ -87,14 +92,14 @@ const version = process.argv[2] ?? readGameVersion();
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
   throw new Error(`Version "${version}" is not a valid major.minor.patch string.`);
 }
-const base = `/${PAGES_SUBPATH}/${version}/`;
+const base = './';
 console.info(`\n=== Deploying v${version} (base ${base}) ===\n`);
 
 // 1. Gate: lint + typecheck + test + build. Stop if anything fails.
 console.info('1) Running the full gate (npm run check)...');
 sh('npm run check');
 
-// 2. Versioned build.
+// 2. Release build.
 console.info(`\n2) Building with VITE_BASE=${base} ...`);
 sh(`VITE_BASE=${base} npm run build`, { stdio: 'inherit' });
 
@@ -145,14 +150,14 @@ if (branchExists) {
   execSync('git switch --orphan gh-pages', { cwd: ghPages, stdio: 'inherit' });
 }
 
-// 4. Replace this version's directory, keep all others.
-const versionDir = resolve(ghPages, version);
-if (existsSync(versionDir)) {
-  rmSync(versionDir, { recursive: true, force: true });
+// 4. Replace this version's directory and `latest`, keep all others.
+for (const name of [version, 'latest']) {
+  const dir = resolve(ghPages, name);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  cpSync(resolve(ROOT, 'dist'), dir, { recursive: true });
+  console.info(`   wrote ${name}/`);
 }
-mkdirSync(versionDir, { recursive: true });
-cpSync(resolve(ROOT, 'dist'), versionDir, { recursive: true });
-console.info(`   wrote ${version}/`);
 
 // 5. Rewrite the root landing page listing every release on disk.
 const versions = readdirSync(ghPages, { withFileTypes: true })
@@ -183,4 +188,5 @@ if (!hasChanges) {
 execSync('git worktree remove --force ' + ghPages, { cwd: ROOT, stdio: 'ignore' });
 
 console.info(`\nLive at: https://${REPO.split('/')[0]}.github.io/${PAGES_SUBPATH}/${version}/index.html`);
+console.info(`Latest:  https://${REPO.split('/')[0]}.github.io/${PAGES_SUBPATH}/latest/index.html`);
 console.info(`Landing: https://${REPO.split('/')[0]}.github.io/${PAGES_SUBPATH}/`);

@@ -43,7 +43,6 @@ const CreditsView: Component = () => {
         </For>
       </ul>
 
-
       <h3>Libraries (<ExternalLink href="licenses.html">Full license texts</ExternalLink>)</h3>
       <ul>
         <For each={LIBRARIES}>

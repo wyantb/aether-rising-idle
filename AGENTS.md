@@ -345,18 +345,22 @@ Compression Streams API.
 ## Releases / GitHub Pages
 
 Playable builds ship to `https://wyantb.github.io/build-grow/<version>/index.html`,
-one directory per release on the `gh-pages` branch, with a root landing page
-listing every version.
+one directory per release on the `gh-pages` branch. The newest publish is also
+served at `.../build-grow/latest/index.html`, and a root landing page lists
+every version and links to `latest`.
 
 - `npm run deploy` reads `GAME_VERSION` from `src/systems/gameVersion.ts`, runs
-  `npm run check`, builds with `VITE_BASE=/build-grow/<version>/` and pushes
-  `dist/` to `gh-pages/<version>/` (`scripts/deploy.mjs`; pass a version to
-  override). The version must be `major.minor.patch`.
-- `VITE_BASE` makes asset URLs resolve under the Pages subpath; never hand-edit
-  the built `index.html`.
-- The deploy never touches `main` and replaces only the target version's
-  directory, so a save (which records `gameVersion`) always has the build that
-  wrote it at its original URL.
+  `npm run check`, builds with `VITE_BASE=./` and pushes `dist/` to both
+  `gh-pages/<version>/` and `gh-pages/latest/` in one commit
+  (`scripts/deploy.mjs`; pass a version to override). The version must be
+  `major.minor.patch`.
+- `VITE_BASE=./` makes asset URLs relative, so each folder loads its own files;
+  never hand-edit the built `index.html`.
+- The deploy never touches `main`, and the only directories it replaces are the
+  target version's and `latest`, so a save (which records `gameVersion`) always
+  has the build that wrote it at its original URL. `latest` is removed and
+  rewritten on every publish, including a publish of an older version number.
+- All the folders share one origin, so they share one browser save.
 - Pages must be enabled once in the GitHub UI (Settings → Pages → Source:
   `gh-pages`); the deploy token cannot do it.
 
