@@ -122,15 +122,17 @@ export const STORIES = {
   },
   rocketLaunch: {
     id: 'story-rocket-launch',
-    text: 'story-rocket-launch', // TODO BRIAN: placeholder story text.
+    text: 'Space. Your tests, so far, are working; building this rocket was far more involved than you ever expected. The engine, in particular, took a huge number of tests and rework; your people were committed, but confused every step of the way. No matter. Your rocket is ready. Your devotee is ready. For this first launch, one is enough; you can gather a lot of data with one circuit around the planet, she just needs to take good notes.\n\nToday\'s the day. Veni, vidi, emisi.\n\nYour people vacate the immediate area; you order liftoff; she primes the pumps and starts the engine. Slow to start, it climbs; higher, higher, leaving a blue-mote tinged trail of exhaust, all the way to the sky. You take a moment, breathing in deeply - this is impressive. A new world, new physics, so many complications, and still - success. You close your eyes to absorb the fanatical energy of your people.\n\nAnd then you hear screams. Screams? You frown and look to the sky. A leviathon! A leviation, here, it must have observed your rocket and come to put an end to anything novel it hasn\'t seen before. Your devotee is surely lost; you can see an explosion at the end of your rocket\'s steam trail. For a moment, you find yourself in shock.\n\nNO! Yet again, no! You scream with anger, with all your power, but in the moment it\'s a show of impotence. The leviathon stands there, just outside the planet\'s atmosphere, undaunted. Passive, or watching? You can\'t tell. You can\'t know. Not yet. You should return to your lab, and consider what challenges you must set yourself to overcome. With one last look at the sky - at your next foe - you do so. You must not accept this.',
+    hint: 'With 6 villages friendly, monuments built to taste for FP gains, and having reached space - challenges are now unlocked. New challenges will unlock as you complete more challenges, to greater heights. ABC - always be challenging - from this point forward; you can find challenges from your lab, the time travel page.',
   },
   basicRestart1: {
     id: 'story-basic-restart-1',
-    text: 'story-basic-restart-1', // TODO BRIAN: placeholder story text.
+    text: 'One challenge done. Simple, but you have proven to yourself that you can start all over again, in this universe, and reach great heights. The leviathon, unlike that brute of a man, or the old man or young woman, repeats its actions exactly. Why? You frown. You haven\'t seen any of them again during your self imposed challenge.\n\nYet again, you tell yourself: no matter. They will show in time, or you\'ll force them to after dealing with this leviathon.\n\nRegardless - it\'s subtle, but your people are yet again more devoted to your works, and you continue collecting the best DNA samples to clone. Such challenges build your own confidence; your own power; your confidence in obedience. You should do more.',
+    hint: 'NOTE: As of v0.4.x, This is the approximate end of story content! Fighting leviathons would introduce a steadier ITRTG like scaling mechanic on World Influence; you\'d need exponentially more to deal with each in sequence. Climbing higher would give some scaling benefit; unlock challenges; etc. Give it a review on galaxy.click if you enjoyed it - I enjoyed getting to this point and am happy to develop it further. If not, perhaps the resource heatmap for mobile and resources like aether represent my meaningful contributions to the genre.',
   },
   researchSurge3: {
     id: 'story-research-surge-3',
-    text: 'story-research-surge-3', // TODO BRIAN: placeholder story text.
+    text: 'Your research prowess is undeniable. With your skill an intelligence, you have no limits.',
   },
 } as const satisfies Record<string, StoryBeat>;
 
