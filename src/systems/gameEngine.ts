@@ -22,6 +22,7 @@ import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARC
 import { getAverageStats, getJobFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
+import { getHighestResearchPeriod } from './loopStats.js';
 import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, getJumpCostMs, getOfflineBankCapMs } from '../data/offlineBoost.js';
 import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
@@ -4428,6 +4429,7 @@ class GameEngine {
       ? weightedSum / finalPopulation
       : 0;
 
+    const highestResearchPeriod = getHighestResearchPeriod(this.state.researchedTechnologies);
     const date = getCalendarDate(this.state.gameTime);
     const text = rebirthStoryText(date, this.getLoopGains());
 
@@ -4446,6 +4448,9 @@ class GameEngine {
         cumulativeFaithPower: this.state.prestige.faithPowerEarned ?? 0,
         faithPowerGained: this.state.pendingRebirth?.faithPowerGained ?? 0,
         weightedAvgStatTotal,
+        researchProduced: this.state.researchAcquired,
+        ...(highestResearchPeriod ? { highestResearchPeriod } : {}),
+        finalWorldInfluence: getWorldInfluenceState(this.state),
         speciesInVillage,
         ...(this.state.prestige.activeChallenge ? { challenge: this.state.prestige.activeChallenge } : {}),
         ...(this.state.challengesCompleted.length > 0 ? { challengesCompleted: [...this.state.challengesCompleted] } : {}),

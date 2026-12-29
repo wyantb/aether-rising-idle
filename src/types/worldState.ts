@@ -385,6 +385,12 @@ export const StoryRebirthStatsSchema = z.object({
    * carry it, so the UI hides it when absent.
    */
   weightedAvgStatTotal: z.number().optional(),
+  /** Research produced during this run, overflow past the storage cap included. Optional. */
+  researchProduced: z.number().optional(),
+  /** The latest period (a `TECH_PERIODS` id) of any technology researched in this run. Optional. */
+  highestResearchPeriod: z.string().optional(),
+  /** World Influence at the moment of the rebirth. Optional. */
+  finalWorldInfluence: z.number().optional(),
   /** The species present in the village, by display name. Optional. */
   speciesInVillage: z.array(z.string()).optional(),
   /** The challenge (a `data/challenges.ts` id) the player was in when the loop ended. */

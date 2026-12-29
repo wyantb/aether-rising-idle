@@ -163,8 +163,13 @@ The gain is banked onto `prestige.faithPower` (and counted in
 `prestige.faithPowerEarned`) when the time travel begins. Monument Faith
 grants count toward `faithPowerEarned` too, as do challenge completions and the
 rocket launch (see `rocket.md`). Each loop's history entry
-snapshots the running total, shown in its stats as "Faith Power earned (all
-loops)"; the stats do not show final population.
+snapshots the running total, shown in its stats as "Cumulative Faith Power".
+"Faith Power earned this run" is that total less the previous loop's, and is
+left out when the previous entry is not in the log. The stats also show the
+research produced, the latest period researched and the final World Influence;
+an entry without a figure leaves its line out. The game-day lines have a
+tooltip giving the span as real time at normal speed. The stats do not show
+final population.
 
 **Spending — point buys.** A catalog of permanent upgrades purchased with
 Faith Power, presented in the time travel view's Faith tab. Buys apply to the

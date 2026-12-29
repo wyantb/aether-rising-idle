@@ -4,7 +4,11 @@ import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
 import { getStoryHint, SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 import { getChallenge } from '../../data/challenges.js';
-import { formatCalendarDateLong, formatLoopLabel } from '../../systems/calendar.js';
+import { TECH_PERIODS } from '../../data/technologies.js';
+import type { PeriodId } from '../../data/technologies.js';
+import { formatCalendarDateLong, formatLoopLabel, formatPlaytime, SECONDS_PER_DAY } from '../../systems/calendar.js';
+import { getLoopFaithPower } from '../../systems/loopStats.js';
+import { formatAmount } from '../../utils/formatNumber.js';
 import { getSkill } from '../../data/skills.js';
 import Dialog from '../ui/Dialog.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -47,14 +51,34 @@ const StoryView: Component<StoryViewProps> = (props) => {
 
     const s = entry.stats;
 
-    const rows: { label: string; value: string | number }[] = [
+    const realTime = (days: number) => `${formatPlaytime(days * SECONDS_PER_DAY)} of real time at normal speed`;
+
+    const rows: { label: string; value: string | number; tooltip?: string }[] = [
       { label: 'Peak population', value: s.peakPopulation },
-      { label: 'Game-days this run', value: s.gameDays },
-      { label: 'Cumulative game-days', value: s.cumulativeGameDays },
+      { label: 'Game-days this run', value: s.gameDays, tooltip: realTime(s.gameDays) },
+      { label: 'Cumulative game-days', value: s.cumulativeGameDays, tooltip: realTime(s.cumulativeGameDays) },
     ];
 
+    const loopFaithPower = getLoopFaithPower(entry, entries());
+    if (loopFaithPower !== undefined) {
+      rows.push({ label: 'Faith Power earned this run', value: loopFaithPower });
+    }
+
     if (s.cumulativeFaithPower !== undefined) {
-      rows.push({ label: 'Faith Power earned (all loops)', value: s.cumulativeFaithPower });
+      rows.push({ label: 'Cumulative Faith Power', value: s.cumulativeFaithPower });
+    }
+
+    if (s.researchProduced !== undefined) {
+      rows.push({ label: 'Total research produced', value: formatAmount(Math.floor(s.researchProduced)) });
+    }
+
+    const period = TECH_PERIODS[s.highestResearchPeriod as PeriodId];
+    if (period) {
+      rows.push({ label: 'Highest research tier', value: period.name });
+    }
+
+    if (s.finalWorldInfluence !== undefined) {
+      rows.push({ label: 'Final world influence', value: formatAmount(Math.floor(s.finalWorldInfluence)) });
     }
 
     if (s.weightedAvgStatTotal !== undefined) {
@@ -160,7 +184,13 @@ const StoryView: Component<StoryViewProps> = (props) => {
             {(row) => (
               <div class="dialog-row">
                 <span class="dialog-label">{row.label}</span>
-                <span class="dialog-value">{row.value}</span>
+                <Show when={row.tooltip} fallback={<span class="dialog-value">{row.value}</span>}>
+                  {(tooltip) => (
+                    <Tooltip content={tooltip()} placement="left">
+                      <span class="dialog-value" tabindex={0}>{row.value}</span>
+                    </Tooltip>
+                  )}
+                </Show>
               </div>
             )}
           </For>
