@@ -110,15 +110,15 @@ export const STORIES = {
   },
   village6: {
     id: 'story-village-6',
-    text: '(Atlantis) story-village-6', // TODO BRIAN: placeholder story text.
+    text: '(Atlantis) Now this - this is an impressive culture. Elves and gnomes, all living together, hidden away on this floating island powered by some massive aethertech structures. You\'ll need some impressive creation of your own to sway them to your will.',
   },
   village6Friendly: {
     id: 'story-village-6-friendly',
-    text: '(Atlantis) story-village-6-friendly', // TODO BRIAN: placeholder story text.
+    text: '(Atlantis) Infused oil, infused steel - with a sample of these goods in hand, and your increasingly powerful Influence domain, your admiration becomes mutual. They have deeply studied the aether, and are the rare society that have avoided the gaze of any demigods to date. They bring a unique perspective to your powers; working with a few of their experts, you gauge the depth of the gnome\'s influence converter and your other works; you sense there\'s a way for your most connected devotees to boost any infusion works you set your mind to.\n\nOil; steel; engines. Your mind churns. It will require some prep, the aether of this world is thin for the ambition you have in mind, but possible. You\'re convinced: you will put a devoted man or woman in space.',
   },
   rocketStudy: {
     id: 'story-rocket-study',
-    text: 'story-rocket-study', // TODO BRIAN: placeholder story text.
+    text: 'It begins; your quest for space, for knowledge of the stars above. Your calculations indicate that you\'ll need significant stores of infused oil to make it off-planet. You\'ll need to have applied your people\'s faith to achieve greater storage, and have some diffused aether and/or siphons to prepare the oil in any rational timeframe. It\'s all doable; you will achieve.',
   },
   rocketLaunch: {
     id: 'story-rocket-launch',
