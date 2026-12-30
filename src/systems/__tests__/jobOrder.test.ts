@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
-import { DEFAULT_JOB_ORDER, getAvailableJobIds, isJobAvailable } from '../../data/jobs.js';
+import { DEFAULT_JOB_ORDER, JOBS, getAvailableJobIds, getJobPriorityOrder, isJobAvailable } from '../../data/jobs.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
+import { createInitialState } from '../../types/worldState.js';
 import { createTestWorld } from './testWorld.js';
 
 /**
@@ -17,11 +18,11 @@ const visibleJobs = (engine: GameEngine): string[] =>
 const normalizedDefaultOrder = ['lumberjack', 'quarrier', 'farmer', 'merchant', 'ceramist', 'chief', 'shaman', 'acolyte', 'diviner', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'artisan', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'steel_infuser', 'infusion_cantor', 'crystallizer', 'oil_driller', 'settler', 'unemployed'];
 
 describe('the priority order of the jobs', () => {
-  it('starts with the normalized catalog order', () => {
+  it('starts from the suggested order', () => {
     expect.assertions(1);
     const engine = new GameEngine();
 
-    expect(engine.getState().jobOrder).toEqual(normalizedDefaultOrder);
+    expect(engine.getState().jobOrder).toEqual(DEFAULT_JOB_ORDER);
   });
 
   it('holds every job exactly once', () => {
@@ -301,54 +302,11 @@ describe('the priority order through a save', () => {
     const payload = serializeState(engine.getState());
     const loaded = deserializePayload(payload);
 
+    // The jobs the order left out are added in their suggested order.
+    const given = ['farmer', 'lumberjack', 'quarrier', 'merchant', 'ceramist', 'chief', 'copper_miner', 'tin_miner', 'bronze_caster', 'paper_maker', 'librarian', 'brazier_tender', 'explorer', 'playwright', 'iron_miner', 'iron_caster', 'coal_miner', 'lime_miner', 'sand_miner', 'concrete_mixer_job', 'glassblower', 'astronomer', 'blacksmith', 'philosopher', 'scribe', 'dramaturge', 'steelworker', 'salon_host', 'artist', 'sculptor', 'researcher', 'research_assistant', 'steelsmith', 'supply_administrator', 'zinc_miner', 'brass_caster', 'steam_fitter', 'steam_engineer', 'infuser', 'crystallizer', 'oil_driller'];
     expect(loaded.jobOrder).toEqual([
-      'farmer',
-      'lumberjack',
-      'quarrier',
-      'merchant',
-      'ceramist',
-      'chief',
-      'copper_miner',
-      'tin_miner',
-      'bronze_caster',
-      'paper_maker',
-      'librarian',
-      'brazier_tender',
-      'explorer',
-      'playwright',
-      'iron_miner',
-      'iron_caster',
-      'coal_miner',
-      'lime_miner',
-      'sand_miner',
-      'concrete_mixer_job',
-      'glassblower',
-      'astronomer',
-      'blacksmith',
-      'philosopher',
-      'scribe',
-      'dramaturge',
-      'steelworker',
-      'salon_host',
-      'artist',
-      'sculptor',
-      'researcher',
-      'research_assistant',
-      'steelsmith',
-      'supply_administrator',
-      'zinc_miner',
-      'brass_caster',
-      'steam_fitter',
-      'steam_engineer',
-      'infuser',
-      'crystallizer',
-      'oil_driller',
-      'shaman',
-      'acolyte',
-      'diviner',
-      'artisan',
-      'steel_infuser',
-      'infusion_cantor',
+      ...given,
+      ...DEFAULT_JOB_ORDER.filter((id) => !given.includes(id) && !JOBS[id]!.canDefault),
       'settler',
       'unemployed',
     ]);
@@ -397,7 +355,7 @@ describe('the priority order through a save', () => {
 
     const loaded = deserializePayload(payload);
 
-    expect(loaded.jobOrder).toEqual(normalizedDefaultOrder);
+    expect(loaded.jobOrder).toEqual(DEFAULT_JOB_ORDER);
   });
 
   it('drops a job the game does not know about', () => {
@@ -424,5 +382,32 @@ describe('the priority order through a save', () => {
 
     expect(loaded.jobOrder[0]).toBe('lumberjack');
     expect([...loaded.jobOrder].sort()).toEqual([...DEFAULT_JOB_ORDER].sort());
+  });
+});
+
+describe('suggested job order', () => {
+  it('places every job exactly once', () => {
+    expect([...DEFAULT_JOB_ORDER].sort()).toEqual(Object.keys(JOBS).sort());
+  });
+
+  it('is on for a new world and keeps the manual order underneath', () => {
+    expect(createInitialState().settings.suggestedJobOrder).toBe(true);
+    const engine = new GameEngine(createTestWorld({ jobOrder: ['quarrier', 'lumberjack'] }));
+    const manual = [...engine.getState().jobOrder];
+
+    engine.setSuggestedJobOrder(true);
+    expect(getJobPriorityOrder(engine.getState())).toEqual(DEFAULT_JOB_ORDER);
+    expect(engine.moveJob('quarrier', 1)).toBe(false);
+    expect(engine.reorderJob('quarrier', 1)).toBe(false);
+
+    engine.setSuggestedJobOrder(false);
+    expect(getJobPriorityOrder(engine.getState())).toEqual(manual);
+  });
+
+  it('is off for a save written before the setting', () => {
+    const payload = serializeState(createInitialState());
+    delete (payload.settings as Partial<typeof payload.settings>).suggestedJobOrder;
+
+    expect(deserializePayload(payload).settings.suggestedJobOrder).toBe(false);
   });
 });

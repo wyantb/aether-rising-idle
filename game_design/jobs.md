@@ -27,6 +27,16 @@ per worker, a capacity (often tied to buildings), and optional default status.
   The order holds every job, including the ones that are not on screen, so
   a job whose building is not up yet appears where the player left it once
   the building is.
+- **The suggested order.** The wrench button before the Jobs tab's filters
+  opens a dialog with "Use suggested job order" (the `suggestedJobOrder`
+  setting). While it is checked the jobs follow `DEFAULT_JOB_ORDER`, the drag
+  handles and arrows are hidden, and a job takes its suggested place when its
+  building goes up. The player's own order is kept and comes back when the box
+  is unchecked. New worlds start with it on, and their own order starts as a
+  copy of the suggested one. A save from before the setting loads with it off.
+  It carries across time travel like the other settings.
+  The same dialog has an on/off checkbox for each job pool the player owns,
+  the same switch as the pool's own wrench.
 - **A drag places a job among the jobs on screen.** The place a job is dropped
   on is counted among the jobs the player can see, so a job that is not on
   screen does not take a spot. The visible jobs keep the places they hold in

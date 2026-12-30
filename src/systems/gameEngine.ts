@@ -10,7 +10,7 @@ import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
-import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, getAvailableJobIds, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
+import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, getAvailableJobIds, getJobPriorityOrder, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES, STAT_NAMES } from '../data/species.js';
@@ -3404,7 +3404,7 @@ class GameEngine {
    * @param direction -1 to move the job up, 1 to move it down.
    */
   moveJob(jobId: string, direction: -1 | 1): boolean {
-    if (!this.state.jobs[jobId]) {return false;}
+    if (!this.state.jobs[jobId] || this.state.settings.suggestedJobOrder) {return false;}
 
     // Defaultable jobs are locked at the bottom and cannot be moved.
     if (JOBS[jobId]?.canDefault) {return false;}
@@ -3447,7 +3447,7 @@ class GameEngine {
    * @param targetIndex - The place to move it to, counted among the visible jobs.
    */
   reorderJob(jobId: string, targetIndex: number): boolean {
-    if (!this.state.jobs[jobId]) {return false;}
+    if (!this.state.jobs[jobId] || this.state.settings.suggestedJobOrder) {return false;}
 
     const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
     const from = visible.indexOf(jobId);
@@ -4077,7 +4077,7 @@ class GameEngine {
 
     // Fill non-default jobs in priority order, capped at their preserved
     // worker count. The default job keeps whatever is left over.
-    for (const jobId of state.jobOrder) {
+    for (const jobId of getJobPriorityOrder(state)) {
       const job = state.jobs[jobId];
       if (!job || job === defaultJob) continue;
 
@@ -6470,6 +6470,13 @@ class GameEngine {
   /** Choose whether the resource tab shows the resource's icon instead of its name. */
   setResourceTabIcons(icons: boolean): void {
     this.state.settings.resourceTabIcons = icons;
+    this.notify();
+  }
+
+  /** Follow the suggested job order, or go back to the player's own. */
+  setSuggestedJobOrder(suggested: boolean): void {
+    this.state.settings.suggestedJobOrder = suggested;
+    this.balanceWorkers();
     this.notify();
   }
 

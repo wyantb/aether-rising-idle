@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
+import { getAvailableJobIds, getJobPriorityOrder, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
 import { buildingProvidesHousing, isStorageOnlyBuilding } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
@@ -56,7 +56,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
       return { producerJobIds: [], consumerJobIds: [], jobIds: [], buildingIds: new Set<string>() };
     }
 
-    const visibleJobIds = getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder);
+    const visibleJobIds = getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state));
 
     if (target === 'gold') {
       return getGoldTabEntries(visibleJobIds);
@@ -84,7 +84,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
   // The population tab's global jobs; no other tab has these sections.
   const globalEntries = createMemo(() => (isPopulation()
     ? getGlobalJobEntries(
-      getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder),
+      getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state)),
       (jobId) => getPoolOfJob(jobId) !== undefined,
     )
     : { jobIds: [], buildingIds: new Set<string>() }));

@@ -661,6 +661,12 @@ export const SettingsSchema = z.object({
    */
   researchQueueAnyOrder: z.boolean(),
   /**
+   * True when the jobs follow the suggested order; `jobOrder` keeps the
+   * player's own order for when this is off. New worlds start with it on;
+   * a save written before it existed loads with it off.
+   */
+  suggestedJobOrder: z.boolean().default(false),
+  /**
    * Whether the building queue builds any queued building whose costs are met
    * (true) or only the building at the front of the queue (false).
    */
@@ -977,6 +983,7 @@ export const createInitialState = (): WorldState => {
       saveOnExit: true,
       offlineBank: 0,
       researchQueueAnyOrder: false,
+      suggestedJobOrder: true,
       buildingQueueAnyOrder: false,
       shortTabLabels: false,
       resourceTabIcons: true,

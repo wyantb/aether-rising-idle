@@ -42,6 +42,12 @@ the matching doc first and keep the implementation consistent with it. If the
 doc and code drift, fix the doc or the code — but do not change both in
 uncoordinated commits.
 
+## Suggested job order
+
+Every new job needs a decided place in the suggested order,
+`DEFAULT_JOB_ORDER` in `src/data/jobs.ts`. Choose it when adding the job, next
+to the jobs of similar priority, and say where it went.
+
 ## UX Design Docs
 
 UI/interaction specs live in `ux_design/`. Consult the relevant doc

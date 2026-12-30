@@ -58,6 +58,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.saveOnExit = source.saveOnExit;
   target.offlineBank = source.offlineBank;
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
+  target.suggestedJobOrder = source.suggestedJobOrder;
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.shortTabLabels = source.shortTabLabels;
   target.resourceTabIcons = source.resourceTabIcons;
@@ -814,6 +815,7 @@ export const useGameState = () => {
     void state.gameTime;
     // The draw order, staffing and divinations also move it, paused or not.
     void state.jobOrder.join();
+    void state.settings.suggestedJobOrder;
     for (const id of Object.keys(state.jobs)) {
       void state.jobs[id]!.workers;
     }
@@ -1859,6 +1861,11 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const setSuggestedJobOrder = (suggested: boolean): void => {
+    gameEngine.setSuggestedJobOrder(suggested);
+    mirrorEngineState();
+  };
+
   const getSettings = () => state.settings;
 
   const setTooltipDelay = (milliseconds: number): void => {
@@ -2243,6 +2250,7 @@ export const useGameState = () => {
     // The starved-diviner warning reads the pool and the pullers' order.
     void state.worldMana;
     void state.jobOrder.join(',');
+    void state.settings.suggestedJobOrder;
     // The idle-booster warning reads the booster settings and the researched techs.
     void state.prestige.boostPreferences;
     void state.researchedTechnologies.length;
@@ -2409,6 +2417,7 @@ export const useGameState = () => {
     assignWorkers,
     moveJob,
     reorderJob,
+    setSuggestedJobOrder,
     canRebirth,
     hasFriendlyVillage,
     isRebirthUnlocked,

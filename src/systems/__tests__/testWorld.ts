@@ -85,6 +85,8 @@ export function createTestWorld(overrides: WorldOverrides = {}): WorldState {
   const state = createInitialState();
 
   state.population = overrides.population ?? state.population;
+  // Tests set the job order by hand, so they manage it manually.
+  state.settings.suggestedJobOrder = false;
 
   if (overrides.maxPopulation !== undefined) {
     state.cityCenter.housing = overrides.maxPopulation;

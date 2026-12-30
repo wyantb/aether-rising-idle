@@ -1,8 +1,8 @@
-import { For, createMemo, Show, untrack } from 'solid-js';
+import { For, createMemo, createSignal, Show, untrack } from 'solid-js';
 import type { Component } from 'solid-js';
 import { createDragContext, createDraggable, createDroppable } from '@solid-primitives/drag-drop';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, jobUsesResource } from '../../data/jobs.js';
+import { getAvailableJobIds, getJobPriorityOrder, jobUsesResource } from '../../data/jobs.js';
 import { RESOURCES, RESOURCE_DISPLAY_ORDER } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import {
@@ -24,7 +24,8 @@ import {
   sortJobs,
 } from '../../data/jobListing.js';
 import Tooltip from '../ui/Tooltip.js';
-import { DragHandleIcon } from '../ui/icons.js';
+import Dialog from '../ui/Dialog.js';
+import { DragHandleIcon, WrenchIcon } from '../ui/icons.js';
 import JobRow, { JobTableHeader } from './JobRow.js';
 import JobPoolRow from './JobPoolRow.js';
 import { JOB_POOL_IDS, JOB_POOLS, getJobPoolMembers } from '../../data/jobPools.js';
@@ -37,7 +38,7 @@ const JobPanel: Component = () => {
     const all = gameState.getJobs();
     const visible = getAvailableJobIds(
       gameState.getBuildingCounts(),
-      gameState.state.jobOrder,
+      getJobPriorityOrder(gameState.state),
     );
 
     const result = visible
@@ -62,7 +63,7 @@ const JobPanel: Component = () => {
 
   // The category select lists only categories among the jobs the player sees.
   const categoryOptions = createMemo(() => getJobCategoryFilterOptions(
-    getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.jobOrder),
+    getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state)),
   ));
 
   // The job that is dragged goes to the place of the job it is dropped on.
@@ -105,6 +106,14 @@ const JobPanel: Component = () => {
   // two columns away.
   const isFiltering = createMemo(() => isJobListRearranged());
 
+  // The drag handle and arrows show only while the player manages the order.
+  const suggested = () => gameState.getSettings().suggestedJobOrder;
+  const hideReorder = createMemo(() => isFiltering() || suggested());
+
+  const [orderOpen, setOrderOpen] = createSignal(false);
+
+  const ownedPools = createMemo(() => JOB_POOL_IDS.filter((poolId) => gameState.isJobPoolOwned(poolId)));
+
   // The job pools the player owns, shown above the jobs when the filters
   // leave any of the jobs they manage in view.
   const pools = createMemo(() => JOB_POOL_IDS.filter((poolId) => {
@@ -126,6 +135,42 @@ const JobPanel: Component = () => {
   return (
     <div class="job-panel">
       <div class="job-filter-bar">
+        <Tooltip content="Job settings" placement="top">
+          <button
+            class="job-btn job-btn-config"
+            aria-label="Job settings"
+            onClick={() => setOrderOpen(true)}
+          >
+            <WrenchIcon />
+          </button>
+        </Tooltip>
+        <Dialog open={orderOpen()} onClose={() => setOrderOpen(false)} title="Job settings">
+          <label class="research-toggle dialog-row job-config-target">
+            <input
+              type="checkbox"
+              checked={suggested()}
+              onChange={(e) => gameState.setSuggestedJobOrder(e.currentTarget.checked)}
+            />
+            &nbsp;
+            <span class="job-config-text">Use suggested job order</span>
+          </label>
+          <Show when={ownedPools().length > 0}>
+            <div class="dialog-divider" />
+            <For each={ownedPools()}>
+              {(poolId) => (
+                <label class="research-toggle dialog-row job-config-target">
+                  <input
+                    type="checkbox"
+                    checked={gameState.isJobPoolOn(poolId)}
+                    onChange={(e) => gameState.setJobPoolEnabled(poolId, e.currentTarget.checked)}
+                  />
+                  &nbsp;
+                  <span class="job-config-text">{JOB_POOLS[poolId]?.name}</span>
+                </label>
+              )}
+            </For>
+          </Show>
+        </Dialog>
         <label class="job-filter-label" for="job-resource-filter">Filter</label>
         <select
           id="job-resource-filter"
@@ -171,14 +216,14 @@ const JobPanel: Component = () => {
           </For>
         </select>
       </div>
-      <JobTableHeader reorderable={!isFiltering()} />
+      <JobTableHeader reorderable={!hideReorder()} />
       <For each={pools()}>
         {(poolId) => (
           <JobPoolRow
             poolId={poolId}
-            extraClass={() => (isFiltering() ? 'job-row-filtering' : '')}
+            extraClass={() => (hideReorder() ? 'job-row-filtering' : '')}
             leading={(
-              <Show when={!isFiltering()}>
+              <Show when={!hideReorder()}>
                 <div aria-hidden="true" />
                 <div aria-hidden="true" />
               </Show>
@@ -213,7 +258,7 @@ const JobPanel: Component = () => {
 
               if (draggable.isDragging()) {classes.push('job-row-dragging');}
               if (droppable.isOver()) {classes.push('job-row-over');}
-              if (isFiltering()) {classes.push('job-row-filtering');}
+              if (hideReorder()) {classes.push('job-row-filtering');}
 
               return classes.join(' ');
             };
@@ -225,7 +270,7 @@ const JobPanel: Component = () => {
                 extraClass={extraClass}
                 rowStyle={dragStyle}
                 leading={(
-                  <Show when={!isFiltering()}>
+                  <Show when={!hideReorder()}>
                     <Tooltip content="Drag to reorder" placement="top">
                       <button
                         ref={draggable.ref}

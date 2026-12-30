@@ -986,11 +986,28 @@ export const BUILDING_FOR_JOB: Record<string, BuildingId> = Object.fromEntries(
 ) as Record<string, BuildingId>;
 
 /**
- * The order the jobs are in when a world starts.
+ * The suggested job order, highest priority first. It holds every job in
+ * `JOBS` exactly once, so a new job needs a place here.
  *
- * The player can reorder the jobs, so this is only the starting order.
+ * A world follows it while the `suggestedJobOrder` setting is on, and it is
+ * also the manual order a new world starts from.
  */
-export const DEFAULT_JOB_ORDER: string[] = Object.keys(JOBS);
+export const DEFAULT_JOB_ORDER: string[] = [
+  'shaman', 'acolyte', 'diviner', 'infuser', 'steel_infuser', 'crystallizer', 'steam_fitter',
+  'ceramist', 'paper_maker', 'salon_host', 'brass_caster', 'bronze_caster', 'iron_caster',
+  'concrete_mixer_job', 'steelworker', 'playwright', 'artisan', 'lumberjack', 'quarrier', 'scribe',
+  'chief', 'farmer', 'astronomer', 'researcher', 'philosopher', 'glassblower', 'explorer',
+  'coal_miner', 'sculptor', 'artist', 'oil_driller', 'copper_miner', 'iron_miner', 'tin_miner',
+  'sand_miner', 'lime_miner', 'zinc_miner', 'research_assistant', 'infusion_cantor',
+  'steam_engineer', 'dramaturge', 'brazier_tender', 'blacksmith', 'supply_administrator',
+  'steelsmith', 'librarian', 'merchant', 'settler', 'unemployed',
+];
+
+/** The priority order in force: the suggested one, or the player's own. */
+export const getJobPriorityOrder = (state: {
+  jobOrder: string[];
+  settings: { suggestedJobOrder: boolean };
+}): string[] => (state.settings.suggestedJobOrder ? DEFAULT_JOB_ORDER : state.jobOrder);
 
 /**
  * True when a job is available to the player.

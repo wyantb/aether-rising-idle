@@ -5,7 +5,7 @@
  * rates, tooltips and tests read through here. See `game_design/mana.md`.
  */
 import { MONUMENTS, MONUMENT_STEPS } from '../data/monuments.js';
-import { JOBS } from '../data/jobs.js';
+import { JOBS, getJobPriorityOrder } from '../data/jobs.js';
 import { RESOURCES } from '../data/resources.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { AETHERIC_INFLUENCE_PER_AETHER, getAetherFloorSchedule, getDiffusedAetherFloor, BOOSTABLE_DISTRICTS, JOB_DISTRICT, SHAMAN_BOOST_COEF, RESOURCE_DISTRICTS, SHAMAN_NEAR_CAP_FRACTION, SHAMAN_STEP_STOCK_MULTIPLE, SHAMAN_SWITCH_MARGIN, getAttunementMode } from '../data/mana.js';
@@ -75,7 +75,7 @@ export function getAetherDrawState(state: WorldState, jobId: string): { share: n
  */
 export function getManaCaptures(state: WorldState): Map<string, number> {
   const captures = new Map<string, number>();
-  const order = state.jobOrder ?? [];
+  const order = getJobPriorityOrder(state);
   const rank = (jobId: string): number => {
     const index = order.indexOf(jobId);
 
