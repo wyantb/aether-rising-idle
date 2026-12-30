@@ -4,6 +4,10 @@ Supported Markdown: "## " version headings, "- " or "* " bullet lists (no nestin
 paragraphs and [text](url) links.
 -->
 
+## 0.4.1 (2026-12-30)
+
+* Suggested job order: your jobs now follow a recommended priority by default (removes micro)
+
 ## 0.4.0 (2026-12-29)
 
 Initial public release! Includes:
