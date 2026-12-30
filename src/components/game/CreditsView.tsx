@@ -3,6 +3,8 @@ import type { Component } from 'solid-js';
 import {
   COPYRIGHT_HOLDER, COPYRIGHT_YEAR, FONT_CREDIT, GAME_LICENSE, ICON_LICENSE, ICON_SET, INSPIRATIONS, LIBRARIES, SOURCE_URL, getCreditedIconAuthors,
 } from '../../data/credits.js';
+import { useSettings } from '../../hooks/useSettings.js';
+import { useTheme } from '../../hooks/useTheme.js';
 
 const ExternalLink: Component<{ href: string; children: string }> = (props) => (
   <a href={props.href} target="_blank" rel="noopener noreferrer">{props.children}</a>
@@ -10,12 +12,15 @@ const ExternalLink: Component<{ href: string; children: string }> = (props) => (
 
 /** The About & Credits tab of the Info dialog; its content is the data in `data/credits.ts`. */
 const CreditsView: Component = () => {
+  const { theme } = useTheme();
+  const { font } = useSettings();
+
   return (
     <div class="credits-view">
       <p>
         <b>Aether Rising Idle</b> is open source under the <ExternalLink href={GAME_LICENSE.url}>{GAME_LICENSE.name}</ExternalLink> license.
         The source is on github <ExternalLink href={SOURCE_URL}>here</ExternalLink>.
-        {' '}<ExternalLink href="changelog.html">Changelog</ExternalLink>.
+        {' '}<ExternalLink href={`changelog.html?mode=${theme()}&font=${font()}`}>Changelog</ExternalLink>.
       </p>
 
       <h3>Inspiration</h3>
