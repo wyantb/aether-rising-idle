@@ -285,6 +285,40 @@ describe('queue warnings', () => {
   });
 });
 
+describe('loading a queue', () => {
+  const load = (queue: string[], researchedTechs: string[] = []): readonly string[] => {
+    const world = createTestWorld({ skills: ['instinctive_memory'], researchedTechs });
+    world.researchQueue = queue;
+    const engine = new GameEngine(createTestWorld());
+    engine.loadState(deserializePayload(serializeState(world)));
+
+    return engine.getResearchQueue();
+  };
+
+  it('drops a tech missing a prerequisite, and the techs that need it', () => {
+    expect.assertions(1);
+    const queue = ['iron_reinforcement', 'reinforced_concrete_shed', FIRST_PREREQ];
+    expect(load(queue)).toEqual([FIRST_PREREQ]);
+  });
+
+  it('drops a tech whose prerequisite is queued behind it', () => {
+    expect.assertions(1);
+    expect(load([ALLOY, ...ALLOY_PREREQS])).toEqual(ALLOY_PREREQS);
+  });
+
+  it('keeps techs whose prerequisites are researched or queued ahead', () => {
+    expect.assertions(1);
+    const queue = [...ALLOY_PREREQS, ALLOY, REINFORCEMENT];
+    expect(load(queue)).toEqual(queue);
+  });
+
+  it('counts a researched prerequisite even when its own are missing', () => {
+    expect.assertions(1);
+    const prereqs = getTechnology('reinforced_concrete_shed')!.prereqs;
+    expect(load(['reinforced_concrete_shed'], [...prereqs])).toEqual(['reinforced_concrete_shed']);
+  });
+});
+
 describe('the settings bundle', () => {
   it('survives time travel', () => {
     expect.assertions(5);

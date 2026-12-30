@@ -184,7 +184,7 @@ resource that cannot simply be stockpiled.
   Foundation - Infusion Cantors Faith buy grants once Atlantis taught the
   avatar `aether_study`): an `infinite` tech whose level is the number of
   Infusion Chantries allowed. Unlocks the infusion cantor.
-- `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Steel Infuser): sheds become Warehouses and hold
+- `infused_warehouses` (Infused Warehouses, research plus infused steel, Fusion Age; needs Reinforced Concrete Shed and Steel Infuser): sheds become Warehouses and hold
   more, including steam-age stock and infused steel. See `buildings.md`.
 - `secure_energy_storage` (Secure Energy Storage, Fusion Age; needs Steel Infuser and Aether Oil Infusion, since the tanks hold infused
   oil): unlocks the Oil Tank.
@@ -279,6 +279,8 @@ The **Instinctive Memory** Faith buy grants the hidden
   cannot buy. The rule is a pure function of the world
   (`getResearchQueueWarningsState` in `engineLogic.ts`).
 - The queue is per-world: it empties on time travel. It is saved with the world.
+  A load drops any queued tech with a prerequisite that is neither researched
+  nor queued ahead of it, along with whatever depends on it.
   The order preference is a setting, so it carries across time travel.
 
 ## Skill gates

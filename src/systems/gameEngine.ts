@@ -6305,7 +6305,8 @@ class GameEngine {
   /**
    * Fill the research-memory fields a loaded or hand-built world may lack,
    * fold this world's researched techs into the discovered ledger, and drop
-   * queue entries that are unknown or already researched.
+   * queue entries that are unknown, already researched, or missing a
+   * prerequisite that is neither researched nor queued ahead of them.
    */
   private normalizeResearchMemory(): void {
     const prestige = this.state.prestige;
@@ -6316,8 +6317,17 @@ class GameEngine {
     for (const techId of this.state.researchedTechnologies) {
       this.recordDiscovered(techId);
     }
-    this.state.researchQueue = this.state.researchQueue
-      .filter((id, index, queue) => getTechnology(id) && !this.isTechnologyResearched(id) && queue.indexOf(id) === index);
+    // A saved queue can predate a prerequisite. A dropped tech is not added
+    // to `queued`, so whatever depends on it drops too.
+    const queued = new Set<string>();
+    this.state.researchQueue = this.state.researchQueue.filter((id) => {
+      const tech = getTechnology(id);
+      if (!tech || queued.has(id) || this.isTechnologyResearched(id)) {return false;}
+      if (!tech.prereqs.every((prereq) => queued.has(prereq) || this.isTechnologyResearched(prereq))) {return false;}
+      queued.add(id);
+
+      return true;
+    });
   }
 
   /** Every technology researched in any loop, first researched first. */

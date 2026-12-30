@@ -65,9 +65,9 @@ storing wood, stone and clay. Three reinforcement techs expand it:
 | Tech | Period | Prereq | Effect |
 |------|--------|--------|--------|
 | Bronze Reinforcement | Bronze | Bronze Alloy | Extra storage of the starting resources plus copper, tin, paper and bronze; adds bronze to the build cost |
-| Iron Reinforcement | Iron | Iron Smelting | The bronze tier again plus iron ore and iron; adds iron to the build cost |
-| Reinforced Concrete Shed | Classical | Iron Reinforcement, Urbanism | A little of every existing resource plus concrete and glass; adds concrete to the build cost |
-| Infused Warehouses | Fusion Age | Steel Infuser | Research plus infused steel; storage for every metal and bulk material and infused steel; infused steel added to the build cost |
+| Iron Reinforcement | Iron | Bronze Reinforcement, Iron Smelting | The bronze tier again plus iron ore and iron; adds iron to the build cost |
+| Reinforced Concrete Shed | Classical | Iron Reinforcement, Urbanism, Masonry | A little of every existing resource plus concrete and glass; adds concrete to the build cost |
+| Infused Warehouses | Fusion Age | Reinforced Concrete Shed, Steel Infuser | Research plus infused steel; storage for every metal and bulk material and infused steel; infused steel added to the build cost |
 
 Amounts live in `storageBonusUpgrades` / `costUpgrades` on the shed def
 (`src/data/buildings.ts`) and in the tech defs.

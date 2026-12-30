@@ -338,7 +338,7 @@ describe('tech material cost', () => {
     const iron = TECHNOLOGIES.iron_reinforcement;
     const engine = new GameEngine(createTestWorld({
       resources: { research: iron.researchCost, iron: iron.materialCost!.iron! + 65 },
-      researchedTechs: ['iron_smelting'],
+      researchedTechs: ['bronze_reinforcement', 'iron_smelting'],
     }));
 
     expect(engine.researchTechnology('iron_reinforcement')).toBe(true);
