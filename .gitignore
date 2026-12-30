@@ -171,3 +171,4 @@ vite.config.ts.timestamp-*
 src/systems/__tests__/__test_data__/
 
 __saves__
+__compat_saves__

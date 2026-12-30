@@ -345,6 +345,13 @@ kept exactly as a released build wrote them, for testing that later versions
 still load them. No script, test or tool writes, moves, renames, reformats or
 deletes anything in it, `npm run sync:story-debug` included.
 
+**Every file in `__compat_saves__/` stays loadable, in every later version.**
+`compatSaves.test.ts` imports each one into the game and fails on a save that is
+refused or loses part of its world; it passes when the folder is missing or
+empty. A failure is fixed in the game (a migration step, a lenient schema field,
+a fallback in `deserializePayload`), never by editing, replacing or removing the
+save.
+
 Compression falls back to the main thread when a worker cannot be started.
 See `tech_debt.md` for the known limit: it needs a browser with the
 Compression Streams API.
