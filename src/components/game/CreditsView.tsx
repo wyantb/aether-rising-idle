@@ -15,6 +15,7 @@ const CreditsView: Component = () => {
       <p>
         <b>Aether Rising Idle</b> is open source under the <ExternalLink href={GAME_LICENSE.url}>{GAME_LICENSE.name}</ExternalLink> license.
         The source is on github <ExternalLink href={SOURCE_URL}>here</ExternalLink>.
+        {' '}<ExternalLink href="changelog.html">Changelog</ExternalLink>.
       </p>
 
       <h3>Inspiration</h3>

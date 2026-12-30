@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitest/config';
 import solidPlugin from '@solidjs/vite-plugin';
+import { changelogPage } from './scripts/changelogPage.mjs';
 import { LICENSE_DATA_FILE, licensesPage } from './scripts/licensesPage.mjs';
 import { SLOW_TESTS } from './vitest.slow.js';
 
 export default defineConfig({
-  plugins: [solidPlugin(), licensesPage()],
+  plugins: [solidPlugin(), licensesPage(), changelogPage()],
   // Vite rewrites every asset URL to start with `base`. The default `/`
   // keeps `dev` and local `preview` working. A release is served from a
   // subfolder of a GitHub Pages project site, and from more than one, so

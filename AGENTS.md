@@ -369,6 +369,11 @@ one directory per release on the `gh-pages` branch. The newest publish is also
 served at `.../aether-rising-idle/latest/index.html`, and a root landing page lists
 every version and links to `latest`.
 
+- **Write the changelog entry first.** A release adds a `## <version> (YYYY-MM-DD)` section to
+  `CHANGELOG.md`, agreed with the user, before `npm run deploy`. The file is the
+  only source of the player changelog: every build, the deploy's included,
+  renders it to `changelog.html` (`scripts/changelogPage.mjs`), which About &
+  Credits links to.
 - `npm run deploy` reads `GAME_VERSION` from `src/systems/gameVersion.ts`, runs
   `npm run check`, builds with `VITE_BASE=./` and pushes `dist/` to both
   `gh-pages/<version>/` and `gh-pages/latest/` in one commit

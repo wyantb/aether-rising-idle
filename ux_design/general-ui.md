@@ -718,7 +718,8 @@ swipe uses pointer events on the handle; `getDrawerOpenAfterPress`
 ## About & Credits
 
 The header's fourth center button, `(C)`, opens the Info dialog on its About &
-Credits tab (`CreditsView.tsx`): the open-source link and license, the games
+Credits tab (`CreditsView.tsx`): the open-source link and license, a link to the
+changelog (`changelog.html`, built from `CHANGELOG.md`), the games
 that inspired this one, the game-icons.net link with the authors of the
 icons actually drawn (derived from the icons' folders) plus the retired
 authors, the icon
