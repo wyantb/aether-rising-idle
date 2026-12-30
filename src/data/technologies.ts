@@ -331,7 +331,7 @@ export const TECHNOLOGIES = {
     description: 'Reinforce your sheds with stronger materials, allowing them to hold more and different types of goods. New sheds now cost iron to build.',
     researchCost: 1100,
     materialCost: { iron: 135 },
-    prereqs: ['iron_smelting'],
+    prereqs: ['bronze_reinforcement', 'iron_smelting'],
     period: 'iron',
   }),
   iron_hoe: makeTech({
@@ -643,7 +643,7 @@ export const TECHNOLOGIES = {
     description: 'Rebuild your sheds with infused steel in critical failure points and they become true warehouses. Every warehouse holds a little more of everything, especially more advanced manufactured resources.',
     researchCost: 40_000,
     materialCost: { infused_steel: 125 },
-    prereqs: ['steel_infuser'],
+    prereqs: ['reinforced_concrete_shed', 'steel_infuser'],
     period: 'steel',
   }),
   salon: makeTech({
