@@ -1003,7 +1003,7 @@ export const DEFAULT_JOB_ORDER: string[] = [
   'steelsmith', 'librarian', 'merchant', 'settler', 'unemployed',
 ];
 
-/** The priority order in force: the suggested one, or the player's own. */
+/** The priority order in force: the suggested one, or the player's `jobOrder`. */
 export const getJobPriorityOrder = (state: {
   jobOrder: string[];
   settings: { suggestedJobOrder: boolean };

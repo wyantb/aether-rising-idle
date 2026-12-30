@@ -661,9 +661,9 @@ export const SettingsSchema = z.object({
    */
   researchQueueAnyOrder: z.boolean(),
   /**
-   * True when the jobs follow the suggested order; `jobOrder` keeps the
-   * player's own order for when this is off. New worlds start with it on;
-   * a save written before it existed loads with it off.
+   * True when the jobs follow the suggested order rather than `jobOrder`.
+   * Turning it off writes the suggested order into `jobOrder`. New worlds
+   * start with it on; a save written before it existed loads with it off.
    */
   suggestedJobOrder: z.boolean().default(false),
   /**

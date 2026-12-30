@@ -10,7 +10,7 @@ import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
-import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, getAvailableJobIds, getJobPriorityOrder, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
+import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES, STAT_NAMES } from '../data/species.js';
@@ -6473,8 +6473,15 @@ class GameEngine {
     this.notify();
   }
 
-  /** Follow the suggested job order, or go back to the player's own. */
+  /**
+   * Follow the suggested job order, or leave it for the player to arrange.
+   * Turning it off keeps the jobs where the suggested order has them.
+   */
   setSuggestedJobOrder(suggested: boolean): void {
+    if (!suggested && this.state.settings.suggestedJobOrder) {
+      this.state.jobOrder = [...DEFAULT_JOB_ORDER];
+    }
+
     this.state.settings.suggestedJobOrder = suggested;
     this.balanceWorkers();
     this.notify();

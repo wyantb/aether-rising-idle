@@ -387,27 +387,50 @@ describe('the priority order through a save', () => {
 
 describe('suggested job order', () => {
   it('places every job exactly once', () => {
+    expect.assertions(1);
     expect([...DEFAULT_JOB_ORDER].sort()).toEqual(Object.keys(JOBS).sort());
   });
 
-  it('is on for a new world and keeps the manual order underneath', () => {
+  it('is on for a new world and overrides the manual order', () => {
+    expect.assertions(4);
     expect(createInitialState().settings.suggestedJobOrder).toBe(true);
     const engine = new GameEngine(createTestWorld({ jobOrder: ['quarrier', 'lumberjack'] }));
-    const manual = [...engine.getState().jobOrder];
 
     engine.setSuggestedJobOrder(true);
     expect(getJobPriorityOrder(engine.getState())).toEqual(DEFAULT_JOB_ORDER);
     expect(engine.moveJob('quarrier', 1)).toBe(false);
     expect(engine.reorderJob('quarrier', 1)).toBe(false);
-
-    engine.setSuggestedJobOrder(false);
-    expect(getJobPriorityOrder(engine.getState())).toEqual(manual);
   });
 
-  it('is off for a save written before the setting', () => {
-    const payload = serializeState(createInitialState());
+  it('leaves the jobs where they are when turned off', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({ jobOrder: ['quarrier', 'lumberjack'] }));
+
+    engine.setSuggestedJobOrder(true);
+    engine.setSuggestedJobOrder(false);
+
+    expect(engine.getState().jobOrder).toEqual(DEFAULT_JOB_ORDER);
+  });
+
+  it('keeps a manual order when turned off while already off', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({ jobOrder: ['quarrier', 'lumberjack'] }));
+    const manual = [...engine.getState().jobOrder];
+
+    engine.setSuggestedJobOrder(false);
+
+    expect(engine.getState().jobOrder).toEqual(manual);
+  });
+
+  it('is off for a save written before the setting, which keeps its order', () => {
+    expect.assertions(2);
+    const engine = new GameEngine(createTestWorld({ jobOrder: ['quarrier', 'lumberjack'] }));
+    const payload = serializeState(engine.getState());
     delete (payload.settings as Partial<typeof payload.settings>).suggestedJobOrder;
 
-    expect(deserializePayload(payload).settings.suggestedJobOrder).toBe(false);
+    const loaded = deserializePayload(payload);
+
+    expect(loaded.settings.suggestedJobOrder).toBe(false);
+    expect(loaded.jobOrder).toEqual(engine.getState().jobOrder);
   });
 });

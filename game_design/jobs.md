@@ -31,9 +31,9 @@ per worker, a capacity (often tied to buildings), and optional default status.
   opens a dialog with "Use suggested job order" (the `suggestedJobOrder`
   setting). While it is checked the jobs follow `DEFAULT_JOB_ORDER`, the drag
   handles and arrows are hidden, and a job takes its suggested place when its
-  building goes up. The player's own order is kept and comes back when the box
-  is unchecked. New worlds start with it on, and their own order starts as a
-  copy of the suggested one. A save from before the setting loads with it off.
+  building goes up. Unchecking the box leaves the jobs where the suggested order
+  has them, and the player arranges them from there. New worlds start with it
+  on. A save from before the setting loads with it off, in its own order.
   It carries across time travel like the other settings.
   The same dialog has an on/off checkbox for each job pool the player owns,
   the same switch as the pool's own wrench.
