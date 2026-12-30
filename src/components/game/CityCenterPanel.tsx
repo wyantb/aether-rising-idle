@@ -108,6 +108,10 @@ const TargetInput: Component<{
 const countRange = (from: number, to: number): number[] =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
+/** An influence's initials, such as SI for Scientific Influence. */
+const influenceShortName = (type: ResourceEnum): string =>
+  RESOURCES[type].name.split(' ').map((word) => word[0]).join('');
+
 /**
  * One monument: how many copies stand, progress on the next, its bill, and
  * the build toggle. The engine owns every rule; this only reads and toggles.
@@ -236,16 +240,18 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                     <>
                       <div class="tooltip-divider" />
                       <div class={e().accrualUnlocked ? '' : 'tooltip-requirement'}>
-                        Accrual (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
-                        {' '}(log{e().accrualBase} of WI({e().historyLookback})){e().accrualUnlocked ? '' : ' — locked'}
+                        Base (1st temple): all influence gain x{formatNumber(e().accrualFactor)}
+                        {' '}(log{e().accrualBase} of {influenceShortName(e().influenceType)}({e().historyLookback})), the {RESOURCES[e().influenceType].name.toLowerCase()} of
+                        {e().historyLookback === 1 ? ' your last loop' : ` ${e().historyLookback} loops ago`}
+                        {e().accrualUnlocked ? '' : ' — locked'}
                       </div>
                       <div class="tooltip-divider" />
                       <div class={e().templeBoostUnlocked ? '' : 'tooltip-requirement'}>
                         {e().templeBoostUnlocked ? '' : <>Locked: missing Faith Power skill<br/></>}
                         <span class={e().templeBoostUnlocked ? '' : 'tooltip-struck'}>
-                          Temple Boost (each temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
+                          Temple Boost (per temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
                           {' '}
-                          (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of WI({e().historyLookback}); {e().templeBoostSlots} {e().templeBoostSlots === 1 ? 'slot' : 'slots'})
+                          (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of {influenceShortName(e().influenceType)}({e().historyLookback}))
                         </span>
                       </div>
                       <div class="tooltip-divider" />
@@ -256,12 +262,6 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                           {' '}
                           <span class={e().capBonusUnlocked ? '' : 'tooltip-struck'}>(now {e().capBonusCopies} x)</span>
                         </span>
-                      </div>
-                      <div class="tooltip-divider" />
-                      <div>
-                        This temple uses the {RESOURCES[e().influenceType].name} component of WI at the end of
-                        {e().historyLookback === 1 ? ' your last loop' : ` the loop ${e().historyLookback} loops back`}
-                        {` (aka WI(${e().historyLookback}) for this temple)`}
                       </div>
                     </>
                   )}
