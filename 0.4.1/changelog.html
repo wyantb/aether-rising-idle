@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether Rising Idle: changelog</title>
+<link rel="stylesheet" href="./assets/index-DuKhg2yO.css">
+</head>
+<body>
+<script>
+const params = new URLSearchParams(location.search);
+const font = params.get('font');
+document.body.dataset.font = ["hyperlegible","classic","system","browser"].includes(font) ? font : 'hyperlegible';
+document.body.classList.toggle('light-mode', params.get('mode') !== 'dark');
+</script>
+<main class="changelog-page">
+<h1>Changelog</h1>
+<h2>0.4.1 (2026-12-30)</h2>
+<ul>
+<li>Suggested job order: your jobs now follow a recommended priority by default (removes micro)</li>
+</ul>
+<h2>0.4.0 (2026-12-29)</h2>
+<p>Initial public release! Includes:</p>
+<ul>
+<li>Story &amp; content/jobs through to reaching space</li>
+<li>3 challenges</li>
+<li>48 jobs, 38 resources, 53 buildings, 93 techs</li>
+<li>Lots of balancing of the Faith Power buys</li>
+</ul>
+<h2>0.3.1 (2026-12-16)</h2>
+<ul>
+<li>More keybindings, &amp; listing those in the global info dialog</li>
+</ul>
+<h2>0.3.0 (2026-12-15)</h2>
+<p>&quot;Friends and family&quot; release. Includes:</p>
+<ul>
+<li>Job, building, story, and research content through loop 3</li>
+</ul>
+</main>
+</body>
+</html>
