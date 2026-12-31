@@ -17,8 +17,8 @@ export type GoalPart =
   | { kind: 'tech'; id: TechnologyId }
   | { kind: 'village'; id: string; status: 'discovered' | 'friendly' }
   | { kind: 'monument'; id: string }
-  /** Food income at zero or above; passed over if it is on its turn. */
-  | { kind: 'food' }
+  /** Food in stock; judged only on the goal's turn. */
+  | { kind: 'food'; count: number }
   | { kind: 'rebirth' };
 
 export interface Goal {
@@ -103,11 +103,11 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'food',
-    title: 'Keep your food income positive',
-    parts: [{ kind: 'food' }],
+    title: 'Store some food',
+    parts: [{ kind: 'food', count: 50 }],
     help: {
       paragraphs: [
-        `Your people eat all the time. Build more of the ${buildingName('farm')} and assign more of them as ${jobName('farmer')} until your Food rate is no longer negative.`,
+        `No population is born while you have no Food in stock. Your people eat all the time, so keep some banked.`,
       ],
     },
   },

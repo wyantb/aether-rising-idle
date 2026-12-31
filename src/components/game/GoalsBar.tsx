@@ -6,14 +6,13 @@ import { getTechnology } from '../../data/technologies.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 import { getGoalTechPath } from '../../systems/goals.js';
-import { formatNumber } from '../../utils/formatNumber.js';
 import Dialog from '../ui/Dialog.js';
 
 const techName = (id: string): string => getTechnology(id)?.name ?? id;
 
 /**
- * What kind of thing a part asks for, shown before its count. The food part
- * names itself and time travel has no count, so neither takes one.
+ * What kind of thing a part asks for, shown before its count. Time travel has
+ * no count, so it takes none.
  */
 const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
   building: 'Build',
@@ -21,7 +20,7 @@ const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
   tech: 'Research',
   village: 'Village',
   monument: 'Monument',
-  food: null,
+  food: 'Storage',
   rebirth: null,
 };
 
@@ -41,7 +40,6 @@ const GoalPartView: Component<{ part: GoalPart; kindLabel: string | null; alone:
   const progress = () => gameState.getGoalProgress(props.part);
   const current = () => (props.finished ? progress().target : Math.min(progress().current, progress().target));
   const met = () => current() >= progress().target;
-  const foodRate = () => gameState.getResourceRates().food;
 
   return (
     <Show
@@ -50,13 +48,8 @@ const GoalPartView: Component<{ part: GoalPart; kindLabel: string | null; alone:
       <span class="goal-group">
         <Show when={props.kindLabel}>({props.kindLabel}) </Show>
         <span class={{ 'goal-part': true, 'goal-part-met': met() }}>
-          <Show
-            when={props.part.kind !== 'food'}
-            fallback={<>Food {foodRate() >= 0 ? '+' : ''}{formatNumber(foodRate())}/s</>}
-          >
-            <Show when={!props.alone}>{progress().label} </Show>
-            {current()} / {progress().target}
-          </Show>
+          <Show when={!props.alone}>{progress().label} </Show>
+          {current()} / {progress().target}
         </span>
       </span>
     </Show>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
-import { GOALS } from '../../data/goals.js';
+import { GOALS, type GoalPart } from '../../data/goals.js';
 import { getBuildingType } from '../../data/buildings.js';
 import { JOBS } from '../../data/jobs.js';
 import { getTechnology } from '../../data/technologies.js';
@@ -48,28 +48,33 @@ describe('first loop goals', () => {
     expect(current(engine)).toBe('first-buildings');
   });
 
-  it('pass over the food goal when the village is feeding itself', () => {
+  it('pass over the food goal when enough is banked on its turn', () => {
     expect.assertions(1);
-    const engine = settled({ resources: { food: 100 }, workers: { farmer: 5 } });
+    const engine = settled({ resources: { food: 100 } });
     engine.getState().goalsDone.push(...OPENING);
     engine.setPaused(false);
     expect(current(engine)).toBe('library');
   });
 
-  it('hold the food goal until income is no longer negative', () => {
-    expect.assertions(2);
-    // Nobody makes food, so the people eat into the stock.
-    const engine = settled({ resources: { food: 100 }, workers: { lumberjack: 5 } });
+  it('hold the food goal until enough is banked, then keep it finished', () => {
+    expect.assertions(3);
+    const part = goal('food').parts[0]! as Extract<GoalPart, { kind: 'food' }>;
+    const engine = settled({ resources: { food: part.count - 1 } });
     engine.getState().goalsDone.push(...OPENING);
     engine.setPaused(false);
     expect(current(engine)).toBe('food');
-    const { jobs } = engine.getState();
-    jobs['lumberjack']!.workers = 0;
-    jobs['lumberjack']!.species = {};
-    jobs['farmer']!.workers = 5;
-    jobs['farmer']!.species = { human: 5 };
+    engine.getState().resources.food = part.count;
     engine.setPaused(false);
     expect(current(engine)).toBe('library');
+    engine.getState().resources.food = 0;
+    engine.setPaused(false);
+    expect(current(engine)).toBe('library');
+  });
+
+  it('do not record food banked ahead of the goal\'s turn', () => {
+    expect.assertions(1);
+    const engine = settled({ resources: { food: 100 } });
+    expect(done(engine)).not.toContain('food');
   });
 
   it('leave only time travel once a monument stands and a village is friendly', () => {

@@ -25,7 +25,7 @@ const pluralize = (name: string, count: number): string => {
 const hasMonument = (state: WorldState): boolean =>
   MONUMENTS.some((m) => (state.monuments[m.id]?.completed ?? 0) > 0);
 
-/** How far one part of a goal has come. The food part is not a count: see `updateGoalProgress`. */
+/** How far one part of a goal has come. */
 export const getGoalPartProgress = (state: WorldState, part: GoalPart): GoalPartProgress => {
   switch (part.kind) {
     case 'building': {
@@ -67,7 +67,7 @@ export const getGoalPartProgress = (state: WorldState, part: GoalPart): GoalPart
         target: 1,
       };
     case 'food':
-      return { label: 'Food income', current: 0, target: 1 };
+      return { label: 'Food', current: Math.max(0, Math.floor(state.resources.food)), target: part.count };
     case 'rebirth':
       return { label: 'Loop', current: 0, target: 1 };
   }
@@ -90,10 +90,8 @@ export const getCurrentGoal = (state: WorldState): Goal | null => {
  * the food goal, which is judged only on its turn. A finished monument makes
  * every step towards it moot, apart from befriending a village, which time
  * travel also needs.
- *
- * `getFoodRate` is asked only on the food goal's turn.
  */
-export const updateGoalProgress = (state: WorldState, getFoodRate: () => number): void => {
+export const updateGoalProgress = (state: WorldState): void => {
   if (!isFirstLoop(state)) {return;}
 
   const done = new Set(state.goalsDone);
@@ -107,12 +105,11 @@ export const updateGoalProgress = (state: WorldState, getFoodRate: () => number)
     const befriends = goal.parts.some((part) => part.kind === 'village' && part.status === 'friendly');
     if (monument && !befriends) {
       met = !goal.parts.some((part) => part.kind === 'rebirth');
-    } else if (goal.parts.some((part) => part.kind === 'food')) {
-      // Judged only on its turn, so a village that is feeding itself by then
-      // passes straight over it.
-      met = allEarlierDone && getFoodRate() >= 0;
     } else {
-      met = goal.parts.every((part) => {
+      // Food is eaten as well as made, so a stock goal is judged only on its
+      // turn: what was banked earlier may be gone by then.
+      const turnOnly = goal.parts.some((part) => part.kind === 'food');
+      met = (!turnOnly || allEarlierDone) && goal.parts.every((part) => {
         if (part.kind === 'rebirth') {return false;}
         const { current, target } = getGoalPartProgress(state, part);
 

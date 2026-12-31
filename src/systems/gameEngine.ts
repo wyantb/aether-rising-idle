@@ -366,7 +366,7 @@ class GameEngine {
 
   private notify(): void {
     // Every tick and every player action ends here, paused or not.
-    updateGoalProgress(this.state, () => this.getTickRates().food);
+    updateGoalProgress(this.state);
     this.listeners.forEach((listener) => listener());
   }
 
