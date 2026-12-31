@@ -271,7 +271,7 @@ export const GOALS: Goal[] = [
   },
   {
     id: 'blacksmith',
-    title: 'Forge iron tools',
+    title: 'Actively smith iron tools',
     parts: [job('blacksmith')],
     help: {
       paragraphs: ['Blacksmiths operating with Iron tools stack multiplicatively with your active bronzesmiths.'],
