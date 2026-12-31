@@ -414,9 +414,10 @@ They are disabled at either end of the list. The `b` key jumps back and
 resource tab. The `r`, `a` and `q` keys open the tab on Research, Aether (once the aether
 counter is visible) and Population. `w` and `s` move the tab to the resource
 above or below in the resource panel (`src/data/resourcePanel.ts` holds the
-row order the panel and these keys share). They skip hidden rows and rows
-without a tab, stop at the ends, and from the Aether tab (or before the tab
-exists) go to the first row. All of these keys are ignored while a text field
+row order the panel and these keys share). Once the aether counter is visible,
+Aether is the row above Population, as the counter sits in the panel heading.
+The keys skip hidden rows and rows without a tab, stop at the ends, and from a
+hidden row (or before the tab exists) go to the first row. All of these keys are ignored while a text field
 has focus, and all but `b` ignore shift.
 
 `d` moves to the visible tab on the left of the active one and `f` to the

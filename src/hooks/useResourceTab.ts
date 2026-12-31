@@ -158,7 +158,8 @@ export function resetResourceTab(): void {
 }
 
 /**
- * The targets the resource panel lists, top to bottom: the population row,
+ * The targets the resource panel lists, top to bottom: the aether counter in
+ * the heading when `showAether`, the population row,
  * then each visible row of each group. Rows that cannot have a tab (the
  * influences) are left out, so the result is what up/down navigation walks.
  * `showInfluence` mirrors the panel's gate on the influence group.
@@ -166,8 +167,9 @@ export function resetResourceTab(): void {
 export const getResourcePanelOrder = (
   isVisible: (key: ResourceEnum) => boolean,
   showInfluence: boolean,
+  showAether: boolean,
 ): ResourceTabTarget[] => {
-  const order: ResourceTabTarget[] = ['population'];
+  const order: ResourceTabTarget[] = showAether ? ['aether', 'population'] : ['population'];
 
   for (const group of RESOURCE_PANEL_GROUPS) {
     if (group === INFLUENCE_PANEL_RESOURCES && !showInfluence) { continue; }
@@ -181,7 +183,7 @@ export const getResourcePanelOrder = (
 
 /**
  * The neighbour of `current` in `order`, `step` rows away (-1 up, 1 down).
- * Stops at the ends. A current target outside the list (the aether, or no
+ * Stops at the ends. A current target outside the list (a hidden row, or no
  * tab yet) goes to the first row. Null when there is nowhere to go.
  */
 export const getResourcePanelNeighbour = (

@@ -22,5 +22,8 @@ export const isResourceVisible = (key: ResourceEnum): boolean => {
 };
 
 /** The resource tab targets the panel shows right now, top to bottom. */
-export const getVisibleResourcePanelOrder = (): ResourceTabTarget[] =>
-  getResourcePanelOrder(isResourceVisible, getGameState().hasSkill('faith_instinct'));
+export const getVisibleResourcePanelOrder = (): ResourceTabTarget[] => {
+  const gameState = getGameState();
+
+  return getResourcePanelOrder(isResourceVisible, gameState.hasSkill('faith_instinct'), gameState.hasSkill('mana_instinct'));
+};

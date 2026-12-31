@@ -9,13 +9,13 @@ const allVisible = (): boolean => true;
 describe('resource panel order', () => {
   it('starts with population, then research, food, gold', () => {
     expect.assertions(1);
-    expect(getResourcePanelOrder(allVisible, true).slice(0, 4)).toEqual(['population', 'research', 'food', 'gold']);
+    expect(getResourcePanelOrder(allVisible, true, false).slice(0, 4)).toEqual(['population', 'research', 'food', 'gold']);
   });
 
   it('lists each resource once, in group order, skipping targets without a tab', () => {
     expect.assertions(2);
 
-    const order = getResourcePanelOrder(allVisible, true);
+    const order = getResourcePanelOrder(allVisible, true, false);
     const grouped = RESOURCE_PANEL_GROUPS.flat();
 
     expect(new Set(order).size).toBe(order.length);
@@ -24,11 +24,21 @@ describe('resource panel order', () => {
     );
   });
 
+  it('puts the aether above population when its counter shows', () => {
+    expect.assertions(3);
+
+    const order = getResourcePanelOrder(allVisible, true, true);
+
+    expect(order.slice(0, 2)).toEqual(['aether', 'population']);
+    expect(getResourcePanelNeighbour(order, 'population', -1)).toBe('aether');
+    expect(getResourcePanelNeighbour(order, 'aether', 1)).toBe('population');
+  });
+
   it('leaves out hidden rows', () => {
     expect.assertions(2);
 
     const hidden: ResourceEnum = 'research';
-    const order = getResourcePanelOrder((key) => key !== hidden, true);
+    const order = getResourcePanelOrder((key) => key !== hidden, true, false);
 
     expect(order).not.toContain(hidden);
     expect(order.slice(1, 3)).toEqual(['food', 'gold']);
@@ -37,7 +47,7 @@ describe('resource panel order', () => {
   it('covers every catalog resource that has a tab when all are visible', () => {
     expect.assertions(1);
 
-    const order = getResourcePanelOrder(allVisible, true);
+    const order = getResourcePanelOrder(allVisible, true, false);
     const listed = RESOURCE_PANEL_GROUPS.flat();
 
     expect(Object.keys(RESOURCES).filter((key) => listed.includes(key as ResourceEnum))).toEqual(
@@ -61,7 +71,7 @@ describe('resource panel neighbour', () => {
     expect(getResourcePanelNeighbour(order, 'wood', 1)).toBeNull();
   });
 
-  it('goes to the first row from the aether or with no tab', () => {
+  it('goes to the first row from an unlisted target or with no tab', () => {
     expect.assertions(3);
     expect(getResourcePanelNeighbour(order, 'aether', 1)).toBe('population');
     expect(getResourcePanelNeighbour(order, null, -1)).toBe('population');
