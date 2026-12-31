@@ -28,6 +28,11 @@ export interface Goal {
   title: string;
   /** All must hold at once for the goal to finish. */
   parts: GoalPart[];
+  /**
+   * A later goal's id. Once that one is done this one is too, so a world
+   * already beyond it is not sent back.
+   */
+  passedBy?: string;
   /** Gives the goal a Help button. */
   help?: {
     paragraphs: string[];
@@ -166,8 +171,32 @@ export const GOALS: Goal[] = [
     },
   },
   {
+    id: 'bronze-hoe',
+    title: `Research ${techName('bronze_hoe')}`,
+    parts: [{ kind: 'tech', id: 'bronze_hoe' }],
+    passedBy: 'smith',
+    help: {
+      paragraphs: [
+        `${techName('bronze_hoe')} lets a ${jobName('brazier_tender')} make your ${jobName('farmer')}s more productive, and any bronze tool tech can unlock the ${buildingName('brazier')} to build.`,
+      ],
+      techs: ['bronze_hoe'],
+    },
+  },
+  {
+    id: 'bronzesmith',
+    title: `Build a ${buildingName('brazier')}`,
+    parts: [building('brazier')],
+    passedBy: 'smith',
+    help: {
+      paragraphs: [
+        `The ${buildingName('brazier')} is the forge your smith works at. It costs bronze, copper and tin as well as wood and stone, so keep the mines and the kiln working for positive rate/s income.`,
+      ],
+      buildings: ['brazier'],
+    },
+  },
+  {
     id: 'smith',
-    title: 'Forge bronze tools',
+    title: 'Actively smith bronze tools',
     parts: [job('brazier_tender')],
     help: {
       paragraphs: [`Each bronze tool you research lets your ${jobName('brazier_tender')} make one kind of worker more productive. The smith uses up metal, so keep the mines and the kiln working.`],

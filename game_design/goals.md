@@ -25,7 +25,10 @@ goal.
   Food row warns of an empty stock.
 - The story goal asks for no unread story entries. It too is judged only on
   its turn, and finishes at once if nothing is unread. It stays finished when
-  new entries arrive. A world whose next goal is already done passes over it.
+  new entries arrive.
+- A goal's `passedBy` names a later goal that finishes it too, so a world
+  already beyond it is not sent back: the two steps before smithing are passed
+  by the smith, and the story goal by befriending the village.
 - A finished monument finishes everything before time travel, since those
   steps exist to reach it. Befriending a village is the exception: time travel
   needs it too, so it is still asked for.

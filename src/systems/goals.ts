@@ -89,8 +89,8 @@ export const getCurrentGoal = (state: WorldState): Goal | null => {
 /**
  * Record what the first loop has achieved. A finished goal stays finished. A
  * goal met ahead of its turn is recorded at once and never asked for, except
- * the food and story goals, which are judged only on their turn. The story
- * goal is also passed once the goal after it is done. A finished monument makes
+ * the food and story goals, which are judged only on their turn. A goal is also
+ * finished once its `passedBy` goal is. A finished monument makes
  * every step towards it moot, apart from befriending a village, which time
  * travel also needs.
  */
@@ -101,7 +101,7 @@ export const updateGoalProgress = (state: WorldState): void => {
   const monument = hasMonument(state);
   let allEarlierDone = true;
 
-  for (const [index, goal] of GOALS.entries()) {
+  for (const goal of GOALS) {
     if (done.has(goal.id)) {continue;}
 
     let met: boolean;
@@ -112,9 +112,7 @@ export const updateGoalProgress = (state: WorldState): void => {
       // Food gets eaten and new story entries arrive, so these are judged only
       // on their turn: what held earlier may not hold by then.
       const turnOnly = goal.parts.some((part) => part.kind === 'food' || part.kind === 'story');
-      // A world already beyond the story goal is not sent back to it.
-      const next = GOALS[index + 1];
-      const passed = next !== undefined && done.has(next.id) && goal.parts.some((part) => part.kind === 'story');
+      const passed = goal.passedBy !== undefined && done.has(goal.passedBy);
       met = passed || ((!turnOnly || allEarlierDone) && goal.parts.every((part) => {
         if (part.kind === 'rebirth') {return false;}
         const { current, target } = getGoalPartProgress(state, part);

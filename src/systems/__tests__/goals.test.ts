@@ -110,6 +110,15 @@ describe('first loop goals', () => {
     expect(current(engine)).toBe('iron');
   });
 
+  it('do not send a world with a working smith back to the steps before it', () => {
+    expect.assertions(1);
+    const engine = settled();
+    const before = GOALS.slice(0, GOALS.findIndex((g) => g.id === 'bronze-hoe')).map((g) => g.id);
+    engine.getState().goalsDone.push(...before, 'smith');
+    engine.setPaused(false);
+    expect(current(engine)).toBe('theatre');
+  });
+
   it('leave only time travel once a monument stands and a village is friendly', () => {
     expect.assertions(1);
     const engine = settled({ monuments: { temple_of_the_grand_forge: 1 }, friendlyVillages: 1 });
