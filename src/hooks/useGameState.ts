@@ -898,6 +898,11 @@ export const useGameState = () => {
     }
     void state.prestige.faithPower;
     void state.prestige.templeBoostTargets;
+    // A slot is locked while its job has no row, which buildings and techs decide.
+    for (const key of Object.keys(state.buildingCounts)) {
+      void state.buildingCounts[key];
+    }
+    void state.researchedTechnologies.length;
   };
 
   /** Every temple boost slot, with the job it is assigned to. */
@@ -932,8 +937,11 @@ export const useGameState = () => {
   };
 
   /** Temple boost slots that boost above x1 and hold no usable job. */
-  const getUnassignedTempleBoostCount = (): number =>
-    getTempleBoostSlots().filter((slot) => slot.jobId === null || slot.locked).length;
+  const getUnassignedTempleBoostCount = (): number => {
+    getTempleBoostSlots();
+
+    return gameEngine.getUnassignedTempleBoostCount();
+  };
 
   /** Assign a temple boost slot to a job, or unassign it with null. */
   const setTempleBoost = (monumentId: string, slot: number, jobId: string | null): boolean => {
