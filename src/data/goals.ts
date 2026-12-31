@@ -238,6 +238,9 @@ export const GOALS: Goal[] = [
     id: 'discover-village',
     title: 'Discover another village',
     parts: [{ kind: 'village', id: 'village-1', status: 'discovered' }],
+    help: {
+      paragraphs: ['Continue working towards building up your economy while pursuing this goal; one explorer staffed while progressing on other projects is plenty to find the first village. Only far later villages require significant explorer (or later jobs astronomer/diviner) time staffed to find; even then explorer need not be a min-max pursued job.'],
+    },
   },
   {
     id: 'view-story',
