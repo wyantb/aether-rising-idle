@@ -696,7 +696,12 @@ const VillageView: Component<{
             {(key) => (
               <div id="resource-tab" class={`tab-pane ${props.activeTab() === 'resource' ? 'active' : ''}`}>
                 <div class="resource-tab-heading">
-                  <h2>{getResourceTabName(key())}</h2>
+                  <h2>
+                    {getResourceTabName(key())}
+                    <Show when={key() === 'population'}>
+                      <span class="resource-tab-count"> {gameState.getPopulation()} / {gameState.getPopulationCapacity()}</span>
+                    </Show>
+                  </h2>
                   <JumpButton step={-1} label="Jump Back" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                   <JumpButton step={1} label="Jump Forward" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                 </div>

@@ -3857,6 +3857,7 @@ body.light-mode .faith-purchase-row {
    buttons beside it. */
 .resource-tab-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 0.83em;
@@ -3869,6 +3870,11 @@ body.light-mode .faith-purchase-row {
 
 .resource-tab-heading .tab-history-button {
   margin: 0;
+}
+
+.resource-tab-count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .faith-tabs {
