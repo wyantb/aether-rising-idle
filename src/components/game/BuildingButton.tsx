@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import Tooltip from '../ui/Tooltip.js';
@@ -49,12 +49,15 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
   const copiesAhead = () => (props.queueIndex === undefined
     ? 0
     : gameState.getBuildingQueue().slice(0, props.queueIndex).filter((id) => id === props.type.id).length);
-  const scaledCost = () => getBuildingScaledCost(
+  // The stocks change every tick, but what the button shows rarely does, so
+  // the answers are memos: their readers re-run only when an answer changes.
+  const researchedTechs = gameState.getResearchedSet;
+  const scaledCost = createMemo(() => getBuildingScaledCost(
     props.type,
     count() + copiesAhead(),
-    new Set(gameState.state.researchedTechnologies),
-  );
-  const affordable = () => canAfford(scaledCost());
+    researchedTechs(),
+  ));
+  const affordable = createMemo(() => canAfford(scaledCost()));
   // Market and Caravanserai require friendly outsider
   // villages: each friendly village allows one more.
   const villageGated = () => gameState.isVillageGatedBuilding(props.type.id);
@@ -70,10 +73,10 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
 
     return tech === null ? 'Building limit reached.' : `Building limit reached. Research ${tech} higher to raise the limit.`;
   };
-  const canBuild = () => affordable() && !villageBlocked() && !capBlocked();
+  const canBuild = createMemo(() => affordable() && !villageBlocked() && !capBlocked());
   // Building Queue: a building that cannot be built right now goes on the queue.
-  const queueable = () => !inQueue() && !canBuild() && gameState.canQueueBuilding(props.type.id);
-  const overCap = () => props.queueIndex !== undefined && gameState.isQueuedBuildingOverCap(props.queueIndex);
+  const queueable = createMemo(() => !inQueue() && !canBuild() && gameState.canQueueBuilding(props.type.id));
+  const overCap = createMemo(() => props.queueIndex !== undefined && gameState.isQueuedBuildingOverCap(props.queueIndex));
   const onClick = () => {
     if (props.queueIndex !== undefined) {
       gameState.dequeueBuilding(props.queueIndex);
@@ -89,12 +92,12 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
   // question is the one a click would add (or, in the queue,
   // this entry). A copy limit or village gate is not a storage
   // matter.
-  const storageBlocked = () => {
+  const storageBlocked = createMemo(() => {
     if (props.queueIndex !== undefined) { return overCap(); }
     if (canBuild() || villageBlocked() || capBlocked()) { return false; }
 
     return gameState.isNextBuildingCopyOverCap(props.type.id);
-  };
+  });
   const queuedCopies = () => gameState.getBuildingQueue().filter((id) => id === props.type.id).length;
   const countLabel = () => (queuedCopies() === 0 ? `${count()}` : `${count()} / ${count() + queuedCopies()}`);
 
@@ -103,7 +106,6 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
   // it stores that resource or its mapped job produces
   // it. Reads the shared focus signal so it updates the
   // instant the hover changes.
-  const researchedTechs = () => new Set(gameState.state.researchedTechnologies);
   const focused = () => getFocusedResource();
   const isFocused = () => {
     const key = focused();
@@ -161,7 +163,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
               }}
             </For>
           </div>
-          <Show when={getEffectiveStorageBonus(props.type, new Set(gameState.state.researchedTechnologies))}>
+          <Show when={getEffectiveStorageBonus(props.type, researchedTechs())}>
             {(bonus) => {
               const entries = Object.entries(bonus())
                 .filter(([, v]) => v && (v as number) > 0) as [ResourceEnum, number][];
@@ -242,7 +244,7 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
             <SteamParticles radius={11} count={7} />
           </span>
         </Show>
-        <span class="building-name">{getBuildingDisplayName(props.type, new Set(gameState.state.researchedTechnologies))}</span>
+        <span class="building-name">{getBuildingDisplayName(props.type, researchedTechs())}</span>
         <Show when={steamPowered()}>
           <span class="steam-pill steam-pill-building">
             <SteamParticles radius={11} count={7} />

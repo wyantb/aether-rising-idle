@@ -33,7 +33,7 @@ import {
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEntry, ResourceEnum } from '../data/resources.js';
-import { RESOURCES } from '../data/resources.js';
+import { CAPPED_RESOURCES, RESOURCES } from '../data/resources.js';
 import { getActiveChallengeState, getChallengeLivesBonusState, getChallengePopulationCapState, getChallengeStorageMultiplierState } from './challenges.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
@@ -732,12 +732,45 @@ export function canAffordFaithBuyState(state: WorldState, id: SimpleFaithBuyId):
   return state.prestige.faithPower >= simpleFaithBuyCost(id, owned);
 }
 
+/** Derived values that the rules read many times over for one state. */
+interface CachedRuleReads {
+  researched: () => Set<string>;
+  maxStorage: ReadonlyMap<CappedResource, () => number>;
+}
+
+const cachedRuleReads = new WeakMap<WorldState, CachedRuleReads>();
+
+/**
+ * Serve the researched set and the storage caps of `state` from memos.
+ *
+ * This is for the store mirror: every read through a store proxy subscribes,
+ * so scanning the researched list or re-summing a cap for each button costs
+ * far more than the rule itself. `memo` must track what its function reads.
+ * The engine's plain state is never registered and computes directly.
+ */
+export function cacheRuleReads(state: WorldState, memo: <T>(compute: () => T) => () => T): void {
+  const reads: CachedRuleReads = {
+    researched: memo(() => new Set(state.researchedTechnologies)),
+    maxStorage: new Map(CAPPED_RESOURCES.map(
+      (resource) => [resource, memo(() => computeMaxStorage(state, resource))],
+    )),
+  };
+  cachedRuleReads.set(state, reads);
+}
+
+/** The technologies researched in `state`, as a set. Callers do not modify it. */
+export function getResearchedSetState(state: WorldState): Set<string> {
+  return cachedRuleReads.get(state)?.researched() ?? new Set(state.researchedTechnologies);
+}
+
 /** Whether a technology has been researched. */
 export function isTechnologyResearchedState(
   state: WorldState,
   techId: string,
 ): boolean {
-  return state.researchedTechnologies.includes(techId);
+  const reads = cachedRuleReads.get(state);
+
+  return reads ? reads.researched().has(techId) : state.researchedTechnologies.includes(techId);
 }
 
 /** The tech-requirement shape declared on a `BuildingType`. */
@@ -795,7 +828,7 @@ export function isBelowTechLevelCapState(state: WorldState, tech: Technology): b
  * `maxBuildingsFromTechLevel` tech.
  */
 export function getNextBuildingCapTechState(state: WorldState, type: BuildingType): TechnologyId | null {
-  const cap = getBuildingCap(type, new Set(state.researchedTechnologies), state.buildingCounts, state.techLevels);
+  const cap = getBuildingCap(type, getResearchedSetState(state), state.buildingCounts, state.techLevels);
   const upgrade = (type.maxBuildingUpgrades ?? [])
     .filter(({ max, requiresTech }) => max > cap
       && !isTechnologyResearchedState(state, requiresTech)
@@ -959,7 +992,7 @@ export function isNextBuildingCopyOverCapState(state: WorldState, buildingId: st
 
 /** Whether storage can never hold the cost of the copy `ahead` places after those built. */
 function isBuildingCopyOverCapState(state: WorldState, type: BuildingType, ahead: number): boolean {
-  const cost = getBuildingScaledCost(type, (state.buildingCounts[type.id] ?? 0) + ahead, new Set(state.researchedTechnologies));
+  const cost = getBuildingScaledCost(type, (state.buildingCounts[type.id] ?? 0) + ahead, getResearchedSetState(state));
 
   return Object.entries(cost).some(([key, amount]) => {
     const resource = RESOURCES[key as ResourceEnum] as ResourceEntry | undefined;
@@ -1148,7 +1181,7 @@ export function getHousingBreakdownState(
     { label: 'City Housing', value: getCityHousingState(state) },
   ];
 
-  const researched = new Set(state.researchedTechnologies);
+  const researched = getResearchedSetState(state);
   const hutCount = state.buildingCounts['hut'] ?? 0;
   if (hutCount > 0) {
     const hut = BUILDING_TYPES.find((t) => t.id === 'hut');
@@ -1199,6 +1232,10 @@ export function getMaxStorageState(
   state: WorldState,
   resource: CappedResource,
 ): number {
+  return cachedRuleReads.get(state)?.maxStorage.get(resource)?.() ?? computeMaxStorage(state, resource);
+}
+
+function computeMaxStorage(state: WorldState, resource: CappedResource): number {
   // The ceramist multiplier applies only to sheds (ceramists make sheds
   // more spacious), not to every building's storage bonus. Computing it
   // once and applying it per-building keeps this function in agreement with
