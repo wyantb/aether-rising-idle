@@ -563,7 +563,7 @@ Leaving the Jobs tab for another tab clears the resource filter, the category
 filter and the sort. The state is UI-only, module-scope and never saved (`useJobResourceFilter.ts`).
 
 - **Job** — the name, warning icon and category pills.
-- **Temple Boost** — its own fixed-width column, headed `Temple Boost (x available)` where x counts the usable slots not yet assigned to a job, present only once any
+- **Temple Boost** — its own fixed-width column, headed `Temple Boost (x available)` where x counts the slots boosting above x1 that hold no usable job, present only once any
   monument's temple-boost Devotion is owned (`.job-row-no-temple` drops the column before that). The
   cell is a select-style button (`TempleBoostButton.tsx`) with a caret (gold
   border and text only while the job holds a boost in effect): `None ▾`, or the temple and factor it holds (`Grand Forge 1.24x ▾`).

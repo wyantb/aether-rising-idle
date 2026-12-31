@@ -113,6 +113,14 @@ describe('Temple boost', () => {
     expect(lumberWorld(1, 1, []).getTempleBoostSlots()[0]?.factor).toBe(1);
   });
 
+  it('does not count an x1 slot as available, though it can still be assigned', () => {
+    expect.assertions(3);
+    const engine = lumberWorld(1, 1, []);
+    expect(engine.getUnassignedTempleBoostCount()).toBe(0);
+    expect(engine.setTempleBoost(FORGE, 0, 'lumberjack')).toBe(true);
+    expect(engine.getTempleBoostSlots()[0]?.jobId).toBe('lumberjack');
+  });
+
   it('holds one slot per job: assigning a second moves the first back to unassigned', () => {
     expect.assertions(3);
     const engine = lumberWorld(2);

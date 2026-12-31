@@ -140,18 +140,19 @@ per-type amounts and the monuments that read it. A loop with nothing recorded
 shows no row.
 
 **The Temple Boost column.** Once any monument's Devotion that unlocks temple boosts is owned, the
-job table (Jobs tab and resource tabs, header `Job | Temple Boost (x available) | Workers`, x being the unassigned slots)
+job table (Jobs tab and resource tabs, header `Job | Temple Boost (x available) | Workers`, x being the slots that are available)
 has a Temple Boost column. Each row's cell is a select-style button: `None`
 with no slot on the job, or the temple and multiplier (e.g. `Forge 1.24x`); a job
 that cannot be boosted shows `n/a`. See `ux_design/general-ui.md`, "Job table". Clicking it
 opens a list of every slot, as `Forge - 1.24x - Unassigned` or `Forge - 1.24x
 - Paper Maker`; a slot whose job has no row this loop reads `Forge - 1.24x - Steam Fitter (locked)` and
-counts as available (the stored assignment stays, so the boost returns once the job's
+can be picked again (the stored assignment stays, so the boost returns once the job's
 building is rebuilt); picking a slot moves it to this job, and picking the slot the
 job already holds unassigns it. A job that cannot be boosted lists one disabled
-"Cannot be boosted" item. While any slot is unassigned, the Jobs tab shows the
-warning icon, and its tooltip adds a divider and a line counting the unassigned
-slots.
+"Cannot be boosted" item. A slot is available while it multiplies by more than
+x1 and is unassigned or held by a locked job; an x1 slot can be assigned but is
+not counted. While any slot is available, the Jobs tab shows the warning icon,
+and its tooltip adds a divider and a line counting the available slots.
 
 ## Skills
 

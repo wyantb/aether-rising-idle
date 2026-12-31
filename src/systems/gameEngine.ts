@@ -2470,7 +2470,7 @@ class GameEngine {
     return getJobTempleBoostState(this.state, jobId);
   }
 
-  /** Temple boost slots that are available: assigned to no job, or to a job locked this loop. */
+  /** Temple boost slots that boost above x1 and are assigned to no job, or to a job locked this loop. */
   getUnassignedTempleBoostCount(): number {
     return getIdleTempleBoostCountState(this.state);
   }

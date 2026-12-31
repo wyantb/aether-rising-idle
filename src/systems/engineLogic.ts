@@ -585,9 +585,12 @@ export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
   return slots;
 }
 
-/** Temple boost slots with no usable job: unassigned, or assigned to a job locked this loop. */
+/**
+ * Temple boost slots worth assigning: unassigned or assigned to a job locked
+ * this loop, and multiplying by more than 1.
+ */
 export function getIdleTempleBoostCountState(state: WorldState): number {
-  return getTempleBoostSlotsState(state).filter((slot) => slot.jobId === null || slot.locked).length;
+  return getTempleBoostSlotsState(state).filter((slot) => slot.factor > 1 && (slot.jobId === null || slot.locked)).length;
 }
 
 /** Whether any monument's Devotion is owned to the level that unlocks temple boosts, which shows the Temple Boost column. */

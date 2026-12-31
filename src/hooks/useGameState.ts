@@ -926,7 +926,7 @@ export const useGameState = () => {
     return gameEngine.isJobTempleBoosted(jobId);
   };
 
-  /** Temple boost slots that are available but assigned to no job. */
+  /** Temple boost slots that boost above x1 and hold no usable job. */
   const getUnassignedTempleBoostCount = (): number =>
     getTempleBoostSlots().filter((slot) => slot.jobId === null || slot.locked).length;
 
