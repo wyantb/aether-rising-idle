@@ -380,6 +380,7 @@ export const GOALS: Goal[] = [
       paragraphs: [
         'Open the City Center tab and switch the monument build to `on`. It is built 1% at a time, whenever your stock covers the next chunk.',
         'Each step takes both resources and production influence. You gain that influence when production goes on after your storage is full. (This gets upgraded later)',
+        'Jobs that do not contribute towards progress on the monument - like those for plays, discourse, or manuscripts - can be safely deprioritized or unstaffed entirely while you\'re pursuing this goal and your first time travel. Clay and paper _may_ be useful, as when storage for those is capped you\'ll start producing production influence from those producers.',
       ],
       techs: ['monuments'],
     },
