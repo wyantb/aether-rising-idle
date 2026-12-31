@@ -311,8 +311,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'library',
     name: 'Library',
-    // TODO BRIAN
-    description: 'A repository of written research. Adds research cap, and in time can employ a librarian.',
+    description: 'A repository of written research. Each library adds a research cap bonus, which is further upgraded by additional technologies.',
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
     storageBonus: { research: 125 },

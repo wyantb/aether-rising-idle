@@ -384,8 +384,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   librarian: {
     id: 'librarian',
     name: 'Librarian',
-    // TODO BRIAN
-    description: 'Preserves and multiplies research. Consumes paper.',
+    description: 'Enhances your research efforts by organizing your knowledge, making it more accessible. Consumes paper.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'library',
@@ -566,8 +565,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   philosopher: {
     id: 'philosopher',
     name: 'Philosopher',
-    // TODO BRIAN
-    description: 'A lover of wisdom, always seeking knowledge. Produces research directly, and records discourse for the Scriptorium.',
+    description: 'A lover of wisdom, forever seeking knowledge. Produces some research directly, and records discourse for the Scriptorium.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'academia',

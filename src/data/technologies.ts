@@ -198,31 +198,10 @@ export const TECHNOLOGIES = {
   writing: makeTech({
     id: 'writing',
     name: 'Writing',
-    // TODO BRIAN
-    description: 'Record knowledge on paper and other durable forms, and keep it in libraries.',
+    description: 'Record knowledge on paper and other durable forms, storing it in libraries.',
     researchCost: 150,
     prereqs: ['paper_making'],
     period: 'neolithic',
-  }),
-  library_playscripts: makeTech({
-    id: 'library_playscripts',
-    // TODO BRIAN
-    name: 'Playscripts',
-    // TODO BRIAN
-    description: 'Libraries keep the scripts of your plays. Every library adds 25 to its research storage.',
-    researchCost: 300,
-    prereqs: ['drama'],
-    period: 'late_bronze',
-  }),
-  library_treatises: makeTech({
-    id: 'library_treatises',
-    // TODO BRIAN
-    name: 'Treatises',
-    // TODO BRIAN
-    description: 'Philosophers set their arguments down for the shelves. Every library adds 50 to its research storage.',
-    researchCost: 600,
-    prereqs: ['philosophy'],
-    period: 'iron',
   }),
   farm_houses: makeTech({
     id: 'farm_houses',
@@ -330,6 +309,14 @@ export const TECHNOLOGIES = {
     prereqs: ['writing'],
     period: 'late_bronze',
   }),
+  library_playscripts: makeTech({
+    id: 'library_playscripts',
+    name: 'Library Dramas',
+    description: 'Playwrights support every library, too, adding 25 to its research storage.',
+    researchCost: 350,
+    prereqs: ['drama'],
+    period: 'late_bronze',
+  }),
   iron_mining: makeTech({
     id: 'iron_mining',
     name: 'Iron Mining',
@@ -428,6 +415,14 @@ export const TECHNOLOGIES = {
     prereqs: ['writing', 'drama'],
     period: 'iron',
   }),
+  library_treatises: makeTech({
+    id: 'library_treatises',
+    name: 'Library Treatises',
+    description: 'Philosophers debate, and accept the utility of your libraries. Every library adds 50 to its research storage.',
+    researchCost: 600,
+    prereqs: ['philosophy'],
+    period: 'iron',
+  }),
   masonry: makeTech({
     id: 'masonry',
     name: 'Masonry',
@@ -479,7 +474,6 @@ export const TECHNOLOGIES = {
   patronize_academia: makeTech({
     id: 'patronize_academia',
     name: 'Patronize Academia',
-    // TODO BRIAN
     description: 'A patron endows every academia, adding 375 to its research storage.',
     researchCost: 3000,
     prereqs: ['patronage_system'],
@@ -539,8 +533,7 @@ export const TECHNOLOGIES = {
   inspired_academics: makeTech({
     id: 'inspired_academics',
     name: 'Inspired Academics',
-    // TODO BRIAN
-    description: 'The stars give your academics more to argue about. Every academia adds 125 to its research storage.',
+    description: 'The stars give your philosophers more to debate, adding 125 to each academia\'s research storage.',
     researchCost: 3500,
     prereqs: ['astronomy'],
     period: 'islamic_golden_age',
@@ -731,10 +724,8 @@ export const TECHNOLOGIES = {
   }),
   librarianship: makeTech({
     id: 'librarianship',
-    // TODO BRIAN
-    name: 'Librarianship',
-    // TODO BRIAN
-    description: 'Scholars take charge of the stacks. Every library can employ a librarian, who multiplies research output.',
+    name: 'Organized Libraries',
+    description: 'Learned scholars take charge of the stacks in your libraries. Every library can employ a librarian, who multiplies overall research output while using some paper to help organize their work.',
     researchCost: 5000,
     prereqs: ['learned_society'],
     period: 'victorian',
