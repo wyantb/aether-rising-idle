@@ -17,6 +17,8 @@ export type GoalPart =
   | { kind: 'tech'; id: TechnologyId }
   | { kind: 'village'; id: string; status: 'discovered' | 'friendly' }
   | { kind: 'monument'; id: string }
+  /** No unread story entries; judged only on the goal's turn. */
+  | { kind: 'story' }
   /** Food in stock; judged only on the goal's turn. */
   | { kind: 'food'; count: number }
   | { kind: 'rebirth' };
@@ -194,6 +196,16 @@ export const GOALS: Goal[] = [
     id: 'discover-village',
     title: 'Discover another village',
     parts: [{ kind: 'village', id: 'village-1', status: 'discovered' }],
+  },
+  {
+    id: 'view-story',
+    title: 'Read your story',
+    parts: [{ kind: 'story' }],
+    help: {
+      paragraphs: [
+        'Open Story History, from the book at the top of the screen in the global info dialog, to read what has happened so far.',
+      ],
+    },
   },
   {
     id: 'befriend-village',

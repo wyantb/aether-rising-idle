@@ -1352,6 +1352,8 @@ export const useGameState = () => {
    */
   const markAllStoryRead = () => {
     gameEngine.markAllStoryRead();
+    // Reading can finish a tutorial goal, which a paused game has no tick to show.
+    mirrorEngineState();
     // The engine only flipped `read` flags, so the normal mirror's
     // syncStoryLog short-circuits (same head id + length) and the reactive
     // `read` leaves never update. Force a full log rewrite instead.

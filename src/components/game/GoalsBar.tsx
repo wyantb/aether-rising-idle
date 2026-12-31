@@ -11,8 +11,8 @@ import Dialog from '../ui/Dialog.js';
 const techName = (id: string): string => getTechnology(id)?.name ?? id;
 
 /**
- * What kind of thing a part asks for, shown before its count. Time travel has
- * no count, so it takes none.
+ * What kind of thing a part asks for, shown before its count. Reading the
+ * story and time travel have no count, so they take none.
  */
 const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
   building: 'Build',
@@ -20,6 +20,7 @@ const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
   tech: 'Research',
   village: 'Village',
   monument: 'Monument',
+  story: null,
   food: 'Storage',
   rebirth: null,
 };
@@ -43,7 +44,7 @@ const GoalPartView: Component<{ part: GoalPart; kindLabel: string | null; alone:
 
   return (
     <Show
-      when={props.part.kind !== 'rebirth'}
+      when={props.part.kind !== 'rebirth' && props.part.kind !== 'story'}
     >
       <span class="goal-group">
         <Show when={props.kindLabel}>({props.kindLabel}) </Show>

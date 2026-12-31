@@ -66,6 +66,8 @@ export const getGoalPartProgress = (state: WorldState, part: GoalPart): GoalPart
         current: hasMonument(state) ? 1 : 0,
         target: 1,
       };
+    case 'story':
+      return { label: 'Story', current: state.storyLog.every((entry) => entry.read) ? 1 : 0, target: 1 };
     case 'food':
       return { label: 'Food', current: Math.max(0, Math.floor(state.resources.food)), target: part.count };
     case 'rebirth':
@@ -87,7 +89,8 @@ export const getCurrentGoal = (state: WorldState): Goal | null => {
 /**
  * Record what the first loop has achieved. A finished goal stays finished. A
  * goal met ahead of its turn is recorded at once and never asked for, except
- * the food goal, which is judged only on its turn. A finished monument makes
+ * the food and story goals, which are judged only on their turn. The story
+ * goal is also passed once the goal after it is done. A finished monument makes
  * every step towards it moot, apart from befriending a village, which time
  * travel also needs.
  */
@@ -98,7 +101,7 @@ export const updateGoalProgress = (state: WorldState): void => {
   const monument = hasMonument(state);
   let allEarlierDone = true;
 
-  for (const goal of GOALS) {
+  for (const [index, goal] of GOALS.entries()) {
     if (done.has(goal.id)) {continue;}
 
     let met: boolean;
@@ -106,15 +109,18 @@ export const updateGoalProgress = (state: WorldState): void => {
     if (monument && !befriends) {
       met = !goal.parts.some((part) => part.kind === 'rebirth');
     } else {
-      // Food is eaten as well as made, so a stock goal is judged only on its
-      // turn: what was banked earlier may be gone by then.
-      const turnOnly = goal.parts.some((part) => part.kind === 'food');
-      met = (!turnOnly || allEarlierDone) && goal.parts.every((part) => {
+      // Food gets eaten and new story entries arrive, so these are judged only
+      // on their turn: what held earlier may not hold by then.
+      const turnOnly = goal.parts.some((part) => part.kind === 'food' || part.kind === 'story');
+      // A world already beyond the story goal is not sent back to it.
+      const next = GOALS[index + 1];
+      const passed = next !== undefined && done.has(next.id) && goal.parts.some((part) => part.kind === 'story');
+      met = passed || ((!turnOnly || allEarlierDone) && goal.parts.every((part) => {
         if (part.kind === 'rebirth') {return false;}
         const { current, target } = getGoalPartProgress(state, part);
 
         return current >= target;
-      });
+      }));
     }
 
     if (met) {

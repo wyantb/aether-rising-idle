@@ -23,6 +23,9 @@ goal.
   judged only on its turn, so a village with enough banked by then passes over
   it. Once finished it stays finished, however low the stock falls later; the
   Food row warns of an empty stock.
+- The story goal asks for no unread story entries. It too is judged only on
+  its turn, and finishes at once if nothing is unread. It stays finished when
+  new entries arrive. A world whose next goal is already done passes over it.
 - A finished monument finishes everything before time travel, since those
   steps exist to reach it. Befriending a village is the exception: time travel
   needs it too, so it is still asked for.
@@ -34,9 +37,9 @@ Goals are shown strictly in order, so an optional one holds up every goal
 after it. Trade is optional and has no goal.
 
 A part is a building count, staffed workers, a researched tech, a village's
-status, a finished monument, food in stock, or time travel. The header puts the
+status, a finished monument, food in stock, a read story, or time travel. The header puts the
 part's kind before its count (`KIND_LABELS` in `GoalsBar.tsx`), once for each
-run of parts of one kind; time travel takes none. A staffed job
+run of parts of one kind; a read story and time travel have no count. A staffed job
 implies its building, so most goals past the opening name only jobs, which
 keeps them short enough for a phone. The header has a fixed height, so check
 a long goal at phone width.

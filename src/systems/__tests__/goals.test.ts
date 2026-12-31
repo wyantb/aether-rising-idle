@@ -24,6 +24,8 @@ const current = (engine: GameEngine) => getCurrentGoal(engine.getState())?.id;
 const FIRST_BUILDINGS = ['hut', 'lumberjack', 'quarry', 'farm', 'farm'];
 const OPENING = GOALS.slice(0, GOALS.findIndex((g) => g.id === 'food')).map((g) => g.id);
 
+const BEFORE_STORY = GOALS.slice(0, GOALS.findIndex((g) => g.id === 'view-story')).map((g) => g.id);
+
 describe('first loop goals', () => {
   it('start at the first goal in a new world', () => {
     expect.assertions(2);
@@ -75,6 +77,37 @@ describe('first loop goals', () => {
     expect.assertions(1);
     const engine = settled({ resources: { food: 100 } });
     expect(done(engine)).not.toContain('food');
+  });
+
+  it('hold the story goal while an entry is unread', () => {
+    expect.assertions(3);
+    const engine = settled();
+    engine.addStoryEntry({ type: 'story', text: 'beat', gameTime: 0 });
+    engine.getState().goalsDone.push(...BEFORE_STORY);
+    engine.setPaused(false);
+    expect(current(engine)).toBe('view-story');
+    engine.markAllStoryRead();
+    expect(current(engine)).toBe('befriend-village');
+    engine.addStoryEntry({ type: 'story', text: 'later beat', gameTime: 0 });
+    expect(current(engine)).toBe('befriend-village');
+  });
+
+  it('pass over the story goal when nothing is unread on its turn', () => {
+    expect.assertions(2);
+    const engine = settled();
+    engine.markAllStoryRead();
+    expect(done(engine)).not.toContain('view-story');
+    engine.getState().goalsDone.push(...BEFORE_STORY);
+    engine.setPaused(false);
+    expect(current(engine)).toBe('befriend-village');
+  });
+
+  it('do not send a world past the story goal back to it', () => {
+    expect.assertions(1);
+    const engine = settled();
+    engine.getState().goalsDone.push(...BEFORE_STORY, 'befriend-village');
+    engine.addStoryEntry({ type: 'story', text: 'beat', gameTime: 0 });
+    expect(current(engine)).toBe('iron');
   });
 
   it('leave only time travel once a monument stands and a village is friendly', () => {
