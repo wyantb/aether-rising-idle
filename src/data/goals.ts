@@ -248,7 +248,7 @@ export const GOALS: Goal[] = [
     parts: [{ kind: 'story' }],
     help: {
       paragraphs: [
-        'Open Story History, from the book at the top of the screen in the global info dialog, to read what has happened so far. Future story events will also appear there, with a few spinning globes to indicate unread events, covering Dr Aether\'s experiences.',
+        'Open Story History, accessed from the book icon at the top of the screen (which opens the global info dialog), to read Dr Aether\'s story to date. Future story events will also appear there, with a few spinning globes to indicate unread events.',
       ],
     },
   },
