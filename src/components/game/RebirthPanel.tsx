@@ -90,7 +90,7 @@ const RebirthPanel: Component = () => {
             Befriended a village this loop: {gameState.hasFriendlyVillage() ? 'yes' : 'no'}
           </li>
           <li class={hasFood() ? 'met' : 'unmet'}>
-            Food in stock: {hasFood() ? 'yes' : 'no'}
+            Positive quantity of food in storage: {hasFood() ? 'yes' : 'no'}
           </li>
         </ul>
       )}
