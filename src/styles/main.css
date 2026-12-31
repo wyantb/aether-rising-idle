@@ -1023,6 +1023,30 @@ body.light-mode .building-btn:disabled {
   line-height: 1.4;
   min-width: 16px;
   text-align: center;
+  white-space: nowrap;
+}
+
+/* Storage-cap badge in the lower-right corner: the cost cannot fit in storage */
+.building-over-cap-badge {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1a1a1a;
+  color: var(--negative);
+  border: 1px solid var(--negative);
+  border-radius: 50%;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+body.light-mode .building-over-cap-badge {
+  background-color: #fff;
 }
 
 body.light-mode .building-count {

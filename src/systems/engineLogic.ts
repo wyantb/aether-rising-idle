@@ -933,6 +933,24 @@ export function isQueuedBuildingOverCapState(state: WorldState, index: number): 
   const type = getBuildingType(state.buildingQueue[index] ?? '');
   if (!type) {return false;}
   const ahead = state.buildingQueue.slice(0, index).filter((id) => id === type.id).length;
+
+  return isBuildingCopyOverCapState(state, type, ahead);
+}
+
+/**
+ * Whether the next copy of a building to be queued, after the copies built and
+ * every copy already queued, costs more of a capped resource than its storage
+ * cap holds.
+ */
+export function isNextBuildingCopyOverCapState(state: WorldState, buildingId: string): boolean {
+  const type = getBuildingType(buildingId);
+  if (!type) {return false;}
+
+  return isBuildingCopyOverCapState(state, type, state.buildingQueue.filter((id) => id === buildingId).length);
+}
+
+/** Whether storage can never hold the cost of the copy `ahead` places after those built. */
+function isBuildingCopyOverCapState(state: WorldState, type: BuildingType, ahead: number): boolean {
   const cost = getBuildingScaledCost(type, (state.buildingCounts[type.id] ?? 0) + ahead, new Set(state.researchedTechnologies));
 
   return Object.entries(cost).some(([key, amount]) => {

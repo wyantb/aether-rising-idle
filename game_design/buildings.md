@@ -204,7 +204,12 @@ are met.
 - The queue shows as a top-level **Queue** tab while it holds entries, and as a
   **Building Queue** list under the Buildings list on a resource tab. Each
   entry shows its place; clicking one takes it off. An entry whose cost a
-  storage cap cannot hold has a red border (`isQueuedBuildingOverCapState`).
+  storage cap cannot hold has a red border (`isQueuedBuildingOverCapState`)
+  and the storage badge.
+- A building button shows the storage badge, a ✕ in its lower right corner,
+  when the copy a click would add costs more of a capped resource than storage
+  holds (`isNextBuildingCopyOverCapState`). While copies are queued, its count
+  badge reads "built / total once the queue finishes".
 - The buy turns on the accessibility setting `settings.shortTabLabels`, which
   shortens the Buildings tab to Build, the Research tab to Res and the City Center tab to CC. The
   setting `settings.resourceTabIcons` (on by default) shows the resource's

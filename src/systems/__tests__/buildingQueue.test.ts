@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { getBuildingType, getBuildingScaledCost } from '../../data/buildings.js';
-import { BUILDING_QUEUE_CAP, BUILD_BANK_PER_BUY, getBuildingQueueCapState, isQueuedBuildingOverCapState } from '../engineLogic.js';
+import { BUILDING_QUEUE_CAP, BUILD_BANK_PER_BUY, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState } from '../engineLogic.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
 
@@ -163,6 +163,21 @@ describe('building queue', () => {
     // Far enough up the scale, a copy costs more than the stock can ever hold.
     state.buildingCounts[HUT] = 200;
     expect(isQueuedBuildingOverCapState(state, BUILDING_QUEUE_CAP - 1)).toBe(true);
+  });
+
+  it('flags the next copy to queue once the queued copies price it past storage', () => {
+    expect.assertions(3);
+    const state = queueEngine().getState();
+    // The last copy that storage can pay for.
+    let count = 0;
+    state.buildingCounts[HUT] = count;
+    while (!isNextBuildingCopyOverCapState(state, HUT)) {state.buildingCounts[HUT] = ++count;}
+    state.buildingCounts[HUT] = count - 1;
+    expect(isNextBuildingCopyOverCapState(state, HUT)).toBe(false);
+    state.buildingQueue = [FARM];
+    expect(isNextBuildingCopyOverCapState(state, HUT)).toBe(false);
+    state.buildingQueue = [HUT];
+    expect(isNextBuildingCopyOverCapState(state, HUT)).toBe(true);
   });
 
   it('holds more entries for each Build Bank buy', () => {

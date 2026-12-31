@@ -16,7 +16,7 @@ import { timeToIncome, timeToAvailable, biggestBlocker, formatTime } from '../..
 import SteamParticles from './SteamParticles.js';
 import DivineParticles from './DivineParticles.js';
 import { BUILDING_JOB_MAP } from '../../data/jobs.js';
-import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum, CAPPED_RESOURCES } from '../../data/resources.js';
+import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data/resources.js';
 
 /**
  * One building's build button and its tooltip. The Buildings tab lists these
@@ -84,22 +84,19 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
     }
   };
 
-  // A building whose cost for some capped resource exceeds
-  // that resource's current storage cap can never be paid
-  // for: the stock can never reach the cost. Separate from
-  // affordability (which only checks what's on hand) and
-  // from the copy cap, so it gets its own tooltip line.
+  // A copy whose cost for some capped resource exceeds that
+  // resource's storage cap can never be paid for. The copy in
+  // question is the one a click would add (or, in the queue,
+  // this entry). A copy limit or village gate is not a storage
+  // matter.
   const storageBlocked = () => {
-    const cost = scaledCost();
-    for (const key of CAPPED_RESOURCES) {
-      const need = cost[key] ?? 0;
-      if (need > 0 && need > gameState.getMaxStorage(key)) {
-        return true;
-      }
-    }
+    if (props.queueIndex !== undefined) { return overCap(); }
+    if (canBuild() || villageBlocked() || capBlocked()) { return false; }
 
-    return false;
+    return gameState.isNextBuildingCopyOverCap(props.type.id);
   };
+  const queuedCopies = () => gameState.getBuildingQueue().filter((id) => id === props.type.id).length;
+  const countLabel = () => (queuedCopies() === 0 ? `${count()}` : `${count()} / ${count() + queuedCopies()}`);
 
   // The resource-focus highlight: when the player hovers
   // a resource row, a building button is highlighted if
@@ -251,8 +248,11 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
             <SteamParticles radius={11} count={7} />
           </span>
         </Show>
-        <Show when={count() > 0 && !inQueue()}>
-          <span class="building-count">{count()}</span>
+        <Show when={(count() > 0 || queuedCopies() > 0) && !inQueue()}>
+          <span class="building-count">{countLabel()}</span>
+        </Show>
+        <Show when={storageBlocked()}>
+          <span class="building-over-cap-badge" role="img" aria-label="Insufficient storage to build">✕</span>
         </Show>
       </button>
     </Tooltip>

@@ -189,6 +189,14 @@ offer, styled like the Temple Boost dropdown; disabled when none); see
 `game_design/monuments.md`. The tab strip is always shown and All is the default. See
 `game_design/blessings.md`.
 
+## Building button corner badges
+
+The count badge (`.building-count`, upper right) reads the built count, or
+"built / total" while copies of that building are queued. The storage badge
+(`.building-over-cap-badge`, lower right) is a circled ✕ in `--negative` for a
+copy that storage can never pay for (`game_design/buildings.md` → Building
+queue); the ✕ shape keeps color from being the only signal.
+
 ## Infinite tech buttons
 
 A tech with purchase levels (`infinite`) keeps its research button after the

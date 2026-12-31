@@ -35,7 +35,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -1822,8 +1822,8 @@ export const useGameState = () => {
       && getVillageGatedBuildRemaining(buildingId) > 0;
   };
 
-  /** Whether the queue entry at `index` costs more of a resource than its storage cap holds. */
-  const isQueuedBuildingOverCap = (index: number): boolean => {
+  /** Subscribes to what a building copy's cost and the storage caps depend on. */
+  const trackBuildingOverCap = (): void => {
     for (const id of state.buildingQueue) {void state.buildingCounts[id];}
     void state.researchedTechnologies.length;
     void state.prestige.skills.length;
@@ -1831,8 +1831,22 @@ export const useGameState = () => {
       void state.resources[key];
       void getMaxStorage(key);
     }
+  };
+
+  /** Whether the queue entry at `index` costs more of a resource than its storage cap holds. */
+  const isQueuedBuildingOverCap = (index: number): boolean => {
+    trackBuildingOverCap();
 
     return isQueuedBuildingOverCapState(state, index);
+  };
+
+  /** Whether the next copy to be queued costs more of a resource than its storage cap holds. */
+  const isNextBuildingCopyOverCap = (buildingId: string): boolean => {
+    trackBuildingOverCap();
+    void state.buildingQueue.length;
+    void state.buildingCounts[buildingId];
+
+    return isNextBuildingCopyOverCapState(state, buildingId);
   };
 
   const queueBuilding = (buildingId: string): boolean => {
@@ -2333,6 +2347,7 @@ export const useGameState = () => {
     getBuildingQueueCap,
     canQueueBuilding,
     isQueuedBuildingOverCap,
+    isNextBuildingCopyOverCap,
     queueBuilding,
     dequeueBuilding,
     clearBuildingQueue,
