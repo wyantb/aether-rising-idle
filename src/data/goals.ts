@@ -329,15 +329,6 @@ export const GOALS: Goal[] = [
     },
   },
   {
-    id: 'scriptorium',
-    title: `Build a ${buildingName('scriptorium')}`,
-    parts: [job('scribe')],
-    help: {
-      paragraphs: [`A ${jobName('scribe')} binds your scholars' debates into manuscripts.`],
-      buildings: ['scriptorium'],
-    },
-  },
-  {
     id: 'glass',
     title: 'Produce some glass',
     parts: [job('sand_miner'), job('glassblower')],
