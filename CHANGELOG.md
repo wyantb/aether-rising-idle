@@ -4,6 +4,22 @@ Supported Markdown: "## " version headings, "- " or "* " bullet lists (no nestin
 paragraphs and [text](url) links.
 -->
 
+## 0.4.2 (2026-12-31)
+
+Balance Fixes
+
+* Food is easier early game (never requiring more than 33% of population), but scales less (a loop 12 test requires closer to 4% farmer employment than 2%)
+* Explorers no longer need a working smith (uninteresting mechanic)
+* Librarians are moved _far_ later in the tech tree; they were never a good early-game job.
+* Libraries gain additional research cap boost technologies to cover the research cap previously given by active librarians
+* Academies gain additional research cap boost technologies to cover the research cap previously given by active philosophers
+
+QoL Upgrades
+
+* Tap or click into a resource's "details" to see what produces and uses it
+* Buildings show how many are queued (after QoL FP buy), and flag ones your storage is too small for ((x) indicator)
+* A fuller first-loop goals sequence, with more goals and help
+
 ## 0.4.1 (2026-12-30)
 
 * Suggested job order: your jobs now follow a recommended priority by default (removes micro)
