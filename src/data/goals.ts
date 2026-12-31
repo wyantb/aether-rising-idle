@@ -186,7 +186,7 @@ export const GOALS: Goal[] = [
     title: 'Employ an explorer',
     parts: [job('explorer')],
     help: {
-      paragraphs: [`Explorers draw Maps of the world beyond. Bronze and better machetes help them work faster, like many jobs. As they gain knowledge about the world, they automatically find villages that are worth befriending.`],
+      paragraphs: [`Explorers draw Maps of the world beyond. Bronze and better machetes help them work faster, like many jobs. As they gain maps knowledge about the world, they automatically find villages that are worth befriending.`],
       buildings: ['explorers_guild'],
     },
   },
