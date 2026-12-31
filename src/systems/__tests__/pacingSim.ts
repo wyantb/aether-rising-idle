@@ -1529,7 +1529,7 @@ export function simulate(
  * of seeds (see the "Pacing sim model" section of AGENTS.md for how).
  */
 export const BANDS = {
-  /** ~p75: ~9.3 min across ten seeds (range 7.3-9.9). Tight band; the
+  /** ~p75: ~9.1 min across ten seeds (range 7.3-9.9). Tight band; the
    *  entry techs are cheap and fast, so the floor is the few minutes it
    *  takes to build a library and bank the first research. */
   bronzeAgeEntry: { min: 3, max: 12 },
@@ -1538,18 +1538,18 @@ export const BANDS = {
    *  late-bronze exploration and theater chains open up. (bronze_reinforcement,
    *  a storage upgrade, is excluded — see BRONZE_AGE_TECHS.)
    *
-   *  ~p75: ~20.6 min across ten seeds (range 18.7-21.3). The tools share the
+   *  ~p75: ~22.4 min across ten seeds (range 19.2-24.0). The tools share the
    *  bronzesmith, so the spread tracks how fast bronze banks against the
    *  forge's upkeep and the bronze-priced buildings; the 3.5x smith cost
    *  scaling keeps the policy at one bronzesmith, so a second copy is never
    *  the lever. */
   bronzeAgeComplete: { min: 15, max: 35 },
-  /** ~p75: ~23.2 min across ten seeds (range 21.8-24.4). Village discovery
+  /** ~p75: ~25.4 min across ten seeds (range 22.2-26.7). Village discovery
    *  is gated by Exploration and the Explorer's Guild, which explorers work
    *  without any tools, so it lands a few minutes after the bronze tool
    *  suite. */
   firstVillageDiscovered: { min: 16, max: 32 },
-  /** ~p75: ~23.2 min across ten seeds (range 21.8-24.4). The first village
+  /** ~p75: ~25.4 min across ten seeds (range 22.2-26.7). The first village
    *  is discovered and goes friendly on the same policy step on nearly every
    *  seed measured, so this band mirrors firstVillageDiscovered. The two are
    *  kept as separate milestones because the policy could diverge (a slower
@@ -1557,7 +1557,7 @@ export const BANDS = {
   firstVillageFriendly: { min: 16, max: 32 },
   /** The iron suite — philosophy plus every iron tool tech — researched.
    *
-   * ~p75: ~41.7 min across ten seeds (range 38.7-43.4). The band is padded
+   * ~p75: ~44.4 min across ten seeds (range 42.0-45.8). The band is padded
    * wide (32-52) because the iron chain is the most policy-sensitive
    * milestone: it threads population growth, research storage, paper
    * throughput and the iron forge reserve all at once, and a small change
@@ -1579,7 +1579,7 @@ export const BANDS = {
    *  raising the playwright step-aside floor from 50 to 80 for the
    *  classical scope.
    *
-   *  ~p75: ~125 min across ten seeds (range 95-131). Births roll at the real
+   *  ~p75: ~98 min across ten seeds (range 90-123). Births roll at the real
    *  25% chance, so population growth (which gates housing and thus
    *  workforce size) sets the pace. Padded to 80-155. */
   classicalAgeComplete: { min: 80, max: 155 },
@@ -1590,7 +1590,7 @@ export const BANDS = {
    *  available the smiths and the market stand down so the bronze, iron,
    *  concrete and glass bank into its 1% steps.
    *
-   *  ~p75: ~186 min across ten seeds (range 153-210). The `forge` goal
+   *  ~p75: ~171 min across ten seeds (range 145-182). The `forge` goal
    *  staffs and builds up the bill's chain (metals, concrete, glass), and the
    *  `discover-village-2` goal puts explorers on village 2 once the
    *  Observatory stands. The 100 steps are throttled by the slowest bill
@@ -1602,8 +1602,8 @@ export const BANDS = {
    *  The births are drawn from `rebirthSpeciesSeed`; the five seeds in
    *  `BIRTH_2_SEEDS` fix when and what species are born.
    *
-   *  ~p75: ~63.2 min across the five seeds (range 51.4-63.6), against the
-   *  first birth's ~125 (`classicalAgeComplete`). Padded to 45-75. The
+   *  ~p75: ~62.9 min across the five seeds (range 52.1-63.9), against the
+   *  first birth's ~98 (`classicalAgeComplete`). Padded to 45-75. The
    *  speedup is far past the 10% the productivity buy alone suggests: the
    *  elf's stats and the +10% each compound through the build chain. */
   classicalAgeCompleteBirth2: { min: 45, max: 75 },
@@ -1612,8 +1612,8 @@ export const BANDS = {
    *  Faith Instinct, Inspiring Faith and Steel skills, so Monuments research
    *  is never gated on village 2.
    *
-   *  ~p75: ~107 min across the five seeds (range 98-109), against the
-   *  first birth's ~186 (`firstMonument`). Padded to 75-125. */
+   *  ~p75: ~102 min across the five seeds (range 94-106), against the
+   *  first birth's ~171 (`firstMonument`). Padded to 75-125. */
   firstMonumentBirth2: { min: 75, max: 125 },
   /** Victorian complete on the second birth: the first Temple of the Grand
    *  Forge and the first Temple of the Unknown both finished, and Medicine
@@ -1622,10 +1622,8 @@ export const BANDS = {
    *  discourse chains, and researches only the chain to Medicine. Coffee is
    *  bought only with six trade positions (four sell bronze, one buys coffee).
    *
-   *  ~p75: ~240 min across the five seeds (range 231-260). The Temple of
-   *  the Unknown and Medicine land within a few minutes of each other; the
-   *  spread tracks the Forge and the research rate once the research clubs
-   *  run on the salons' discourse. Padded to 150-420. */
+   *  ~p75: ~289 min across the five seeds (range 252-290). Medicine lands well
+   *  before the Temple of the Unknown, whose bill waits longest on manuscript. Padded to 150-420. */
   victorianCompleteBirth2: { min: 150, max: 420 },
   /** Victorian complete on the third birth: the same milestone and `victorian`
    *  scope as Birth 2, from the brian3Rebirth world, which holds the
@@ -1634,7 +1632,7 @@ export const BANDS = {
    *  20 seconds in, keeps one shaman staffed all run, sets the fallback
    *  district to Metalworks, and leaves the attunement mode on its default.
    *
-   *  ~p75: ~185 min across the five seeds (range 180-185): the Forge lands
+   *  ~p75: ~184 min across the five seeds (range 181-185): the Forge lands
    *  first, then Medicine and the Temple of the Unknown follow. Padded to
    *  120-240. */
   victorianCompleteBirth3: { min: 120, max: 240 },
@@ -1644,7 +1642,7 @@ export const BANDS = {
    *  assigns each slot to a staffed boostable job that makes a resource it needs
    *  (the active goal's jobs first) while that resource is short of its cap.
    *
-   *  ~p75: ~84 min across the five seeds (range 82-85). Padded to 65-105. */
+   *  ~p75: ~87 min across the five seeds (range 83-88). Padded to 65-105. */
   victorianCompleteLoop6: { min: 65, max: 105 },
   /** Belle Époque done on the sixth loop: Victorian complete plus the steel
    *  press, academic organization, dramatic works, professional explorers,
@@ -1653,7 +1651,7 @@ export const BANDS = {
    *  builds the second Shaman Hut (the second shaman tech) and staffs both
    *  shamans, and leaves Blessings, crystallization and the diviner line alone.
    *
-   *  ~p75: ~87 min across the five seeds (range 85-87), a few minutes behind
+   *  ~p75: ~91 min across the five seeds (range 87-91), a few minutes behind
    *  Victorian complete.
    *  Padded to 68-110. */
   belleEpoqueDoneLoop6: { min: 68, max: 110 },
@@ -1661,7 +1659,7 @@ export const BANDS = {
    *  seeds as `belleEpoqueDoneLoop6`, from the brian12StartRsc1 world, the
    *  start of the first Research Surge Challenge.
    *
-   *  ~p75: ~69 min across the five seeds (range 68-74). Padded to 52-90. */
+   *  ~p75: ~71 min across the five seeds (range 70-73). Padded to 52-90. */
   belleEpoqueDoneLoop12: { min: 52, max: 90 },
 } as const;
 

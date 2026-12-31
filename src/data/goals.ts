@@ -275,6 +275,7 @@ export const GOALS: Goal[] = [
     parts: [{ kind: 'tech', id: 'iron_hoe' }],
     passedBy: 'blacksmith',
     help: {
+      paragraphs: [],
       techs: ['iron_hoe'],
     },
   },
