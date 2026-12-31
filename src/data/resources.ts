@@ -487,7 +487,7 @@ export const RESOURCES = {
     capped: true,
     name: 'Manuscript',
     icon: 'lorc/book-cover',
-    description: 'A bound codex of recorded debates. The durable form of discourse, kept in libraries and academies.',
+    description: 'A bound codex of recorded debates and some cultural stories. The durable form of discourse, kept in libraries and academies.',
     baseFactor: 33,
     baseRarity: 7,
     tradeable: true,
