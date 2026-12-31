@@ -31,7 +31,7 @@ describe('the librarian research chain', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 1 },
       resources: { paper: 10 },
     }));
@@ -47,7 +47,7 @@ describe('the librarian research chain', () => {
       population: 3,
       buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 2 },
       resources: { paper: 100 },
     }));
@@ -56,53 +56,23 @@ describe('the librarian research chain', () => {
     expect(rates.research).toBeCloseTo(3 * RESEARCH * (1 + 2 * LIB_BOOST), 5);
   });
 
-  it('each librarian adds research storage capacity', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['library', 'library', 'library'],
-      unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
-      workers: { librarian: 3 },
-    }));
-
-    const noLibrarians = new GameEngine(createTestWorld({
-      buildings: ['library', 'library', 'library'],
-      unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
-    }));
-    const oneLibrarian = new GameEngine(createTestWorld({
-      buildings: ['library', 'library', 'library'],
-      unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
-      workers: { librarian: 1 },
-    }));
-    const perLibrarian = oneLibrarian.getMaxStorage('research') - noLibrarians.getMaxStorage('research');
-
-    expect(perLibrarian).toBeGreaterThan(0);
-    expect(engine.getMaxStorage('research') - noLibrarians.getMaxStorage('research'))
-      .toBe(3 * perLibrarian);
-  });
-
-  it('librarian storage bonus persists across ticks', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld({
+  it('a library holds no librarian until librarianship, and anyone assigned goes back to the default job', () => {
+    expect.assertions(4);
+    const world = (researchedTechs: string[]) => new GameEngine(createTestWorld({
       population: 2,
-      maxPopulation: 2,
-      buildings: ['library', 'library'],
+      buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      monuments: { monument_of_the_unknown: 1 },
+      researchedTechs,
       workers: { librarian: 2 },
-      resources: { paper: 100, research: 0 },
     }));
+    const locked = world(['writing']).getState();
+    const open = world(['writing', 'librarianship']).getState();
 
-    // maxPopulation = 2 means no births during the test. The cap sits well
-    // above what 100 ticks produce, so the stock is the plain accumulation.
-    expect(engine.getMaxStorage('research')).toBeGreaterThan(2 * RESEARCH * (1 + 2 * LIB_BOOST) * 100);
-
-    engine.runTicks(100);
-
-    expect(engine.getState().resources.research)
-      .toBeCloseTo(2 * RESEARCH * (1 + 2 * LIB_BOOST) * 100, 5);
+    expect(locked.jobs['librarian']!.capacity).toBe(0);
+    expect(locked.jobs[locked.defaultJob]!.workers).toBe(2);
+    expect(open.jobs['librarian']!.capacity).toBe(2);
+    expect(open.jobs['librarian']!.workers).toBe(2);
   });
 
   it('a librarian skips its turn without enough paper', () => {
@@ -110,7 +80,7 @@ describe('the librarian research chain', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 1 },
       resources: { paper: 0 },
     }));
@@ -131,7 +101,7 @@ describe('the librarian research chain', () => {
       maxPopulation: 2,
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 1 },
       resources: { paper: 100 },
     }));
@@ -140,7 +110,7 @@ describe('the librarian research chain', () => {
       maxPopulation: 2,
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 1 },
       resources: { paper: 0 },
     }));
@@ -149,7 +119,7 @@ describe('the librarian research chain', () => {
       maxPopulation: 2,
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: {},
       resources: { paper: 0 },
     }));
@@ -168,7 +138,7 @@ describe('the librarian research chain', () => {
       maxPopulation: 5,
       buildings: ['paper_mill', 'library', 'library'],
       unlockedBuildings: ['paper_mill', 'library'],
-      researchedTechs: ['paper_making', 'writing'],
+      researchedTechs: ['paper_making', 'writing', 'librarianship'],
       workers: { paper_maker: 3, librarian: 1 },
       resources: { wood: 1000, paper: 100, research: 0 },
     }));

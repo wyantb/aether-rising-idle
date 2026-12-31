@@ -77,6 +77,7 @@ describe('getResourceBreakdown', () => {
       population: 5,
       buildings: ['estate', 'library'],
       unlockedBuildings: ['estate', 'library'],
+      researchedTechs: ['librarianship'],
       workers: { chief: 1, librarian: 1 },
       // The librarian's boost is gated on paper: without it the job is
       // inactive and grants no multiplier. Provide paper so it fires.
@@ -137,6 +138,7 @@ describe('getResourceBreakdown', () => {
       population: 5,
       buildings: ['estate', 'library'],
       unlockedBuildings: ['estate', 'library'],
+      researchedTechs: ['librarianship'],
       workers: { chief: 1, librarian: 2 },
     }));
 
@@ -162,6 +164,7 @@ describe('getResourceBreakdown', () => {
       population: 5,
       buildings: ['farm', 'estate', 'library', 'academia'],
       unlockedBuildings: ['farm', 'estate', 'library', 'academia'],
+      researchedTechs: ['librarianship'],
       workers: { farmer: 2, chief: 1, librarian: 1, philosopher: 1 },
       resources: { paper: 100, clay: 100 },
     }));

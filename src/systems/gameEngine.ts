@@ -10,7 +10,7 @@ import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
-import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
+import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, isJobTechLocked, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
 import { DEFAULT_SPECIES_ID, NEUTRAL_STATS, SPECIES, STAT_NAMES } from '../data/species.js';
@@ -276,6 +276,7 @@ class GameEngine {
     // Finished monuments and buildings with extra job slots add capacity on
     // top of the buildings' own.
     this.addMonumentJobSlots();
+    this.closeTechLockedJobs();
 
     // Rebuild instance counter from existing buildings
     for (const instanceKey of Object.keys(this.state.buildings)) {
@@ -291,6 +292,24 @@ class GameEngine {
         );
       }
     }
+  }
+
+  /**
+   * A job whose tech is not researched holds no slots, whatever buildings and
+   * monuments grant; anyone assigned to it returns to the default job.
+   */
+  private closeTechLockedJobs(): void {
+    let released = false;
+    for (const job of Object.values(this.state.jobs)) {
+      if (!isJobTechLocked(job.id, this.state.researchedTechnologies)) {continue;}
+      job.capacity = 0;
+      if (job.workers > 0) {
+        job.workers = 0;
+        released = true;
+      }
+    }
+
+    if (released) {this.balanceWorkers();}
   }
 
   /**
@@ -553,7 +572,7 @@ class GameEngine {
     return capacity;
   }
 
-  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean | undefined } {
+  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number> } {
     return this.state.settings.jobPools[poolId] ??= {
       enabled: false,
       ratios: { ...JOB_POOLS[poolId]?.defaultRatios },
@@ -574,20 +593,6 @@ class GameEngine {
     if (!JOB_POOLS[poolId] || !Number.isFinite(ratio)) {return;}
 
     this.ensureJobPoolSettings(poolId).ratios[resource] = clampJobPoolRatio(ratio);
-    this.jobPoolDirty = true;
-    this.notify();
-  }
-
-  /** Whether the research pool swaps librarians in when the research cap holds a tech back (on until the player turns it off). */
-  getJobPoolBoostCap(poolId: string): boolean {
-    return this.state.settings.jobPools[poolId]?.boostCap ?? true;
-  }
-
-  /** Turn the research pool's cap boost on or off. */
-  setJobPoolBoostCap(poolId: string, boostCap: boolean): void {
-    if (!JOB_POOLS[poolId]?.research) {return;}
-
-    this.ensureJobPoolSettings(poolId).boostCap = boostCap;
     this.jobPoolDirty = true;
     this.notify();
   }
@@ -760,7 +765,6 @@ class GameEngine {
       this.updateJobPoolFull('research');
     }
 
-    const librarian = this.getResearchCapLibrarians(poolId);
     const counts = allocateResearchPool({
       total,
       jobs: members.map(({ member, job }) => ({
@@ -771,7 +775,6 @@ class GameEngine {
       })),
       ratios: this.getJobPoolRatios(poolId),
       evaluate,
-      ...(librarian ? { capLibrarians: librarian } : {}),
     });
 
     let changed = false;
@@ -912,51 +915,6 @@ class GameEngine {
 
       return { research: research * model.researchBoost, discourse, feed: feedKey ? feed - feedDecay : 0 };
     };
-  }
-
-  /**
-   * The librarians the research cap needs, or undefined for none: while
-   * research sits at the cap the pool holds without them, the cheapest tech
-   * above that cap which their storage could reach decides how many. Their
-   * own storage is left out of the cap this reads, so the answer does not
-   * move as they are placed, and it lapses once the tech is bought.
-   */
-  private getResearchCapLibrarians(poolId: string): { jobId: string; count: number } | undefined {
-    const state = this.state;
-    const librarian = state.jobs['librarian'];
-    if (!this.getJobPoolBoostCap(poolId) || !librarian || librarian.capacity <= 0) {return undefined;}
-
-    const saved = librarian.workers;
-    const capWith = (count: number): number => {
-      librarian.workers = count;
-
-      return this.getMaxStorage('research');
-    };
-    try {
-      const capWithout = capWith(0);
-      const reachable = capWith(librarian.capacity);
-      if (state.resources.research < capWithout * 0.99) {return undefined;}
-
-      let cheapest = Infinity;
-      for (const tech of Object.values(TECHNOLOGIES) as TechnologyEntry[]) {
-        if (tech.grantedOnly || this.isTechnologyResearched(tech.id)) {continue;}
-        if (!tech.prereqs.every((prereq) => this.isTechnologyResearched(prereq))) {continue;}
-        if (!hasRequiredSkillsState(state, tech.requiresSkills) || !hasRequiredEquipmentState(state, tech.requiresEquipment)) {continue;}
-        if (isTechHiddenBySkillState(state, tech)) {continue;}
-
-        const cost = getTechResearchCostState(state, tech.id);
-        if (cost > capWithout + 1e-6 && cost <= reachable + 1e-6) {cheapest = Math.min(cheapest, cost);}
-      }
-
-      if (!Number.isFinite(cheapest)) {return undefined;}
-
-      let count = 1;
-      while (count < librarian.capacity && capWith(count) < cheapest - 1e-6) {count++;}
-
-      return { jobId: 'librarian', count };
-    } finally {
-      librarian.workers = saved;
-    }
   }
 
   /** Track whether a resource's storage is full, with a margin so the answer does not flicker. */
@@ -2094,7 +2052,7 @@ class GameEngine {
     // Each building adds its job capacity (1 plus any tech-gated
     // jobBonusUpgrades) to its associated job.
     const jobId = BUILDING_JOB_MAP[buildingId];
-    if (jobId && this.state.jobs[jobId]) {
+    if (jobId && this.state.jobs[jobId] && !isJobTechLocked(jobId, this.state.researchedTechnologies)) {
       const type = getBuildingType(buildingId);
       const bonus = type
         ? getEffectiveJobBonus(type, new Set(this.state.researchedTechnologies))
@@ -3254,7 +3212,7 @@ class GameEngine {
     // Defaultable jobs are locked at the bottom and cannot be moved.
     if (JOBS[jobId]?.canDefault) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.researchedTechnologies, this.state.jobOrder);
     const index = visible.indexOf(jobId);
 
     if (index < 0) {return false;}
@@ -3294,7 +3252,7 @@ class GameEngine {
   reorderJob(jobId: string, targetIndex: number): boolean {
     if (!this.state.jobs[jobId] || this.state.settings.suggestedJobOrder) {return false;}
 
-    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.jobOrder);
+    const visible = getAvailableJobIds(this.state.buildingCounts, this.state.researchedTechnologies, this.state.jobOrder);
     const from = visible.indexOf(jobId);
 
     if (from < 0) {return false;}

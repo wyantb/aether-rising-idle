@@ -7,6 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { getGameState, resetGameState } from '../../hooks/useGameState.js';
 import { useSaveActions } from '../../hooks/useSaveSystem.js';
 import { serializeState } from '../saveSystem.js';
+import { isJobTechLocked } from '../../data/jobs.js';
 import type { SavePayload } from '../../types/saveFile.js';
 
 /**
@@ -38,6 +39,21 @@ const keptParts = (payload: SavePayload) => ({
 });
 
 /**
+ * A job whose tech the save has not researched holds nobody, so the loaded
+ * world has those people on the default job.
+ */
+const releaseLockedJobs = (kept: ReturnType<typeof keptParts>, payload: SavePayload): ReturnType<typeof keptParts> => {
+  const workers: Record<string, number> = { ...kept.workers };
+  for (const jobId of Object.keys(workers)) {
+    if (!isJobTechLocked(jobId, payload.researchedTechnologies ?? [])) {continue;}
+    workers[payload.defaultJob!]! += workers[jobId]!;
+    workers[jobId] = 0;
+  }
+
+  return { ...kept, workers };
+};
+
+/**
  * Import one save the way the Settings panel does, into a new game. Throws
  * when the game refuses it, or loads it with parts missing.
  */
@@ -55,7 +71,7 @@ const loadCompatSave = async (name: string): Promise<void> => {
   // loader drops shows up as a difference.
   const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
   const written = JSON.parse((gzipped ? gunzipSync(bytes) : bytes).toString('utf8')) as { state: SavePayload };
-  const expected = keptParts(written.state);
+  const expected = releaseLockedJobs(keptParts(written.state), written.state);
   const loaded = keptParts(serializeState(getGameState().gameEngine.getState()));
 
   const changed = (Object.keys(expected) as (keyof typeof expected)[]).filter((part) => {

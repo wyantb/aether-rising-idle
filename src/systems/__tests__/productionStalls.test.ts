@@ -133,7 +133,7 @@ describe('production stalls', () => {
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 2 },
       // No paper: the librarian waits, but produces nothing.
     }));

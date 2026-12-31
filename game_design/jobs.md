@@ -9,6 +9,8 @@ per worker, a capacity (often tied to buildings), and optional default status.
   Each worker in a job generates a fixed rate per tick.
 - **Job capacity comes from buildings.** Each building of a given type adds
   one capacity slot for its associated job. E.g., three Lumberjack Camps → three Lumberjack job slots.
+- **A job may wait for a tech** (`requiresTech` on the job def, the librarian). Until it is researched the job has
+  no slots, whatever buildings and monuments grant, and is not listed; anyone assigned to it returns to the default job.
 - **Uncapped jobs** (Settler, Unemployed) have no capacity limit and can be set as the
   "default" job. When a population point becomes available (new life), it
   is assigned to the default job automatically.
@@ -275,19 +277,14 @@ World Influence multipliers, the population's own research) once per pass, and w
 change (the research assistant's and librarian's effects) once per count of them, so a trial staffing is a few
 multiplications:
 
-1. **The research cap.** With `settings.jobPools.research.boostCap` on (the default), when research
-   sits at the cap the pool holds without its librarians and some tech's research cost lies above that cap
-   but within what every librarian slot would reach, the fewest librarians that reach the cheapest such tech
-   are placed first. The cap is read with the librarians taken out, so the answer holds as they are placed, and
-   it lapses once the tech is bought, when the librarians go back to the other rules.
-2. **The scribe, a feeder.** The scribe makes manuscripts, not research, and is managed for manuscripts
+1. **The scribe, a feeder.** The scribe makes manuscripts, not research, and is managed for manuscripts
    (the pool's member list gives it that resource). It gets workers while manuscripts' net income is negative
    (at most its slots, and within the discourse limit), and none while manuscript storage is full (full from 99% of
    the cap until it falls under 90%), unless research storage is full too (same margin): manuscripts pay
-   scientific influence as they are made, so a full store of them still earns, and the Scribes keep their slots. Beyond break-even it takes part by its ratio like any other job (step 3); with no ratio
+   scientific influence as they are made, so a full store of them still earns, and the Scribes keep their slots. Beyond break-even it takes part by its ratio like any other job (step 2); with no ratio
    it gets only its break-even workers and the optimizer never places it.
-3. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
-4. **The optimizer.** Every other job except the scribe (the librarians included) gets workers one at a time wherever the
+2. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
+3. **The optimizer.** Every other job except the scribe (the librarians included) gets workers one at a time wherever the
    net research rate rises most, stopping when no job adds research. Workers who fit nowhere go to the default job.
 
 Discourse is a hard limit: a job that eats discourse (the researcher) is never given a worker that would take

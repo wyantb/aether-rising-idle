@@ -13,7 +13,7 @@ describe('getGranterBreakdown', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
       buildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 1 },
       resources: { paper: 100 },
     }));

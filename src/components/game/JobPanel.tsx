@@ -38,6 +38,7 @@ const JobPanel: Component = () => {
     const all = gameState.getJobs();
     const visible = getAvailableJobIds(
       gameState.getBuildingCounts(),
+      gameState.state.researchedTechnologies,
       getJobPriorityOrder(gameState.state),
     );
 
@@ -63,7 +64,8 @@ const JobPanel: Component = () => {
 
   // The category select lists only categories among the jobs the player sees.
   const categoryOptions = createMemo(() => getJobCategoryFilterOptions(
-    getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state)),
+    getAvailableJobIds(
+      gameState.getBuildingCounts(), gameState.state.researchedTechnologies, getJobPriorityOrder(gameState.state)),
   ));
 
   // The job that is dragged goes to the place of the job it is dropped on.

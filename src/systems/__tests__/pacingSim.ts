@@ -89,6 +89,7 @@ export const VICTORIAN_TECHS = [
   'salon',
   'salon_theatre',
   'learned_society',
+  'librarianship',
   'research_lab',
   'painting',
   'sculpture',
@@ -914,22 +915,6 @@ function researchBuildingSaving(engine: GameEngine, scope: Scope): boolean {
   });
 }
 
-/**
- * The research cap the librarians have to reach, or 0 when none are needed:
- * the cheapest researchable tech, only while every researchable tech costs
- * more than the cap holds without them. Buying that tech drops the target, so
- * the next step sends the librarians home. Call with no librarians staffed.
- */
-function librarianTarget(engine: GameEngine, scope: Scope): number {
-  const costs = researchCandidates(engine, scope).map((t) => t.researchCost);
-
-  if (costs.length === 0) {return 0;}
-
-  const cheapest = Math.min(...costs);
-
-  return cheapest > engine.getMaxStorage('research') ? cheapest : 0;
-}
-
 /** The plays the most expensive pending building in the build order still needs. */
 function pendingPlaysCost(engine: GameEngine, scope: Scope): number {
   const state = engine.getState();
@@ -997,8 +982,8 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // reserve and the blacksmith for the iron reserve: each forge's upkeep
   // drains the stock the era's forge-priced buildings need to be paid
   // from. The librarian and the chief multiply research, so once every
-  // tech in scope is researched they step aside and their paper goes to
-  // the playwrights (or, in the iron age, the philosophers).
+  // tech in scope is researched they step aside and the librarians' paper
+  // goes to the playwrights (or, in the iron age, the philosophers).
   const done = new Set(engine.getState().researchedTechnologies);
   const ceiling = SCOPE_CEILING[scope];
   // Monuments costs more research than the cap holds until the Observatory
@@ -1059,8 +1044,6 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     ...Object.entries(goalCaps).map(([jobId, cap]) => ({ jobId, cap })),
     ...statusQuo.slice(firstNonBasic).filter((entry) => !(entry.jobId in goalCaps)),
   ];
-  // Everyone is on the default job here, so this is the cap with no librarians.
-  const researchTarget = librarianTarget(engine, scope);
   for (const { jobId, cap: wanted } of priority) {
     const live = engine.getState();
     const job = live.jobs[jobId];
@@ -1081,29 +1064,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     if (monumentBuilding && (jobId === 'brazier_tender' || jobId === 'blacksmith')) {continue;}
     if (jobId === 'brazier_tender' && live.resources.bronze < bronzeReserve) {continue;}
     if (jobId === 'blacksmith' && live.resources.iron < ironReserve) {continue;}
-    if (jobId === 'librarian') {
-      if (researchBuildingSaving(engine, scope)) {continue;}
-
-      // One at a time, only as many as lift the cap to the target.
-      while (
-        engine.getMaxStorage('research') < researchTarget
-        && live.jobs[jobId]!.workers < live.jobs[jobId]!.capacity
-      ) {
-        // assignWorkers succeeds even when nobody is free to move.
-        const before = live.jobs[jobId]!.workers;
-        engine.assignWorkers(jobId, 1);
-
-        if (live.jobs[jobId]!.workers === before) {break;}
-      }
-
-      // Short of the target they buy nothing, so their paper is better spent
-      // elsewhere (the Observatory's manuscript, which lifts the cap).
-      if (engine.getMaxStorage('research') < researchTarget) {
-        engine.assignWorkers(jobId, -live.jobs[jobId]!.workers);
-      }
-
-      continue;
-    }
+    if (jobId === 'librarian' && researchBuildingSaving(engine, scope)) {continue;}
 
     // Scribes (manuscript producers) are paper consumers too, and they
     // compete with the libraries, academias, scriptoriums and drama
@@ -1120,8 +1081,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // paper-priced building is pending: the iron chain needs the workers
     // more than the capped paper stock needs another producer. A thin
     // margin keeps the philosopher (a paper consumer) fed.
-    const paperWanted = researchTarget > 0 && live.resources.paper < engine.getMaxStorage('paper');
-    if (jobId === 'paper_maker' && !paperPending && !paperWanted && live.resources.paper >= 50) {
+    if (jobId === 'paper_maker' && !paperPending && live.resources.paper >= 50) {
       continue;
     }
 
@@ -1136,9 +1096,9 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
       continue;
     }
 
-    // The Victorian research costs outgrow the cap that ten librarians lift,
-    // so every library gets one.
-    const cap = jobId === 'chief' && allTechsDone
+    // The Victorian research costs are high enough that every library gets a
+    // librarian.
+    const cap = (jobId === 'chief' || jobId === 'librarian') && allTechsDone
       ? 0
       : jobId === 'shaman' && scope === 'belleEpoque' ? Infinity
         : jobId === 'librarian' && isVictorianScope(scope) ? Infinity
@@ -1612,7 +1572,7 @@ export const BANDS = {
   /** The classical age complete: astronomy researched and the Observatory
    *  built. Astronomy costs 4000 research, so the policy must raise the
    *  research cap from the iron age's ~1500 to 4000+ via 10 libraries, 2
-   *  academias, and staffed librarians/philosophers. The Observatory
+   *  academias and their storage techs. The Observatory
    *  itself costs discourse:5, which requires gating the scribes so
    *  philosophers' discourse production banks faster than scribes
    *  consume it. The 2nd academia's scaled plays cost (68) also requires

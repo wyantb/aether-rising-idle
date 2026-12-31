@@ -620,8 +620,6 @@ export type RocketProgress = z.infer<typeof RocketProgressSchema>;
 export const JobPoolSettingsSchema = z.object({
   enabled: z.boolean().default(false),
   ratios: z.record(z.string(), z.number()),
-  /** The research pool only: swap librarians in when the research cap holds a tech back (on while unset). */
-  boostCap: z.boolean().optional(),
 });
 
 export type JobPoolSettings = z.infer<typeof JobPoolSettingsSchema>;

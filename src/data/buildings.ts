@@ -311,11 +311,14 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'library',
     name: 'Library',
-    description: 'A repository of written research. Provides a librarian job and additional research cap.',
+    // TODO BRIAN
+    description: 'A repository of written research. Adds research cap, and in time can employ a librarian.',
     cost: { wood: 100, stone: 100, clay: 20, paper: 20 },
     requiresTechs: ['writing'],
     storageBonus: { research: 125 },
     storageBonusUpgrades: [
+      { requiresTech: 'library_playscripts', bonus: { research: 25 } },
+      { requiresTech: 'library_treatises', bonus: { research: 50 } },
       { requiresTech: 'patronize_library', bonus: { research: 100 } },
       { requiresTech: 'manuscript_binding', bonus: { paper: 100, manuscript: 5 } },
     ],
@@ -538,7 +541,8 @@ export const BUILDING_TYPES: BuildingType[] = [
     requiresTechs: ['philosophy'],
     storageBonus: { research: 250, discourse: 50 },
     storageBonusUpgrades: [
-      { requiresTech: 'patronize_academia', bonus: { research: 250 } },
+      { requiresTech: 'patronize_academia', bonus: { research: 375 } },
+      { requiresTech: 'inspired_academics', bonus: { research: 125 } },
     ],
     category: 'Research District',
   },

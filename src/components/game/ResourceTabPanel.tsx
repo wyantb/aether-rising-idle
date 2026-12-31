@@ -56,7 +56,8 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
       return { producerJobIds: [], consumerJobIds: [], jobIds: [], buildingIds: new Set<string>() };
     }
 
-    const visibleJobIds = getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state));
+    const visibleJobIds = getAvailableJobIds(
+      gameState.getBuildingCounts(), gameState.state.researchedTechnologies, getJobPriorityOrder(gameState.state));
 
     if (target === 'gold') {
       return getGoldTabEntries(visibleJobIds);
@@ -84,7 +85,8 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
   // The population tab's global jobs; no other tab has these sections.
   const globalEntries = createMemo(() => (isPopulation()
     ? getGlobalJobEntries(
-      getAvailableJobIds(gameState.getBuildingCounts(), getJobPriorityOrder(gameState.state)),
+      getAvailableJobIds(
+        gameState.getBuildingCounts(), gameState.state.researchedTechnologies, getJobPriorityOrder(gameState.state)),
       (jobId) => getPoolOfJob(jobId) !== undefined,
     )
     : { jobIds: [], buildingIds: new Set<string>() }));

@@ -62,35 +62,6 @@ describe('allocateResearchPool', () => {
     expect(sum(allocateResearchPool({ total: 5, jobs: [job('a', 10)], ratios: {}, evaluate }))).toBe(0);
   });
 
-  it('puts the librarians the cap needs first, then spends the rest', () => {
-    expect.assertions(2);
-    const evaluate = linear({ librarian: { research: 0, discourse: 0 }, club: { research: 8, discourse: 0 } });
-    const alloc = allocateResearchPool({
-      total: 6,
-      jobs: [job('librarian', 5), job('club', 20)],
-      ratios: {},
-      evaluate,
-      capLibrarians: { jobId: 'librarian', count: 3 },
-    });
-
-    expect(alloc['librarian']).toBe(3);
-    expect(alloc['club']).toBe(3);
-  });
-
-  it('holds the librarians to their slots and to the workers there are', () => {
-    expect.assertions(1);
-    const evaluate = linear({ librarian: { research: 0, discourse: 0 } });
-    const alloc = allocateResearchPool({
-      total: 2,
-      jobs: [job('librarian', 5)],
-      ratios: {},
-      evaluate,
-      capLibrarians: { jobId: 'librarian', count: 4 },
-    });
-
-    expect(alloc['librarian']).toBe(2);
-  });
-
   describe('feeders', () => {
     // Each scribe adds 1 feed a tick and eats 1 discourse; the world already eats `drain` feed.
     const feeding = (drain: number, discourse = 100) => (counts: Record<string, number>): ResearchPoolRates => ({

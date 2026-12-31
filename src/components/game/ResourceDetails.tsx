@@ -43,7 +43,7 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
     const key = resource();
     const jobId = key === undefined ? undefined : RESOURCES[key].production;
     if (key === undefined || !jobId) {return undefined;}
-    if (getAvailableJobIds(gameState.getBuildingCounts(), [jobId]).length === 0) {return undefined;}
+    if (getAvailableJobIds(gameState.getBuildingCounts(), gameState.state.researchedTechnologies, [jobId]).length === 0) {return undefined;}
     const job = gameState.getJobs()[jobId];
     const basePerTick = job?.production[key];
 

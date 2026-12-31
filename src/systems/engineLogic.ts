@@ -572,7 +572,7 @@ function isTempleBoostUnlockedState(state: WorldState, monumentId: string): bool
 /** Every temple boost slot, in catalog order then copy order. */
 export function getTempleBoostSlotsState(state: WorldState): TempleBoostSlot[] {
   const slots: TempleBoostSlot[] = [];
-  const visibleJobs = new Set(getAvailableJobIds(state.buildingCounts, state.jobOrder));
+  const visibleJobs = new Set(getAvailableJobIds(state.buildingCounts, state.researchedTechnologies, state.jobOrder));
   for (const type of MONUMENTS) {
     if (!isTempleBoostUnlockedState(state, type.id)) {continue;}
     const factor = getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback));
@@ -1194,7 +1194,6 @@ export function getPopulationCapacityState(state: WorldState): number {
  *
  * Gold is uncapped. Tech-gated resources return 0 until unlocked.
  * Each ceramist employed makes sheds 5% more spacious.
- * Each librarian adds 100 research storage.
  */
 export function getMaxStorageState(
   state: WorldState,
@@ -1265,17 +1264,8 @@ export function getMaxStorageState(
   buildingBonus += getMonumentStorageBonus(state, resource);
 
   const base = state.cityCenter.storage[resource] + getCityVaultAddendState(state, resource);
-  // The librarian and philosopher each add research storage per active
-  // worker. The librarian's is +100 (from the Library chain); the
-  // philosopher's is +250 (from the Academia chain).
-  let perJobResearchBonus = 0;
-  if (resource === 'research') {
-    perJobResearchBonus += (state.jobs['librarian']?.workers ?? 0) * 100;
-    perJobResearchBonus += (state.jobs['philosopher']?.workers ?? 0) * 250;
-  }
-
   // Faith Power storage buys apply as a terminal multiplier on the cap.
-  const cap = (base + buildingBonus) + perJobResearchBonus;
+  const cap = base + buildingBonus;
 
   return cap * getFaithStorageMultiplierState(state, resource) * getChallengeStorageMultiplierState(state, resource);
 }
@@ -1370,18 +1360,6 @@ export function getStorageBreakdownState(
     const count = getMonumentCompleted(state, type.id);
     if (per > 0 && count > 0) {
       entries.push({ label: type.name, value: count * per });
-    }
-  }
-
-  // Librarians and philosophers each add per-worker research storage.
-  if (resource === 'research') {
-    const librarianWorkers = state.jobs['librarian']?.workers ?? 0;
-    if (librarianWorkers > 0) {
-      entries.push({ label: 'Librarians', value: librarianWorkers * 100 });
-    }
-    const philosopherWorkers = state.jobs['philosopher']?.workers ?? 0;
-    if (philosopherWorkers > 0) {
-      entries.push({ label: 'Philosophers', value: philosopherWorkers * 250 });
     }
   }
 

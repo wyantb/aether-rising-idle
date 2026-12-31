@@ -522,7 +522,7 @@ describe('Village-2 discovery skill and friendly unlocks', () => {
 
     const counts = engine.getState().buildingCounts;
     expect(engine.getVillages()[1]!.status).toBe('discovered');
-    expect(isJobAvailable('astronomer', counts)).toBe(true);
+    expect(isJobAvailable('astronomer', counts, engine.getState().researchedTechnologies)).toBe(true);
   });
 
   it('revokes a granted tech on rebirth (per-world unlocks)', () => {

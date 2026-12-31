@@ -1,3 +1,4 @@
+import type { TechnologyId } from './technologies.js';
 import type { Job, ResourceOptional } from '../types/worldState.js';
 import { RESOURCES, isManufacturedCategory, type ResourceEnum } from './resources.js';
 import { getUnitsPerTrade } from './market.js';
@@ -15,6 +16,8 @@ const ZERO: ResourceOptional = {};
 type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consumption'> & {
   /** The building that unlocks this job, or null for jobs that need no building. */
   buildingId: BuildingId | null;
+  /** The job holds no slots, and is not listed, until this tech is researched. */
+  requiresTech?: TechnologyId;
   production: ResourceOptional;
   consumption: ResourceOptional;
   /**
@@ -381,13 +384,15 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   librarian: {
     id: 'librarian',
     name: 'Librarian',
-    description: 'Preserves and multiplies research. Consumes paper, +100 research storage each.',
+    // TODO BRIAN
+    description: 'Preserves and multiplies research. Consumes paper.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'library',
+    requiresTech: 'librarianship',
     poolGroup: 'research',
     production: {},
-    consumption: { paper: 0.2 },
+    consumption: { paper: 0.1 },
     boosts: {
       perWorker: 0.05,
       resource: 'research',
@@ -561,7 +566,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   philosopher: {
     id: 'philosopher',
     name: 'Philosopher',
-    description: 'A lover of wisdom, always seeking knowledge. Produces research directly, broadens the research capacity, and records discourse for the Scriptorium.',
+    // TODO BRIAN
+    description: 'A lover of wisdom, always seeking knowledge. Produces research directly, and records discourse for the Scriptorium.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'academia',
@@ -1016,6 +1022,13 @@ export const getJobPriorityOrder = (state: {
   settings: { suggestedJobOrder: boolean };
 }): string[] => (state.settings.suggestedJobOrder ? DEFAULT_JOB_ORDER : state.jobOrder);
 
+/** Whether a job's own tech is still to be researched: it has no slots until then. */
+export const isJobTechLocked = (jobId: string, researched: readonly string[]): boolean => {
+  const tech = JOBS[jobId]?.requiresTech;
+
+  return tech !== undefined && !researched.includes(tech);
+};
+
 /**
  * True when a job is available to the player.
  *
@@ -1025,7 +1038,12 @@ export const getJobPriorityOrder = (state: {
 export const isJobAvailable = (
   jobId: string,
   buildingCounts: Record<string, number>,
+  researched: readonly string[],
 ): boolean => {
+  if (isJobTechLocked(jobId, researched)) {
+    return false;
+  }
+
   const buildingId = BUILDING_FOR_JOB[jobId];
 
   if (!buildingId) {
@@ -1043,8 +1061,9 @@ export const isJobAvailable = (
  */
 export const getAvailableJobIds = (
   buildingCounts: Record<string, number>,
+  researched: readonly string[],
   jobIds: string[] = Object.keys(JOBS),
-): string[] => jobIds.filter((jobId) => isJobAvailable(jobId, buildingCounts));
+): string[] => jobIds.filter((jobId) => isJobAvailable(jobId, buildingCounts, researched));
 
 /**
  * Normalize a job priority order.

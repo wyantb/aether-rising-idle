@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
-import { TECHNOLOGIES } from '../../data/technologies.js';
-import type { TechnologyEntry } from '../../data/technologies.js';
-import { getTechResearchCostState } from '../engineLogic.js';
 import { JOB_POOLS, JOB_POOL_IDS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
@@ -407,7 +404,7 @@ describe('research pool', () => {
       const engine = researchEngine({
         buildings: [LIBRARY.buildingId!, CLUB.buildingId!, ACADEMIA.buildingId!, scribeBuilding, scribeBuilding],
         resources: { food: 500, paper: 500, clay: 500, discourse: 1000 },
-        researchedTechs: ['manuscript_binding'],
+        researchedTechs: ['manuscript_binding', 'librarianship'],
       });
       engine.setJobPoolRatio(RES, 'scribe', 100);
       engine.assignJobPoolWorkers(RES, 12);
@@ -432,6 +429,7 @@ describe('research pool', () => {
       buildings,
       resources: { food: 500, paper: 500, clay: 500, discourse: 100 },
       workers: { chief: 1, librarian: 2 },
+      researchedTechs: ['librarianship'],
     });
     const hand = new GameEngine(createTestWorld(world()));
     const handResearch = hand.getResourceRates().research;
@@ -442,50 +440,5 @@ describe('research pool', () => {
 
     expect(pooled.research).toBeGreaterThanOrEqual(handResearch - 1e-6);
     expect(pooled.discourse).toBeGreaterThanOrEqual(-1e-9);
-  });
-
-  it('swaps librarians in only while research sits at a cap that holds back a tech they can reach', () => {
-    expect.assertions(4);
-    // The cheapest tech left once everything under 400 research is done: the one the cap has to reach.
-    const all = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.grantedOnly);
-    const costOf = (t: TechnologyEntry): number => getTechResearchCostState(createTestWorld({}), t.id);
-    const done = new Set(all.filter((t) => costOf(t) < 400).map((t) => t.id));
-    const cost = Math.min(...all
-      .filter((t) => !done.has(t.id) && t.prereqs.every((prereq) => done.has(prereq))
-        && !t.requiresSkills?.length && !t.requiresEquipment?.length)
-      .map(costOf));
-    const engine = researchEngine({ researchedTechs: [...done] });
-    const state = engine.getState();
-    const libraryWorkers = (): number => state.jobs['librarian']!.workers;
-    // Exactly as many workers as the philosopher and researcher slots hold, so a librarian is only there when the cap needs one.
-    const slots = state.jobs['philosopher']!.capacity + state.jobs['researcher']!.capacity;
-    engine.setJobPoolBoostCap(RES, false);
-    engine.assignJobPoolWorkers(RES, slots);
-    engine.runTicks(25);
-    engine.setJobPoolBoostCap(RES, true);
-    const base = engine.getMaxStorage('research') - 100 * libraryWorkers();
-
-    // The cap sits 150 under the tech's cost: two librarians reach it.
-    state.cityCenter.storage.research += cost - 150 - base;
-    // The pool runs on the 25th tick; set the stock just before it so decay has not eaten it.
-    const pass = (stock: number): void => {
-      engine.runTicks(24);
-      state.resources.research = stock;
-      engine.runTicks(1);
-    };
-    pass(engine.getMaxStorage('research'));
-    expect(libraryWorkers()).toBe(2);
-
-    // The tech is bought, the stock drops, the librarians are no longer needed, and the philosophers take their places.
-    // (The optimizer may still keep one: a librarian lifts research by its own boost.)
-    pass(0);
-    expect(libraryWorkers()).toBeLessThan(2);
-
-    pass(engine.getMaxStorage('research'));
-    expect(libraryWorkers()).toBe(2);
-
-    engine.setJobPoolBoostCap(RES, false);
-    pass(engine.getMaxStorage('research'));
-    expect(libraryWorkers()).toBeLessThan(2);
   });
 });

@@ -4,15 +4,14 @@
  * and discourse net rates a staffing gives (boosters, upkeep and all).
  *
  * The order of the rules:
- *  1. The librarians the research cap needs come first (`capLibrarians`).
- *  2. A feeder (a job that makes no research but something the research
+ *  1. A feeder (a job that makes no research but something the research
  *     jobs live beside, like the scribe's manuscripts) gets workers while
  *     its resource's net rate is negative, unless its storage is full.
- *  3. Jobs with a ratio fill in proportion to it, up to their slots; a
+ *  2. Jobs with a ratio fill in proportion to it, up to their slots; a
  *     feeder with a full store is skipped.
- *  4. Every other job that is not a feeder is added one worker at a time
+ *  3. Every other job that is not a feeder is added one worker at a time
  *     wherever the research rate rises most, until a worker would add
- *     nothing or nobody is left. A feeder with no ratio stops at step 2.
+ *     nothing or nobody is left. A feeder with no ratio stops at step 1.
  *
  * Discourse is a hard limit: no worker is placed in a job that eats discourse
  * if the net discourse would then be below zero. Workers who fit nowhere
@@ -46,8 +45,6 @@ export interface ResearchPoolInput {
   ratios: Record<string, number>;
   /** The rates of a staffing, by job id. */
   evaluate: (counts: Record<string, number>) => ResearchPoolRates;
-  /** The librarian job and how many of it the research cap needs (0 for none). */
-  capLibrarians?: { jobId: string; count: number };
 }
 
 const EPSILON = 1e-9;
@@ -57,7 +54,6 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
   for (const job of input.jobs) {counts[job.jobId] = 0;}
 
   let remaining = Math.max(0, Math.floor(input.total));
-  const byId = new Map(input.jobs.map((job) => [job.jobId, job]));
 
   // The discourse limit: adding a worker to a discourse eater is only allowed
   // while the net stays at or above zero.
@@ -69,16 +65,7 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     return job.consumesDiscourse && rates.discourse < -EPSILON ? null : rates;
   };
 
-  // 1. The librarians the research cap needs.
-  const cap = input.capLibrarians;
-  const librarian = cap ? byId.get(cap.jobId) : undefined;
-  if (cap && librarian) {
-    const count = Math.min(cap.count, librarian.room, remaining);
-    counts[cap.jobId] = count;
-    remaining -= count;
-  }
-
-  // 2. The feeders, to break even.
+  // 1. The feeders, to break even.
   const feeders = input.jobs.filter((job) => job.feeder && !job.feedFull);
   for (const feeder of feeders) {
     while (remaining > 0 && counts[feeder.jobId]! < feeder.room && (input.evaluate(counts).feed ?? 0) < -EPSILON) {
@@ -89,9 +76,8 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     }
   }
 
-  // 3. The ratio'd jobs, one worker at a time to the one furthest below its share.
-  const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && job.jobId !== cap?.jobId
-    && !(job.feeder && job.feedFull));
+  // 2. The ratio'd jobs, one worker at a time to the one furthest below its share.
+  const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && !(job.feeder && job.feedFull));
   const blocked = new Set<string>();
   while (remaining > 0) {
     let pick: ResearchPoolJob | undefined;
@@ -118,16 +104,15 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     remaining--;
   }
 
-  // 4. The rest to wherever research rises most.
-  const free = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) <= 0 && job.jobId !== cap?.jobId && !job.feeder);
-  const candidates = cap && librarian ? [...free, librarian] : free;
+  // 3. The rest to wherever research rises most.
+  const free = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) <= 0 && !job.feeder);
   let base = input.evaluate(counts);
   while (remaining > 0) {
     let best: ResearchPoolJob | undefined;
     let bestRates = base;
     let bestGain = EPSILON;
 
-    for (const job of candidates) {
+    for (const job of free) {
       if (counts[job.jobId]! >= job.room) {continue;}
 
       const rates = allowed(job);

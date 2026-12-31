@@ -41,7 +41,7 @@ export interface JobPoolDef {
    * the largest is 100.
    *
    * Most pools manage resource's rate/s net income; research behaves differently and optimizes a few goals,
-   * principally research/s while not losing discourse, plus librarians when the research cap holds a tech back.
+   * principally research/s while not losing discourse.
    * Via listed jobs instead of listed resources.
    */
   defaultRatios: Record<string, number>;
@@ -82,7 +82,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   research: {
     id: 'research',
     name: 'Research Pool',
-    description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative. It can swap librarians in when the research cap holds a tech back; ratios and options available with the wrench.',
+    description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative; ratios and options available with the wrench.',
     buyId: 'research_job_pool',
     category: 'metaphysical',
     group: 'research',
@@ -155,10 +155,9 @@ export const getPoolsForResource = (resource: string): JobPoolDef[] =>
 
 /** Copy a pool settings record so the copy shares no objects with the original. */
 export const copyJobPoolSettings = (
-  pools: Record<string, { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean | undefined }> | undefined,
-): Record<string, { enabled: boolean; ratios: Record<string, number>; boostCap?: boolean }> =>
+  pools: Record<string, { enabled: boolean; ratios: Record<string, number>; }> | undefined,
+): Record<string, { enabled: boolean; ratios: Record<string, number> }> =>
   Object.fromEntries(Object.entries(pools ?? {}).map(([id, pool]) => [id, {
     enabled: pool.enabled,
     ratios: { ...pool.ratios },
-    ...(pool.boostCap === undefined ? {} : { boostCap: pool.boostCap }),
   }]));

@@ -163,6 +163,8 @@ Costs live in `src/data/buildings.ts`.
 | Research Club | Learned Society | researcher | research and discourse storage |
 | Research Lab | Research Lab | research_assistant | research storage |
 
+The Library's librarian slot waits for the Librarianship tech (see `jobs.md`).
+
 A building may be limited by another building's count
 (`maxBuildingsFromBuilding`): there can never be more Research Labs than
 Academias.

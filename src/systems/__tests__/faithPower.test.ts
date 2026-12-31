@@ -199,7 +199,7 @@ describe('Faith productivity buys', () => {
       population: 3,
       buildings: ['library', 'library'],
       unlockedBuildings: ['library'],
-      researchedTechs: ['writing'],
+      researchedTechs: ['writing', 'librarianship'],
       workers: { librarian: 2 },
       resources: { paper: 100 },
     }));

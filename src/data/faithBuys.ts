@@ -201,7 +201,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   research_job_pool: {
     id: 'research_job_pool',
     name: 'QoL: Research Job Pool',
-    description: 'Adds a virtual job that allocates its people to the research jobs for you: jobs with a ratio, then whichever of the rest adds the most research a second while never letting discourse run negative. Can also boost librarians temporarily when research cap is needed. One-time.',
+    description: 'Adds a virtual job that allocates its people to the research jobs for you: jobs with a ratio, then whichever of the rest adds the most research a second while never letting discourse run negative. One-time.',
     cost: 15,
     repeatable: false,
     requiresBuys: ['raw_job_pool'],

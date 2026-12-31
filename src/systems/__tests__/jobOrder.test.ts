@@ -11,6 +11,7 @@ import { createTestWorld } from './testWorld.js';
 const visibleJobs = (engine: GameEngine): string[] =>
   getAvailableJobIds(
     engine.getState().buildingCounts,
+    engine.getState().researchedTechnologies,
     engine.getState().jobOrder,
   );
 
@@ -270,14 +271,14 @@ describe('moving a job to a place', () => {
 describe('which jobs the player sees', () => {
   it('hides a job whose building has not been built', () => {
     expect.assertions(2);
-    expect(isJobAvailable('lumberjack', {})).toBe(false);
-    expect(isJobAvailable('lumberjack', { lumberjack: 1 })).toBe(true);
+    expect(isJobAvailable('lumberjack', {}, [])).toBe(false);
+    expect(isJobAvailable('lumberjack', { lumberjack: 1 }, [])).toBe(true);
   });
 
   it('always shows a job that has no building', () => {
     expect.assertions(2);
-    expect(isJobAvailable('unemployed', {})).toBe(true);
-    expect(isJobAvailable('settler', {})).toBe(true);
+    expect(isJobAvailable('unemployed', {}, [])).toBe(true);
+    expect(isJobAvailable('settler', {}, [])).toBe(true);
   });
 
   it('shows the available jobs in the priority order', () => {

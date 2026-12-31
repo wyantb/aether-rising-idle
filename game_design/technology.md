@@ -21,7 +21,10 @@ species differ slightly. Research grows proportionally with your population.
 
 Research is capped by the **City Library**, a facility that comes with the
 City Center. The starting cap comes from the City Library def. Libraries, academias,
-patronage techs, monuments and Faith buys raise it. Research is clamped to
+monuments and Faith buys raise it; no job does. Cheap techs of each era raise what every
+library (`library_playscripts`, `library_treatises`, `patronize_library`) or academia
+(`patronize_academia`, `inspired_academics`) holds, through the building's
+`storageBonusUpgrades`. Research is clamped to
 its cap at the end of every tick, and research past the cap is not wasted:
 it becomes scientific influence (see `rebirth.md`).
 
@@ -116,6 +119,8 @@ steel line to research.
 - `painting` and `sculpture`, both after Salon: the Painter
   Studio and Sculpture Studio, whose works are pure cultural influence.
 - `learned_society`: the Research Club and the researcher.
+- `librarianship` (needs Learned Society): the librarian, a job each library holds only from
+  this tech (`requiresTech` on the job def).
 - `research_lab` (needs Learned Society): the Research Lab and the
   research assistant. The lab is built partly from steel, so building one
   needs the steel line.

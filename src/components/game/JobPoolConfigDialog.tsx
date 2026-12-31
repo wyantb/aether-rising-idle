@@ -48,20 +48,9 @@ const JobPoolConfigDialog: Component<{
           when={isResearch()}
           fallback={'While on, this virtual job pool decides which of its jobs each worker takes, and those jobs\' own buttons are locked. Every resource is first brought to break even. The rest of the workers follow the ratios below; a resource with no ratio gets only enough to break even, and a full one is skipped. Ratios are whole numbers from 0 to 100. Jobs are staffed as if their inputs will be there, so keep the jobs that feed them sufficiently staffed as well.'}
         >
-          While on, this virtual job pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Jobs with a ratio fill first, in proportion, up to their slots; scribes may drop out if manuscript production is full. Every other job then gets workers wherever they add the most research a second, without making discourse rate/s negative. With the cap boost on, librarians take over just enough workers to lift the research cap to the next tech when research is sitting at the cap.
+          While on, this virtual job pool decides which of its jobs each worker takes, and those jobs' own buttons are locked. Jobs with a ratio fill first, in proportion, up to their slots; scribes may drop out if manuscript production is full. Every other job then gets workers wherever they add the most research a second, without making discourse rate/s negative.
         </Show>
       </div>
-      <Show when={isResearch()}>
-        <div class="dialog-row">
-          <label class="dialog-label" for={`pool-boost-cap-${props.poolId}`}>Boost research cap when required</label>
-          <input
-            id={`pool-boost-cap-${props.poolId}`}
-            type="checkbox"
-            checked={gameState.getJobPoolBoostCap(props.poolId)}
-            onChange={(e) => gameState.setJobPoolBoostCap(props.poolId, e.currentTarget.checked)}
-          />
-        </div>
-      </Show>
       <div class="dialog-divider" />
       <For each={rows()}>
         {(row) => (
