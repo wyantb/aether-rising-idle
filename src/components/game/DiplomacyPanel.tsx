@@ -64,7 +64,7 @@ const DiplomacyPanel: Component = () => {
 
       <Show
         when={visibleVillages().length > 0}
-        fallback={<p class="diplomacy-empty">No villages discovered yet. Send explorers to find them.</p>}
+        fallback={<p class="diplomacy-empty">No villages discovered yet. Employed explorers will find them once you have enough maps.</p>}
       >
         <div class="village-group">
           <h3 class="category-heading">Near Portal</h3>
