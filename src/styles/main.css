@@ -2483,6 +2483,14 @@ body.light-mode .dialog-header {
   border-bottom-color: #ccc;
 }
 
+.dialog-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .dialog-header h3 {
   margin: 0;
   font-size: 1rem;
@@ -3893,17 +3901,9 @@ body.light-mode .faith-purchase-row {
 }
 
 .resource-tab-heading .tab-history-button,
-.resource-tab-heading .info-button {
+.resource-tab-heading .info-button,
+.dialog-title .info-button {
   margin: 0;
-}
-
-/* Details matches the jump buttons' size, on phones too, so the heading stays
-   short. */
-.resource-tab-heading .info-button {
-  min-width: 0;
-  min-height: 0;
-  padding: 4px 10px;
-  font-size: 0.8rem;
 }
 
 .resource-tab-count {

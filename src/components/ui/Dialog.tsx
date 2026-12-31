@@ -17,6 +17,8 @@ interface DialogProps {
   onClose: () => void;
   /** The title shown in the header. */
   title: string;
+  /** Controls shown in the header right after the title. */
+  titleExtra?: JSX.Element;
   /** The dialog body. */
   children: JSX.Element;
   /**
@@ -66,7 +68,10 @@ const Dialog: Component<DialogProps> = (props) => {
           onClick={(e) => e.stopPropagation()}
         >
           <div class="dialog-header">
-            <h3>{props.title}</h3>
+            <div class="dialog-title">
+              <h3>{props.title}</h3>
+              {props.titleExtra}
+            </div>
             <button
               class="dialog-close"
               onClick={() => props.onClose()}

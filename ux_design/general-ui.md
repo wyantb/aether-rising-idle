@@ -479,7 +479,7 @@ price column, header and cells, and the step buttons are about 40px squares
 for tapping (a media query on the same 768px bound as the breakpoint).
 
 The pane heading has a Details button (`ResourceDetails.tsx`) ahead of the jump
-buttons. Its dialog shows the description, then the target's mechanics notes
+buttons, and the grid view's resource dialog has it beside its title. Its dialog shows the description, then the target's mechanics notes
 (the `mechanics` prop of a resource def; `POPULATION_MECHANICS` for the
 population), then the net rate, then, for a resource with a dedicated job (the
 def's `production`) that the player has, that job's per-worker

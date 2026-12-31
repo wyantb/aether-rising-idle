@@ -797,6 +797,7 @@ const VillageView: Component<{
             open={isResourceDialogOpen()}
             onClose={closeResourceDialog}
             title={getResourceTabName(key())}
+            titleExtra={<ResourceDetails target={key()} />}
             panelId="resource-dialog"
           >
             <ResourceTabPanel resource={key()} />
