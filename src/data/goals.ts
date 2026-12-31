@@ -270,6 +270,27 @@ export const GOALS: Goal[] = [
     },
   },
   {
+    id: 'iron-hoe',
+    title: `Research ${techName('iron_hoe')}`,
+    parts: [{ kind: 'tech', id: 'iron_hoe' }],
+    passedBy: 'blacksmith',
+    help: {
+      techs: ['iron_hoe'],
+    },
+  },
+  {
+    id: 'iron-pick',
+    title: `Research ${techName('iron_pick')}`,
+    parts: [{ kind: 'tech', id: 'iron_pick' }],
+    passedBy: 'blacksmith',
+    help: {
+      paragraphs: [
+        `${techName('iron_pick')} is helpful to have ready before employing your first blacksmith, as it empowers all your copper, tin, and iron miners. This makes it far easier to keep your bronzesmiths and blacksmiths active indefinitely.`,
+      ],
+      techs: ['iron_pick'],
+    },
+  },
+  {
     id: 'blacksmith',
     title: 'Actively smith iron tools',
     parts: [job('blacksmith')],
