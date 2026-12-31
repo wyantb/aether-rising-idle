@@ -7,7 +7,6 @@ import { RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
 import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS } from '../../systems/population.js';
 import { TICKS_PER_SECOND } from '../../systems/ticks.js';
-import type { BreakdownEntry } from '../../systems/gameEngine.js';
 
 /**
  * The tooltip content of a resource, shared by the resource list rows and the
@@ -81,58 +80,69 @@ export const resourceAmountTooltip = (key: ResourceEnum): JSX.Element => {
     </div>
   );
 };
-/** The "Consuming" heading and a line per consumer, for the rate tooltip and the details dialog. */
-export const consumingLines = (consumers: BreakdownEntry[]): JSX.Element => (
-  <>
-    <div class="tooltip-storage-header">Consuming</div>
-    <For each={consumers}>
-      {(entry) => (
-        <div class="tooltip-storage-line">
-          {entry.label}: -{formatNumber(entry.value)}/s
-        </div>
-      )}
-    </For>
-  </>
-);
-
-export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Element => {
+/**
+ * The sections of a resource's rate that follow the rate itself: producers,
+ * consumers, multipliers, influence contributions, stall and time to full or
+ * empty. The rate tooltip and the details dialog both list them, each placing
+ * its own dividers; empty sections are left out. The producers are left out
+ * too when the only one is `soleProducerShown`, a job the caller already
+ * describes.
+ */
+export const resourceRateSections = (
+  key: ResourceEnum,
+  rate: number,
+  soleProducerShown?: string,
+): JSX.Element[] => {
   const gameState = getGameState();
   const cappedKey = cappedKeyOf(key);
-  const parts: JSX.Element[] = [
-    isResourceAtCap(key)
-      ? <div>Capped; contributing to influence instead.</div>
-      : <div>Changes by {formatNumber(rate)} per second.</div>,
-  ];
+  const parts: JSX.Element[] = [];
 
   const breakdown = gameState.getResourceBreakdown(key);
 
-  if (breakdown.producers.length > 0) {
-    parts.push(<div class="tooltip-divider" />);
-    parts.push(<div class="tooltip-storage-header">Producing</div>);
-    for (const entry of breakdown.producers) {
-      parts.push(
-        <div class="tooltip-storage-line">
-          {entry.label}: +{formatNumber(entry.value)}/s
-        </div>,
-      );
-    }
+  const repeatsShownJob = breakdown.producers.length === 1 && breakdown.producers[0]!.label === soleProducerShown;
+  if (breakdown.producers.length > 0 && !repeatsShownJob) {
+    parts.push(
+      <>
+        <div class="tooltip-storage-header">Producing</div>
+        <For each={breakdown.producers}>
+          {(entry) => (
+            <div class="tooltip-storage-line">
+              {entry.label}: +{formatNumber(entry.value)}/s
+            </div>
+          )}
+        </For>
+      </>,
+    );
   }
 
   if (breakdown.consumers.length > 0) {
-    parts.push(<div class="tooltip-divider" />);
-    parts.push(consumingLines(breakdown.consumers));
+    parts.push(
+      <>
+        <div class="tooltip-storage-header">Consuming</div>
+        <For each={breakdown.consumers}>
+          {(entry) => (
+            <div class="tooltip-storage-line">
+              {entry.label}: -{formatNumber(entry.value)}/s
+            </div>
+          )}
+        </For>
+      </>,
+    );
   }
 
   if (breakdown.multipliers.length > 0) {
-    parts.push(<div class="tooltip-divider" />);
-    parts.push(<div class="tooltip-storage-header">Multipliers</div>);
-    for (const entry of breakdown.multipliers) {
-      parts.push(
-        <div class="tooltip-storage-line">
-          {entry.label}: ×{formatNumber(entry.value)}
-        </div>,
-      );
-    }
+    parts.push(
+      <>
+        <div class="tooltip-storage-header">Multipliers</div>
+        <For each={breakdown.multipliers}>
+          {(entry) => (
+            <div class="tooltip-storage-line">
+              {entry.label}: ×{formatNumber(entry.value)}
+            </div>
+          )}
+        </For>
+      </>,
+    );
   }
 
   // Accrued influence resources (cultural / production / scientific / aetheric): a
@@ -140,20 +150,22 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
   // world_influence is derived and returns no breakdown.
   const influenceSources = gameState.getInfluenceBreakdown(key);
   if (influenceSources.length > 0) {
-    parts.push(<div class="tooltip-divider" />);
-    parts.push(<div class="tooltip-storage-header">Contributions</div>);
-    for (const entry of influenceSources) {
-      parts.push(
-        <div class="tooltip-storage-line">
-          {entry.label}: +{formatNumber(entry.value)}/s
-        </div>,
-      );
-    }
+    parts.push(
+      <>
+        <div class="tooltip-storage-header">Contributions</div>
+        <For each={influenceSources}>
+          {(entry) => (
+            <div class="tooltip-storage-line">
+              {entry.label}: +{formatNumber(entry.value)}/s
+            </div>
+          )}
+        </For>
+      </>,
+    );
   }
 
   const currentStall = getStall(key);
   if (currentStall) {
-    parts.push(<div class="tooltip-divider" />);
     const message = currentStall.kind === 'input'
       ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
       : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
@@ -163,7 +175,6 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
   if (cappedKey) {
     const amount = gameState.getResources()[key];
     const maxStorage = gameState.getMaxStorage(cappedKey);
-    parts.push(<div class="tooltip-divider" />);
     if (rate < 0) {
       // Draining: count down to empty. At or below zero (food can go
       // negative on purpose) there is nothing left to count, so no line.
@@ -177,8 +188,24 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
     }
   }
 
-  return <>{parts}</>;
+  return parts;
 };
+
+export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Element => (
+  <>
+    {isResourceAtCap(key)
+      ? <div>Capped; contributing to influence instead.</div>
+      : <div>Changes by {formatNumber(rate)} per second.</div>}
+    <For each={resourceRateSections(key, rate)}>
+      {(section) => (
+        <>
+          <div class="tooltip-divider" />
+          {section}
+        </>
+      )}
+    </For>
+  </>
+);
 
 /** What the population row and cell describe. */
 export const POPULATION_DESCRIPTION = 'Your people. Assign them to jobs to produce resources and grow the civilization.';

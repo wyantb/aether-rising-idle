@@ -9,7 +9,7 @@ import type { ResourceEntry, ResourceEnum } from '../../data/resources.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Dialog from '../ui/Dialog.js';
 import NetProductivity, { getJobStatFactors } from './NetProductivity.js';
-import { AETHER_DESCRIPTION, POPULATION_DESCRIPTION, POPULATION_MECHANICS, consumingLines } from './ResourceTooltips.js';
+import { AETHER_DESCRIPTION, POPULATION_DESCRIPTION, POPULATION_MECHANICS, resourceRateSections } from './ResourceTooltips.js';
 
 /**
  * The resource a tab target shows a rate for. The population and the aether
@@ -50,14 +50,15 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
     return job && basePerTick ? { job, key, basePerTick } : undefined;
   });
 
-  // The engine's breakdown is not reactive, so follow the clock and the rates.
-  const consumers = createMemo(() => {
+  // The engine's breakdown is not reactive, so follow the clock, the rate and
+  // the stock.
+  const sections = createMemo(() => {
     const key = resource();
     if (key === undefined) {return [];}
     void gameState.state.gameTime;
-    void gameState.getResourceRates()[key];
+    void gameState.state.resources[key];
 
-    return gameState.getResourceBreakdown(key).consumers;
+    return resourceRateSections(key, gameState.getResourceRates()[key], producer()?.job.name);
   });
 
   return (
@@ -93,10 +94,14 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
           </>
         )}
       </Show>
-      <Show when={consumers().length > 0}>
-        <div class="tooltip-divider" />
-        {consumingLines(consumers())}
-      </Show>
+      <For each={sections()}>
+        {(section) => (
+          <>
+            <div class="tooltip-divider" />
+            {section}
+          </>
+        )}
+      </For>
     </div>
   );
 };

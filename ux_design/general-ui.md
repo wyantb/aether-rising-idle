@@ -484,8 +484,9 @@ buttons, and the grid view's resource dialog has it beside its title. Its dialog
 population), then the net rate, then, for a resource with a dedicated job (the
 def's `production`) that the player has, that job's per-worker
 productivity with every multiplier on its own line (`NetProductivity.tsx`, shared
-with the job tooltip), then the resource's consumers as the rate tooltip lists
-them. A section with nothing to show is left out, with its
+with the job tooltip), then everything the rate tooltip lists after its rate
+(`resourceRateSections`), capped or not, without the producers list when its
+only entry is the job broken down above. A section with nothing to show is left out, with its
 divider.
 
 
