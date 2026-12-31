@@ -10,7 +10,7 @@
  */
 
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost, getBuildingCap } from '../data/buildings.js';
-import { getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
+import { TECHNOLOGIES, getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import type { Technology, TechnologyId } from '../data/technologies.js';
 import { getAvailableJobIds, JOBS } from '../data/jobs.js';
 import {
@@ -1044,6 +1044,43 @@ export function isTechRememberedState(state: WorldState, techId: string): boolea
   if (!(state.prestige.discoveredTechnologies ?? []).includes(techId)) {return false;}
 
   return getTechQueuePlanState(state, techId) !== null;
+}
+
+/** Whether the avatar owns Queue All Research and the queue it fills. */
+export function hasQueueAllResearchState(state: WorldState): boolean {
+  return hasResearchQueueState(state) && (state.prestige.purchases['queue_all_research'] ?? 0) > 0;
+}
+
+/**
+ * What "Queue all" would append to the research queue: every tech discovered
+ * in an earlier loop that has a plan, with its prerequisites, in the order
+ * the techs were first discovered. Techs already queued or researched are
+ * left out. Empty without the Queue All Research and Instinctive Memory buys.
+ */
+export function getQueueAllResearchState(state: WorldState): string[] {
+  if (!hasQueueAllResearchState(state)) {return [];}
+  const queued = new Set(state.researchQueue);
+  const added: string[] = [];
+
+  for (const techId of state.prestige.discoveredTechnologies ?? []) {
+    for (const id of getTechQueuePlanState(state, techId) ?? []) {
+      if (queued.has(id)) {continue;}
+      queued.add(id);
+      added.push(id);
+    }
+  }
+
+  return added;
+}
+
+/**
+ * Whether any tech that is not `infinite` is still to be researched and can be
+ * reached in this world. The research tab's queue buttons show while it does.
+ */
+export function hasUnfinishedResearchState(state: WorldState): boolean {
+  return Object.values(TECHNOLOGIES as Record<string, Technology>).some((tech) => !tech.infinite
+    && !isTechnologyResearchedState(state, tech.id)
+    && getTechQueuePlanState(state, tech.id) !== null);
 }
 
 /**

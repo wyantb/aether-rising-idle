@@ -373,3 +373,73 @@ describe('the settings bundle', () => {
     expect(engine.getSettings().tooltipDelay).toBe(321);
   });
 });
+
+describe('Queue all', () => {
+  const chainSkills = (id: string): string[] => {
+    const tech = getTechnology(id)!;
+
+    return [...(tech.requiresSkills ?? []), ...tech.prereqs.flatMap(chainSkills)];
+  };
+
+  const owned = (discovered: string[], overrides: WorldOverrides = {}): GameEngine => {
+    const engine = queueEngine(overrides, discovered);
+    engine.getState().prestige.purchases['queue_all_research'] = 1;
+
+    return engine;
+  };
+
+  it('is offered only after Instinctive Memory', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({ skills: [] }));
+    engine.getState().prestige.faithPower = FAITH_BUYS.instinctive_memory.cost + FAITH_BUYS.queue_all_research.cost;
+    expect(engine.purchaseFaithBuy('queue_all_research')).toBe(false);
+    engine.purchaseFaithBuy('instinctive_memory');
+    expect(engine.purchaseFaithBuy('queue_all_research')).toBe(true);
+    expect(engine.purchaseFaithBuy('queue_all_research')).toBe(false);
+  });
+
+  it('adds nothing without the buy', () => {
+    expect.assertions(2);
+    const engine = queueEngine({}, [...ALLOY_PREREQS]);
+    expect(engine.getQueueAllResearch()).toEqual([]);
+    expect(engine.queueAllResearch()).toBe(false);
+  });
+
+  it('queues discovered techs with their prerequisites first, keeping queued places', () => {
+    expect.assertions(3);
+    const engine = owned([REINFORCEMENT, SECOND_PREREQ]);
+    engine.queueTechnology(SECOND_PREREQ);
+    expect(engine.queueAllResearch()).toBe(true);
+    expect(engine.getResearchQueue()).toEqual([SECOND_PREREQ, FIRST_PREREQ, ALLOY, REINFORCEMENT]);
+    expect(engine.getQueueAllResearch()).toEqual([]);
+  });
+
+  it('leaves out researched and undiscovered techs', () => {
+    expect.assertions(1);
+    const engine = owned([SECOND_PREREQ], { researchedTechs: [FIRST_PREREQ] });
+    expect(engine.getQueueAllResearch()).toEqual([SECOND_PREREQ]);
+  });
+
+  it('leaves out a tech whose equipment this loop does not wear', () => {
+    expect.assertions(3);
+    const skills = ['instinctive_memory', ...chainSkills('diviner_dedication')];
+    const engine = owned(['diviner_dedication'], { skills });
+    expect(engine.getQueueAllResearch()).toEqual([]);
+    expect(engine.queueAllResearch()).toBe(false);
+    engine.getState().equipment['proto_diviners_staff'] = 1;
+    expect(engine.getQueueAllResearch()).toContain('diviner_dedication');
+  });
+
+  it('counts research as unfinished only for reachable techs that are not infinite', () => {
+    expect.assertions(3);
+    const skills = ['instinctive_memory', ...chainSkills('diviner_dedication')];
+    const engine = owned(['diviner_dedication'], { skills });
+    expect(engine.hasUnfinishedResearch()).toBe(true);
+    // Everything reachable is researched; infinite and unreachable techs stay.
+    const reachable = (Object.values(TECHNOLOGIES) as TechnologyEntry[]).filter((t) => !t.infinite && !t.grantedOnly);
+    engine.getState().researchedTechnologies.push(...reachable.map((t) => t.id));
+    engine.getState().equipment['proto_diviners_staff'] = 1;
+    expect(engine.getQueueAllResearch()).toEqual(['diviner_dedication']);
+    expect(engine.hasUnfinishedResearch()).toBe(false);
+  });
+});

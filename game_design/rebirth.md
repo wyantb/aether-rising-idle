@@ -213,6 +213,7 @@ monument defs for Devotion); this table names the mechanism.
 | QoL: Cultural Resource Job Pool | one-time; needs the Raw Resource Job Pool buy | Adds the Cultural Resource Pool over the cultural jobs (see `jobs.md`, "Job pools") |
 | QoL: Research Job Pool | one-time; needs the Raw Resource Job Pool buy | Adds the Research Pool over the research jobs (see `jobs.md`, "The research pool") |
 | Instinctive Memory | one-time | Grants the hidden `instinctive_memory` skill: every tech researched in any loop shows on the research tab and can be queued (see `technology.md`, "Research queue") |
+| Queue All Research | one-time; needs the Instinctive Memory buy | Adds a Queue all button to the research tab (see `technology.md`, "Research queue") |
 | Birth Policy: Preserved | one-time; needs `BIRTH_POLICY_MIN_SPECIES` chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
 | Monument Devotion (Forge Devotion) | levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 

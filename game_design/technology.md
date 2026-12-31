@@ -267,6 +267,15 @@ The **Instinctive Memory** Faith buy grants the hidden
   bought by the click, as without the skill.
 - Clicking a queued tech takes it off the queue along with every queued tech
   that depends on it. **Clear queue** (research tab toolbar) empties it.
+- The **Queue All Research** Faith buy, offered once Instinctive Memory is
+  owned, adds a **Queue all** button beside Clear queue. It appends every
+  discovered tech that has a plan, with its prerequisites, in first-discovered
+  order; queued techs keep their places.
+- Queue all and Clear queue show while any tech that is not `infinite` is still
+  to be researched and reachable in this world (`hasUnfinishedResearchState`),
+  then both hide. While shown, each is disabled when it has nothing to do, so
+  the toolbar does not reflow as the queue changes. Techs never researched in any loop are not included
+  (`getQueueAllResearchState`).
 - The queue pays every cost of a tech: research points and any material
   cost. By default only the front of the queue is bought, once its costs are
   met, so a tech waits for the ones ahead of it. The Settings option

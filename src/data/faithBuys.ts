@@ -42,6 +42,7 @@ export type SimpleFaithBuyId =
   | 'production_influence'
   | 'capped_influence'
   | 'instinctive_memory'
+  | 'queue_all_research'
   | 'building_queue'
   | 'birth_policy_preserved'
   | 'hoarding'
@@ -174,6 +175,14 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 15,
     repeatable: false,
     grantsSkill: 'building_queue',
+  },
+  queue_all_research: {
+    id: 'queue_all_research',
+    name: 'QoL: Queue All Research',
+    description: 'Adds a Queue all button to the research tab, which queues every technology your people have mastered before and is available this loop. One-time.',
+    cost: 10,
+    repeatable: false,
+    requiresBuys: ['instinctive_memory'],
   },
   raw_job_pool: {
     id: 'raw_job_pool',

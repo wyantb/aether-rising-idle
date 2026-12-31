@@ -35,7 +35,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -1777,6 +1777,32 @@ export const useGameState = () => {
     return canQueueTechState(state, techId);
   };
 
+  /** Whether the avatar owns the Queue All Research buy. */
+  const hasQueueAllResearch = (): boolean => hasQueueAllResearchState(state);
+
+  /** Whether reachable, non-`infinite` research remains. */
+  const hasUnfinishedResearch = (): boolean => {
+    void state.researchedTechnologies.length;
+
+    return hasUnfinishedResearchState(state);
+  };
+
+  /** What "Queue all" would append to the research queue. */
+  const getQueueAllResearch = (): string[] => {
+    void state.researchedTechnologies.length;
+    void state.prestige.discoveredTechnologies.length;
+    void state.prestige.purchases['queue_all_research'];
+
+    return getQueueAllResearchState(state);
+  };
+
+  const queueAllResearch = (): boolean => {
+    const queued = gameEngine.queueAllResearch();
+    if (queued) {mirrorEngineState();}
+
+    return queued;
+  };
+
   /** The research queue, front first. */
   const getResearchQueue = (): readonly string[] => state.researchQueue;
 
@@ -2366,6 +2392,10 @@ export const useGameState = () => {
     getResearchQueue,
     getResearchQueuePosition,
     queueTechnology,
+    hasQueueAllResearch,
+    hasUnfinishedResearch,
+    getQueueAllResearch,
+    queueAllResearch,
     dequeueTechnology,
     clearResearchQueue,
     getResearchQueueAnyOrder,

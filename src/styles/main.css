@@ -3433,7 +3433,8 @@ body.light-mode .research-period-header {
 /* --- Research toolbar --- */
 .research-toolbar {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   width: 100%;
   margin-bottom: 4px;
@@ -3456,6 +3457,19 @@ body.light-mode .research-period-header {
 
 body.light-mode .research-toggle {
   color: #555;
+}
+
+/* Research toggles on a mobile viewport: tall tap targets with larger checkboxes. */
+@media (max-width: 768px) {
+  .research-toggle {
+    gap: 10px;
+    min-height: 44px;
+  }
+
+  .research-toggle input {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 .research-empty {

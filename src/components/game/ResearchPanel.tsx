@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { createRoot } from 'solid-js';
 import type { Component } from 'solid-js';
 import { TECH_PERIODS, type PeriodId, type TechnologyEntry } from '../../data/technologies.js';
@@ -33,6 +33,11 @@ const [showAllDebug, setShowAllDebug] = createSignal(false);
 
 const ResearchPanel: Component = () => {
   const gameState = getGameState();
+
+  // Both queue buttons keep their place while research remains, and disable
+  // rather than hide, so the toolbar does not reflow as the queue changes.
+  const showQueueButtons = createMemo(() => gameState.hasResearchQueue() && gameState.hasUnfinishedResearch());
+  const nothingToQueue = createMemo(() => gameState.getQueueAllResearch().length === 0);
 
   const techCatalog = () => gameState.getTechnologyCatalog();
 
@@ -80,15 +85,17 @@ const ResearchPanel: Component = () => {
   return (
     <div class="research-panel">
       <div class="research-toolbar">
-        <label class="research-toggle">
-          <input
-            type="checkbox"
-            checked={showCompleted()}
-            onChange={(e) => setShowCompleted(e.currentTarget.checked)}
-          />
-          Show completed
-        </label>
-        <Show when={gameState.hasResearchQueue()}>
+        <Show when={showQueueButtons()}>
+          <Show when={gameState.hasQueueAllResearch()}>
+            <button
+              class="action-button"
+              type="button"
+              disabled={nothingToQueue()}
+              onClick={() => gameState.queueAllResearch()}
+            >
+              Queue all
+            </button>
+          </Show>
           <button
             class="action-button"
             type="button"
@@ -98,6 +105,14 @@ const ResearchPanel: Component = () => {
             Clear queue
           </button>
         </Show>
+        <label class="research-toggle">
+          <input
+            type="checkbox"
+            checked={showCompleted()}
+            onChange={(e) => setShowCompleted(e.currentTarget.checked)}
+          />
+          Show completed
+        </label>
         <Show when={DEBUG}>
           <label class="research-toggle">
             <input
