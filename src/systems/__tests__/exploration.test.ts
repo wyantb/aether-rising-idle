@@ -11,7 +11,7 @@ import { STORIES } from '../../data/story.js';
 const noCacheRng = () => 0.999;
 
 const EXPLORER_GEO = JOBS['explorer']!.production.geo_knowledge!;
-const SMITH_BOOST = JOBS['brazier_tender']!.boosts!.perWorker!;
+const SMITH_BOOST = (JOBS['brazier_tender']!.boosts!.byTech!['bronze_machete'] as Record<string, number>)['explorer']!;
 
 describe('Explorers without a smith', () => {
   const explorerWorld = (workers: Record<string, number>) =>
@@ -309,8 +309,8 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
   it('rises with the bronzesmith tool boost once bronze tools are made', () => {
     expect.assertions(1);
     // One bronzesmith with bronze_machete researched and bronze to spare
-    // grants the bronze_machete tool boost: 1 + 1×0.25 = 1.25. With neutral
-    // stats the factor stays 1, so the chance is base × 1.25.
+    // grants the bronze_machete tool boost. With neutral
+    // stats the factor stays 1, so the tool boost alone scales the chance.
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
@@ -322,7 +322,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
     );
 
     expect(engine.getCacheChancePerTick('explorer'))
-      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.25, 10);
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * (1 + SMITH_BOOST), 10);
   });
 
   it('rises further with high-wisdom explorers', () => {
@@ -347,8 +347,8 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
 
   it('compounds the stat factor and the tool boost', () => {
     expect.assertions(1);
-    // 150 wisdom (×1.5) and a bronzesmith tool boost (×1.25): the chance is
-    // base × 1.5 × 1.25.
+    // 150 wisdom (×1.5) and a bronzesmith tool boost: the chance is
+    // base × 1.5 × the boost.
     const engine = new GameEngine(
       createTestWorld({
         population: 5,
@@ -362,13 +362,13 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
     );
 
     expect(engine.getCacheChancePerTick('explorer'))
-      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5 * 1.25, 10);
+      .toBeCloseTo(CACHE_CHANCE_PER_TICK * 1.5 * (1 + SMITH_BOOST), 10);
   });
 
   it('finds a cache a boosted chance would roll that the base would not', () => {
     expect.assertions(1);
     // RNG returns 0.00105 on the chance roll: above the base 0.001 (no find
-    // unboosted) but below the boosted 0.00125 (base × 1.25). The second call
+    // unboosted) but below the boosted chance. The second call
     // picks the resource index (0 → the first cache resource). A lumberjack
     // produces wood so the cache has a value.
     let calls = 0;
@@ -390,7 +390,7 @@ describe('Explorer cache find chance is boosted by stats and smiths', () => {
 
     engine.runTicks(1);
 
-    // The boosted chance (0.00125) covers 0.00105, so a wood cache lands.
+    // The boosted chance covers 0.00105, so a wood cache lands.
     expect(engine.getState().resources.wood).toBeGreaterThan(0);
   });
 

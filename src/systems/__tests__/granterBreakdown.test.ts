@@ -53,9 +53,10 @@ describe('getGranterBreakdown', () => {
     expect(bd!.activeWorkers).toBe(2);
     expect(bd!.starved).toBe(false);
 
-    // perWorker × 2 workers is the contribution per target.
+    // The per-target rate × 2 workers is the contribution per target.
     const byJob = new Map(bd!.entries.map((e) => [e.jobId, e]));
-    expect(byJob.get('farmer')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
+    const farmerRate = (JOBS['brazier_tender']!.boosts!.byTech!['bronze_hoe'] as Record<string, number>)['farmer']!;
+    expect(byJob.get('farmer')!.boost).toBeCloseTo(2 * farmerRate, 5);
     expect(byJob.get('farmer')!.techName).toBe('Bronze Hoe');
     expect(byJob.get('lumberjack')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);
     expect(byJob.get('copper_miner')!.boost).toBeCloseTo(2 * perWorker('brazier_tender'), 5);

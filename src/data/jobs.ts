@@ -231,7 +231,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'farm',
     managedViaPool: false,
-    production: { food: 0.2 },
+    production: { food: 0.3 },
     consumption: ZERO,
   },
   merchant: {
@@ -405,7 +405,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.25,
       byTech: {
-        bronze_hoe: { 'farmer': 0.25 },
+        bronze_hoe: { 'farmer': 0.10 },
         bronze_axe: { 'lumberjack': 0.25 },
         bronze_chisel: { 'quarrier': 0.25 },
         bronze_pick: {
@@ -543,7 +543,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.35,
       byTech: {
-        iron_hoe: { 'farmer': 0.35 },
+        iron_hoe: { 'farmer': 0.12 },
         iron_axe: { 'lumberjack': 0.35 },
         iron_chisel: { 'quarrier': 0.35 },
         iron_pick: {
@@ -712,7 +712,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.45,
       byTech: {
-        steel_hoe: { farmer: 0.25 },
+        steel_hoe: { farmer: 0.15 },
         steel_axe: { lumberjack: 0.25 },
         steel_chisel: { quarrier: 0.25 },
         // coal miner's already fine; we'll model as the baseline assumption for that job was solid already

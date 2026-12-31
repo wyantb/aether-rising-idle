@@ -475,7 +475,7 @@ describe('Smith perk buys', () => {
 
   it('adds the workers\' improvements before level 1 and multiplies them after', () => {
     expect.assertions(2);
-    const rate = JOBS[BRONZE]!.boosts!.perWorker;
+    const rate = (JOBS[BRONZE]!.boosts!.byTech!['bronze_hoe'] as Record<string, number>)['farmer']!;
     const engine = smithWorld(100, ['bronze_hoe'], 3);
     const boostOf = (): number => engine.getGranterBreakdown(BRONZE)!.entries.find((e) => e.jobId === 'farmer')!.boost;
     expect(boostOf()).toBeCloseTo(3 * rate, 10);
