@@ -5,6 +5,9 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToEmpty, timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
+import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS } from '../../systems/population.js';
+import { TICKS_PER_SECOND } from '../../systems/ticks.js';
+import type { BreakdownEntry } from '../../systems/gameEngine.js';
 
 /**
  * The tooltip content of a resource, shared by the resource list rows and the
@@ -78,6 +81,20 @@ export const resourceAmountTooltip = (key: ResourceEnum): JSX.Element => {
     </div>
   );
 };
+/** The "Consuming" heading and a line per consumer, for the rate tooltip and the details dialog. */
+export const consumingLines = (consumers: BreakdownEntry[]): JSX.Element => (
+  <>
+    <div class="tooltip-storage-header">Consuming</div>
+    <For each={consumers}>
+      {(entry) => (
+        <div class="tooltip-storage-line">
+          {entry.label}: -{formatNumber(entry.value)}/s
+        </div>
+      )}
+    </For>
+  </>
+);
+
 export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Element => {
   const gameState = getGameState();
   const cappedKey = cappedKeyOf(key);
@@ -103,14 +120,7 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
 
   if (breakdown.consumers.length > 0) {
     parts.push(<div class="tooltip-divider" />);
-    parts.push(<div class="tooltip-storage-header">Consuming</div>);
-    for (const entry of breakdown.consumers) {
-      parts.push(
-        <div class="tooltip-storage-line">
-          {entry.label}: -{formatNumber(entry.value)}/s
-        </div>,
-      );
-    }
+    parts.push(consumingLines(breakdown.consumers));
   }
 
   if (breakdown.multipliers.length > 0) {
@@ -172,6 +182,14 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
 
 /** What the population row and cell describe. */
 export const POPULATION_DESCRIPTION = 'Your people. Assign them to jobs to produce resources and grow the civilization.';
+
+/** What the population does that is not obvious, for its details dialog. */
+export const POPULATION_MECHANICS: readonly string[] = [
+  `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage.`,
+];
+
+/** What the aether is, for its counter and its details dialog. */
+export const AETHER_DESCRIPTION = 'The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it.';
 
 /** What the Faith Power row and cell describe. */
 export const FAITH_POWER_DESCRIPTION = 'Your people\'s faith in you; the truest power. It courses through you; you\'ll find many uses for it in this dangerous universe.';

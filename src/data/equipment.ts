@@ -96,6 +96,27 @@ export const getEquipmentCost = (id: string): number => getEquipment(id)?.cost ?
 export const getEquipmentBlessingsSpent = (equipment: Readonly<Record<string, number>>): number =>
   Object.entries(equipment).reduce((sum, [id, count]) => sum + count * getEquipmentCost(id), 0);
 
+/** Each owned equipment type's multiplier on one resource's production. */
+export const getEquipmentResourceFactors = (
+  owned: Readonly<Record<string, number>>,
+  resource: ResourceEnum,
+): { label: string; factor: number }[] => {
+  const factors: { label: string; factor: number }[] = [];
+  for (const [id, count] of Object.entries(owned)) {
+    const type = getEquipment(id);
+    if (!type || count <= 0) {continue;}
+    let factor = 1;
+    for (const effect of type.effects) {
+      if (effect.kind === 'resourceProduction' && effect.resource === resource) {
+        factor *= 1 + effect.bonus * count;
+      }
+    }
+    if (factor !== 1) {factors.push({ label: type.name, factor });}
+  }
+
+  return factors;
+};
+
 /**
  * The combined production multiplier the owned equipment gives one resource.
  * Copies of one equipment sum (`1 + copies × bonus`), different equipment
@@ -104,20 +125,7 @@ export const getEquipmentBlessingsSpent = (equipment: Readonly<Record<string, nu
 export const getEquipmentResourceMultiplier = (
   owned: Readonly<Record<string, number>>,
   resource: ResourceEnum,
-): number => {
-  let mult = 1;
-  for (const [id, count] of Object.entries(owned)) {
-    const type = getEquipment(id);
-    if (!type || count <= 0) {continue;}
-    for (const effect of type.effects) {
-      if (effect.kind === 'resourceProduction' && effect.resource === resource) {
-        mult *= 1 + effect.bonus * count;
-      }
-    }
-  }
-
-  return mult;
-};
+): number => getEquipmentResourceFactors(owned, resource).reduce((mult, entry) => mult * entry.factor, 1);
 
 const sumEquipmentEffect = (
   owned: Readonly<Record<string, number>>,

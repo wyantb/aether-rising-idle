@@ -40,6 +40,11 @@ export interface ResourceEntry {
    */
   icon: string;
   description: string;
+  /**
+   * How the resource behaves where that is not obvious, one sentence each, for
+   * its details dialog.
+   */
+  mechanics?: readonly string[];
   baseFactor: number;
   baseRarity: number;
   tradeable: boolean;
@@ -139,6 +144,8 @@ export function getProductionInfluenceShares(entry: ResourceEntry): Array<[strin
  */
 const makeResource = <T extends ResourceEntry>(entry: T): T => entry;
 
+const OIL_HALF_LIFE_SECONDS = 10;
+
 /** All resources the engine tracks. */
 export const RESOURCES = {
   /** The medium of exchange; never traded on the market. */
@@ -174,6 +181,7 @@ export const RESOURCES = {
     name: 'Food',
     icon: 'lorc/wheat',
     description: 'Keeps your population fed. A shortage stalls growth.',
+    mechanics: ['While there is no food in storage, no population is born and you cannot time travel.'],
     baseFactor: 0.25,
     baseRarity: 0.5,
     tradeable: true,
@@ -414,7 +422,7 @@ export const RESOURCES = {
     tradeable: true,
     category: 'manufactured',
     tier: 2,
-    production: 'concrete_mixer',
+    production: 'concrete_mixer_job',
     unlocksTech: 'masonry',
   }),
   /** Blown by glassblowers from sand; a precious manufactured material. */
@@ -511,14 +519,15 @@ export const RESOURCES = {
     capped: true,
     name: 'Oil',
     icon: 'skoll/oil-drum',
-    description: 'Crude oil drawn from deep reservoirs, unexposed to the aether infusing the air here. It is unstable: without a separate means to stabilize it, it dissipates from storage over time, moreso with larger quantities of it.',
+    description: 'Crude oil drawn from deep reservoirs, unexposed to the aether infusing the air here. It is unstable: without a separate means to stabilize it, it dissipates from storage over time.',
     baseFactor: 9,
     baseRarity: 5,
     tradeable: false,
     category: 'rawMaterial',
     production: 'oil_driller',
     unlocksTech: 'drill_oil',
-    halfLifeSeconds: 10,
+    mechanics: [`Oil in storage dissipates over time, with a half life of ${OIL_HALF_LIFE_SECONDS} seconds.`],
+    halfLifeSeconds: OIL_HALF_LIFE_SECONDS,
     minDecayPerTick: 0.001,
   }),
   /** Oil an infuser has steeped in aether; stable, so it keeps. */
@@ -606,7 +615,7 @@ export const RESOURCES = {
     baseRarity: 0,
     tradeable: false,
     category: 'metaphysical',
-    production: 'explorer',
+    production: null,
     unlocksTech: 'exploration',
   }),
   /**

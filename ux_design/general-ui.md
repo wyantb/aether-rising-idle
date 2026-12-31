@@ -478,6 +478,17 @@ On a mobile viewport the Market rows (and so these trade rows) drop the buy
 price column, header and cells, and the step buttons are about 40px squares
 for tapping (a media query on the same 768px bound as the breakpoint).
 
+The pane heading has a Details button (`ResourceDetails.tsx`) ahead of the jump
+buttons. Its dialog shows the description, then the target's mechanics notes
+(the `mechanics` prop of a resource def; `POPULATION_MECHANICS` for the
+population), then the net rate, then, for a resource with a dedicated job (the
+def's `production`) that the player has, that job's per-worker
+productivity with every multiplier on its own line (`NetProductivity.tsx`, shared
+with the job tooltip), then the resource's consumers as the rate tooltip lists
+them. A section with nothing to show is left out, with its
+divider.
+
+
 ## Diplomacy tab
 
 The tab carries a `.tab-badge` reading "friendly / discovered" (for example

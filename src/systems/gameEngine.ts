@@ -5,7 +5,7 @@ import type { RocketStageStatus } from './rocket.js';
 import { BLESSING_COMPLETE_EPSILON } from '../data/blessings.js';
 import { getBlessingCostState, getBlessingRatePerSecond, getBlessingSourceState, getBlessingStatusState, getBlessingTickDraw, isBlessingAvailableState } from './blessings.js';
 import type { BlessingStatus } from './blessings.js';
-import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
+import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentResourceFactors, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
@@ -32,13 +32,13 @@ import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUE
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry, TechnologyId } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, isManufacturedCategory, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry, type ResourceCategory } from '../data/resources.js';
-import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
+import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, singleYieldMultiplier, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
 import { getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
 import type { ChallengeProgress } from './challenges.js';
-import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState } from './challenges.js';
+import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getChallengeProductionFactorsState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -52,7 +52,7 @@ import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -1772,6 +1772,7 @@ class GameEngine {
     activeGranters: ReadonlyMap<string, number>,
     unlockedTechs: ReadonlySet<string>,
     configurableOnly = false,
+    onFactor?: (label: string, factor: number) => void,
   ): number {
     let multiplier = 1;
 
@@ -1794,6 +1795,7 @@ class GameEngine {
       // granter), then fold the total into the running product. A
       // compounding granter multiplies each contribution in directly.
       let granterBoost = 0;
+      const before = multiplier;
       for (const [tech, targets] of Object.entries(byTech)) {
         if (!unlockedTechs.has(tech)) {continue;}
         if (enabledTechs && !enabledTechs.has(tech)) {continue;}
@@ -1816,18 +1818,25 @@ class GameEngine {
       if (granterBoost > 0) {
         multiplier *= 1 + granterBoost;
       }
+      if (multiplier !== before) {
+        onFactor?.(JOBS[granterId]?.name ?? granterId, multiplier / before);
+      }
     }
 
     // A job whose yield follows its own aether capture (the infuser) is
     // scaled by how well it is working.
     if (!configurableOnly && JOBS[jobId]?.aetherScaled) {
-      multiplier *= getAetherEfficiencyState(this.state, jobId);
+      const efficiency = getAetherEfficiencyState(this.state, jobId);
+      multiplier *= efficiency;
+      onFactor?.('aether efficiency', efficiency);
     }
 
     // A job whose yield follows the aether each worker captures (the
     // crystallizer) makes that much in proportion, with no minimum.
     if (!configurableOnly && JOBS[jobId]?.aetherProportional) {
-      multiplier *= getAetherCapturePerWorkerState(this.state, jobId);
+      const captured = getAetherCapturePerWorkerState(this.state, jobId);
+      multiplier *= captured;
+      onFactor?.('aether captured', captured);
     }
 
     // A job that needs its boosters (the oil driller) does nothing unless
@@ -1837,11 +1846,15 @@ class GameEngine {
     if (poweredBy) {
       for (const boosterId of poweredBy) {
         if ((activeGranters.get(boosterId) ?? 0) <= 0 || !isJobPoweredByState(this.state, boosterId, jobId)) {
+          onFactor?.('not powered', 0);
+
           return 0;
         }
       }
       if (poweredBy.includes('diviner')) {
-        multiplier *= getDivinerEfficiencyState(this.state);
+        const efficiency = getDivinerEfficiencyState(this.state);
+        multiplier *= efficiency;
+        onFactor?.('diviner efficiency', efficiency);
       }
     }
 
@@ -4976,6 +4989,7 @@ class GameEngine {
     temple: number;
     district: number;
     challenge: number;
+    equipment: number;
   } {
     const category = getResourceCategory(resource);
 
@@ -4989,7 +5003,43 @@ class GameEngine {
       temple: getJobTempleBoostState(this.state, jobId),
       district: getJobShamanBoostState(this.state, jobId),
       challenge: getChallengeMultiplierState(this.state, category),
+      equipment: getEquipmentResourceMultiplier(this.state.equipment, resource),
     };
+  }
+
+  /**
+   * The same boosts as `getJobProductionBoosts`, one entry per source that
+   * multiplies on its own: each smith, each temple type, each challenge and so
+   * on. Sources that change nothing are left out.
+   */
+  getJobProductionFactors(jobId: string, resource: ResourceEnum): { label: string; factor: number }[] {
+    const category = getResourceCategory(resource);
+    const factors: { label: string; factor: number }[] = [];
+
+    this.getJobToolBoost(
+      jobId,
+      this.getActiveGranters(),
+      new Set(this.state.researchedTechnologies),
+      false,
+      (label, factor) => factors.push({ label, factor }),
+    );
+
+    // Single Yield multiplies the other Faith buys, so it has its own entry.
+    const faith = category ? getFaithProductivityMultiplierState(this.state, category, resource) : 1;
+    const single = category === 'rawMaterial'
+      ? singleYieldMultiplier(getSingleYieldLevelState(this.state, resource))
+      : 1;
+    factors.push(
+      { label: 'faith buys', factor: faith / single },
+      { label: 'Single Yield', factor: single },
+      ...getJobTempleBoostFactorsState(this.state, jobId)
+        .map((entry) => ({ label: `temple boost: ${entry.label}`, factor: entry.factor })),
+      { label: 'shaman aether', factor: getJobShamanBoostState(this.state, jobId) },
+      ...getChallengeProductionFactorsState(this.state, category),
+      ...getEquipmentResourceFactors(this.state.equipment, resource),
+    );
+
+    return factors.filter((entry) => Math.abs(entry.factor - 1) > 1e-9);
   }
 
   /**

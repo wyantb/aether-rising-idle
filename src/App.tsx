@@ -45,6 +45,8 @@ import { JOBS } from './data/jobs.js';
 import { isAetherShortageKind } from './data/jobWarnings.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
+import ResourceDetails from './components/game/ResourceDetails.js';
+import { AETHER_DESCRIPTION } from './components/game/ResourceTooltips.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
 
@@ -478,7 +480,7 @@ const VillageView: Component<{
             <Tooltip
               content={(
                 <>
-                  <div>The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it.</div>
+                  <div>{AETHER_DESCRIPTION}</div>
                   <Show when={diffusingAetherSummary() !== ''}>
                     <div class="tooltip-divider" />
                     <div>{diffusingAetherSummary()}</div>
@@ -702,6 +704,7 @@ const VillageView: Component<{
                       <span class="resource-tab-count"> {gameState.getPopulation()} / {gameState.getPopulationCapacity()}</span>
                     </Show>
                   </h2>
+                  <ResourceDetails target={key()} />
                   <JumpButton step={-1} label="Jump Back" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                   <JumpButton step={1} label="Jump Forward" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                 </div>

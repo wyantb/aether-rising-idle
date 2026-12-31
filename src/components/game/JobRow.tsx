@@ -26,6 +26,7 @@ import SteamParticles from './SteamParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
 import ShamanConfigDialog from './ShamanConfigDialog.js';
 import TempleBoostButton from './TempleBoostButton.js';
+import NetProductivity, { getJobStatFactors, perSecond } from './NetProductivity.js';
 import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { createHoldRepeater } from '../../utils/holdRepeat.js';
 
@@ -156,7 +157,7 @@ const AetherDrawLines: Component<{
  * Build the tooltip content for a job row.
  *
  * Shows the job description, the average stats of its workers (with a
- * species breakdown), and the net productivity calculation. Every stat
+ * species breakdown), and the per-worker income calculation. Every stat
  * gets a line of its own, and the section breaks are rules rather than
  * text, so the tooltip reads the same however narrow the screen is.
  */
@@ -368,18 +369,24 @@ const getJobTooltip = (
   }
 
   // The boosts beyond stats: smiths, Faith buys, the temple boost assigned to
-  // this job and the shamans' district boost. Each line shows only when it
-  // actually lifts output above the stat-only result.
+  // this job, the shamans' district boost, challenges and equipment. Each line
+  // shows only when it actually lifts output above the stat-only result.
   const boosts = producedResource
     ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
-    : { tool: 1, faith: 1, temple: 1, district: 1, challenge: 1 };
+    : { tool: 1, faith: 1, temple: 1, district: 1, challenge: 1, equipment: 1 };
   const resourceBoost = engine.getJobResourceBoost(jobId);
   const granted = JOBS[jobId]?.boosts?.byTech ? engine.getGranterBreakdown(jobId) : null;
-  const perSecond = (perTick: number): string => (perTick * TICKS_PER_SECOND).toFixed(2);
-  const netPerWorker = producedResource
-    ? producedResource[1] * primaryFactor * secondaryFactor
-      * boosts.tool * boosts.faith * boosts.temple * boosts.district * boosts.challenge
-    : 0;
+  const productivityFactors = [
+    ...getJobStatFactors(jobId, species, state),
+    ...[
+      { label: 'smith/similar job boosts', factor: boosts.tool },
+      { label: 'faith buys', factor: boosts.faith },
+      { label: 'temple boost', factor: boosts.temple },
+      { label: 'shaman aether', factor: boosts.district },
+      { label: 'challenges', factor: boosts.challenge },
+      { label: 'equipment', factor: boosts.equipment },
+    ].filter((entry) => entry.factor > 1),
+  ];
   // Each side product gets one line with the same stat factors and the
   // engine's boosts for that resource.
   const sideLines = sideProduced.map(([key, rate]) => {
@@ -387,7 +394,7 @@ const getJobTooltip = (
 
     return {
       name: RESOURCES[key as ResourceEnum]?.name ?? key,
-      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district * b.challenge,
+      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district * b.challenge * b.equipment,
     };
   });
 
@@ -411,48 +418,11 @@ const getJobTooltip = (
       )}
       {producedResource && (
         <>
-          <div class="tooltip-stat">Net productivity (per worker):</div>
-          <div class="tooltip-stat">
-            {`${perSecond(producedResource[1])} ${RESOURCES[producedResource[0] as ResourceEnum]?.name ?? producedResource[0]}/sec`}
-          </div>
-          {jobStats?.primary && (
-            <div class="tooltip-stat">
-              {`× ${primaryFactor.toFixed(2)} (from ${STAT_LABELS[jobStats.primary]})`}
-            </div>
-          )}
-          {jobStats?.secondary && (
-            <div class="tooltip-stat">
-              {`× ${secondaryFactor.toFixed(2)} (from ${STAT_LABELS[jobStats.secondary]})`}
-            </div>
-          )}
-          {boosts.tool > 1 && (
-            <div class="tooltip-stat">
-              {`× ${boosts.tool.toFixed(2)} (smith/similar job boosts)`}
-            </div>
-          )}
-          {boosts.faith > 1 && (
-            <div class="tooltip-stat">
-              {`× ${boosts.faith.toFixed(2)} (faith buys)`}
-            </div>
-          )}
-          {boosts.temple > 1 && (
-            <div class="tooltip-stat">
-              {`× ${boosts.temple.toFixed(2)} (temple boost)`}
-            </div>
-          )}
-          {boosts.district > 1 && (
-            <div class="tooltip-stat">
-              {`× ${boosts.district.toFixed(2)} (shaman aether)`}
-            </div>
-          )}
-          {boosts.challenge > 1 && (
-            <div class="tooltip-stat">
-              {`× ${boosts.challenge.toFixed(2)} (challenges)`}
-            </div>
-          )}
-          <div class="tooltip-stat">
-            {`= ${perSecond(netPerWorker)}/sec`}
-          </div>
+          <NetProductivity
+            resource={producedResource[0] as ResourceEnum}
+            basePerTick={producedResource[1]}
+            factors={productivityFactors}
+          />
           <For each={sideLines}>
             {(line) => (
               <div class="tooltip-stat">

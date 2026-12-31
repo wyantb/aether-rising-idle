@@ -88,22 +88,29 @@ function getCapstoneMultiplierState(state: WorldState, key: ChallengeBoostKey): 
 }
 
 /**
- * The production multiplier the challenges' rewards give resources of a
- * category. Each challenge rewarding the category contributes `1 + bonus`, and
- * each capstone reached its boost; they multiply with each other, and with
- * every other boost.
+ * Each challenge's production multiplier on resources of a category: `1 +
+ * bonus` for a challenge rewarding the category, times its capstone's boost
+ * once reached. Challenges that give nothing are left out.
  */
+export function getChallengeProductionFactorsState(
+  state: WorldState,
+  category: ResourceCategory | undefined,
+): { label: string; factor: number }[] {
+  if (!category) {return [];}
+
+  return CHALLENGES.map((challenge) => {
+    const reward = challenge.reward.category === category ? 1 + getChallengeBonusState(state, challenge) : 1;
+    const capstone = getChallengeCompletionsState(state, challenge.id) >= challenge.reward.limit
+      ? 1 + (challenge.capstone?.productionBoosts[category] ?? 0)
+      : 1;
+
+    return { label: challenge.shortName, factor: reward * capstone };
+  }).filter((entry) => entry.factor !== 1);
+}
+
+/** The production multiplier the challenges give a category: every challenge's factor, multiplied. */
 export function getChallengeMultiplierState(state: WorldState, category: ResourceCategory | undefined): number {
-  if (!category) {return 1;}
-
-  let mult = getCapstoneMultiplierState(state, category);
-  for (const challenge of CHALLENGES) {
-    if (challenge.reward.category !== undefined && challenge.reward.category === category) {
-      mult *= 1 + getChallengeBonusState(state, challenge);
-    }
-  }
-
-  return mult;
+  return getChallengeProductionFactorsState(state, category).reduce((mult, entry) => mult * entry.factor, 1);
 }
 
 /** The multiplier the capstones give the tick's whole research yield. */

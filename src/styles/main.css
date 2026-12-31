@@ -3892,8 +3892,18 @@ body.light-mode .faith-purchase-row {
   line-height: 1.2;
 }
 
-.resource-tab-heading .tab-history-button {
+.resource-tab-heading .tab-history-button,
+.resource-tab-heading .info-button {
   margin: 0;
+}
+
+/* Details matches the jump buttons' size, on phones too, so the heading stays
+   short. */
+.resource-tab-heading .info-button {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: 0.8rem;
 }
 
 .resource-tab-count {

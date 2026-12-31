@@ -612,23 +612,29 @@ export function isJobTempleBoostable(jobId: string): boolean {
   return Object.values(JOBS[jobId]?.production ?? {}).some((rate) => (rate ?? 0) > 0);
 }
 
-/**
- * The temple boost on one job's production: the product of the factors of
- * the slots assigned to it (1 with none). Cheap enough for the tick: it only
- * computes a factor for a monument that has a slot on this job.
- */
-export function getJobTempleBoostState(state: WorldState, jobId: string): number {
-  let boost = 1;
+/** Each monument type's temple boost factor on a job, for the types that boost it. */
+export function getJobTempleBoostFactorsState(state: WorldState, jobId: string): { label: string; factor: number }[] {
+  const factors: { label: string; factor: number }[] = [];
   for (const type of MONUMENTS) {
     const targets = state.prestige.templeBoostTargets?.[type.id];
     if (!isJobTempleBoostable(jobId) || !targets?.includes(jobId) || !isTempleBoostUnlockedState(state, type.id)) {continue;}
     const copies = getMonumentCompleted(state, type.id);
     const assigned = targets.filter((target, slot) => target === jobId && slot < copies).length;
     if (assigned === 0) {continue;}
-    boost *= getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback)) ** assigned;
+    const factor = getTempleBoostFactor(getInfluenceSnapshot(state, type.influenceType, type.historyLookback)) ** assigned;
+    factors.push({ label: type.name, factor });
   }
 
-  return boost;
+  return factors;
+}
+
+/**
+ * The temple boost on one job's production: the product of the factors of
+ * the slots assigned to it (1 with none). Cheap enough for the tick: it only
+ * computes a factor for a monument that has a slot on this job.
+ */
+export function getJobTempleBoostState(state: WorldState, jobId: string): number {
+  return getJobTempleBoostFactorsState(state, jobId).reduce((boost, entry) => boost * entry.factor, 1);
 }
 
 /** Whether a job holds a temple boost slot that is in effect. */
