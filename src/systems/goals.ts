@@ -54,6 +54,12 @@ export const getGoalPartProgress = (state: WorldState, part: GoalPart): GoalPart
         current: state.researchedTechnologies.includes(part.id) ? 1 : 0,
         target: 1,
       };
+    case 'anyTech':
+      return {
+        label: 'Any one',
+        current: part.ids.some((id) => state.researchedTechnologies.includes(id)) ? 1 : 0,
+        target: 1,
+      };
     case 'village': {
       const status = state.exploration.villages.find((v) => v.id === part.id)?.status;
       const met = status === 'friendly' || status === part.status;
@@ -153,6 +159,15 @@ export const getGoalTechPath = (goal: Goal): GoalTechPath => {
     id,
   ];
 
+  /** A choice of techs: list what they all share, then the choice. */
+  const addAnyOf = (ids: string[]): void => {
+    const [first, ...rest] = ids.map((tech) => closure(tech).slice(0, -1));
+    (first ?? [])
+      .filter((tech) => rest.every((other) => other.includes(tech)))
+      .forEach(add);
+    anyOf.push([...ids]);
+  };
+
   const addBuilding = (id: BuildingId): void => {
     const required = getBuildingType(id)?.requiresTechs;
     if (!required) {return;}
@@ -161,16 +176,14 @@ export const getGoalTechPath = (goal: Goal): GoalTechPath => {
 
       return;
     }
-    // Any one of several techs: list what they all share, then the choice.
-    const [first, ...rest] = required.or.map((tech) => closure(tech));
-    (first ?? [])
-      .filter((tech) => rest.every((other) => other.includes(tech)))
-      .forEach(add);
-    anyOf.push([...required.or]);
+    addAnyOf(required.or);
   };
 
   goal.help?.buildings?.forEach(addBuilding);
   goal.help?.techs?.forEach(add);
+  for (const part of goal.parts) {
+    if (part.kind === 'anyTech') {addAnyOf(part.ids);}
+  }
 
   return { techs, anyOf };
 };

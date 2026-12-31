@@ -102,12 +102,19 @@ describe('first loop goals', () => {
     expect(current(engine)).toBe('befriend-village');
   });
 
-  it('do not send a world past the story goal back to it', () => {
-    expect.assertions(1);
-    const engine = settled();
-    engine.getState().goalsDone.push(...BEFORE_STORY, 'befriend-village');
-    engine.addStoryEntry({ type: 'story', text: 'beat', gameTime: 0 });
-    expect(current(engine)).toBe('iron');
+  it('ask a world past the village to read its story only while an entry is unread', () => {
+    expect.assertions(2);
+    const past = (unread: boolean) => {
+      const engine = settled();
+      engine.markAllStoryRead();
+      if (unread) {engine.addStoryEntry({ type: 'story', text: 'beat', gameTime: 0 });}
+      engine.getState().goalsDone.push(...BEFORE_STORY, 'befriend-village');
+      engine.setPaused(false);
+
+      return current(engine);
+    };
+    expect(past(true)).toBe('view-story');
+    expect(past(false)).toBe('iron');
   });
 
   it('do not send a world with a working smith back to the steps before it', () => {
@@ -116,7 +123,15 @@ describe('first loop goals', () => {
     const before = GOALS.slice(0, GOALS.findIndex((g) => g.id === 'bronze-hoe')).map((g) => g.id);
     engine.getState().goalsDone.push(...before, 'smith');
     engine.setPaused(false);
-    expect(current(engine)).toBe('theatre');
+    expect(current(engine)).toBe('more-tools');
+  });
+
+  it('finish a choice of techs on any one of them', () => {
+    const part = goal('more-tools').parts[0]! as Extract<GoalPart, { kind: 'anyTech' }>;
+    expect.assertions(part.ids.length);
+    for (const id of part.ids) {
+      expect(done(settled({ researchedTechs: [id] }))).toContain('more-tools');
+    }
   });
 
   it('leave only time travel once a monument stands and a village is friendly', () => {

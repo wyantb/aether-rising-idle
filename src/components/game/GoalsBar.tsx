@@ -18,6 +18,7 @@ const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
   building: 'Build',
   job: 'Jobs',
   tech: 'Research',
+  anyTech: 'Research',
   village: 'Village',
   monument: 'Monument',
   story: null,
@@ -49,7 +50,8 @@ const GoalPartView: Component<{ part: GoalPart; kindLabel: string | null; alone:
       <span class="goal-group">
         <Show when={props.kindLabel}>({props.kindLabel}) </Show>
         <span class={{ 'goal-part': true, 'goal-part-met': met() }}>
-          <Show when={!props.alone}>{progress().label} </Show>
+          {/* A choice says so even when it is the goal's only part. */}
+          <Show when={!props.alone || props.part.kind === 'anyTech'}>{progress().label} </Show>
           {current()} / {progress().target}
         </span>
       </span>

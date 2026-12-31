@@ -15,6 +15,8 @@ export type GoalPart =
   | { kind: 'building'; id: BuildingId; count: number }
   | { kind: 'job'; id: string; count: number }
   | { kind: 'tech'; id: TechnologyId }
+  /** Any one of these techs is enough. */
+  | { kind: 'anyTech'; ids: TechnologyId[] }
   | { kind: 'village'; id: string; status: 'discovered' | 'friendly' }
   | { kind: 'monument'; id: string }
   /** No unread story entries; judged only on the goal's turn. */
@@ -201,6 +203,17 @@ export const GOALS: Goal[] = [
     help: {
       paragraphs: [`Each bronze tool you research lets your ${jobName('brazier_tender')} make one kind of worker more productive. The smith uses up metal, so keep the mines and the kiln working.`],
       buildings: ['brazier'],
+    },
+  },
+  {
+    id: 'more-tools',
+    title: 'Research another bronze tool',
+    parts: [{ kind: 'anyTech', ids: ['bronze_axe', 'bronze_chisel', 'bronze_pick'] }],
+    passedBy: 'theatre',
+    help: {
+      paragraphs: [
+        `Smith boosts unlock boosts for one job at a time, through later research. It's worth researching them all, as your research comes in.`,
+      ],
     },
   },
   {

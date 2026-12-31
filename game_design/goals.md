@@ -28,7 +28,7 @@ goal.
   new entries arrive.
 - A goal's `passedBy` names a later goal that finishes it too, so a world
   already beyond it is not sent back: the two steps before smithing are passed
-  by the smith, and the story goal by befriending the village.
+  by the smith, and the further bronze tool by the first play.
 - A finished monument finishes everything before time travel, since those
   steps exist to reach it. Befriending a village is the exception: time travel
   needs it too, so it is still asked for.
@@ -39,7 +39,8 @@ goal.
 Goals are shown strictly in order, so an optional one holds up every goal
 after it. Trade is optional and has no goal.
 
-A part is a building count, staffed workers, a researched tech, a village's
+A part is a building count, staffed workers, a researched tech (or any one of
+several), a village's
 status, a finished monument, food in stock, a read story, or time travel. The header puts the
 part's kind before its count (`KIND_LABELS` in `GoalsBar.tsx`), once for each
 run of parts of one kind; a read story and time travel have no count. A staffed job
