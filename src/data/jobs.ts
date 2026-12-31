@@ -412,7 +412,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
           copper_miner: 0.25,
           tin_miner: 0.25,
         },
-        bronze_machete: { 'explorer': 0.25 },
+        bronze_machete: { 'explorer': 0.10 },
         bronze_crucible: { 'bronze_caster': 0.25 },
       },
     },
@@ -425,7 +425,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'explorers_guild',
     // The survey notes feed the research tab a little (very little!), like the astronomer's charts.
-    production: { geo_knowledge: 0.05, research: 0.025 },
+    production: { geo_knowledge: 0.075, research: 0.035 },
     consumption: ZERO,
     techUpgrades: [
       // 0.08 paper/tick = 0.4 paper/s
