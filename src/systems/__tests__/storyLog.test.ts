@@ -211,6 +211,19 @@ describe('rebirth entry recording', () => {
     expect(rebirth!.stats?.peakPopulation).toBe(20);
   });
 
+  it('counts people born during the loop in the final population', () => {
+    expect.assertions(2);
+    const world = createTestWorld({ population: 2, maxPopulation: 20, resources: { food: 100 } });
+    satisfyRebirthGate(world);
+    const engine = engineFromWorld(world);
+    engine.runTicks(600);
+
+    engine.beginRebirth();
+
+    expect(engine.getPopulation()).toBeGreaterThan(2);
+    expect(engine.getStoryLog()[0]!.stats?.finalPopulation).toBe(engine.getPopulation());
+  });
+
   it('records the species life-weighted average of summed stats', () => {
     expect.assertions(2);
     // Two humans (each stat 100) and one elf (each stat 100 too in a test

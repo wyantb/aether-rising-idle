@@ -2171,7 +2171,7 @@ class GameEngine {
   }
 
   /**
-   * Raise the peak-population high-water mark when the population grows.
+   * Store the grown population, and raise the peak-population high-water mark.
    *
    * The only path that grows the population is a birth, so this is called
    * right after one. A load sets the peak from the save, so this never has
@@ -2179,6 +2179,7 @@ class GameEngine {
    */
   private updatePeakPopulation(): void {
     const pop = this.getPopulation();
+    this.state.population = pop;
     if (pop > this.state.peakPopulation) {
       this.state.peakPopulation = pop;
     }
