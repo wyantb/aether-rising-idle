@@ -331,6 +331,8 @@ export interface Goal {
   tradeHold?: readonly string[];
   /** Market allocations forced while the goal is active. */
   trades?: readonly GoalTrade[];
+  /** A tech bought ahead of every other while the goal is active. */
+  research?: TechnologyId;
 }
 
 const FORGE_ID = 'temple_of_the_grand_forge';
@@ -353,7 +355,26 @@ const SALON_TRADES: readonly GoalTrade[] = [
  * scientific influence is research overflow plus manuscript and discourse
  * co-production (researchers, scribes, philosophers, salon hosts).
  */
+/**
+ * A goal that buys a research storage tech as soon as its prereqs are met, its building stands and
+ * the cap holds its cost, holding other research until the stock pays for it.
+ */
+const capTechGoal = (id: TechnologyId, prereq: TechnologyId, building: string): Goal => ({
+  id: `cap-${id}`,
+  eligible: allOf(
+    hasTech(prereq),
+    hasBuildings(building),
+    (engine) => TECHNOLOGIES[id].researchCost <= engine.getMaxStorage('research'),
+  ),
+  done: hasTech(id),
+  research: id,
+});
+
 export const GOALS: readonly Goal[] = [
+  capTechGoal('library_playscripts', 'drama', 'library'),
+  capTechGoal('library_treatises', 'philosophy', 'library'),
+  capTechGoal('patronize_academia', 'patronage_system', 'academia'),
+  capTechGoal('inspired_academics', 'astronomy', 'academia'),
   {
     // Faith Instinct comes with the second village's discovery, and Monuments research needs it.
     id: 'discover-village-2',
@@ -390,6 +411,23 @@ export const GOALS: readonly Goal[] = [
     },
   },
   {
+    // The Unknown's bill is clay, concrete, glass, research and manuscript.
+    id: 'unknown-copy-1',
+    eligible: allOf(hasMonument(FORGE_ID), monumentAvailable(UNKNOWN_ID)),
+    done: hasMonument(UNKNOWN_ID),
+    jobCaps: {
+      explorer: 1,
+      scribe: 8,
+      philosopher: 6,
+      researcher: Infinity,
+      salon_host: Infinity,
+      ceramist: 13,
+      concrete_mixer_job: 5,
+      glassblower: 4,
+    },
+    trades: SALON_TRADES,
+  },
+  {
     // Astronomers chart the sky for 40 times an explorer's maps: the
     // later villages, behind the Observatory, lean on them.
     id: 'discover-village-3',
@@ -419,23 +457,6 @@ export const GOALS: readonly Goal[] = [
     jobCaps: { explorer: 1, playwright: 6, salon_host: Infinity, artist: 3, sculptor: 3 },
     buildCaps: { theatre: 3, painter_studio: 3, sculpture_studio: 3 },
     tradeHold: ['paper', 'clay'],
-    trades: SALON_TRADES,
-  },
-  {
-    // The Unknown's bill is clay, concrete, glass, research and manuscript.
-    id: 'unknown-copy-1',
-    eligible: allOf(hasMonument(FORGE_ID), monumentAvailable(UNKNOWN_ID)),
-    done: hasMonument(UNKNOWN_ID),
-    jobCaps: {
-      explorer: 1,
-      scribe: 8,
-      philosopher: 6,
-      researcher: Infinity,
-      salon_host: Infinity,
-      ceramist: 13,
-      concrete_mixer_job: 5,
-      glassblower: 4,
-    },
     trades: SALON_TRADES,
   },
   {
@@ -1081,7 +1102,11 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
     // paper-priced building is pending: the iron chain needs the workers
     // more than the capped paper stock needs another producer. A thin
     // margin keeps the philosopher (a paper consumer) fed.
-    if (jobId === 'paper_maker' && !paperPending && live.resources.paper >= 50) {
+    // Paper makers also stay while the cap holds every tech back: the buildings that lift it cost paper.
+    const open = researchCandidates(engine, scope);
+    const capHeld = open.length > 0 && open.every((t) => t.researchCost > engine.getMaxStorage('research'))
+      && live.resources.paper < engine.getMaxStorage('paper');
+    if (jobId === 'paper_maker' && !paperPending && !capHeld && live.resources.paper >= 50) {
       continue;
     }
 
@@ -1098,6 +1123,10 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
 
     // The Victorian research costs are high enough that every library gets a
     // librarian.
+    // While the first Unknown is building, its manuscript bill has the paper the librarians would eat.
+    if (jobId === 'librarian' && engine.isMonumentAvailable(MONUMENT_2_ID)
+      && engine.getMonumentCompleted(MONUMENT_2_ID) === 0) {continue;}
+
     const cap = (jobId === 'chief' || jobId === 'librarian') && allTechsDone
       ? 0
       : jobId === 'shaman' && scope === 'belleEpoque' ? Infinity
@@ -1271,7 +1300,9 @@ export function policyStep(engine: GameEngine, scope: Scope = 'firstRebirth'): v
   }
 
   // 1. Research the first affordable tech in canonical order.
-  for (const tech of researchCandidates(engine, scope)) {
+  const goalTech = currentGoal(engine)?.research;
+  const candidates = researchCandidates(engine, scope);
+  for (const tech of goalTech ? candidates.filter((t) => t.id === goalTech) : candidates) {
     if (engine.canAffordResearch(tech.id)) {
       engine.researchTechnology(tech.id);
       break;
@@ -1523,7 +1554,9 @@ export function simulate(
  * canonical policy tends to land across a handful of seeds, not a
  * formal percentile from a large sample. It is here so a reader can
  * tell at a glance whether a band is tight around the typical outcome
- * or padded wide for safety.
+ * or padded wide for safety. The three `victorianComplete*` p75s are
+ * measured with the current policy; the others were measured with an
+ * earlier version of it.
  *
  * Bands are re-measured by running the canonical policy across a spread
  * of seeds (see the "Pacing sim model" section of AGENTS.md for how).
@@ -1622,8 +1655,7 @@ export const BANDS = {
    *  discourse chains, and researches only the chain to Medicine. Coffee is
    *  bought only with six trade positions (four sell bronze, one buys coffee).
    *
-   *  ~p75: ~289 min across the five seeds (range 252-290). Medicine lands well
-   *  before the Temple of the Unknown, whose bill waits longest on manuscript. Padded to 150-420. */
+   *  ~p75: ~260 min across the five seeds (range 252-266). Padded to 150-420. */
   victorianCompleteBirth2: { min: 150, max: 420 },
   /** Victorian complete on the third birth: the same milestone and `victorian`
    *  scope as Birth 2, from the brian3Rebirth world, which holds the
@@ -1632,7 +1664,7 @@ export const BANDS = {
    *  20 seconds in, keeps one shaman staffed all run, sets the fallback
    *  district to Metalworks, and leaves the attunement mode on its default.
    *
-   *  ~p75: ~184 min across the five seeds (range 181-185): the Forge lands
+   *  ~p75: ~174 min across the five seeds (range 171-175): the Forge lands
    *  first, then Medicine and the Temple of the Unknown follow. Padded to
    *  120-240. */
   victorianCompleteBirth3: { min: 120, max: 240 },
@@ -1642,7 +1674,7 @@ export const BANDS = {
    *  assigns each slot to a staffed boostable job that makes a resource it needs
    *  (the active goal's jobs first) while that resource is short of its cap.
    *
-   *  ~p75: ~87 min across the five seeds (range 83-88). Padded to 65-105. */
+   *  ~p75: ~84 min across the five seeds (range 80-84). Padded to 65-105. */
   victorianCompleteLoop6: { min: 65, max: 105 },
   /** Belle Époque done on the sixth loop: Victorian complete plus the steel
    *  press, academic organization, dramatic works, professional explorers,

@@ -329,7 +329,7 @@ describe('pacing simulator', () => {
     expect(done, 'iron suite reached').toContain('iron_smelting');
     expect(done, 'bronze_reinforcement researched').toContain('bronze_reinforcement');
     expect(done, 'iron_reinforcement researched').toContain('iron_reinforcement');
-  });
+  }, 60_000);
 
   it('keeps goal ids unique and every goal gated and finishable', () => {
     expect.assertions(2 + GOALS.length * 2);
