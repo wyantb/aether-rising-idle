@@ -32,7 +32,9 @@ Goals are shown strictly in order, so an optional one holds up every goal
 after it. Trade is optional and has no goal.
 
 A part is a building count, staffed workers, a researched tech, a village's
-status, a finished monument, food income, or time travel. A staffed job
+status, a finished monument, food income, or time travel. The header puts the
+part's kind before its count (`KIND_LABELS` in `GoalsBar.tsx`), once for each
+run of parts of one kind; food income and time travel take none. A staffed job
 implies its building, so most goals past the opening name only jobs, which
 keeps them short enough for a phone. The header has a fixed height, so check
 a long goal at phone width.

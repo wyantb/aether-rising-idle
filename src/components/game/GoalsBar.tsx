@@ -11,6 +11,20 @@ import Dialog from '../ui/Dialog.js';
 
 const techName = (id: string): string => getTechnology(id)?.name ?? id;
 
+/**
+ * What kind of thing a part asks for, shown before its count. The food part
+ * names itself and time travel has no count, so neither takes one.
+ */
+const KIND_LABELS: Record<GoalPart['kind'], string | null> = {
+  building: 'Build',
+  job: 'Jobs',
+  tech: 'Research',
+  village: 'Village',
+  monument: 'Monument',
+  food: null,
+  rebirth: null,
+};
+
 /** The jobs a goal asks for, each with the building that makes room for it. */
 const jobSteps = (goal: Goal): Array<{ job: string; building: string }> =>
   goal.parts.flatMap((part) => {
@@ -22,7 +36,7 @@ const jobSteps = (goal: Goal): Array<{ job: string; building: string }> =>
   });
 
 /** One part of a goal and how far along it is. */
-const GoalPartView: Component<{ part: GoalPart; alone: boolean; finished: boolean }> = (props) => {
+const GoalPartView: Component<{ part: GoalPart; kindLabel: string | null; alone: boolean; finished: boolean }> = (props) => {
   const gameState = getGameState();
   const progress = () => gameState.getGoalProgress(props.part);
   const current = () => (props.finished ? progress().target : Math.min(progress().current, progress().target));
@@ -33,14 +47,17 @@ const GoalPartView: Component<{ part: GoalPart; alone: boolean; finished: boolea
     <Show
       when={props.part.kind !== 'rebirth'}
     >
-      <span class={{ 'goal-part': true, 'goal-part-met': met() }}>
-        <Show
-          when={props.part.kind !== 'food'}
-          fallback={<>Food {foodRate() >= 0 ? '+' : ''}{formatNumber(foodRate())}/s</>}
-        >
-          <Show when={!props.alone}>{progress().label} </Show>
-          {current()} / {progress().target}
-        </Show>
+      <span class="goal-group">
+        <Show when={props.kindLabel}>({props.kindLabel}) </Show>
+        <span class={{ 'goal-part': true, 'goal-part-met': met() }}>
+          <Show
+            when={props.part.kind !== 'food'}
+            fallback={<>Food {foodRate() >= 0 ? '+' : ''}{formatNumber(foodRate())}/s</>}
+          >
+            <Show when={!props.alone}>{progress().label} </Show>
+            {current()} / {progress().target}
+          </Show>
+        </span>
       </span>
     </Show>
   );
@@ -50,7 +67,15 @@ const GoalLine: Component<{ goal: Goal; finished: boolean }> = (props) => (
   <>
     <strong class="goal-title">{props.goal.title}</strong>
     <For each={props.goal.parts}>
-      {(part) => <GoalPartView part={part} alone={props.goal.parts.length === 1} finished={props.finished} />}
+      {(part, index) => (
+        <GoalPartView
+          part={part}
+          // One label in front of each run of parts of the same kind.
+          kindLabel={props.goal.parts[index() - 1]?.kind === part.kind ? null : KIND_LABELS[part.kind]}
+          alone={props.goal.parts.length === 1}
+          finished={props.finished}
+        />
+      )}
     </For>
   </>
 );
