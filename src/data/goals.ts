@@ -212,7 +212,7 @@ export const GOALS: Goal[] = [
     passedBy: 'theatre',
     help: {
       paragraphs: [
-        `Smith boosts unlock boosts for one job at a time, through later research. It's worth researching them all, as your research comes in.`,
+        `Smith boosts unlock one job at a time, through later research. It's worth researching them all, as your research comes in.`,
       ],
     },
   },

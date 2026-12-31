@@ -12,7 +12,7 @@ Balance Fixes
 * Explorers no longer need a working smith (uninteresting mechanic)
 * Librarians are moved _far_ later in the tech tree; they were never a good early-game job.
 * Libraries gain additional research cap boost technologies to cover the research cap previously given by active librarians
-* Academies gain additional research cap boost technologies to cover the research cap previously given by active philosophers
+* Academias gain additional research cap boost technologies to cover the research cap previously given by active philosophers
 
 QoL Upgrades
 
