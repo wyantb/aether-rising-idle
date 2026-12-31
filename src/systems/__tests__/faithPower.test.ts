@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { ResourceEntry } from '../../data/resources.js';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { FAITH_BUYS, cityVaultCost, lineageCost, LINEAGE_STAT_GAIN, CITY_VAULT_FLAT_STORAGE, devotionBuyKey, cityVaultBuyKey, devotionCost, faithPurchaseName, SMITH_PERKS, smithPerkBuyKey, smithPerkCost, CITY_VAULT_REQUIRED_SKILLS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
 import { getTechnology } from '../../data/technologies.js';
 import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
-import { CAPPED_RESOURCES } from '../../data/resources.js';
+import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import { createTestWorld } from './testWorld.js';
 import { SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 import { SPECIES } from '../../data/species.js';
@@ -160,6 +161,22 @@ describe('Faith productivity buys', () => {
     const before = engine.getTickRates().wood;
     engine.purchaseFaithBuy('foundation_productivity');
     expect(engine.getTickRates().wood).toBeCloseTo(before * 1.10);
+  });
+
+  it('Foundation Productivity and Yield leave Food alone, from every food job', () => {
+    expect.assertions(5);
+    expect((RESOURCES.food as ResourceEntry).noFaithProductivity).toBe(true);
+    const world = () => new GameEngine(createTestWorld({ workers: { farmer: 1, settler: 1, unemployed: 1 } }));
+    const base = world();
+    const boosted = world();
+    boosted.getState().prestige.purchases['foundation_productivity'] = 1;
+    boosted.getState().prestige.purchases['yield'] = 2;
+    expect(boosted.getTickRates().food).toBeCloseTo(base.getTickRates().food, 10);
+    expect(boosted.getTickRates().wood).toBeGreaterThan(base.getTickRates().wood);
+    base.runTicks(1);
+    boosted.runTicks(1);
+    expect(boosted.getState().resources.food).toBeCloseTo(base.getState().resources.food, 10);
+    expect(boosted.getState().resources.wood).toBeGreaterThan(base.getState().resources.wood);
   });
 
   it('Insight boosts research production 5% per buy, flat cost, and not raw production', () => {

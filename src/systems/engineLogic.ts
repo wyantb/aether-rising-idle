@@ -312,7 +312,8 @@ export function getCityVaultAddendState(state: WorldState, resource: CappedResou
  * (research and other metaphysical production are excluded). Stacks
  * multiplicatively with stat and tool boosts; see `game_design/rebirth.md`
  * (Faith Power). Given a raw `resource`, its Single Yield multiplier stacks
- * on top.
+ * on top. A resource marked `noFaithProductivity` gets neither Foundation
+ * Productivity nor Yield.
  */
 export function getFaithProductivityMultiplierState(
   state: WorldState,
@@ -322,6 +323,7 @@ export function getFaithProductivityMultiplierState(
   if (category !== 'rawMaterial' && category !== 'manufactured') {
     return 1;
   }
+  const exempt = resource !== undefined && (RESOURCES[resource as ResourceEnum] as ResourceEntry | undefined)?.noFaithProductivity === true;
   const foundation = faithBuyCount(state, 'foundation_productivity') > 0 ? 0.10 : 0;
   const perBuy = category === 'rawMaterial'
     ? 0.05 * faithBuyCount(state, 'yield')
@@ -330,7 +332,7 @@ export function getFaithProductivityMultiplierState(
     ? singleYieldMultiplier(getSingleYieldLevelState(state, resource))
     : 1;
 
-  return (1 + foundation + perBuy) * single;
+  return (exempt ? 1 : 1 + foundation + perBuy) * single;
 }
 
 /**

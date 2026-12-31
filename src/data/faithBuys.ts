@@ -107,7 +107,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   foundation_productivity: {
     id: 'foundation_productivity',
     name: 'Foundation - Productivity',
-    description: '+10% to raw and manufactured resource production. One-time.',
+    description: '+10% to raw and manufactured resource production, except Food. One-time.',
     cost: 1,
     repeatable: false,
   },
@@ -240,7 +240,7 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   yield: {
     id: 'yield',
     name: 'Yield',
-    description: '+5% raw material production per buy. Repeatable, flat cost.',
+    description: '+5% raw material production per buy, except Food. Repeatable, flat cost.',
     cost: 2,
     repeatable: true,
   },

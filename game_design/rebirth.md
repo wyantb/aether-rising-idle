@@ -190,7 +190,7 @@ monument defs for Devotion); this table names the mechanism.
 | Foundation - Steel | once | Grants the Steel skill (later post-coal-mining techs will require it) |
 | Foundation Storage | once | Percentage boost to non-research storage caps |
 | Foundation Research Cap | once | Percentage boost to the research storage cap |
-| Foundation Productivity | once | Percentage boost to raw and manufactured production (not the aether-manufactured infuser outputs) |
+| Foundation Productivity | once | Percentage boost to raw and manufactured production (not the aether-manufactured infuser outputs, nor a resource whose def sets `noFaithProductivity`, such as Food) |
 | Foundation Craftsmanship | once | Percentage boost to manufactured production; the early, cheap copy of a Craftsmanship buy, which stacks with it |
 | Foundation - Shamanist Aether Rituals | once | Needs the `mana_instinct` skill to be offered. Grants the `shamanism` skill, which opens the Shamanist Aether Rituals tech (see `mana.md`) |
 | Foundation - Infusion Cantors | once | Needs the `aether_study` skill (village 6, friendly) to be offered. Grants the hidden `informed_infusion` skill, which opens the Infusion Cantors tech (see `mana.md`) |
@@ -198,7 +198,7 @@ monument defs for Devotion); this table names the mechanism.
 | Hoarding | forever | Percentage boost to non-research storage cap per buy |
 | Scholarship | forever | Percentage boost to research storage cap per buy |
 | Insight | forever | Percentage boost to research production per buy; multiplies the tick's whole research yield like the librarian and stacks multiplicatively with it. Yield and Craftsmanship never touch research |
-| Yield | forever | Percentage boost to raw material productivity per buy |
+| Yield | forever | Percentage boost to raw material productivity per buy (not a resource whose def sets `noFaithProductivity`, such as Food) |
 | Craftsmanship | forever | Percentage boost to manufactured resource productivity per buy (not the aether-manufactured infuser outputs) |
 | Single Yield | levels per raw resource | Boosts production of one raw resource per level; the final level doubles the total boost |
 | Lineage | per-species-per-stat | Raises one species stat |

@@ -60,6 +60,8 @@ export interface ResourceEntry {
   hidden?: boolean;
   /** A raw resource with no Single Yield buy offered for it. */
   noSingleYield?: boolean;
+  /** A resource Foundation Productivity and Yield leave unboosted. */
+  noFaithProductivity?: boolean;
   /** The job that produces this resource, for informational display. */
   production: string | null;
   /** Tech that must be researched before the resource is visible. */
@@ -177,6 +179,7 @@ export const RESOURCES = {
     tradeable: true,
     category: 'rawMaterial',
     noSingleYield: true,
+    noFaithProductivity: true,
     production: 'farmer',
     unlocksTech: null,
   }),
