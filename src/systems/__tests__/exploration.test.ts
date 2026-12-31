@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { RESOURCES } from '../../data/resources.js';
+import { MANUFACTURED_RESOURCES, RAW_MATERIAL_RESOURCES, RESOURCES } from '../../data/resources.js';
 import { CACHE_CHANCE_PER_TICK } from '../explorationSystem.js';
 import { isJobAvailable, JOBS } from '../../data/jobs.js';
 import { STORIES } from '../../data/story.js';
@@ -13,170 +13,46 @@ const noCacheRng = () => 0.999;
 const EXPLORER_GEO = JOBS['explorer']!.production.geo_knowledge!;
 const SMITH_BOOST = JOBS['brazier_tender']!.boosts!.perWorker!;
 
-describe('Explorer steelsmith gate', () => {
-  const steelWorld = (steel: number, researchedTechs: string[]) =>
+describe('Explorers without a smith', () => {
+  const explorerWorld = (workers: Record<string, number>) =>
     new GameEngine(
       createTestWorld({
         population: 4,
-        workers: { steelsmith: 1, explorer: 1 },
-        resources: { steel },
-        researchedTechs,
-      }),
-      noCacheRng,
-    );
-
-  it('opens when a steelsmith with steel_machete is staffed and can afford its steel', () => {
-    expect.assertions(1);
-    expect(steelWorld(10, ['exploration', 'steel_machete']).isExplorerGateOpen()).toBe(true);
-  });
-
-  it('stays closed without steel_machete', () => {
-    expect.assertions(1);
-    expect(steelWorld(10, ['exploration']).isExplorerGateOpen()).toBe(false);
-  });
-
-  it('stays closed when the steelsmith cannot afford its steel', () => {
-    expect.assertions(1);
-    expect(steelWorld(0, ['exploration', 'steel_machete']).isExplorerGateOpen()).toBe(false);
-  });
-
-  it('lets explorers produce geo-knowledge', () => {
-    expect.assertions(1);
-    const engine = steelWorld(10, ['exploration', 'steel_machete']);
-    engine.runTicks(1);
-    expect(engine.getState().resources.geo_knowledge).toBeGreaterThan(0);
-  });
-});
-
-describe('Explorer bronzesmith gate', () => {
-  it('stays closed when no bronzesmith is staffed', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { explorer: 1 },
+        workers,
+        resources: { bronze: 0 },
         researchedTechs: ['exploration', 'bronze_machete'],
-        unlockedBuildings: ['explorers_guild'],
       }),
       noCacheRng,
     );
 
-    expect(engine.isExplorerGateOpen()).toBe(false);
-  });
-
-  it('stays closed when the bronzesmith is staffed but cannot afford bronze', () => {
+  it('produce geo-knowledge with no smith staffed', () => {
     expect.assertions(1);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { brazier_tender: 1, explorer: 1 },
-        resources: { bronze: 0 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
-      }),
-      noCacheRng,
-    );
-
-    // 1 tender consumes 0.4 bronze/tick; with 0 bronze it cannot afford.
-    expect(engine.isExplorerGateOpen()).toBe(false);
-  });
-
-  it('opens when a bronzesmith is staffed and can afford its bronze', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { brazier_tender: 1, explorer: 1 },
-        resources: { bronze: 10 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
-      }),
-      noCacheRng,
-    );
-
-    expect(engine.isExplorerGateOpen()).toBe(true);
-  });
-
-  it('produces no geo-knowledge while the gate is closed', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { brazier_tender: 1, explorer: 2 },
-        resources: { bronze: 0 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
-      }),
-      noCacheRng,
-    );
-    const before = engine.getState().resources.geo_knowledge;
+    const engine = explorerWorld({ explorer: 2 });
 
     engine.runTicks(10);
 
-    expect(engine.getState().resources.geo_knowledge).toBeCloseTo(before, 5);
+    expect(engine.getState().resources.geo_knowledge).toBeCloseTo(2 * EXPLORER_GEO * 10, 5);
   });
 
-  it('produces geo-knowledge while the gate is open', () => {
+  it('produce unboosted beside a bronzesmith that cannot pay', () => {
     expect.assertions(1);
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 4,
-        workers: { brazier_tender: 1, explorer: 2 },
-        resources: { bronze: 100 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
-      }),
-      noCacheRng,
-    );
-    const before = engine.getState().resources.geo_knowledge;
+    const engine = explorerWorld({ brazier_tender: 1, explorer: 2 });
 
     engine.runTicks(10);
 
-    // 2 explorers × base rate × bronze-machete tool boost × 10 ticks
-    expect(engine.getState().resources.geo_knowledge - before).toBeCloseTo(
-      2 * EXPLORER_GEO * (1 + SMITH_BOOST) * 10, 5);
+    expect(engine.getState().resources.geo_knowledge).toBeCloseTo(2 * EXPLORER_GEO * 10, 5);
   });
 
-  it('produces on a tick where the bronzesmith works, even when bronze was short at tick start', () => {
-    expect.assertions(3);
-    // Reproduces an ordering bug: the explorer gate was sampled once at the
-    // start of the tick from the start-of-tick bronze stock, while the
-    // bronzesmith's own affordability is checked mid-loop against the
-    // live stock. When the bronze caster runs first (default job order is
-    // bronze_caster → brazier_tender → explorer) and replenishes just enough
-    // bronze for the bronzesmith to work, the bronzesmith consumes bronze
-    // and grants its tool boost that tick — but the explorer had already
-    // been gated out by the stale start-of-tick snapshot, so it produced
-    // nothing on a tick where tools were actually made.
-    //
-    // 1 bronze caster adds bronze; the bronzesmith consumes bronze and grants
-    // the bronze_machete tool boost to the explorer when it can afford its
-    // upkeep; the explorer produces geo_knowledge when the gate is open.
-    //
-    // Bronze starts at 0.2: below the bronzesmith's upkeep at tick start, so
-    // the gate snapshot reads closed. The caster then adds enough to lift it
-    // above the upkeep, so the bronzesmith works this tick. The explorer must
-    // produce that same tick.
-    const engine = new GameEngine(
-      createTestWorld({
-        population: 5,
-        workers: { bronze_caster: 1, brazier_tender: 1, explorer: 1 },
-        resources: { bronze: 0.2, copper: 100, tin: 100 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete', 'mining'],
-      }),
-      noCacheRng,
-    );
+  it('take the bronze-machete boost from a working bronzesmith', () => {
+    expect.assertions(1);
+    const engine = explorerWorld({ brazier_tender: 1, explorer: 2 });
+    engine.getState().resources.bronze = 100;
 
-    const bronzeBefore = engine.getState().resources.bronze;
-    const geoBefore = engine.getState().resources.geo_knowledge;
-
+    // One tick: the bronze stock is clamped to its cap afterwards.
     engine.runTicks(1);
 
-    // The bronzesmith worked this tick: it consumed its bronze (the caster's
-    // output minus the consumption, from the starting stock).
-    expect(engine.getState().resources.bronze).toBeCloseTo(
-      0.2 + JOBS['bronze_caster']!.production.bronze! - JOBS['brazier_tender']!.consumption.bronze!, 5);
-    expect(engine.getState().resources.bronze).toBeLessThan(bronzeBefore);
-
-    // Because the bronzesmith worked, the explorer must have produced
-    // geo_knowledge this tick — base rate × tool boost.
-    expect(engine.getState().resources.geo_knowledge - geoBefore).toBeCloseTo(EXPLORER_GEO * (1 + SMITH_BOOST), 5);
+    expect(engine.getState().resources.geo_knowledge).toBeCloseTo(
+      2 * EXPLORER_GEO * (1 + SMITH_BOOST), 5);
   });
 });
 
@@ -407,25 +283,24 @@ describe('Explorer cache find', () => {
     expect(engine.getState().resources.wood).toBeGreaterThan(0);
   });
 
-  it('finds no cache while the explorer gate is closed', () => {
+  it('finds a cache with no smith staffed', () => {
     expect.assertions(1);
-    const rng = () => 0.0;
-
+    const cacheable = [...RAW_MATERIAL_RESOURCES, ...MANUFACTURED_RESOURCES];
+    const rolls = [0, cacheable.indexOf('wood') / cacheable.length + 0.001];
     const engine = new GameEngine(
       createTestWorld({
         population: 4,
-        workers: { brazier_tender: 1, explorer: 1, lumberjack: 2 },
-        resources: { bronze: 0, wood: 0 },
-        researchedTechs: ['bronze_alloy', 'exploration', 'bronze_machete'],
+        workers: { explorer: 1, lumberjack: 2 },
+        resources: { wood: 0 },
+        researchedTechs: ['exploration'],
       }),
-      rng,
+      () => rolls.shift() ?? 0.999,
     );
 
     engine.runTicks(1);
 
-    // Gate closed → the explorer neither produces nor rolls a cache, so
-    // geo-knowledge stays at 0 even with a worker assigned.
-    expect(engine.getState().resources.geo_knowledge).toBe(0);
+    // More than the lumberjacks alone make in a tick.
+    expect(engine.getState().resources.wood).toBeGreaterThan(2 * JOBS['lumberjack']!.production.wood!);
   });
 });
 

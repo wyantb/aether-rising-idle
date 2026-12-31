@@ -115,9 +115,7 @@ export type StallKind =
   /** A producer could not afford its inputs, so it made none of this. */
   | 'output'
   /** A consumer could not afford this as an input, so it ran short. */
-  | 'input'
-  /** A producer is blocked by a global gate, not by its own inputs. */
-  | 'gate';
+  | 'input';
 
 /** A resource flagged as stalled. */
 export interface ProductionStall {
@@ -126,7 +124,7 @@ export interface ProductionStall {
   seconds: number;
   /** Display names of the jobs waiting on inputs. */
   jobs: string[];
-  /** Whether the stall is a producer's output, a consumer's input, or a gated job. */
+  /** Whether the stall is a producer's output or a consumer's input. */
   kind: StallKind;
 }
 
@@ -211,34 +209,6 @@ class GameEngine {
   private stallLastTick: Partial<Record<ResourceEnum, number>> = {};
   private stallKind: Partial<Record<ResourceEnum, StallKind>> = {};
   private stalledJobNames: Partial<Record<ResourceEnum, string[]>> = {};
-
-  /**
-   * Whether the bronzesmith produced tools this tick. Set during the job
-   * loop at the moment the bronzesmith passes its affordability check
-   * (before it consumes its bronze), so the explorer gate and the cache
-   * roll can read a tick-level "tools are being made" signal instead of
-   * re-checking the stock after the bronzesmith has drained it. Undefined
-   * until the bronzesmith is processed (e.g. none is staffed, or the
-   * explorer was reordered ahead of it), in which case callers fall back to
-   * the live-stock check.
-   */
-  private bronzeToolsMadeThisTick: boolean | undefined;
-
-  /**
-   * Whether the blacksmith produced tools this tick. The iron-era parallel
-   * of `bronzeToolsMadeThisTick`: a blacksmith that passes its affordability
-   * check (with `iron_machete` researched) also holds the explorer gate
-   * open. Undefined until the blacksmith is processed.
-   */
-  private ironToolsMadeThisTick: boolean | undefined;
-
-  /**
-   * Whether the steelsmith produced tools this tick. The steel-era parallel
-   * of `ironToolsMadeThisTick`: a steelsmith that passes its affordability
-   * check (with `steel_machete` researched) also holds the explorer gate
-   * open. Undefined until the steelsmith is processed.
-   */
-  private steelToolsMadeThisTick: boolean | undefined;
 
   /**
    * `random` drives the engine's rolls. Births draw from the world's
@@ -449,11 +419,6 @@ class GameEngine {
     this.stallLastTick = {};
     this.stallKind = {};
     this.stalledJobNames = {};
-
-    // The new world's forges have not run yet.
-    this.bronzeToolsMadeThisTick = undefined;
-    this.ironToolsMadeThisTick = undefined;
-    this.steelToolsMadeThisTick = undefined;
 
     // A load replaces the world, so anything that captured the old one is
     // now stale.
@@ -1411,21 +1376,11 @@ class GameEngine {
     // the job loop runs.
     const researchBeforeTick = this.state.resources.research;
 
-    // Granters that actually worked this tick, recorded as each one passes
-    // its affordability check in the loop. The explorer reads this instead
-    // of the start-of-tick snapshot so its tool boost reflects whether the
-    // bronzesmith made tools this tick (it may have warmed up once the
-    // caster produced bronze, after the snapshot was taken).
-    const liveActiveGranters = new Map<string, number>();
-
     // Stall bookkeeping: which resources had no production this tick because
     // their producers could not afford their inputs, and which consumed
     // resources a staffed consumer could not afford.
     const waitingProducers = new Map<ResourceEnum, string[]>();
     const waitingConsumers = new Map<ResourceEnum, string[]>();
-    // Producers blocked by a global gate (the explorer gate), not by their
-    // own inputs. Routed to its own stall kind so the warning can say why.
-    const gatedProducers = new Map<ResourceEnum, string[]>();
     const producedAny = new Set<ResourceEnum>();
 
     // Per-job net production this tick, for the explorer cache roll and the
@@ -1437,12 +1392,6 @@ class GameEngine {
     // the job loop where both are already computed, then handed to the cache
     // roll below.
     const cacheChanceByJob = new Map<string, number>();
-
-    // Reset the tick-level forge flags; each is set when its forge is
-    // processed below.
-    this.bronzeToolsMadeThisTick = undefined;
-    this.ironToolsMadeThisTick = undefined;
-    this.steelToolsMadeThisTick = undefined;
 
     // Faith Power productivity buys (Foundation Productivity, Yield,
     // Craftsmanship) apply to raw-material and manufactured production only,
@@ -1465,79 +1414,6 @@ class GameEngine {
     for (const job of Object.values(this.state.jobs)) {
       if (job.workers <= 0) {continue;}
 
-      // Explorers do not function unless a tool-forge gate is open. They
-      // are blocked by the gate, not by their own inputs (explorers consume
-      // nothing), so they are routed to the gate stall kind.
-      //
-      // The gate follows whether a forge actually made tools this tick,
-      // recorded at the moment the forge ran (before it drained its metal).
-      // Any forge qualifies: the bronzesmith (bronze_machete), the
-      // blacksmith (iron_machete) or the steelsmith (steel_machete). A forge runs earlier than the explorer in
-      // the default job order, so by here at least the bronzesmith's flag is
-      // settled and a caster that replenished bronze mid-tick opens the gate
-      // on the same tick. If the explorer was reordered ahead of both
-      // forges, the flags are unset and we fall back to the live-stock check.
-      if (job.id === 'explorer') {
-        const bronzeGate = this.bronzeToolsMadeThisTick ?? false;
-        const ironGate = this.ironToolsMadeThisTick ?? false;
-        const steelGate = this.steelToolsMadeThisTick ?? false;
-        const gateOpen = bronzeGate || ironGate || steelGate || this.explorationSystem.isExplorerGateOpen();
-        if (!gateOpen) {
-          const blocked = gatedProducers.get('geo_knowledge') ?? [];
-          blocked.push(job.name);
-          gatedProducers.set('geo_knowledge', blocked);
-          continue;
-        }
-        // Explorers that consume something (paper, once Professional
-        // Explorers is researched) stall like any other job when the stock
-        // cannot cover every worker.
-        let explorerCanAfford = true;
-        for (const key of RESOURCE_DISPLAY_ORDER) {
-          if (job.consumption[key] && job.consumption[key] * job.workers > this.state.resources[key]) {
-            explorerCanAfford = false;
-            const waiting = waitingConsumers.get(key) ?? [];
-            waiting.push(job.name);
-            waitingConsumers.set(key, waiting);
-          }
-        }
-        if (!explorerCanAfford) {
-          const waiting = waitingProducers.get('geo_knowledge') ?? [];
-          waiting.push(job.name);
-          waitingProducers.set('geo_knowledge', waiting);
-          continue;
-        }
-        // The tool boost follows the bronzesmith's tick-level state: it may
-        // have started the tick cold but warmed up once the caster produced
-        // bronze, so the start-of-tick snapshot would understate its boost.
-        // liveActiveGranters holds granters that actually worked this tick,
-        // recorded as each one passed its affordability check above.
-        const explorerToolBoost = this.getJobToolBoost(
-          job.id,
-          liveActiveGranters,
-          unlockedTechs,
-        );
-        const factor = this.getJobFactor(job);
-        // The cache-find chance scales with the same stat factor and tool
-        // boost as geo-knowledge production, so a better-equipped, better-
-        // statted explorer finds caches more often.
-        cacheChanceByJob.set(
-          job.id,
-          CACHE_CHANCE_PER_TICK * factor * explorerToolBoost,
-        );
-        const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-        const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
-        for (const key of RESOURCE_DISPLAY_ORDER) {
-          const delta = (job.production[key] * factor * explorerToolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key]) * job.workers;
-          this.state.resources[key] += delta;
-          jobRates[key] = delta;
-          if (job.production[key] > 0) {
-            producedAny.add(key);
-          }
-        }
-        perTickRatesByJob.set(job.id, jobRates);
-        continue;
-      }
-
       // Check if the job can afford its consumption for all workers.
       // If any consumed resource is insufficient, skip the entire job.
       const factor = this.getJobFactor(job);
@@ -1557,17 +1433,6 @@ class GameEngine {
       }
 
       if (!canAfford) {
-        // A tool forge is staffed but cold this tick: no tools are made.
-        // Record that so the explorer gate does not fall back to a
-        // live-stock check that could read the caster's mid-tick metal and
-        // wrongly open the gate.
-        if (job.id === 'brazier_tender') {
-          this.bronzeToolsMadeThisTick = false;
-        } else if (job.id === 'blacksmith') {
-          this.ironToolsMadeThisTick = false;
-        } else if (job.id === 'steelsmith') {
-          this.steelToolsMadeThisTick = false;
-        }
         // A stalled job also waits on inputs for whatever it produces; a
         // pure consumer produces nothing, so it stalls no output resource.
         for (const key of RESOURCE_DISPLAY_ORDER) {
@@ -1580,26 +1445,14 @@ class GameEngine {
         continue;
       }
 
+      // The cache-find chance scales with the same stat factor and tool boost
+      // as geo-knowledge production.
+      if (job.id === 'explorer') {
+        cacheChanceByJob.set(job.id, CACHE_CHANCE_PER_TICK * factor * toolBoost);
+      }
+
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
       const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
-      // A tool forge making tools this tick is a tick-level signal the
-      // explorer gate reads; record it here, at the moment the forge passes
-      // its affordability check and before it consumes its metal. Each flag
-      // is gated on its machete tech, since only that tech lets the forge's
-      // work satisfy the explorer gate.
-      if (job.id === 'brazier_tender' && unlockedTechs.has('bronze_machete')) {
-        this.bronzeToolsMadeThisTick = true;
-      } else if (job.id === 'blacksmith' && unlockedTechs.has('iron_machete')) {
-        this.ironToolsMadeThisTick = true;
-      } else if (job.id === 'steelsmith' && unlockedTechs.has('steel_machete')) {
-        this.steelToolsMadeThisTick = true;
-      }
-      // Record any productivity granter that worked this tick, so the
-      // explorer's tool boost can follow the bronzesmith's tick-level state
-      // instead of the start-of-tick snapshot.
-      if (JOBS[job.id]?.boosts) {
-        liveActiveGranters.set(job.id, job.workers);
-      }
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
           = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
@@ -1612,7 +1465,7 @@ class GameEngine {
       perTickRatesByJob.set(job.id, jobRates);
     }
 
-    this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
 
     // Species-based consumption and research from the whole population.
     let naturalResearch = 0;
@@ -1674,7 +1527,7 @@ class GameEngine {
     // stalled producer grants no influence.
     this.applyProductionInfluence(perTickRatesByJob, atCapAtStart);
 
-    this.updateStalls(waitingProducers, waitingConsumers, gatedProducers, producedAny);
+    this.updateStalls(waitingProducers, waitingConsumers, producedAny);
 
     // World Influence accrual (Pillar D): saturated production and research
     // that overflow their caps become World Influence. A capped resource that
@@ -1685,14 +1538,7 @@ class GameEngine {
     // overflow is still measurable as the excess over the cap.
     this.accrueWorldInfluence(producedAny);
 
-    // The explorer gate for the cache roll follows whether a forge made
-    // tools this tick (recorded in the job loop), falling back to the
-    // live-stock check only if no forge was processed.
-    const cacheGateOpen = (this.bronzeToolsMadeThisTick ?? false)
-      || (this.ironToolsMadeThisTick ?? false)
-      || (this.steelToolsMadeThisTick ?? false)
-      || this.explorationSystem.isExplorerGateOpen();
-    this.processExploration(perTickRatesByJob, cacheChanceByJob, cacheGateOpen);
+    this.processExploration(perTickRatesByJob, cacheChanceByJob);
   }
 
   /**
@@ -1714,7 +1560,6 @@ class GameEngine {
   private processExploration(
     perTickRatesByJob: ReadonlyMap<string, Resource>,
     cacheChanceByJob: ReadonlyMap<string, number>,
-    explorerGateOpen: boolean,
   ): void {
     // Village discovery and promotion read the settled resource totals.
     const discovered = this.explorationSystem.discoverVillages();
@@ -1765,7 +1610,6 @@ class GameEngine {
       ['explorer'],
       perTickRatesByJob,
       cacheChanceByJob,
-      explorerGateOpen,
     );
     for (const cache of caches) {
       this.state.resources[cache.resource] += cache.amount;
@@ -1778,21 +1622,18 @@ class GameEngine {
   /**
    * Fold this tick's job outcomes into the per-resource stall tracking.
    *
-   * Three independent signals can flag a resource:
+   * Two independent signals can flag a resource:
    *
    * - Output stall: some producer was waiting to make it and no staffed
    *   producer made any this tick. A resource another producer still makes
    *   is not output-stalled.
    * - Input stall: some staffed consumer could not afford it this tick.
-   * - Gate stall: a producer was blocked by a global gate (the explorer
-   *   gate), not by its own inputs.
    *
    * They are tracked separately because a resource can be made and still
    * run short for a consumer (copper is mined yet starves the bronzesmith).
    * A single stall entry per resource holds whichever kind applies; if more
-   * than one applies in the same tick, the most actionable wins — gate
-   * (a fixable global cause) over input (a shortage) over output (an idle
-   * producer).
+   * than one applies in the same tick, the most actionable wins: input (a
+   * shortage) over output (an idle producer).
    *
    * The warning is immediate and lingers: the first short tick in an episode
    * flags the resource, and the flag stays up while at least one short tick
@@ -1804,37 +1645,28 @@ class GameEngine {
   private updateStalls(
     waitingProducers: Map<ResourceEnum, string[]>,
     waitingConsumers: Map<ResourceEnum, string[]>,
-    gatedProducers: Map<ResourceEnum, string[]>,
     producedAny: Set<ResourceEnum>,
   ): void {
     const windowTicks = STALL_WARNING_SECONDS * TICKS_PER_SECOND;
 
     for (const key of RESOURCE_DISPLAY_ORDER) {
-      const gated = gatedProducers.get(key);
-      const gateShort = gated && gated.length > 0;
       const consumers = waitingConsumers.get(key);
       const inputShort = consumers && consumers.length > 0;
       const producers = waitingProducers.get(key);
       const outputShort = producers && producers.length > 0 && !producedAny.has(key);
 
-      // The kind this tick would flag, if any. Priority is gate > input >
-      // output: a global, fixable cause (no bronzesmith tools) is more
-      // actionable than a shortage, which is more actionable than an idle
-      // producer.
-      const kind: StallKind | undefined = gateShort
-        ? 'gate'
-        : inputShort
-          ? 'input'
-          : outputShort
-            ? 'output'
-            : undefined;
-      const jobs = gateShort
-        ? gated!
-        : inputShort
-          ? consumers!
-          : outputShort
-            ? producers!
-            : undefined;
+      // The kind this tick would flag, if any. A shortage is more actionable
+      // than an idle producer, so input wins over output.
+      const kind: StallKind | undefined = inputShort
+        ? 'input'
+        : outputShort
+          ? 'output'
+          : undefined;
+      const jobs = inputShort
+        ? consumers!
+        : outputShort
+          ? producers!
+          : undefined;
 
       if (kind) {
         // A short tick: refresh the recency anchor. If no episode is live,
@@ -5116,11 +4948,6 @@ class GameEngine {
   /** Every village on the map, in discovery order. */
   getVillages(): Village[] {
     return this.explorationSystem.getVillages();
-  }
-
-  /** Whether the explorer bronzesmith gate is open this tick. */
-  isExplorerGateOpen(): boolean {
-    return this.explorationSystem.isExplorerGateOpen();
   }
 
   /**

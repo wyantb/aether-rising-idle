@@ -186,7 +186,7 @@ export const GOALS: Goal[] = [
     title: 'Send out an explorer',
     parts: [job('explorer')],
     help: {
-      paragraphs: [`Explorers draw Maps of the world beyond. They only work while a smith is at work making tools and the relevant machete research is complete. Exploring will support you in discovering new villages to befriend.`],
+      paragraphs: [`Explorers draw Maps of the world beyond. Bronze and better machetes help them work faster, like many jobs. As they gain knowledge about the world, they can find villages that are worth befriending.`],
       buildings: ['explorers_guild'],
     },
   },

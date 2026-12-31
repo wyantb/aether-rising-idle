@@ -146,9 +146,7 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
     parts.push(<div class="tooltip-divider" />);
     const message = currentStall.kind === 'input'
       ? `In short supply for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} cannot get enough.`
-      : currentStall.kind === 'gate'
-        ? `Idle for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} need a bronzesmith or blacksmith producing tools.`
-        : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
+      : `No production for ${Math.floor(currentStall.seconds)}s: ${currentStall.jobs.join(', ')} waiting on inputs.`;
     parts.push(<div class="tooltip-storage-line">{message}</div>);
   }
 

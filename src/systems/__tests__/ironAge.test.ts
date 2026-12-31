@@ -111,52 +111,6 @@ describe('the blacksmith tool boost', () => {
   });
 });
 
-describe('the explorer gate', () => {
-  it('a blacksmith with iron_machete opens the explorer gate', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['blacksmith', 'explorers_guild'],
-      unlockedBuildings: ['blacksmith', 'explorers_guild'],
-      researchedTechs: ['iron_machete', 'iron_smelting', 'exploration', 'bronze_machete'],
-      workers: { explorer: 1, blacksmith: 1 },
-      resources: { iron: 100 },
-    }));
-
-    // A blacksmith with iron_machete and iron to spend holds the gate.
-    expect(engine.isExplorerGateOpen()).toBe(true);
-  });
-
-  it('a blacksmith without iron_machete does not open the gate', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['blacksmith', 'explorers_guild'],
-      unlockedBuildings: ['blacksmith', 'explorers_guild'],
-      researchedTechs: ['iron_smelting', 'exploration', 'bronze_machete'],
-      workers: { explorer: 1, blacksmith: 1 },
-      resources: { iron: 100 },
-    }));
-
-    // No bronzesmith is staffed and the blacksmith lacks iron_machete, so
-    // the gate stays closed.
-    expect(engine.isExplorerGateOpen()).toBe(false);
-  });
-
-  it('a starved blacksmith does not open the gate', () => {
-    expect.assertions(1);
-    const engine = new GameEngine(createTestWorld({
-      buildings: ['blacksmith', 'explorers_guild'],
-      unlockedBuildings: ['blacksmith', 'explorers_guild'],
-      researchedTechs: ['iron_machete', 'iron_smelting', 'exploration', 'bronze_machete'],
-      workers: { explorer: 1, blacksmith: 1 },
-      resources: { iron: 0 },
-    }));
-
-    // The blacksmith cannot afford its iron, so it is cold and the gate
-    // stays closed even though iron_machete is researched.
-    expect(engine.isExplorerGateOpen()).toBe(false);
-  });
-});
-
 describe('the academia and philosopher chain', () => {
 
   it('a philosopher with no paper or clay produces nothing', () => {

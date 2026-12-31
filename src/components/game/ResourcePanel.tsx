@@ -127,9 +127,7 @@ const ResourceRow = (props: {
             <span class="resource-stall-icon">
               <WarningIcon
                 title={
-                  stall()?.kind === 'input' ? 'In short supply'
-                    : stall()?.kind === 'gate' ? 'Needs a tool forge'
-                      : 'Production stalled'
+                  stall()?.kind === 'input' ? 'In short supply' : 'Production stalled'
                 }
               />
             </span>

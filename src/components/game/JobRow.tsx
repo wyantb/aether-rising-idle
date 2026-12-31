@@ -491,18 +491,12 @@ const getJobTooltip = (
         <>
           <div class="tooltip-divider" />
           <div class="tooltip-stat">Resource cache finds:</div>
-          {engine.isExplorerGateOpen() ? (
-            <>
-              <div class="tooltip-stat">
-                {`${(cacheChancePerSecond * 100).toFixed(2)}% / worker / sec`}
-              </div>
-              <div class="tooltip-stat">
-                {'Boosted by wisdom, constitution & smith tools'}
-              </div>
-            </>
-          ) : (
-            <div class="tooltip-stat">Gate closed — needs smithed tools.</div>
-          )}
+          <div class="tooltip-stat">
+            {`${(cacheChancePerSecond * 100).toFixed(2)}% / worker / sec`}
+          </div>
+          <div class="tooltip-stat">
+            {'Boosted by wisdom, constitution & smith tools'}
+          </div>
         </>
       )}
     </div>

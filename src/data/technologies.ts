@@ -271,7 +271,7 @@ export const TECHNOLOGIES = {
   exploration: makeTech({
     id: 'exploration',
     name: 'Exploration',
-    description: 'There may be peoples, or rich resourceful areas, on this planet. Surely, we can find them with some effort.',
+    description: 'There may be peoples, or rich resourceful areas, on this planet. Surely, we can find them with the effort of some intrepid explorers.',
     researchCost: 650,
     prereqs: ['hierarchy', 'mining'],
     period: 'late_bronze',
@@ -279,9 +279,9 @@ export const TECHNOLOGIES = {
   bronze_machete: makeTech({
     id: 'bronze_machete',
     name: 'Bronze Machete',
-    description: 'Our explorers will need tools to function effectively.',
+    description: 'Bronze machetes help our explorers cut further and more quickly into the wild, making more maps. Requires a bronzesmith.',
     researchCost: 750,
-    prereqs: ['exploration'],
+    prereqs: ['exploration', 'writing', 'bronze_alloy'],
     period: 'late_bronze',
   }),
   bronze_crucible: makeTech({
@@ -369,7 +369,7 @@ export const TECHNOLOGIES = {
   iron_machete: makeTech({
     id: 'iron_machete',
     name: 'Iron Machete',
-    description: 'Iron machetes equip explorers better than bronze, and a blacksmith at work can satisfy the explorer gate. Requires a blacksmith.',
+    description: 'Iron machetes equip explorers better than bronze. Requires a blacksmith.',
     researchCost: 1450,
     prereqs: ['iron_smelting', 'exploration'],
     period: 'iron',

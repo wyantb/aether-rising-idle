@@ -324,8 +324,6 @@ export interface Goal {
   done: Prereq;
   /** Job id → cap while the goal is active. A named job is staffed ahead of the status-quo list and ignores its step-aside rules. */
   jobCaps?: Record<string, number>;
-  /** Job caps that depend on the world, merged over `jobCaps` (e.g. the cheaper smith). */
-  dynamicJobCaps?: (engine: GameEngine) => Record<string, number>;
   /** Raised building caps while the goal is active. */
   buildCaps?: Record<string, number>;
   /** Resources the market never sells while the goal is active. */
@@ -333,26 +331,6 @@ export interface Goal {
   /** Market allocations forced while the goal is active. */
   trades?: readonly GoalTrade[];
 }
-
-/**
- * The smith that keeps the explorer gate open for the least: the bronzesmith
- * or the blacksmith, whichever has the longer runway of its metal (stock plus
- * a minute of net income, both per 0.4 upkeep). Empty when no machete tech is
- * researched, so a goal never forces a smith that cannot open the gate.
- */
-const cheaperSmith = (engine: GameEngine): Record<string, number> => {
-  const state = engine.getState();
-  const rates = engine.getResourceRates() as unknown as Record<string, number>;
-  const options = [
-    { jobId: 'brazier_tender', tech: 'bronze_machete', metal: 'bronze' },
-    { jobId: 'blacksmith', tech: 'iron_machete', metal: 'iron' },
-  ].filter((option) => engine.isTechnologyResearched(option.tech) && state.jobs[option.jobId] !== undefined);
-  const runway = (metal: string): number =>
-    ((state.resources as unknown as Record<string, number>)[metal] ?? 0) + 60 * (rates[metal] ?? 0);
-  const best = options.sort((a, b) => runway(b.metal) - runway(a.metal))[0];
-
-  return best ? { [best.jobId]: 1 } : {};
-};
 
 const FORGE_ID = 'temple_of_the_grand_forge';
 const UNKNOWN_ID = 'monument_of_the_unknown';
@@ -381,7 +359,6 @@ export const GOALS: readonly Goal[] = [
     eligible: allOf(friendlyVillages(1), hasBuildings('explorers_guild'), hasBuildings('observatory')),
     done: villageDiscovered(1),
     jobCaps: { explorer: 6, astronomer: 1 },
-    dynamicJobCaps: cheaperSmith,
   },
   {
     // The Forge's bill is smelted and cast metal, concrete and glass.
@@ -412,7 +389,7 @@ export const GOALS: readonly Goal[] = [
     },
   },
   {
-    // Astronomers chart the sky for 40 times an explorer's maps and need no forge: the
+    // Astronomers chart the sky for 40 times an explorer's maps: the
     // later villages, behind the Observatory, lean on them.
     id: 'discover-village-3',
     eligible: allOf(hasMonument(FORGE_ID), villageDiscovered(1), hasBuildings('observatory')),
@@ -1075,7 +1052,7 @@ function rebalanceWorkforce(engine: GameEngine, scope: Scope = 'firstRebirth'): 
   // The goal's jobs are staffed right after the food and raw-material basics,
   // ahead of the rest of the status quo.
   const activeGoal = currentGoal(engine);
-  const goalCaps = { ...activeGoal?.jobCaps, ...activeGoal?.dynamicJobCaps?.(engine) };
+  const goalCaps = { ...activeGoal?.jobCaps };
   const firstNonBasic = statusQuo.findIndex((entry) => !GOAL_BASIC_JOBS.has(entry.jobId));
   const priority = [
     ...statusQuo.slice(0, firstNonBasic),

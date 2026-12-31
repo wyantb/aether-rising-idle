@@ -380,9 +380,7 @@ Three jobs arrive with the Glass / Observatory chain (see
 - **Steelsmith** is the third tool forge. Each of its boosts is set per job and they multiply with the bronzesmith's and blacksmith's, like theirs with each
   other. `steel_pick` covers the copper, tin, iron, lime and sand
   miners; `steel_mixer` the concrete mixer; `steel_kiln` the
-  ceramist; `steel_press` the paper maker. `optimized_coal`, a Steam Age tech, boosts the coal miner by a smaller amount per smith. With `steel_machete` researched, a staffed steelsmith
-  that can afford its steel also opens the explorer gate, like the bronzesmith
-  and blacksmith.
+  ceramist; `steel_press` the paper maker. `optimized_coal`, a Steam Age tech, boosts the coal miner by a smaller amount per smith.
 
 ## Victorian Age jobs
 
@@ -447,4 +445,4 @@ Three jobs arrive with the Glass / Observatory chain (see
     job warning.
 - **Dramaturges** lift artists and sculptors with Dramatic Works.
 - **Explorers** also produce a trickle of research (the astronomer's rate), their survey notes, and are not in the research pool. With Professional Explorers they produce a multiple of their base geo-knowledge and consume paper per worker; with no paper in stock they
-  stall like any consuming job. The tool-forge gate still applies.
+  stall like any consuming job.

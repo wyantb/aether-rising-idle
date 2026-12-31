@@ -405,19 +405,22 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     boosts: {
       perWorker: 0.25,
       byTech: {
-        bronze_hoe: ['farmer'],
-        bronze_axe: ['lumberjack'],
-        bronze_chisel: ['quarrier'],
-        bronze_pick: ['copper_miner', 'tin_miner'],
-        bronze_machete: ['explorer'],
-        bronze_crucible: ['bronze_caster'],
+        bronze_hoe: { 'farmer': 0.25 },
+        bronze_axe: { 'lumberjack': 0.25 },
+        bronze_chisel: { 'quarrier': 0.25 },
+        bronze_pick: {
+          copper_miner: 0.25,
+          tin_miner: 0.25,
+        },
+        bronze_machete: { 'explorer': 0.25 },
+        bronze_crucible: { 'bronze_caster': 0.25 },
       },
     },
   },
   explorer: {
     id: 'explorer',
     name: 'Explorer',
-    description: 'Surveys the world beyond the village. Does not function unless at least one smith with matching tools is staffed and can afford its upkeep; explorers cannot work without tools.',
+    description: 'Surveys the world beyond the village, making more maps and automatically finding villages to befriend.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'explorers_guild',
