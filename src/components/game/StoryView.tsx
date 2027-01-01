@@ -8,7 +8,7 @@ import { getStoryChallengeLabel } from '../../systems/challenges.js';
 import { TECH_PERIODS } from '../../data/technologies.js';
 import type { PeriodId } from '../../data/technologies.js';
 import { formatCalendarDateLong, formatLoopLabel, formatPlaytime, SECONDS_PER_DAY } from '../../systems/calendar.js';
-import { getLoopFaithPower } from '../../systems/loopStats.js';
+import { getFaithPowerPerHour, getLoopFaithPower } from '../../systems/loopStats.js';
 import { formatAmount } from '../../utils/formatNumber.js';
 import { getSkill } from '../../data/skills.js';
 import Dialog from '../ui/Dialog.js';
@@ -54,7 +54,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
 
     const realTime = (days: number) => `${formatPlaytime(days * SECONDS_PER_DAY)} of real time at normal speed`;
 
-    const rows: { label: string; value: string | number; tooltip?: string }[] = [
+    const rows: { label: string; value: string | number; tooltip?: string | undefined }[] = [
       { label: 'Peak population', value: s.peakPopulation },
       { label: 'Game-days this run', value: s.gameDays, tooltip: realTime(s.gameDays) },
       { label: 'Cumulative game-days', value: s.cumulativeGameDays, tooltip: realTime(s.cumulativeGameDays) },
@@ -66,7 +66,12 @@ const StoryView: Component<StoryViewProps> = (props) => {
     }
 
     if (s.cumulativeFaithPower !== undefined) {
-      rows.push({ label: 'Cumulative Faith Power', value: s.cumulativeFaithPower });
+      const perHour = getFaithPowerPerHour(s.cumulativeFaithPower, s.cumulativeGameDays);
+      rows.push({
+        label: 'Cumulative Faith Power',
+        value: s.cumulativeFaithPower,
+        tooltip: perHour === undefined ? undefined : `${formatAmount(perHour)} FP/hr`,
+      });
     }
 
     if (s.researchProduced !== undefined) {

@@ -1,6 +1,7 @@
 import { TECH_PERIODS, TECHNOLOGIES } from '../data/technologies.js';
 import type { PeriodId, Technology } from '../data/technologies.js';
 import type { StoryLogEntry } from '../types/worldState.js';
+import { SECONDS_PER_DAY } from './calendar.js';
 
 /**
  * The latest period among the researched technologies. Techs granted from
@@ -42,3 +43,10 @@ export const getLoopFaithPower = (
 
   return previous === undefined ? undefined : total - previous;
 };
+
+/**
+ * Faith Power per hour of real time at normal speed, over the game-days given.
+ * Undefined with no time played, where there is no rate to speak of.
+ */
+export const getFaithPowerPerHour = (faithPower: number, gameDays: number): number | undefined =>
+  gameDays > 0 ? faithPower / (gameDays * SECONDS_PER_DAY / 3600) : undefined;

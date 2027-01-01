@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getHighestResearchPeriod, getLoopFaithPower } from '../loopStats.js';
+import { getFaithPowerPerHour, getHighestResearchPeriod, getLoopFaithPower } from '../loopStats.js';
+import { SECONDS_PER_DAY } from '../calendar.js';
 import { TECH_PERIODS, TECHNOLOGIES } from '../../data/technologies.js';
 import type { Technology } from '../../data/technologies.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
@@ -33,6 +34,14 @@ describe('loop stats', () => {
 
     expect(getLoopFaithPower(loop(3, 9), [loop(3, 9)])).toBeUndefined();
     expect(getLoopFaithPower(loop(2, 9), [loop(2, 9), loop(1)])).toBeUndefined();
+  });
+
+  it('rates Faith Power per real hour at normal speed, with no rate for no time', () => {
+    expect.assertions(2);
+    const twoHoursOfDays = 2 * 3600 / SECONDS_PER_DAY;
+
+    expect(getFaithPowerPerHour(9, twoHoursOfDays)).toBeCloseTo(4.5);
+    expect(getFaithPowerPerHour(9, 0)).toBeUndefined();
   });
 
   it('picks the latest researched period, skipping granted techs', () => {
