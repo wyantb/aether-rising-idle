@@ -41,6 +41,7 @@ const TipsView: Component = () => (
         <p>More importantly, aether, somewhat like steam parts, is a _sparse_ resource. In any loop - apart from the first, where you only have shamans to make use of aether - it is designed to force a heavy tradeoff between jobs that make use of it.</p>
         <p>So for example in any loop where you&apos;re making use of the crystallizers to prep for a future heavy-aether-using loop, I would _only_ employ crystallizers for the bulk of time as your aether consumers. When building towards the initial capstone multistage project, you want to have spent all your crystallized aether and have a few aether siphons on hand.</p>
         <p>All of this takes time, intentionally so - aether and influence gates are designed to be soft gates on progress, unlike material production which Dr Aether has down strongly, having come from a materially productive world.</p>
+        <p>Doing your homework leading up to achieving a big goal, in this way (crystallizers and acolytes acting as prep for future loop) is a core design element.</p>
       </div>
     </details>
   </div>
