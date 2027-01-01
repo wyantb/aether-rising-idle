@@ -135,6 +135,7 @@ export const STORIES = {
     // FAQ order - discovered & friendly in loop5
     id: 'story-village-6-friendly',
     text: '(Atlantis) Infused oil, infused steel - with a sample of these goods in hand, and your increasingly powerful Influence domain, your admiration becomes mutual. They have deeply studied the aether, and are the rare society that have avoided the gaze of any demigods to date. They bring a unique perspective to your powers; working with a few of their experts, you gauge the depth of the gnomes\' influence converter and your other works; you sense there\'s a way for your most connected devotees to boost any infusion works you set your mind to.\n\nOil; steel; engines. Your mind churns. It will require some prep, the aether of this world is thin for the ambition you have in mind, but possible. You\'re convinced: you will put a devoted man or woman in space.',
+    hint: 'If you\'ve built Monuments to taste, have some decent storage of Aether Crystals (276 is enough to grant 25 Diffused Aether in the next loop; 455 for 30 Diffused Aether; costs increase from there), and some Blessings (at least 3 recommended - the diviner\'s staff is required for oil, and two Aether Siphons are worth buying to make Aether notably more available), you\'re ready to rebirth and tackle space.',
   },
   rocketStudy: {
     id: 'story-rocket-study',
