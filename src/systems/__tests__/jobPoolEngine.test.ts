@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import GameEngine from '../gameEngine.js';
+import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
 import { JOB_POOLS, JOB_POOL_IDS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
@@ -48,6 +48,51 @@ describe('the Faith buy', () => {
     expect(engine.isJobPoolOwned(POOL)).toBe(false);
     expect(engine.purchaseFaithBuy(BUY)).toBe(true);
     expect(engine.isJobPoolOwned(POOL)).toBe(true);
+  });
+});
+
+describe('a new loop', () => {
+  const nextLoop = (engine: GameEngine): void => {
+    engine.beginRebirth();
+    engine.confirmRebirth();
+  };
+  const ownedEngine = (): GameEngine => {
+    const engine = new GameEngine(createTestWorld({ population: 5, gameTime: REBIRTH_SPRING_DAY_TIME, monuments: { temple_of_the_grand_forge: 1 }, friendlyVillages: 1 }));
+    engine.getState().prestige.purchases[BUY] = 1;
+
+    return engine;
+  };
+
+  it('switches on an owned pool the player never switched, and no pool that is not owned', () => {
+    expect.assertions(4);
+    const engine = ownedEngine();
+    expect(engine.isJobPoolOn(POOL)).toBe(false);
+    nextLoop(engine);
+
+    expect(engine.getState().prestige.rebirthCount).toBe(1);
+    expect(engine.isJobPoolOn(POOL)).toBe(true);
+    expect(engine.getState().settings.jobPools[JOB_POOLS['manufactured']!.id]).toBeUndefined();
+  });
+
+  it('switches it on after its ratios were set without touching the switch', () => {
+    expect.assertions(2);
+    const engine = ownedEngine();
+    engine.setJobPoolRatio(POOL, 'stone', 3);
+    nextLoop(engine);
+
+    expect(engine.isJobPoolOn(POOL)).toBe(true);
+    expect(engine.getJobPoolRatios(POOL)['stone']).toBe(3);
+  });
+
+  it('leaves a pool the player switched off switched off', () => {
+    expect.assertions(2);
+    const engine = ownedEngine();
+    engine.setJobPoolEnabled(POOL, true);
+    engine.setJobPoolEnabled(POOL, false);
+    nextLoop(engine);
+
+    expect(engine.getState().prestige.rebirthCount).toBe(1);
+    expect(engine.isJobPoolOn(POOL)).toBe(false);
   });
 });
 

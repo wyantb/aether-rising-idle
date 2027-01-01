@@ -155,9 +155,9 @@ export const getPoolsForResource = (resource: string): JobPoolDef[] =>
 
 /** Copy a pool settings record so the copy shares no objects with the original. */
 export const copyJobPoolSettings = (
-  pools: Record<string, { enabled: boolean; ratios: Record<string, number>; }> | undefined,
-): Record<string, { enabled: boolean; ratios: Record<string, number> }> =>
+  pools: Record<string, { enabled?: boolean | undefined; ratios: Record<string, number>; }> | undefined,
+): Record<string, { enabled?: boolean | undefined; ratios: Record<string, number> }> =>
   Object.fromEntries(Object.entries(pools ?? {}).map(([id, pool]) => [id, {
-    enabled: pool.enabled,
+    ...(pool.enabled === undefined ? {} : { enabled: pool.enabled }),
     ratios: { ...pool.ratios },
   }]));

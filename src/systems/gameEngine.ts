@@ -8,7 +8,7 @@ import type { BlessingStatus } from './blessings.js';
 import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentResourceFactors, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
-import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings, JobPoolSettings } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
 import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, isJobTechLocked, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
@@ -572,11 +572,20 @@ class GameEngine {
     return capacity;
   }
 
-  private ensureJobPoolSettings(poolId: string): { enabled: boolean; ratios: Record<string, number> } {
+  private ensureJobPoolSettings(poolId: string): JobPoolSettings {
     return this.state.settings.jobPools[poolId] ??= {
-      enabled: false,
       ratios: { ...JOB_POOLS[poolId]?.defaultRatios },
     };
+  }
+
+  /** On a new loop, switch on every owned pool the player has never switched. */
+  private enableNewJobPools(next: WorldState): void {
+    for (const [poolId, pool] of Object.entries(JOB_POOLS)) {
+      if ((next.prestige.purchases[pool.buyId] ?? 0) <= 0) {continue;}
+
+      const saved = next.settings.jobPools[poolId] ??= { ratios: { ...pool.defaultRatios } };
+      saved.enabled ??= true;
+    }
   }
 
   /** Switch a pool on or off. Switching off leaves its workers on the jobs they are on. */
@@ -3826,6 +3835,7 @@ class GameEngine {
       challengeCompletions: { ...(this.state.prestige.challengeCompletions ?? {}) },
       lastComposition: { ...comp },
     };
+    this.enableNewJobPools(next);
 
     this.loadState(next);
 

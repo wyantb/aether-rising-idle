@@ -203,6 +203,10 @@ over the cultural jobs, unlocked by *QoL: Cultural Resource Job Pool*, and the
 needs the raw buy first and nothing else (see `rebirth.md`). The research pool places
 its workers by its own rules (below).
 
+- **On by default from the next loop.** A pool is off when bought. Time travel
+  (`enableNewJobPools`) switches on every owned pool the player has never
+  switched, so a pool comes on in the first new loop after its Faith buy. A pool
+  the player has switched keeps that choice in every later loop.
 - **Members.** A pool manages every job with a building whose production
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
   tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the

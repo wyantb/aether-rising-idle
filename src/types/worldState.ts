@@ -616,9 +616,13 @@ export const RocketProgressSchema = z.object({
 
 export type RocketProgress = z.infer<typeof RocketProgressSchema>;
 
-/** One job pool's player settings: whether it is on, and its ratios by resource. */
+/**
+ * One job pool's player settings: whether it is on, and its ratios by resource.
+ * `enabled` is absent until the player switches the pool or a new loop switches
+ * it on, so a default never overrides a choice.
+ */
 export const JobPoolSettingsSchema = z.object({
-  enabled: z.boolean().default(false),
+  enabled: z.boolean().optional(),
   ratios: z.record(z.string(), z.number()),
 });
 
