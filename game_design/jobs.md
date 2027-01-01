@@ -260,8 +260,9 @@ its workers by its own rules (below).
   Species are re-dealt from the counts afterwards (`balanceWorkers`).
 - **Where it shows.** A pool row (`JobPoolRow.tsx`) sits above the jobs on the Jobs
   tab and once at the top of the Producer Jobs of each resource tab whose resource it
-  manages, once its Faith buy is owned. The population tab lists every owned pool's row, and
-  only those, under Producer Jobs, as one place to manage the pooled jobs. A row has the
+  manages, once its Faith buy is owned. The population tab lists every owned pool's row
+  at the top of its Global Jobs, as one place to manage the pooled jobs; it lists no
+  member jobs. A row has the
   wrench (switch and ratios, one number per resource of the member jobs already built),
   `« ‹ › »` and a count
   (`Off` while switched off). The balance setting is the last section of Settings →

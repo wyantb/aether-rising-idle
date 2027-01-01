@@ -39,9 +39,10 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * the buildings that house them.
  *
  * For the population the tab lists the unlocked buildings that provide
- * housing, built or not, the owned job pools' rows, and then the global jobs
- * (those serving the whole population, outside any pool): the buildings that
- * house one, along with the storage-only buildings, and the visible jobs.
+ * housing, built or not, and then what serves the whole population: the
+ * buildings that house a global job (one outside any pool) along with the
+ * storage-only buildings, and one Global Jobs list holding the owned job
+ * pools' rows and the visible global jobs.
  */
 const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influence'> }> = (props) => {
   const gameState = getGameState();
@@ -116,8 +117,9 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
   const consumerJobs = createMemo(() => jobsOf(entries().consumerJobIds));
   const globalJobs = createMemo(() => jobsOf(globalEntries().jobIds));
 
-  // The job pools the player owns that manage a job producing this resource;
-  // their row sits once with the producer jobs.
+  // The job pools the player owns that manage a job producing this resource,
+  // or every owned pool on the population tab. Their rows head the producer
+  // jobs, or the global jobs on the population tab.
   const ownedPools = createMemo(() => (isPopulation() ? Object.values(JOB_POOLS) : getPoolsForResource(props.resource))
     .map((pool) => pool.id)
     .filter((poolId) => gameState.isJobPoolOwned(poolId)));
@@ -155,7 +157,7 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
         <h3 class="category-heading">Jobs</h3>
         <div class="resource-tab-empty">No jobs use this resource yet.</div>
       </Show>
-      <Show when={producerJobs().length > 0 || ownedPools().length > 0}>
+      <Show when={!isPopulation() && producerJobs().length + ownedPools().length > 0}>
         <h3 class="category-heading">Producer Jobs</h3>
         <div class="job-panel">
           <JobTableHeader reorderable={false} />
@@ -175,10 +177,13 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
           </For>
         </div>
       </Show>
-      <Show when={globalJobs().length > 0}>
+      <Show when={isPopulation() && globalJobs().length + ownedPools().length > 0}>
         <h3 class="category-heading">Global Jobs</h3>
         <div class="job-panel">
           <JobTableHeader reorderable={false} />
+          <For each={ownedPools()}>
+            {(poolId) => <JobPoolRow poolId={poolId} extraClass={() => 'job-row-filtering'} />}
+          </For>
           <For each={globalJobs()} keyed={(job) => job.id}>
             {(job) => <JobRow job={job} extraClass={() => 'job-row-filtering'} />}
           </For>

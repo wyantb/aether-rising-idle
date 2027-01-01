@@ -452,16 +452,17 @@ building that provides housing, built or not:
 the hut, and each building with a base `housingBonus` or a researched
 `housingBonusUpgrades` entry, so a farm lists once farm houses is researched.
 `buildingProvidesHousing` in `data/buildings.ts` decides, mirroring the
-sources `getHousingBreakdownState` sums. Its Producer Jobs section holds only
-the owned job pools' rows.
+sources `getHousingBreakdownState` sums. It has no Producer Jobs or Consumer
+Jobs section.
 
-Below those come two sections for what serves the whole population, each left
+Below that come two sections for what serves the whole population, each left
 out when empty: **Global Buildings**, the unlocked buildings that house a global
 job or give only storage (`isStorageOnlyBuilding` in `data/buildings.ts`: no job
-slots, no housing), built or not, and **Global Jobs**, the rows of the visible
-global jobs, in the player's job order. `getGlobalJobEntries` in `data/jobs.ts`
-picks the global jobs and their buildings. A global job has `boosts` or `globalPopJob` (the shaman, the acolyte, the
-crystallizer) and is in no job pool, since the pool's row manages it. The
+slots, no housing), built or not, and **Global Jobs**: the owned job pools' rows,
+then the rows of the visible global jobs in the player's job order.
+`getGlobalJobEntries` in `data/jobs.ts` picks the global jobs and their
+buildings. A global job has `boosts` or `globalPopJob` (the shaman, the acolyte,
+the crystallizer) and is in no job pool, since the pool's row manages it. The
 Building Queue list on this tab covers both building sections.
 
 **Gold.** The Gold tab (opened from the gold row, which still has no hover
@@ -609,7 +610,8 @@ name with a Raw pill, an empty Temple Boost cell, the count (`workers / capacity
 or `Off`), and the controls: the wrench, `«`, `‹`, an empty default cell, `›`, `»`.
 It sits above the jobs on the Jobs tab (with empty cells where the drag handle and
 arrows go) and once at the top of the Producer Jobs of a resource tab whose resource
-the pool manages, and once at the top of the population tab's Producer Jobs (the owned pools only, no jobs). The wrench opens `JobPoolConfigDialog`: an Enabled checkbox, a
+the pool manages, and once at the top of the population tab's Global Jobs (every
+owned pool). The wrench opens `JobPoolConfigDialog`: an Enabled checkbox, a
 note, and a number field per resource of the member jobs whose building stands, and a Restore Default Ratios button. The research pool's dialog lists one ratio per job instead of per resource. While
 the pool is on, its member jobs' own `«‹›»` buttons are disabled. On mobile the row
 uses the compact job row, with hold-to-repeat on the step buttons.
