@@ -9,7 +9,7 @@ const TipsView: Component = () => (
   <div class="tips-view">
     <h3>Tips</h3>
     <p>Spoilers abound in here. You&apos;ve been warned :). Early loop 1-6 game balance closely skews to the FP buys I made, but you do you. Looping extra times for more stats/FP buys can be useful, but is not assumed for the timings I quote here.</p>
-    <p>Hint: clicking or tapping on a resource in that panel brings up a dedicated tab focused on consumption/production of that resource, both in terms of jobs and buildings, and sometimes more. I've found it very convenient. Last chance to avoid spoilers...</p>
+    <p>Hint: clicking or tapping on a resource in that panel brings up a dedicated tab focused on consumption/production of that resource, both in terms of jobs and buildings, and sometimes more. I've found it very convenient.</p>
     <details class="tips-entry">
       <summary>What is the 'designed' sequence of early loops and FP buys?</summary>
       <div class="tips-answer">
@@ -26,6 +26,21 @@ const TipsView: Component = () => (
         <p>Fifth loop FP buys: I recommend "Foundation - Infusion Cantors", "Scientific Devotion(1)", and "Single Yield - Coal" 1-3. Then the diviner&apos;s staff and two aether siphons. Convert max crystallized aether to diffused aether for this birth - at least 25 or so.</p>
         <p>Sixth loop: to space we go! This is a big balancing act - doing the usual buildup of 2/2/x monuments and finishing out the research tree is expected. Then, assuming you reached village6 before, aether is the big limiter for building the multipart rocket; you need to have a single diviner and steam engineer staffed to source oil; you need steel and oil both getting infused at max possible rates (hence the diffused aether and aether sipon); you&apos;ve got a lot of rocket parts to build. I ran the rocket build and some extra temple builds (for the FP) overnight; 10h 47min or so loop timing.</p>
         <p>Sixth loop FP buys: it&apos;s up to you, now! I went with production influence (later QoL buys), and started a BRC (Basic Restart Challenge) - just remember your ABCs at this point - Always Be Challenging. (At least, in spirit; the demo doesn&apos;t have enough challenges to meaningfully support this beyond a few days, yet. Call that a TODO)</p>
+      </div>
+    </details>
+    <details class="tips-entry">
+      <summary>What&apos;s the deal with steam technology?</summary>
+      <div class="tips-answer">
+        <p>Steam is intentionally designed as powerful, AND far too expensive to make use of when first researched. Hence the story beat. This represents that Dr Aether has the _knowledge_ to make it work, but between aether interfering with materials (requiring more maintenance) and it being mildly impractical technology period (only used because of the electric discovery/emergency)...it stays impractical to use at that time. With a few boosts to productivity, species stats, temple boosts and other FP buys - by the time loop 6 rolls out, it&apos;s just barely viable to run a single engineer powering a single function to achieve the first big 'quest'.</p>
+      </div>
+    </details>
+    <details class="tips-entry">
+      <summary>What&apos;s the deal with aether?</summary>
+      <div class="tips-answer">
+        <p>Aether is, in my head, mana, just with a more greek/scientific flair - hence the story beats.</p>
+        <p>More importantly, aether, somewhat like steam parts, is a _sparse_ resource. In any loop - apart from the first, where you only have shamans to make use of aether - it is designed to force a heavy tradeoff between jobs that make use of it.</p>
+        <p>So for example in any loop where you&apos;re making use of the crystallizers to prep for a future heavy-aether-using loop, I would _only_ employ crystallizers for the bulk of time as your aether consumers. When building towards the initial capstone multistage project, you want to have spent all your crystallized aether and have a few aether siphons on hand.</p>
+        <p>All of this takes time, intentionally so - aether and influence gates are designed to be soft gates on progress, unlike material production which Dr Aether has down strongly, having come from a materially productive world.</p>
       </div>
     </details>
   </div>
