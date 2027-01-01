@@ -66,8 +66,8 @@ Influence, and so the snapshot taken at time travel.
 
 ## Faith Power
 
-A monument type grants **Faith Power** at its first and second completed copy and at every even copy after, counted **per type** (`monumentGrantsFaith`). The
-Faith Power is banked on `prestige.faithPower` at completion.
+Every finished copy of every monument grants **Faith Power**, banked on
+`prestige.faithPower` at completion.
 
 ## Stories
 
@@ -133,7 +133,7 @@ the first life once unlocked. The City Center shows each slot's live values and
 which influence it reads from how many loops back (`SI(2)` is scientific
 influence, two loops ago) and, when locked, whether a finished copy or a Devotion
 level is missing, in the Details dialog opened from the button beside the temple's name, along
-with its flavor text and an explanation of which copies grant Faith Power. The resources panel shows one `WI(N)` row per loop that a monument in use reads
+with its flavor text and a note that each finished copy grants Faith Power. The resources panel shows one `WI(N)` row per loop that a monument in use reads
 (built, being built, or with its techs researched), plus `WI(1)` whenever it is
 above 0. Each row sums that loop's snapshots, and its tooltip lists the
 per-type amounts and the monuments that read it. A loop with nothing recorded

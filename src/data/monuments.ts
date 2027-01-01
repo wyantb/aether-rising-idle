@@ -106,22 +106,6 @@ export interface MonumentType {
 }
 
 /**
- * Faith Power is granted when a monument type reaches its 1st and 2nd
- * completed copies and at every even copy after them. Counted per monument
- * type.
- */
-export const monumentGrantsFaith = (completedCopies: number): boolean =>
-  completedCopies === 1 || (completedCopies > 0 && completedCopies % 2 === 0);
-
-/** The copy count of a monument type at which it next grants Faith Power, after `completedCopies` are finished. */
-export const getNextFaithCopy = (completedCopies: number): number => {
-  let copy = Math.max(0, completedCopies) + 1;
-  while (!monumentGrantsFaith(copy)) {copy += 1;}
-
-  return copy;
-};
-
-/**
  * The material cost multiplier of the Nth copy (0-based): `fib * 2` with a
  * cheaper first copy, so 1, 4, 6, 10, 16, 26, 42, 68, 110, ...
  * The influence sink scales by `getMonumentInfluenceCostMultiplier` instead.

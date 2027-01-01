@@ -28,7 +28,7 @@ import { DEBUG } from '../utils/debug.js';
 import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
 import { getSkill } from '../data/skills.js';
-import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUENCE_KEYS, type InfluenceKey, monumentGrantsFaith, MONUMENT_STEPS, MONUMENTS } from '../data/monuments.js';
+import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUENCE_KEYS, type InfluenceKey, MONUMENT_STEPS, MONUMENTS } from '../data/monuments.js';
 import { TECHNOLOGIES, getTechnology } from '../data/technologies.js';
 import type { TechnologyEntry, TechnologyId } from '../data/technologies.js';
 import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, isManufacturedCategory, getProductionInfluenceShares, RESOURCES, RESOURCE_DISPLAY_ORDER, type ResourceEnum, type ResourceEntry, type ResourceCategory } from '../data/resources.js';
@@ -4460,10 +4460,8 @@ class GameEngine {
         // The build runs on to its target while the next step fits in storage.
         if (entry.target !== undefined && entry.completed >= entry.target) {entry.target = undefined;}
         entry.building = entry.target !== undefined && this.hasStorageForMonumentStep(type.id);
-        if (monumentGrantsFaith(entry.completed)) {
-          this.state.prestige.faithPower += 1;
-          this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + 1;
-        }
+        this.state.prestige.faithPower += 1;
+        this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + 1;
         // Storage and job slots change with a finished copy.
         this.recalculateJobCapacities();
         this.balanceWorkers();

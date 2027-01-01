@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { getNextFaithCopy, monumentGrantsFaith, getMonumentCostMultiplier, getMonumentInfluenceCostMultiplier, getMonumentType, INFLUENCE_KEYS, MONUMENT_STEPS } from '../../data/monuments.js';
+import { getMonumentCostMultiplier, getMonumentInfluenceCostMultiplier, getMonumentType, INFLUENCE_KEYS, MONUMENT_STEPS } from '../../data/monuments.js';
 import { STORIES } from '../../data/story.js';
 import { STARTING_SKILL_IDS } from '../../data/skills.js';
 import { serializeState, deserializePayload } from '../saveSystem.js';
@@ -106,6 +106,16 @@ describe('building a monument', () => {
     expect(engine.getFaithPower()).toBe(1);
     expect(engine.hasStoryEntry(STORIES.monumentFirstComplete.id)).toBe(true);
     expect(engine.hasSkill('inspiring_faith')).toBe(true);
+  });
+
+  it('grants Faith Power for every finished copy', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(richWorld({ monuments: { [FORGE]: 2 } }));
+    engine.setMonumentBuilding(FORGE, true);
+    engine.runTicks(MONUMENT_STEPS);
+    expect(engine.getMonumentCompleted(FORGE)).toBe(3);
+    expect(engine.getFaithPower()).toBe(1);
+    expect(engine.getState().prestige.faithPowerEarned).toBe(1);
   });
 
   it('does not re-fire the stories for the 2nd copy, grants its Faith Power, and the 3rd costs more', () => {
@@ -263,18 +273,5 @@ describe('toggling without resources, and the tab counts', () => {
     const small = richWorld();
     small.cityCenter.storage.concrete = 1;
     expect(new GameEngine(small).getMonumentCounts()).toEqual({ building: 0, startable: 0 });
-  });
-});
-
-describe('getNextFaithCopy', () => {
-  it('names the next copy that grants Faith Power, by the same rule that grants it', () => {
-    expect.assertions(12);
-
-    for (let completed = 0; completed < 12; completed++) {
-      const next = getNextFaithCopy(completed);
-
-      expect(next > completed && monumentGrantsFaith(next)
-        && Array.from({ length: next - completed - 1 }, (_, i) => completed + 1 + i).every((c) => !monumentGrantsFaith(c))).toBe(true);
-    }
   });
 });

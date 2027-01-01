@@ -13,7 +13,7 @@ import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { ROCKET } from '../../data/rocket.js';
-import { MONUMENTS, MONUMENT_STEPS, getMonumentType, monumentGrantsFaith, WI_TEMPLE_BOOST_DEVOTION_LEVEL, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DEVOTION_LEVEL, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
 type CityCenterTab = 'all' | 'monuments' | 'projects' | 'diffusing';
@@ -155,9 +155,6 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
   };
 
   const [detailsOpen, setDetailsOpen] = createSignal(false);
-  // The first few copies that earn Faith Power, from the def's rule.
-  const faithCopies = () => Array.from({ length: 8 }, (_, i) => i + 1).filter(monumentGrantsFaith);
-
   const toggle = () => {
     gameState.setMonumentBuilding(props.id, !building());
   };
@@ -267,10 +264,7 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                   )}
                 </Show>
             <div class="tooltip-divider" />
-            <div>
-              Faith Power: each temple type earns Faith Power when its 1st and 2nd copies are finished, and then at every even copy after that.
-              {' '}In other words: {faithCopies().join(', ')}, and so on.
-            </div>
+            <div>Faith Power: every temple you finish earns 1 Faith Power.</div>
           </div>
         </Dialog>
       </section>
