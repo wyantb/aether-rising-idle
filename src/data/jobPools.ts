@@ -101,7 +101,7 @@ export const clampJobPoolRatio = (ratio: number): number =>
   Number.isFinite(ratio) ? Math.min(MAX_JOB_POOL_RATIO, Math.max(0, Math.round(ratio))) : 0;
 
 /** How often, in seconds of ticks, a pool re-places its workers (it also does so when something it depends on changes). */
-export const JOB_POOL_INTERVAL_SECONDS = 5;
+export const JOB_POOL_INTERVAL_SECONDS = 1;
 
 export const JOB_POOL_IDS: readonly string[] = Object.keys(JOB_POOLS);
 
