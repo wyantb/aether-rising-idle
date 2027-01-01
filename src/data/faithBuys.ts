@@ -281,9 +281,8 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   power_raw_buildings: {
     id: 'power_raw_buildings',
-    name: 'Power - Raw Building Optimization',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your people choose where they work. With jobs better allocated and more sites to go around, less time is lost waiting. Each raw material job gains production for every one of its buildings: +1% each, then +2% each. Food is unaffected.',
+    name: 'Proven Power - Raw Building Optimization',
+    description: 'Your people can optimize where they work; true continuous process improvement. Each raw material job, except Food, gains production for every one of its built buildings: +1% each, then +2% each.',
     cost: 15,
     repeatable: true,
     requiresSkills: ['basic_restart_completed'],
@@ -292,9 +291,8 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   power_manufactured_buildings: {
     id: 'power_manufactured_buildings',
-    name: 'Power - Manufactured Building Optimization',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your crafters choose where they work. With jobs better allocated and more workshops to go around, less time is lost waiting. Each manufacturing job gains production for every one of its buildings: +1% each, then +2% each. Aether goods are unaffected.',
+    name: 'Proven Power - Manufactured Building Optimization',
+    description: 'Your crafters optimize where they work; true continuous process improvement. Each manufacturing job gains production for every one of its buildings: +1% each, then +2% each. Aether goods are unaffected.',
     cost: 25,
     repeatable: true,
     requiresSkills: ['basic_restart_completed'],
@@ -303,9 +301,8 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
   },
   power_culture_buildings: {
     id: 'power_culture_buildings',
-    name: 'Power - Culture Building Optimization',
-    // TODO BRIAN: Claude-written copy, needs a flavor pass.
-    description: 'Your artists choose where they work. With jobs better allocated and more venues to go around, less time is lost waiting. Each cultural job gains production for every one of its buildings: +1% each, then +2% each.',
+    name: 'Proven Power - Culture Building Optimization',
+    description: 'Your aesthetes draw inspiration from where they work. Each cultural job gains production for every one of its buildings: +1% each, then +2% each.',
     cost: 25,
     repeatable: true,
     requiresSkills: ['basic_restart_completed'],

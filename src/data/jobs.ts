@@ -601,7 +601,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scriptorium',
-    buildingOptimization: 'culture',
+    buildingOptimization: 'manufactured',
     poolGroup: 'research',
     // Its manuscripts feed the research chain, so the research tab lists it.
     affectsResources: ['research'],
@@ -653,7 +653,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'salon',
-    buildingOptimization: 'manufactured',
+    buildingOptimization: 'culture',
     managedViaPool: false,
     production: { discourse: 1.2 },
     // Half of what one trade position carries.
