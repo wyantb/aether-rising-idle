@@ -149,10 +149,9 @@ export const getStoryHint = (storyId: string): string | undefined =>
  * gained, one line per kind; a kind with nothing to list is left out.
  */
 export const rebirthStoryText = (
-  date: { year: number; seasonName: string; day: number },
   gained: { villages: readonly string[]; skills: readonly string[] },
 ): string => [
-  `You enter your lab, ready to time travel again. Year ${date.year}, ${date.seasonName}, Day ${date.day}.`,
+  'You enter your lab, ready to time travel again.',
   ...(gained.villages.length > 0 ? [`Villages befriended: ${gained.villages.join(', ')}`] : []),
   ...(gained.skills.length > 0 ? [`New skills: ${gained.skills.join(', ')}`] : []),
 ].join('\n');

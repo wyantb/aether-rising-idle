@@ -6,6 +6,7 @@ import { DEFAULT_SPECIES_ID, STAT_NAMES } from '../../data/species.js';
 import { STORIES, SKILL_ENTRY_ID_PREFIX, getStoryHint } from '../../data/story.js';
 import { SKILLS } from '../../data/skills.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
+import { createInitialState } from '../../types/worldState.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /**
@@ -466,7 +467,7 @@ describe('story log save round-trip', () => {
     expect.assertions(1);
     const engine = new GameEngine();
 
-    expect(engine.getStorySettings()).toEqual({ maxRebirthEntries: 100 });
+    expect(engine.getStorySettings()).toEqual(createInitialState().settings.story);
   });
 });
 

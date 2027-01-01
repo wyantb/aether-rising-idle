@@ -26,7 +26,7 @@ import { TICKS_PER_SECOND } from './ticks.js';
 import { getHighestResearchPeriod } from './loopStats.js';
 import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, getJumpCostMs, getOfflineBankCapMs } from '../data/offlineBoost.js';
 import { DEBUG } from '../utils/debug.js';
-import { getCalendarDate, SECONDS_PER_DAY } from './calendar.js';
+import { SECONDS_PER_DAY } from './calendar.js';
 import { rebirthStoryText, SKILL_ENTRY_ID_PREFIX, STORIES } from '../data/story.js';
 import { getSkill } from '../data/skills.js';
 import { ensureMonumentEntries, getMonumentType, INFLUENCE_HISTORY_DEPTH, INFLUENCE_KEYS, type InfluenceKey, MONUMENT_STEPS, MONUMENTS } from '../data/monuments.js';
@@ -4617,8 +4617,7 @@ class GameEngine {
       : 0;
 
     const highestResearchPeriod = getHighestResearchPeriod(this.state.researchedTechnologies);
-    const date = getCalendarDate(this.state.gameTime);
-    const text = rebirthStoryText(date, this.getLoopGains());
+    const text = rebirthStoryText(this.getLoopGains());
 
     const entry: StoryLogEntry = {
       id: generateStoryId(),

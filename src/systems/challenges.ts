@@ -8,11 +8,26 @@ import type { ChallengeBoostKey, ChallengeDef } from '../data/challenges.js';
 import { DEFAULT_SPECIES_ID } from '../data/species.js';
 import { REBIRTH_LIVES } from './rebirth.js';
 import type { CappedResource, ResourceCategory } from '../data/resources.js';
-import type { WorldState } from '../types/worldState.js';
+import type { StoryRebirthStats, WorldState } from '../types/worldState.js';
 
 /** How many times a challenge has been completed. */
 export function getChallengeCompletionsState(state: WorldState, challengeId: string): number {
   return state.prestige.challengeCompletions?.[challengeId] ?? 0;
+}
+
+/**
+ * The challenge part of a story entry's date line: the short name of the
+ * challenge the loop was played under, marked "Completed" for a loop that
+ * completed it. Undefined for a loop outside any challenge.
+ */
+export function getStoryChallengeLabel(stats: StoryRebirthStats | undefined): string | undefined {
+  const completed = stats?.challengesCompleted ?? [];
+  const ids = completed.length > 0 ? completed : stats?.challenge ? [stats.challenge] : [];
+
+  if (ids.length === 0) {return undefined;}
+  const names = ids.map((id) => getChallenge(id)?.shortName ?? id).join(', ');
+
+  return completed.length > 0 ? `${names} Completed` : names;
 }
 
 /**

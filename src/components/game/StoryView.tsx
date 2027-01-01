@@ -4,6 +4,7 @@ import { getGameState } from '../../hooks/useGameState.js';
 import type { StoryLogEntry } from '../../types/worldState.js';
 import { getStoryHint, SKILL_ENTRY_ID_PREFIX } from '../../data/story.js';
 import { getChallenge } from '../../data/challenges.js';
+import { getStoryChallengeLabel } from '../../systems/challenges.js';
 import { TECH_PERIODS } from '../../data/technologies.js';
 import type { PeriodId } from '../../data/technologies.js';
 import { formatCalendarDateLong, formatLoopLabel, formatPlaytime, SECONDS_PER_DAY } from '../../systems/calendar.js';
@@ -149,7 +150,7 @@ const StoryView: Component<StoryViewProps> = (props) => {
                 </button>
               </div>
             </Show>
-            <div class="story-entry-date">{entry.stats?.challenge ? `${getChallenge(entry.stats.challenge)?.shortName ?? entry.stats.challenge} || ` : ''}{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || ${formatLoopLabel(entry.type === 'rebirth' ? entry.rebirthNumber - 1 : entry.rebirthNumber)}` : ''}</div>
+            <div class="story-entry-date">{getStoryChallengeLabel(entry.stats) ? `${getStoryChallengeLabel(entry.stats)} || ` : ''}{formatCalendarDateLong(entry.gameTime)}{entry.rebirthNumber !== undefined ? ` || ${formatLoopLabel(entry.type === 'rebirth' ? entry.rebirthNumber - 1 : entry.rebirthNumber)}` : ''}</div>
             <Show when={entry.type === 'rebirth'}>
               <span class="story-entry-hint" aria-hidden="true">Tap for stats</span>
             </Show>

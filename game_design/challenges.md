@@ -86,7 +86,9 @@ unlock a new species (species will start getting FP buys to multiply against the
   during a challenge that forbids loops is allowed, but the Loop button first
   asks in a dialog; confirming cancels the challenge as the loop begins (no
   completion, no reward). The loop's log entry is written when the time
-  travel begins, so it still records the challenge it was played under. A
+  travel begins, so it still records the challenge it was played under: its
+  date line starts with the challenge's short name, followed by "Completed"
+  when the loop completed it. A
   challenge whose goal was met has already ended, so a loop after that warns
   of nothing. The Goal line adds "Limit(s): ..." for each rule that limits
   the challenge.

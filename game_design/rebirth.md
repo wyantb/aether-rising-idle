@@ -55,8 +55,9 @@ view is open (the header button and the space bar do nothing), so no game time
 passes there. The new loop starts paused.
 
 Entering the view also writes the loop's story log entry, ahead of anything the
-lab itself triggers. It gives the date, then the villages befriended for the
-first time ever and the non-hidden skills gained during the loop. The species
+lab itself triggers. It lists the villages befriended for the first time ever
+and the non-hidden skills gained during the loop. The date is on the entry's
+date line, not in its text. The species
 in the village are in the entry's stats, not its text.
 
 Five tabs:

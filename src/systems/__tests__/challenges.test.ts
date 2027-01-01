@@ -10,7 +10,7 @@ import type { ResourceEnum } from '../../data/resources.js';
 import { ROCKET } from '../../data/rocket.js';
 import { STORIES } from '../../data/story.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
-import { getChallengeMultiplierState, getChallengeResearchTargetState, isChallengeUnlockedState } from '../challenges.js';
+import { getChallengeMultiplierState, getChallengeResearchTargetState, getStoryChallengeLabel, isChallengeUnlockedState } from '../challenges.js';
 import type { WorldState } from '../../types/worldState.js';
 
 const CHALLENGE = getChallenge('basic_restart')!;
@@ -152,7 +152,7 @@ describe('challenges', () => {
   });
 
   it('records the challenge in progress in the loop entry stats', () => {
-    expect.assertions(2);
+    expect.assertions(3);
 
     const engine = withSkill();
     engine.getState().prestige.activeChallenge = CHALLENGE.id;
@@ -161,10 +161,11 @@ describe('challenges', () => {
     const stats = engine.getState().storyLog.find((entry) => entry.type === 'rebirth')!.stats!;
     expect(stats.challenge).toBe(CHALLENGE.id);
     expect(stats.challengesCompleted).toBeUndefined();
+    expect(getStoryChallengeLabel(stats)).toBe(CHALLENGE.shortName);
   });
 
   it('records a challenge completed during the run in the loop entry stats', () => {
-    expect.assertions(2);
+    expect.assertions(3);
 
     const engine = withSkill();
     engine.getState().prestige.activeChallenge = CHALLENGE.id;
@@ -174,6 +175,7 @@ describe('challenges', () => {
     const stats = engine.getState().storyLog.find((entry) => entry.type === 'rebirth')!.stats!;
     expect(stats.challengesCompleted).toEqual([CHALLENGE.id]);
     expect(stats.challenge).toBeUndefined();
+    expect(getStoryChallengeLabel(stats)).toBe(`${CHALLENGE.shortName} Completed`);
   });
 
   it('reads the multiplier from the def and doubles the bonus at the limit', () => {

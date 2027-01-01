@@ -1924,7 +1924,7 @@
     {
       "id": "1d22c3f4-bf75-47aa-87d7-16e336e884c6",
       "type": "rebirth",
-      "text": "You enter your lab, ready to time travel again. Year 2, Spring, Day 11.\nVillages befriended: Per-Thoth\nNew skills: Faith Production Knowledge",
+      "text": "You enter your lab, ready to time travel again.\nVillages befriended: Per-Thoth\nNew skills: Faith Production Knowledge",
       "gameTime": 7820.599999995078,
       "rebirthNumber": 3,
       "rebirthType": "observatory",
@@ -1991,7 +1991,7 @@
     {
       "id": "8d74b17f-f2b0-4b33-9451-d4e22ba049da",
       "type": "rebirth",
-      "text": "You enter your lab, ready to time travel again. Year 1, Winter, Day 21.\nVillages befriended: Hephaestia, Ásgarth\nNew skills: Aether Instinct",
+      "text": "You enter your lab, ready to time travel again.\nVillages befriended: Hephaestia, Ásgarth\nNew skills: Aether Instinct",
       "gameTime": 6610.7999999961785,
       "rebirthNumber": 2,
       "rebirthType": "observatory",
@@ -2081,7 +2081,7 @@
     {
       "id": "74797741-f419-472b-999c-de62f0f242da",
       "type": "rebirth",
-      "text": "You enter your lab, ready to time travel again. Year 1, Winter, Day 15.\nVillages befriended: Riverrun\nNew skills: Faith Instinct, Inspiring Faith",
+      "text": "You enter your lab, ready to time travel again.\nVillages befriended: Riverrun\nNew skills: Faith Instinct, Inspiring Faith",
       "gameTime": 6282.199999996477,
       "rebirthNumber": 1,
       "rebirthType": "observatory",
