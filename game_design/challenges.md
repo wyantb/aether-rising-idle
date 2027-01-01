@@ -21,6 +21,8 @@ unlock a new species (species will start getting FP buys to multiply against the
   (the history ring), aether crystals and Blessings. Skills, Faith
   Power and species survive, as in any time travel. A wiped player has no
   accrual multiplier and no staff, so the climb is slower by itself.
+- **No extra challenge layers.** Challenges have no challenge-only genes, star
+  levels or Ascension. New equipment arrives as challenge rewards.
 - **Village and monument tech gates** (on by default in a challenge, a
   challenge may bypass them; never part of the core climb). A tech can need N
   friendly villages or N monument types standing *this loop*, not a skill,
@@ -146,7 +148,7 @@ goal's `amount`, times `scalePerCompletion` for each completion so far.
 Limit: unlimited.
 Reward: a research storage cap bonus per completion (`reward.storageResource`),
 multiplying with the Faith cap buys (shown as a "Challenges" line in the cap
-breakdown).
+breakdown). It has no capstone, on purpose.
 
 ## Restricted Population Challenge
 

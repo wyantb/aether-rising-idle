@@ -57,7 +57,8 @@ is what opens the time travel (see `rebirth.md`).
 The Nth copy (0-based) of a monument type costs `base × multiplier(N)` in
 resources, where the multiplier is `2 × fib` with a cheaper first copy (`getMonumentCostMultiplier`). The influence sink scales much harder: `base × MONUMENT_INFLUENCE_COPY_MULTIPLIER^N` (`getMonumentInfluenceCostMultiplier`). Later copies are paid for
 with the accrual multipliers, so a loop without history (a first loop, or one
-that wiped it) can build first copies but not much past them. The base bill is a monument-type constant sized against net income in a strong, dedicated save (see the `brianNearMonu1` debug state). One step is `1/MONUMENT_STEPS` of the copy's bill.
+that wiped it) can build first copies but not much past them. The step up in materials
+from the first copy to the second is deliberately steep. The base bill is a monument-type constant sized against net income in a strong, dedicated save (see the `brianNearMonu1` debug state). One step is `1/MONUMENT_STEPS` of the copy's bill.
 
 The bill includes the influence sink: a World Influence component named by the
 monument, deducted at the same time as the other resources. (The Forge sinks
@@ -67,7 +68,8 @@ Influence, and so the snapshot taken at time travel.
 ## Faith Power
 
 Every finished copy of every monument grants **Faith Power**, banked on
-`prestige.faithPower` at completion.
+`prestige.faithPower` at completion. Later copies grant it like the first:
+the influence bill already limits how many can be built.
 
 ## Stories
 
@@ -87,7 +89,8 @@ with no history (a first loop, or one that wiped it), the Forge's effects come
 back one loop later, the Unknown's two, the Muse's three. Below, `WI` is that
 snapshot. The effects unlock as copies finish. Two of them also need levels of
 the **Monument Devotion** Faith buy (each monument has its own; the Forge's is
-Forge Devotion; see `rebirth.md`):
+Forge Devotion; see `rebirth.md`). The Devotion costs (`devotion.costs` on the
+monument def) are settled:
 
 - **1st finished copy: the accrual multiplier.** Overflow that becomes new
   influence, **of every type**, is multiplied by `clamp≥1(log10(WI))`. It is
@@ -219,7 +222,8 @@ job slots; plays, painting, sculpture and curios storage.
 The bill, storage bonuses and job slots are on its def in
 `src/data/monuments.ts`.
 
-More monuments are planned, at minimum one themed per influence.
+More monuments are planned, at minimum one themed per influence. The first to
+read aetheric influence comes from the earliest challenge that grants a monument.
 
 ### Later/planned
 

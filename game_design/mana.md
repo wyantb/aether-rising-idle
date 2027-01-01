@@ -253,6 +253,9 @@ never covers the metals and the steam line at once.
 
 ## Choosing the district
 
+One setting steers every shaman: choosing a district per shaman would be
+micromanagement. No option ranks monuments by how soon they would finish.
+
 The Settings tab holds **Shaman attunement** (shown with `mana_instinct`),
 stored on world state and kept across loops:
 

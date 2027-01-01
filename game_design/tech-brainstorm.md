@@ -26,6 +26,10 @@ chains.
 - **Alchemy then Chemistry (~7-8.5k).** Skip until a later chapter; the
   Chemist is the first job that would benefit from steel.
 
+## Parked until after an economic challenge
+
+- Spending gold to buy out part of a building's cost.
+
 ## Steam and aether, toward space
 
 Electricity is a story dead end. The space-age gate is the oil and

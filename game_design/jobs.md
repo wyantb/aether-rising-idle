@@ -522,6 +522,7 @@ Three jobs arrive with the Glass / Observatory chain (see
     target never seen before stays off until ticked. A staffed engineer with no target on does
     nothing: it consumes nothing, boosts nothing, and raises the idle-booster
     job warning.
+- **Explorers** need no tool forge: a slot from the Explorer's Guild is enough.
 - **Dramaturges** lift artists and sculptors with Dramatic Works.
 - **Explorers** also produce a trickle of research (the astronomer's rate), their survey notes, and are not in the research pool. With Professional Explorers they produce a multiple of their base geo-knowledge and consume paper per worker; with no paper in stock they
   stall like any consuming job.

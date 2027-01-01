@@ -208,6 +208,8 @@ production balances dissipation. A stabilization tech is not built yet.
   until village 2 is friendly or Salon is researched, either one. A Trade
   Partner Faith buy for coffee reveals it too. Trade in it opens only with a
   friendly village 2 or the Faith buy. Its rarity matches bronze's.
+  Coffee is a speed boost (more discourse through salon hosts): no building or
+  tech costs it, and reaching a storage cap never depends on it.
 - **Coffee's price** is set so that one coffee buy position costs what several bronze sell positions earn. A Salon Host drinks half a position's worth, so one position feeds two hosts.
 - **Painting**, **Sculpture** and **Curios** have no consumer except the
   Temple of the Muse's bill. Producing them yields cultural influence

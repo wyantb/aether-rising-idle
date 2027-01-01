@@ -76,9 +76,8 @@ added to pending time travel's `blessings` beside the one-time story
 Blessing (see "Equipment" in `rebirth.md`). The player spends it on the
 Loop tab's Blessed Equipment sub-tab, and time travel stays locked while
 any Blessing is unspent. This is the only place finished Blessings are
-spent; nothing carries into the next loop. The Diviner's Staff can be worn at most once (`maxCount`). The Aether Siphon has no limit,
-so every Blessing past the first has somewhere to go once the avatar knows
-`mana_knowledge`. Other Blessing options are planned.
+spent; nothing carries into the next loop. The Diviner's Staff can be worn at most once (`maxCount`). The Staff of Bounty has no
+limit, so there is always somewhere to spend a Blessing (see `rebirth.md`). Other Blessing options are planned.
 
 ## Species
 

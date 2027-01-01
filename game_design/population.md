@@ -16,6 +16,8 @@ house them, and they grow when there is room for another one.
   live. When the huts are full, the world stops rolling for births entirely.
 - **No food, no births.** While the food stock is at or below zero the roll is skipped, so
   growth stalls until the stock recovers. Time travel is locked while food is at or below zero.
+  Food may run negative, on purpose: it is never clamped at zero, so a shortage
+  has to be paid back.
 - **The world rolls for a birth every growth interval** (`GROWTH_INTERVAL_TICKS`; Medicine shortens it).
   Each roll either produces one person or produces nothing.
 - **A new person joins the default job**, which is where the unassigned

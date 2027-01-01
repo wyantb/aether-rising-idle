@@ -147,7 +147,8 @@ are all in hand.
   at electric power comes to nothing practical. It fires a story beat and
   grants the hidden skill `electric_useless`. A world that knows the skill
   hides Electricity from the research panel and cannot research it
-  (`hiddenBySkills`), so the failure is not repeated in later loops.
+  (`hiddenBySkills`), so the failure is not repeated in later loops. There is no
+  power grid by design: steam and aether are the route to space.
 - `zinc_supply` (needs Professional Explorers and the
   `electric_useless` skill): unlocks zinc, the Zinc Mine and its miner, and
   the Brass Foundry and its caster. Without the skill it stays hidden, so it
@@ -212,7 +213,8 @@ when its first tech lands.
   techs that the matching forge (bronzesmith, blacksmith, steelsmith) turns into a
   per-worker boost on the jobs those techs name. Iron also reaches two eras
   back (kiln, press), and steel reaches back to the kiln, press and concrete
-  mixer. When a new metal tier lands, extend the same split.
+  mixer. When a new metal tier lands, extend the same split. The farmer's hoe
+  boost grows with each metal on purpose.
 - **Building reinforcement.** Some metal techs instantly expand every
   existing shed and make new sheds cost that metal. Their research cost is
   tuned near the city center's cap for the tier's metal.

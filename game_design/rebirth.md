@@ -48,6 +48,9 @@ ascension arrives, the tab can be relabeled and loops wrapped by it.
   fill; no other species is added in its place. With nothing remembered, the
   allocation is the default species plus the lives other pooled species earned.
 
+- **The first loop's length is intended.** Changes to the later game should
+  leave it as it is.
+
 ## The time travel view
 
 Entering the view pauses the game, and the pause cannot be lifted while the
@@ -178,7 +181,7 @@ final population.
 
 **Spending — point buys.** A catalog of permanent upgrades purchased with
 Faith Power, presented in the time travel view's Faith tab. Buys apply to the
-*next* world. Faith Power can only be spent in the time travel view. Purchases
+*next* world. No buy is gated by how far the game has progressed by loop count. Faith Power can only be spent in the time travel view. Purchases
 are permanent; the avatar/story dialog's Purchases tab lists every one made
 to date, read-only, each with its description as a tooltip and a level count
 `(n)` from the first buy of any repeatable or leveled buy.
@@ -258,7 +261,7 @@ monument defs for Devotion); this table names the mechanism.
 - **Smith Perks** is the faith-buy section (below Monument Devotion) with one
   two-step buy per smith job; it shows while any line has a step left. Every
   line requires the hidden `smithing_mastery` skill (`requiresSkills` on
-  `SMITH_PERKS`), which nothing grants yet: it is meant for a future challenge.
+  `SMITH_PERKS`), which nothing grants yet: it is meant for a future challenge. The perks are too strong to hand out earlier.
   Without it the section is hidden and `purchaseSmithPerk` refuses; levels
   already owned keep their effect. The
   ledger key is `smith_perk:<smithJobId>` and the level is its purchase count,
@@ -272,7 +275,7 @@ monument defs for Devotion); this table names the mechanism.
   Steelworker, at the smith's own rate.
 - **Single Yield** is one row directly below Yield in the Upgrades list. Its
   button opens a dialog with a row per raw resource the avatar has ever
-  discovered, leaving out those whose def sets `noSingleYield`. A resource is
+  discovered, leaving out those whose def sets `noSingleYield` (Food and Coffee). A resource is
   discovered when it has no unlock tech, or its unlock (or reveal) tech
   is in `prestige.discoveredTechnologies`, the cross-loop researched-tech
   ledger Instinctive Memory reads. Each resource has its own three-level buy
@@ -283,7 +286,7 @@ monument defs for Devotion); this table names the mechanism.
 - **City Vault** adds flat storage to the city center for one named resource. The *n*-th buy of a given resource costs exponentially more than the last. Different resources track
   independently. Only capped resources are eligible; gold is excluded by
   its `capped` flag. The buys require the hidden `vault_keeping` skill
-  (`CITY_VAULT_REQUIRED_SKILLS`), which nothing grants yet. Without it the tab
+  (`CITY_VAULT_REQUIRED_SKILLS`), which nothing grants yet. Their costs are untuned. Without it the tab
   is hidden and `purchaseCityVault` refuses; vaults already owned keep their
   storage and stay listed among the owned purchases.
 
@@ -451,7 +454,8 @@ buttons like the species lives (`setEquipmentAllocation`; an allocation past
 the Blessings made, or past an equipment's `maxCount`, is rejected). The Diviner's Staff has a `maxCount` of one, so a later loop may spend on it once or not at all. Confirming is refused, by the engine and the button, while any
 Blessing is unallocated. The **Staff of Bounty** has no `maxCount`, no
 `requiresSkills` and the default cost, so any number of Blessings can always be
-spent; it raises the production of food, wood, stone, clay and paper.
+spent; it raises the production of food, wood, stone, clay and paper. It is uncapped on
+purpose: unspent Blessings lock time travel, so there must always be a place for them.
 An equipment may carry a `cost` (Blessings per copy) and
 `requiresSkills`: the **Aether Crystallizer** costs more than the default and needs the village 5
 skill (`mana_knowledge`); it is not offered without it, and unlocks the
