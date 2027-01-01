@@ -158,9 +158,10 @@ Rules:
   the `KEYBINDINGS` catalog in `src/data/keybindings.ts`, which also holds the
   key maps the global handler reads). It sits immediately before the final
   Tips tab, which holds free-form strategy
-  notes: a heading and `<p>` paragraphs written directly in
-  `TipsView.tsx`, filling the dialog's width and scrolling past
-  `65vh`.
+  notes written directly in `TipsView.tsx`: a heading and introduction that
+  are always shown, then one collapsible entry per question (`<details>`,
+  starting closed so spoilers stay hidden), filling the dialog's width and
+  scrolling past `65vh`.
 
 ## Faith screen tabs
 

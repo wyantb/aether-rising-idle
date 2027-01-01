@@ -2727,14 +2727,26 @@ body.light-mode .dialog-resource-header {
   max-height: 65vh;
   overflow-y: auto;
   line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.tips-view h3 {
-  margin: 0 0 12px;
-}
-
+.tips-view h3,
 .tips-view p {
-  margin: 0 0 12px;
+  margin: 0;
+}
+
+.tips-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tips-entry summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
 }
 
 /* Controls tab: key labels beside what they do */
