@@ -905,8 +905,41 @@ class GameEngine {
   }
 
   /**
+   * `getTickRates` as a resource pool reads it. A job that cannot pay for its
+   * inputs is absent from the rates, which makes the very resource it waits
+   * for look plentiful; so its need counts for each input it is short of now,
+   * or that is flagged short for a consumer (the resource panel's warning).
+   * `exclude` leaves out jobs the caller counts itself.
+   */
+  private getPoolNetRates(exclude: ReadonlySet<string> = new Set()): Record<string, number> {
+    const net: Record<string, number> = { ...this.getTickRates() };
+    const granters = this.getActiveGranters();
+    const unlocked = new Set(this.state.researchedTechnologies);
+
+    for (const job of Object.values(this.state.jobs)) {
+      if (job.workers <= 0 || exclude.has(job.id)) {continue;}
+
+      const boost = this.getJobToolBoost(job.id, granters, unlocked, true);
+      const need = (key: ResourceEnum): number => job.consumption[key] * boost * job.workers;
+      // A job that pays is in the rates already.
+      if (RESOURCE_DISPLAY_ORDER.every((key) => need(key) <= this.state.resources[key])) {continue;}
+
+      for (const key of RESOURCE_DISPLAY_ORDER) {
+        // The stock test holds where supply only just meets demand: the
+        // warning clears while every tick pays, and the stock left after a
+        // tick is still under the need.
+        if (this.stallKind[key] === 'input' || need(key) > this.state.resources[key]) {
+          net[key] = (net[key] ?? 0) - need(key);
+        }
+      }
+    }
+
+    return net;
+  }
+
+  /**
    * Spread `total` workers over a pool's jobs (see `allocateJobPool`) and
-   * write the result to the jobs. The net rates come from `getTickRates`, so
+   * write the result to the jobs. The net rates come from `getPoolNetRates`, so
    * what the other jobs consume counts; the pool's own jobs are taken out of
    * it and put back at the planned size.
    */
@@ -942,11 +975,10 @@ class GameEngine {
   /** What a resource pool's allocation of `total` workers is worked out from (see `allocateJobPool`). */
   private getJobPoolInput(poolId: string, total: number): PoolAllocationInput {
     const state = this.state;
-    const rates = this.getTickRates();
     const granters = this.getActiveGranters();
     const unlocked = new Set(state.researchedTechnologies);
     const boosts = this.getProductionBoostMultipliers();
-    const baseNet: Record<string, number> = { ...rates };
+    const baseNet = this.getPoolNetRates(new Set(getJobPoolMembers(poolId).map((member) => member.jobId)));
     const inputs: PoolJobInput[] = [];
     const stock: Record<string, number> = {};
     const jobsOfPool = getJobPoolMembers(poolId).flatMap((member) => {
@@ -1065,7 +1097,7 @@ class GameEngine {
 
     const input = this.getJobPoolInput(poolId, workers);
     const alloc = allocateJobPool(input);
-    const rates = this.getTickRates();
+    const rates = this.getPoolNetRates();
     const capacityOf = (jobId: string): number => this.state.jobs[jobId]?.capacity ?? 0;
 
     const candidates = this.getJobPoolBuildingJobs(poolId).filter(({ jobId, resource, buildingId }) =>
@@ -1074,7 +1106,7 @@ class GameEngine {
       // Judged on the copies built alone, so queueing toward one want leaves the others as they are.
       && this.state.unlockedBuildings.includes(buildingId)
       && !this.isBuildingCopyBlocked(buildingId)
-      && (rates[resource] < 0 || this.isShortForQueuedBuilding([resource])));
+      && ((rates[resource] ?? 0) < 0 || this.isShortForQueuedBuilding([resource])));
     if (candidates.length === 0) {return [];}
 
     // Where the same workers go when the candidates have slots for all of them.

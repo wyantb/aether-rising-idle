@@ -257,6 +257,12 @@ its workers by its own rules (below).
   (`processJobPools`), and also on the next tick after the switch, a ratio or the
   balance setting changes, or a building adds a job slot. Batched ticks run it on the
   same ticks as single ones. It places the pool's workers in this order:
+  Net income counts a starved consumer too: a job that cannot pay for its inputs
+  drops out of the shown rates, so its need counts for each input it is short of
+  now or that is flagged short for a consumer (the input stall behind the resource
+  panel's warning; `getPoolNetRates`). The wants and the queue button read the
+  same figure.
+
   1. **Break even.** Every managed resource with a negative net income gets workers
      until its income is zero, the one that runs out soonest (stock over deficit) first;
      with too few workers the later ones go short.

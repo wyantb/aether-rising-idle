@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
+import { RESOURCES } from '../../data/resources.js';
 import { JOB_POOLS, JOB_POOL_IDS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
@@ -48,6 +49,38 @@ describe('the Faith buy', () => {
     expect(engine.isJobPoolOwned(POOL)).toBe(false);
     expect(engine.purchaseFaithBuy(BUY)).toBe(true);
     expect(engine.isJobPoolOwned(POOL)).toBe(true);
+  });
+});
+
+describe('a consumer starved of a pool resource', () => {
+  const MIXER = JOBS['concrete_mixer_job']!;
+  const LIME = JOBS['lime_miner']!;
+
+  it('still counts, so the pool staffs what it needs and holds it there', () => {
+    expect.assertions(62);
+    const engine = poolEngine({
+      buildings: [
+        MIXER.buildingId!,
+        ...Array<string>(4).fill(LIME.buildingId!),
+        ...Array<string>(4).fill(QUARRY.buildingId!),
+      ],
+      workers: { concrete_mixer_job: 2, lime_miner: 1, quarrier: 4 },
+      resources: { stone: 100, food: 500 },
+      researchedTechs: [RESOURCES['lime'].unlocksTech!],
+    });
+    const need = MIXER.consumption['lime']! * 2;
+    // One miner digs less than the two mixers burn.
+    expect(LIME.production['lime']!).toBeLessThan(need);
+
+    engine.runTicks(100);
+    const settled = workers(engine, 'lime_miner');
+
+    expect(settled * LIME.production['lime']!).toBeGreaterThanOrEqual(need);
+    // Every pass after, including those where the warning has cleared.
+    for (let pass = 0; pass < 60; pass++) {
+      engine.runTicks(5);
+      expect(workers(engine, 'lime_miner')).toBe(settled);
+    }
   });
 });
 
