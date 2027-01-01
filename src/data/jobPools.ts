@@ -56,7 +56,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'rawMaterial',
     filterCategory: 'raw',
     pill: { label: 'Raw', className: 'pill pill-raw', tooltip: 'Manages raw material jobs' },
-    defaultRatios: { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
+    defaultRatios: { wood: 60, stone: 60, copper: 1, tin: 1, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
   },
   manufactured: {
     id: 'manufactured',
