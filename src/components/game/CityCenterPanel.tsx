@@ -13,7 +13,7 @@ import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { ROCKET } from '../../data/rocket.js';
-import { MONUMENTS, MONUMENT_STEPS, getMonumentType, monumentGrantsFaith, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
+import { MONUMENTS, MONUMENT_STEPS, getMonumentType, monumentGrantsFaith, WI_TEMPLE_BOOST_DEVOTION_LEVEL, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
 
 /** The City Center's sections: everything, just the monuments, or just the projects. */
 type CityCenterTab = 'all' | 'monuments' | 'projects' | 'diffusing';
@@ -247,8 +247,8 @@ const MonumentGroup: Component<{ id: string }> = (props) => {
                       </div>
                       <div class="tooltip-divider" />
                       <div class={e().templeBoostUnlocked ? '' : 'tooltip-requirement'}>
-                        {e().templeBoostUnlocked ? '' : <>Locked: missing Faith Power skill<br/></>}
-                        <span class={e().templeBoostUnlocked ? '' : 'tooltip-struck'}>
+                        {e().devotionLevel < WI_TEMPLE_BOOST_DEVOTION_LEVEL ? <>Locked: missing Faith Power skill<br/></> : ''}
+                        <span class={e().devotionLevel < WI_TEMPLE_BOOST_DEVOTION_LEVEL ? 'tooltip-struck' : ''}>
                           Temple Boost (per temple): x{formatNumber(e().templeBoostFactor)} to one job you pick on the Jobs tab
                           {' '}
                           (1 + log{e().templeBoostBase}/{WI_TEMPLE_BOOST_DIVISOR} of {influenceShortName(e().influenceType)}({e().historyLookback}))
