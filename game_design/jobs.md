@@ -239,7 +239,8 @@ its workers by its own rules (below).
      with too few workers the later ones go short.
   2. **A first worker.** Every managed resource still without a worker gets one, even
      with no ratio or use yet, unless its storage is full.
-  3. **The ratios.** The rest go one at a time to the ratio'd resource furthest below its
+  3. **The ratios** (of the active priority, see below, or else the pool's own).
+     The rest go one at a time to the ratio'd resource furthest below its
      share, counted in net income (default) or in workers, per
      `settings.jobPoolBalance`. A resource without a ratio gets only its break-even
      workers. A resource whose storage is full is skipped (full from 99% of the
@@ -267,6 +268,39 @@ its workers by its own rules (below).
   `« ‹ › »` and a count
   (`Off` while switched off). The balance setting is the last section of Settings →
   Gameplay, shown once a pool is owned.
+
+### Pool priorities
+
+The raw, manufactured and cultural pools each keep an ordered list of
+**priorities** (`settings.jobPools[poolId].priorities`), each a name, a switch,
+a condition and a whole list of ratios. The topmost priority that is on and
+whose condition holds (`getActiveJobPoolPriority`) is used in place of the
+pool's ratios; with none, the pool's own apply. Nothing is mixed between lists.
+A new priority starts as a copy of the pool's ratios. The research pool has no
+priorities.
+
+The conditions (`JobPoolConditionSchema`):
+
+- **Short of** one or more resources: some entry of the building queue needs
+  more of one than is on hand. Each queued copy is priced on its own, and one
+  that costs more than storage holds, or is past its copy cap, does not count.
+- **A project is being built:** the rocket or Channelling Blessings is switched on.
+- **Building any of** some monuments: at least one of them is switched on.
+- **Building all of** some monuments: every one of them is switched on.
+- **Researched all of** some technologies, in this loop.
+
+A condition with nothing picked never holds.
+
+A pool's `builtInPriorities` are handed out once the pool is owned (the raw one
+also needs the Building Queue buy), whichever buy comes last, and on loading a
+world that already owns them. `builtInsAdded` remembers them, so a deleted one
+does not come back. From then on they are ordinary priorities. Priorities carry
+over between loops like every setting.
+
+**Settings → Saves & Data** exports every pool's ratios and priorities as a
+readable JSON file and imports one after a confirm (`jobPoolConfig.ts`). An
+import replaces those for the pools in the file and touches nothing else,
+the pool switches included.
 
 ### The research pool
 

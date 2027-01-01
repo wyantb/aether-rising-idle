@@ -8,7 +8,7 @@ import type { BlessingStatus } from './blessings.js';
 import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentResourceFactors, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
-import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings, JobPoolSettings } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings, JobPoolSettings, JobPoolPriority, JobPoolCondition } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
 import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, isJobTechLocked, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
@@ -45,9 +45,11 @@ import type { ShamanAttunement } from '../data/mana.js';
 import { GOAL_WEIGHTS, sortByUrgency } from './resourceUrgency.js';
 import { clampTooltipDelay } from '../data/settings.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
-import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, getJobPoolMembers, getJobPoolRatioKey, getPoolOfJob } from '../data/jobPools.js';
+import { JOB_POOLS, JOB_POOL_IDS, clampJobPoolRatio, JOB_POOL_INTERVAL_SECONDS, copyJobPoolSettings, copyJobPoolPriority, getJobPoolMembers, getJobPoolRatioKey, getPoolOfJob } from '../data/jobPools.js';
 import { allocateResearchPool } from './researchPool.js';
 import { allocateJobPool } from './jobPool.js';
+import { JOB_POOL_CONFIG_FORMAT } from './jobPoolConfig.js';
+import type { JobPoolConfig } from './jobPoolConfig.js';
 import type { PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
@@ -432,6 +434,7 @@ class GameEngine {
     this.buildingInstanceCounter = {};
     this.recalculateJobCapacities();
     this.marketSystem.trimAllocationsToMerchants();
+    this.addBuiltInJobPoolPriorities();
 
     // The new world's stalls have not started yet.
     this.stallSinceTick = {};
@@ -620,6 +623,185 @@ class GameEngine {
     this.notify();
   }
 
+  // Pool priorities: ratio lists that stand in for a pool's own while their condition holds.
+
+  /** A pool's priorities, top first. */
+  getJobPoolPriorities(poolId: string): readonly JobPoolPriority[] {
+    return this.state.settings.jobPools[poolId]?.priorities ?? [];
+  }
+
+  /** The priority a pool is using now: the topmost one that is on and holds. */
+  getActiveJobPoolPriority(poolId: string): JobPoolPriority | undefined {
+    return this.getJobPoolPriorities(poolId)
+      .find((priority) => priority.enabled && this.isJobPoolConditionMet(priority.condition));
+  }
+
+  private isJobPoolConditionMet(condition: JobPoolCondition): boolean {
+    if (condition.kind === 'short') {return this.isShortForQueuedBuilding(condition.resources);}
+    if (condition.kind === 'project') {
+      return condition.project === 'rocket' ? this.isRocketBuilding() : this.state.blessings.building;
+    }
+
+    if (condition.kind === 'researched') {
+      return condition.techIds.length > 0 && condition.techIds.every((id) => this.isTechnologyResearched(id));
+    }
+
+    const building = (id: string): boolean => this.isMonumentBuilding(id);
+
+    return condition.kind === 'buildingAny'
+      ? condition.monumentIds.some(building)
+      : condition.monumentIds.length > 0 && condition.monumentIds.every(building);
+  }
+
+  /**
+   * Whether any queued building needs more of one of `resources` than is on
+   * hand. Each queued copy is priced on its own, and one that cannot be built
+   * at all (a copy cap, or a cost over storage) does not count.
+   */
+  private isShortForQueuedBuilding(resources: readonly string[]): boolean {
+    const researched = new Set(this.state.researchedTechnologies);
+    const ahead: Record<string, number> = {};
+
+    return this.state.buildingQueue.some((id) => {
+      const type = getBuildingType(id);
+      const earlier = ahead[id] ?? 0;
+      ahead[id] = earlier + 1;
+      if (!type) {return false;}
+
+      const count = (this.state.buildingCounts[id] ?? 0) + earlier;
+      if (count >= this.getBuildingCap(id)) {return false;}
+      if (this.isVillageGatedBuilding(id) && this.getVillageGatedBuildRemaining(id) <= earlier) {return false;}
+
+      const cost = getBuildingScaledCost(type, count, researched);
+      const overStorage = CAPPED_RESOURCES.some((key) => cost[key] > this.getMaxStorage(key));
+
+      return !overStorage && resources.some((key) => {
+        const amount = cost[key as ResourceEnum] ?? 0;
+
+        return amount > 0 && this.state.resources[key as ResourceEnum] < amount;
+      });
+    });
+  }
+
+  /** Hand each owned pool the built-in priorities it has not had yet. */
+  private addBuiltInJobPoolPriorities(): void {
+    for (const [poolId, pool] of Object.entries(JOB_POOLS)) {
+      if (!this.isJobPoolOwned(poolId)) {continue;}
+
+      for (const builtIn of pool.builtInPriorities ?? []) {
+        if (builtIn.needsBuildingQueue && !hasBuildingQueueState(this.state)) {continue;}
+
+        const settings = this.ensureJobPoolSettings(poolId);
+        if (settings.builtInsAdded?.includes(builtIn.id)) {continue;}
+
+        settings.builtInsAdded = [...(settings.builtInsAdded ?? []), builtIn.id];
+        if (settings.priorities?.some((priority) => priority.id === builtIn.id)) {continue;}
+
+        settings.priorities = [...(settings.priorities ?? []), copyJobPoolPriority({
+          id: builtIn.id,
+          name: builtIn.name,
+          enabled: true,
+          condition: builtIn.condition,
+          ratios: { ...(builtIn.ratios ?? this.getJobPoolRatios(poolId)), ...builtIn.overlayOnCreate },
+        })];
+        this.jobPoolDirty = true;
+      }
+    }
+  }
+
+  private setJobPoolPriorities(poolId: string, priorities: JobPoolPriority[]): void {
+    this.ensureJobPoolSettings(poolId).priorities = priorities;
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
+  /** Add a priority at the bottom, starting from the pool's own ratios. Returns its id. */
+  addJobPoolPriority(poolId: string): string | undefined {
+    const pool = JOB_POOLS[poolId];
+    if (!pool || pool.research) {return undefined;}
+
+    const priorities = this.getJobPoolPriorities(poolId);
+    let next = 1;
+    while (priorities.some((priority) => priority.id === `priority_${next}`)) {next++;}
+    const id = `priority_${next}`;
+    this.setJobPoolPriorities(poolId, [...priorities, {
+      id,
+      name: `Priority ${priorities.length + 1}`,
+      enabled: true,
+      condition: { kind: 'short', resources: [] },
+      ratios: this.getJobPoolRatios(poolId),
+    }]);
+
+    return id;
+  }
+
+  /** Change a priority's name, switch, condition or ratios. */
+  updateJobPoolPriority(poolId: string, priorityId: string, changes: Partial<Omit<JobPoolPriority, 'id'>>): void {
+    const priorities = this.getJobPoolPriorities(poolId);
+    if (!priorities.some((priority) => priority.id === priorityId)) {return;}
+
+    this.setJobPoolPriorities(poolId, priorities.map((priority) => priority.id === priorityId
+      ? copyJobPoolPriority({ ...priority, ...changes })
+      : priority));
+  }
+
+  /** Set one ratio of a priority, a whole number from 0 to 100. */
+  setJobPoolPriorityRatio(poolId: string, priorityId: string, resource: string, ratio: number): void {
+    const priority = this.getJobPoolPriorities(poolId).find((entry) => entry.id === priorityId);
+    if (!priority || !Number.isFinite(ratio)) {return;}
+
+    this.updateJobPoolPriority(poolId, priorityId, { ratios: { ...priority.ratios, [resource]: clampJobPoolRatio(ratio) } });
+  }
+
+  /** Move a priority up (`delta` below 0) or down the order. */
+  moveJobPoolPriority(poolId: string, priorityId: string, delta: number): void {
+    const priorities = [...this.getJobPoolPriorities(poolId)];
+    const from = priorities.findIndex((priority) => priority.id === priorityId);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= priorities.length) {return;}
+
+    priorities.splice(to, 0, ...priorities.splice(from, 1));
+    this.setJobPoolPriorities(poolId, priorities);
+  }
+
+  /** Delete a priority. */
+  deleteJobPoolPriority(poolId: string, priorityId: string): void {
+    const priorities = this.getJobPoolPriorities(poolId);
+    this.setJobPoolPriorities(poolId, priorities.filter((priority) => priority.id !== priorityId));
+  }
+
+  /** Every pool's ratios and priorities, for a file. */
+  getJobPoolConfig(): JobPoolConfig {
+    return {
+      format: JOB_POOL_CONFIG_FORMAT,
+      version: 1,
+      pools: Object.fromEntries(JOB_POOL_IDS
+        .filter((poolId) => this.isJobPoolOwned(poolId) || this.state.settings.jobPools[poolId] !== undefined)
+        .map((poolId) => [poolId, {
+          ratios: this.getJobPoolRatios(poolId),
+          priorities: this.getJobPoolPriorities(poolId).map(copyJobPoolPriority),
+          builtInsAdded: [...(this.state.settings.jobPools[poolId]?.builtInsAdded ?? [])],
+        }])),
+    };
+  }
+
+  /** Replace the ratios and priorities of the pools a config holds. The switches stay as they are. */
+  applyJobPoolConfig(config: JobPoolConfig): void {
+    const clampAll = (ratios: Record<string, number>): Record<string, number> =>
+      Object.fromEntries(Object.entries(ratios).map(([key, ratio]) => [key, clampJobPoolRatio(ratio)]));
+
+    for (const [poolId, pool] of Object.entries(config.pools)) {
+      const settings = this.ensureJobPoolSettings(poolId);
+      settings.ratios = clampAll(pool.ratios);
+      settings.priorities = (pool.priorities ?? [])
+        .map((priority) => ({ ...copyJobPoolPriority(priority), ratios: clampAll(priority.ratios) }));
+      settings.builtInsAdded = [...(pool.builtInsAdded ?? [])];
+    }
+    this.addBuiltInJobPoolPriorities();
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
   /** Choose what the pools' ratios balance. */
   setJobPoolBalance(mode: JobPoolBalanceMode): void {
     this.state.settings.jobPoolBalance = mode;
@@ -735,7 +917,7 @@ class GameEngine {
       baseNet,
       stock,
       full: this.jobPoolFull,
-      ratios: this.getJobPoolRatios(poolId),
+      ratios: this.getActiveJobPoolPriority(poolId)?.ratios ?? this.getJobPoolRatios(poolId),
       mode: state.settings.jobPoolBalance,
     });
 
@@ -2407,6 +2589,7 @@ class GameEngine {
     if (entry.grantsSkill) {this.grantSkill(entry.grantsSkill);}
     // The queue adds a tab; the shorter labels make room for it.
     if (id === 'building_queue') {this.state.settings.shortTabLabels = true;}
+    this.addBuiltInJobPoolPriorities();
     this.notify();
 
     return true;

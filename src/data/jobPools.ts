@@ -2,6 +2,20 @@ import { JOBS } from './jobs.js';
 import { RESOURCES } from './resources.js';
 import type { ResourceCategory, ResourceEnum } from './resources.js';
 import type { SimpleFaithBuyId } from './faithBuys.js';
+import type { JobPoolCondition, JobPoolSettings } from '../types/worldState.js';
+
+/** A priority a pool hands out by itself; from then on it is the player's to edit or delete. */
+export interface BuiltInPriority {
+  id: string;
+  name: string;
+  condition: JobPoolCondition;
+  /** The whole ratio list. When omitted, the pool's own ratios as they stand are copied. */
+  ratios?: Record<string, number>;
+  /** Ratios set on top of that list, once, when the priority is handed out. */
+  overlayOnCreate?: Record<string, number>;
+  /** Handed out only once the Building Queue is owned too. */
+  needsBuildingQueue?: boolean;
+}
 
 /**
  * A job pool: a virtual job that hands the workers put in it to a family of
@@ -45,6 +59,8 @@ export interface JobPoolDef {
    * Via listed jobs instead of listed resources.
    */
   defaultRatios: Record<string, number>;
+  /** The priorities the pool starts with, top first. The research pool takes none. */
+  builtInPriorities?: BuiltInPriority[];
 }
 
 export const JOB_POOLS: Record<string, JobPoolDef> = {
@@ -56,7 +72,17 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'rawMaterial',
     filterCategory: 'raw',
     pill: { label: 'Raw', className: 'pill pill-raw', tooltip: 'Manages raw material jobs' },
-    defaultRatios: { wood: 60, stone: 60, copper: 1, tin: 1, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
+    defaultRatios: { wood: 60, stone: 60, copper: 0, tin: 0, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
+    builtInPriorities: [
+      {
+        id: 'builtin_short_copper_tin',
+        name: 'Short on stored copper/tin',
+        condition: { kind: 'short', resources: ['copper', 'tin'] },
+        // Any ratio fills the few mine slots; 100 keeps them filled against large wood and stone ratios.
+        overlayOnCreate: { copper: 100, tin: 100 },
+        needsBuildingQueue: true,
+      },
+    ],
   },
   manufactured: {
     id: 'manufactured',
@@ -66,7 +92,49 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'manufactured',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages manufacturing jobs' },
-    defaultRatios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+    // The early city, where libraries make paper count: clay, paper and bronze as its buildings cost them,
+    // the resources it has no buildings for yet from the one-vote-per-building list.
+    defaultRatios: { clay: 100, paper: 82, bronze: 65, concrete: 90, iron: 68, glass: 24, steel: 9, brass: 2, steam_parts: 0 },
+    builtInPriorities: [
+      {
+        id: 'builtin_rocket',
+        name: 'Building the rocket',
+        condition: { kind: 'project', project: 'rocket' },
+        // Steam parts first, which fills the fitters; the rest of the workers as for a developed city.
+        ratios: { clay: 100, paper: 81, concrete: 23, bronze: 14, iron: 12, glass: 12, steel: 1, brass: 1, steam_parts: 100 },
+      },
+      {
+        id: 'builtin_all_monuments',
+        name: 'Building core three monuments',
+        condition: { kind: 'buildingAll', monumentIds: ['temple_of_the_grand_forge', 'monument_of_the_unknown', 'temple_of_the_muse'] },
+        // Their manufactured bills together, scaled so the largest is 100.
+        ratios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+      },
+      {
+        id: 'builtin_forge',
+        name: 'Building the Grand Forge',
+        condition: { kind: 'buildingAny', monumentIds: ['temple_of_the_grand_forge'] },
+        // The manufactured part of the Grand Forge's bill, scaled so the largest is 100.
+        ratios: { clay: 0, bronze: 100, paper: 0, iron: 100, concrete: 85, glass: 33, steel: 0, brass: 0, steam_parts: 0 },
+      },
+      {
+        id: 'builtin_unknown_or_muse',
+        name: 'Building other core monuments',
+        condition: { kind: 'buildingAny', monumentIds: ['monument_of_the_unknown', 'temple_of_the_muse'] },
+        // For the Unknown or the Muse: their manufactured bills (clay 100, concrete 43, glass 11)
+        // averaged with a building-cost list in which each building's bill counts as one vote split
+        // by resource.
+        ratios: { clay: 100, concrete: 67, iron: 34, paper: 27, bronze: 19, glass: 18, steel: 5, brass: 1, steam_parts: 0 },
+      },
+      {
+        id: 'builtin_learned_society',
+        name: 'Learned Society researched',
+        condition: { kind: 'researched', techIds: ['learned_society'] },
+        // For a developed city: the manufactured resources its buildings have cost in all, copy by
+        // copy, scaled so the largest is 100. Brass rounds to nothing and is held at 1.
+        ratios: { clay: 100, paper: 81, concrete: 23, bronze: 14, iron: 12, glass: 12, steel: 1, brass: 1, steam_parts: 0 },
+      },
+    ],
   },
   cultural: {
     id: 'cultural',
@@ -153,11 +221,28 @@ export const getPoolOfJob = (jobId: string): JobPoolDef | undefined =>
 export const getPoolsForResource = (resource: string): JobPoolDef[] =>
   Object.values(JOB_POOLS).filter((pool) => getJobPoolMembers(pool.id).some((member) => member.resource === resource));
 
+const copyCondition = (condition: JobPoolCondition): JobPoolCondition => {
+  if (condition.kind === 'short') {return { kind: condition.kind, resources: [...condition.resources] };}
+  if (condition.kind === 'researched') {return { kind: condition.kind, techIds: [...condition.techIds] };}
+  if (condition.kind === 'project') {return { ...condition };}
+
+  return { kind: condition.kind, monumentIds: [...condition.monumentIds] };
+};
+
+/** Copy a priority so the copy shares no objects with the original. */
+export const copyJobPoolPriority = <T extends NonNullable<JobPoolSettings['priorities']>[number]>(priority: T): T => ({
+  ...priority,
+  condition: copyCondition(priority.condition),
+  ratios: { ...priority.ratios },
+});
+
 /** Copy a pool settings record so the copy shares no objects with the original. */
 export const copyJobPoolSettings = (
-  pools: Record<string, { enabled?: boolean | undefined; ratios: Record<string, number>; }> | undefined,
-): Record<string, { enabled?: boolean | undefined; ratios: Record<string, number> }> =>
+  pools: Record<string, JobPoolSettings> | undefined,
+): Record<string, JobPoolSettings> =>
   Object.fromEntries(Object.entries(pools ?? {}).map(([id, pool]) => [id, {
     ...(pool.enabled === undefined ? {} : { enabled: pool.enabled }),
     ratios: { ...pool.ratios },
+    ...(pool.priorities ? { priorities: pool.priorities.map(copyJobPoolPriority) } : {}),
+    ...(pool.builtInsAdded ? { builtInsAdded: [...pool.builtInsAdded] } : {}),
   }]));

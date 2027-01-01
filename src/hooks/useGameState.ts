@@ -1,10 +1,11 @@
 import { createSignal, createMemo } from 'solid-js';
 import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
-import type { WorldState, Resource, Stats, Village, Settings } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Village, JobPoolPriority, Settings } from '../types/worldState.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
-import { JOB_POOLS, clampJobPoolRatio, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import { JOB_POOLS, clampJobPoolRatio, copyJobPoolPriority, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
+import type { JobPoolConfig } from '../systems/jobPoolConfig.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE, CAPPED_RESOURCES } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
@@ -43,6 +44,10 @@ const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']
     target[id] ??= { enabled: pool.enabled, ratios: {} };
     if (target[id].enabled !== pool.enabled) {target[id].enabled = pool.enabled;}
     syncRecord(target[id].ratios, pool.ratios);
+    // Replaced whole, and only on a change, so an open editor is not redrawn every tick.
+    if (JSON.stringify(target[id].priorities) !== JSON.stringify(pool.priorities)) {
+      target[id].priorities = pool.priorities?.map(copyJobPoolPriority);
+    }
   }
 
   for (const id of Object.keys(target)) {
@@ -2010,6 +2015,55 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const getJobPoolPriorities = (poolId: string): readonly JobPoolPriority[] =>
+    state.settings.jobPools[poolId]?.priorities ?? [];
+
+  /** The id of the priority a pool is using now. */
+  const getActiveJobPoolPriorityId = (poolId: string): string | undefined => {
+    // The engine decides from its own state; these reads make the answer reactive.
+    void state.gameTime;
+    void state.buildingQueue.length;
+    void state.rocket.building;
+    void state.blessings.building;
+    void state.researchedTechnologies.length;
+    for (const monument of MONUMENTS) {void state.monuments[monument.id]?.building;}
+    for (const priority of getJobPoolPriorities(poolId)) {void priority.enabled;}
+
+    return gameEngine.getActiveJobPoolPriority(poolId)?.id;
+  };
+
+  const addJobPoolPriority = (poolId: string): string | undefined => {
+    const id = gameEngine.addJobPoolPriority(poolId);
+    mirrorEngineState();
+
+    return id;
+  };
+
+  const updateJobPoolPriority = (poolId: string, priorityId: string, changes: Partial<Omit<JobPoolPriority, 'id'>>): void => {
+    gameEngine.updateJobPoolPriority(poolId, priorityId, changes);
+    mirrorEngineState();
+  };
+
+  const setJobPoolPriorityRatio = (poolId: string, priorityId: string, resource: string, ratio: number): void => {
+    gameEngine.setJobPoolPriorityRatio(poolId, priorityId, resource, ratio);
+    mirrorEngineState();
+  };
+
+  const moveJobPoolPriority = (poolId: string, priorityId: string, delta: number): void => {
+    gameEngine.moveJobPoolPriority(poolId, priorityId, delta);
+    mirrorEngineState();
+  };
+
+  const deleteJobPoolPriority = (poolId: string, priorityId: string): void => {
+    gameEngine.deleteJobPoolPriority(poolId, priorityId);
+    mirrorEngineState();
+  };
+
+  const applyJobPoolConfig = (config: JobPoolConfig): void => {
+    gameEngine.applyJobPoolConfig(config);
+    mirrorEngineState();
+  };
+
   const setJobPoolBalance = (mode: JobPoolBalanceMode): void => {
     gameEngine.setJobPoolBalance(mode);
     mirrorEngineState();
@@ -2418,6 +2472,14 @@ export const useGameState = () => {
     setJobPoolEnabled,
     setJobPoolRatio,
     resetJobPoolRatios,
+    getJobPoolPriorities,
+    getActiveJobPoolPriorityId,
+    addJobPoolPriority,
+    updateJobPoolPriority,
+    setJobPoolPriorityRatio,
+    moveJobPoolPriority,
+    deleteJobPoolPriority,
+    applyJobPoolConfig,
     setJobPoolBalance,
     setResearchQueueAnyOrder,
     setShortTabLabels,

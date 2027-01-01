@@ -1,0 +1,77 @@
+import { For, Show, createSignal } from 'solid-js';
+import type { Component } from 'solid-js';
+import { getGameState } from '../../hooks/useGameState.js';
+import JobPoolPriorityDialog from './JobPoolPriorityDialog.js';
+import { WrenchIcon } from '../ui/icons.js';
+
+/** The Pool Priorities section of a pool's dialog: the ordered list, and the editor it opens. */
+const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
+  const gameState = getGameState();
+  const [editing, setEditing] = createSignal<string | undefined>(undefined);
+
+  const priorities = () => gameState.getJobPoolPriorities(props.poolId);
+  const find = (id: string) => priorities().find((priority) => priority.id === id);
+
+  return (
+    <>
+      <div class="dialog-row dialog-label">Pool Priorities</div>
+      {/* TODO BRIAN */}
+      <div class="dialog-row pool-priority-help">
+        The first one that is ticked and applies replaces the ratios above.
+      </div>
+      <For each={priorities().map((priority) => priority.id)}>
+        {(id, index) => (
+          <div class="pool-priority-row">
+            <button
+              type="button"
+              class="job-btn pool-priority-move"
+              aria-label="Move up"
+              disabled={index() === 0}
+              onClick={() => gameState.moveJobPoolPriority(props.poolId, id, -1)}
+            >
+              ▴
+            </button>
+            <button
+              type="button"
+              class="job-btn pool-priority-move"
+              aria-label="Move down"
+              disabled={index() === priorities().length - 1}
+              onClick={() => gameState.moveJobPoolPriority(props.poolId, id, 1)}
+            >
+              ▾
+            </button>
+            <input
+              type="checkbox"
+              aria-label={`Use ${find(id)?.name}`}
+              checked={find(id)?.enabled ?? false}
+              onChange={(e) => gameState.updateJobPoolPriority(props.poolId, id, { enabled: e.currentTarget.checked })}
+            />
+            <span class="pool-priority-name">
+              {find(id)?.name}
+              <Show when={gameState.getActiveJobPoolPriorityId(props.poolId) === id}>
+                {/* TODO BRIAN */}
+                <span class="pool-priority-active">Active now</span>
+              </Show>
+            </span>
+            <button
+              type="button"
+              class="job-btn job-btn-config"
+              aria-label={`Edit ${find(id)?.name}`}
+              onClick={() => setEditing(id)}
+            >
+              <WrenchIcon />
+            </button>
+          </div>
+        )}
+      </For>
+      <div class="dialog-row">
+        <button type="button" class="settings-button" onClick={() => setEditing(gameState.addJobPoolPriority(props.poolId))}>
+          Add Pool Priority
+        </button>
+      </div>
+      <JobPoolPriorityDialog poolId={props.poolId} priorityId={editing()} onClose={() => setEditing(undefined)} />
+    </>
+  );
+};
+
+export default JobPoolPriorities;

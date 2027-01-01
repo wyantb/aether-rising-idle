@@ -1,10 +1,12 @@
-import { For, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { JOB_POOLS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getJobPoolRatioKey } from '../../data/jobPools.js';
+import { JOB_POOLS, getJobPoolMembers, getJobPoolRatioKey } from '../../data/jobPools.js';
 import { JOBS } from '../../data/jobs.js';
 import { RESOURCES } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
+import JobPoolPriorities from './JobPoolPriorities.js';
+import JobPoolRatioRows from './JobPoolRatioRows.js';
 
 /**
  * The wrench dialog of a job pool: the switch, and one ratio per resource of
@@ -52,29 +54,16 @@ const JobPoolConfigDialog: Component<{
         </Show>
       </div>
       <div class="dialog-divider" />
-      <For each={rows()}>
-        {(row) => (
-          <div class="dialog-row">
-            <label class="dialog-label" for={`pool-ratio-${props.poolId}-${row.key}`}>
-              {row.label}
-            </label>
-            <input
-              id={`pool-ratio-${props.poolId}-${row.key}`}
-              class="settings-input"
-              type="number"
-              inputmode="numeric"
-              min={0}
-              max={MAX_JOB_POOL_RATIO}
-              step={1}
-              value={gameState.getJobPoolRatio(props.poolId, row.key)}
-              onChange={(e) => {
-                const ratio = e.currentTarget.valueAsNumber;
-                if (Number.isFinite(ratio)) {gameState.setJobPoolRatio(props.poolId, row.key, ratio);}
-              }}
-            />
-          </div>
-        )}
-      </For>
+      <JobPoolRatioRows
+        idPrefix={`pool-ratio-${props.poolId}`}
+        rows={rows()}
+        value={(key) => gameState.getJobPoolRatio(props.poolId, key)}
+        onChange={(key, ratio) => gameState.setJobPoolRatio(props.poolId, key, ratio)}
+      />
+      <Show when={!isResearch()}>
+        <div class="dialog-divider" />
+        <JobPoolPriorities poolId={props.poolId} />
+      </Show>
       <div class="dialog-divider" />
       <div class="dialog-row">
         <button type="button" class="settings-button" onClick={() => gameState.resetJobPoolRatios(props.poolId)}>

@@ -26,6 +26,7 @@ import { JOB_POOL_IDS } from '../../data/jobPools.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import ShamanFallbackSelect from './ShamanFallbackSelect.js';
+import JobPoolConfigFile from './JobPoolConfigFile.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
 import {
   BOOSTABLE_DISTRICTS,
@@ -671,6 +672,10 @@ const SettingsPanel: Component = () => {
           Loading a saved game replaces the world you are playing now. Exporting writes a
           compressed file you can keep or move to another browser; importing reads it back.
         </p>
+
+        <Show when={JOB_POOL_IDS.some((poolId) => gameState.isJobPoolOwned(poolId))}>
+          <JobPoolConfigFile />
+        </Show>
       </div>
 
       <div class="settings-section">

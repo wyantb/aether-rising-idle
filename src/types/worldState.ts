@@ -616,6 +616,36 @@ export const RocketProgressSchema = z.object({
 
 export type RocketProgress = z.infer<typeof RocketProgressSchema>;
 
+/** The City Center projects, besides monuments, a priority can wait on. */
+export const JOB_POOL_PROJECT_IDS = ['rocket', 'blessings'] as const;
+
+/** When a job pool priority applies (see `game_design/jobs.md`, "Pool priorities"). */
+export const JobPoolConditionSchema = z.discriminatedUnion('kind', [
+  /** A queued building needs more of one of these resources than is on hand. */
+  z.object({ kind: z.literal('short'), resources: z.array(z.string()) }),
+  /** A City Center project is switched on. */
+  z.object({ kind: z.literal('project'), project: z.enum(JOB_POOL_PROJECT_IDS) }),
+  /** At least one of these monuments is switched on. */
+  z.object({ kind: z.literal('buildingAny'), monumentIds: z.array(z.string()) }),
+  /** Every one of these monuments is switched on. */
+  z.object({ kind: z.literal('buildingAll'), monumentIds: z.array(z.string()) }),
+  /** Every one of these technologies is researched. */
+  z.object({ kind: z.literal('researched'), techIds: z.array(z.string()) }),
+]);
+
+export type JobPoolCondition = z.infer<typeof JobPoolConditionSchema>;
+
+/** A list of ratios a pool uses instead of its own while a condition holds. */
+export const JobPoolPrioritySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  enabled: z.boolean(),
+  condition: JobPoolConditionSchema,
+  ratios: z.record(z.string(), z.number()),
+});
+
+export type JobPoolPriority = z.infer<typeof JobPoolPrioritySchema>;
+
 /**
  * One job pool's player settings: whether it is on, and its ratios by resource.
  * `enabled` is absent until the player switches the pool or a new loop switches
@@ -624,6 +654,16 @@ export type RocketProgress = z.infer<typeof RocketProgressSchema>;
 export const JobPoolSettingsSchema = z.object({
   enabled: z.boolean().optional(),
   ratios: z.record(z.string(), z.number()),
+  /** Checked top down; the first one that is on and holds replaces `ratios`. */
+  priorities: z.preprocess(
+    // A `noMonument` condition has no equivalent, so its priority is left out rather than refusing the save.
+    (value) => Array.isArray(value)
+      ? value.filter((entry: { condition?: { kind?: unknown } } | null) => entry?.condition?.kind !== 'noMonument')
+      : value,
+    z.array(JobPoolPrioritySchema).optional(),
+  ),
+  /** The built-in priorities already handed out, so a deleted one stays deleted. */
+  builtInsAdded: z.array(z.string()).optional(),
 });
 
 export type JobPoolSettings = z.infer<typeof JobPoolSettingsSchema>;

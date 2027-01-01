@@ -2563,6 +2563,44 @@ body.light-mode .dialog-total {
   font-weight: 500;
 }
 
+.pool-priority-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.pool-priority-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.pool-priority-active {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  color: #8ab4f8;
+}
+
+body.light-mode .pool-priority-active {
+  color: #1a56b0;
+}
+
+.pool-priority-help {
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.pool-priority-pick {
+  cursor: pointer;
+}
+
+.settings-input.pool-priority-text {
+  width: 60%;
+  min-width: 0;
+}
+
 .job-config-target {
   justify-content: flex-start;
   align-items: flex-start;
