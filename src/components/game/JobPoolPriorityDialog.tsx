@@ -108,7 +108,7 @@ const JobPoolPriorityDialog: Component<{
       <Show when={priority()?.condition.kind === 'short'}>
         <For each={resources()}>
           {(resource) => (
-            <label class="dialog-row pool-priority-pick">
+            <label class="dialog-row pool-check pool-priority-pick">
               <span>{RESOURCES[resource].name}</span>
               <input
                 type="checkbox"
@@ -136,7 +136,7 @@ const JobPoolPriorityDialog: Component<{
       <Show when={priority()?.condition.kind === 'buildingAny' || priority()?.condition.kind === 'buildingAll'}>
         <For each={MONUMENTS}>
           {(monument) => (
-            <label class="dialog-row pool-priority-pick">
+            <label class="dialog-row pool-check pool-priority-pick">
               <span>{monument.name}</span>
               <input
                 type="checkbox"
@@ -150,7 +150,7 @@ const JobPoolPriorityDialog: Component<{
       <Show when={priority()?.condition.kind === 'researched'}>
         <For each={techIds()}>
           {(id) => (
-            <label class="dialog-row pool-priority-pick">
+            <label class="dialog-row pool-check pool-priority-pick">
               <span>{techName(id)}</span>
               <input type="checkbox" checked onChange={() => setTech(id, false)} />
             </label>

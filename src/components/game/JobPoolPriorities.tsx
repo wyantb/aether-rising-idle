@@ -40,19 +40,19 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
             >
               ▾
             </button>
-            <input
-              type="checkbox"
-              aria-label={`Use ${find(id)?.name}`}
-              checked={find(id)?.enabled ?? false}
-              onChange={(e) => gameState.updateJobPoolPriority(props.poolId, id, { enabled: e.currentTarget.checked })}
-            />
-            <span class="pool-priority-name">
-              {find(id)?.name}
-              <Show when={gameState.getActiveJobPoolPriorityId(props.poolId) === id}>
-                {/* TODO BRIAN */}
-                <span class="pool-priority-active">Active now</span>
-              </Show>
-            </span>
+            <label class="pool-priority-toggle pool-check">
+              <input
+                type="checkbox"
+                checked={find(id)?.enabled ?? false}
+                onChange={(e) => gameState.updateJobPoolPriority(props.poolId, id, { enabled: e.currentTarget.checked })}
+              />
+              <span class="pool-priority-name">
+                {find(id)?.name}
+                <Show when={gameState.getActiveJobPoolPriorityId(props.poolId) === id}>
+                  <span class="pool-priority-active">Active now</span>
+                </Show>
+              </span>
+            </label>
             <button
               type="button"
               class="job-btn job-btn-config"

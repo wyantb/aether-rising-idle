@@ -36,7 +36,7 @@ const JobPoolConfigDialog: Component<{
       onClose={props.onClose}
       title={`${JOB_POOLS[props.poolId]?.name ?? props.poolId} configuration`}
     >
-      <div class="dialog-row">
+      <div class="dialog-row pool-check">
         <label class="dialog-label" for={`pool-enabled-${props.poolId}`}>Enabled</label>
         <input
           id={`pool-enabled-${props.poolId}`}

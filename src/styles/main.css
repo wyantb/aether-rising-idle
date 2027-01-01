@@ -2570,8 +2570,22 @@ body.light-mode .dialog-total {
   padding: 4px 0;
 }
 
-.pool-priority-name {
+.pool-priority-toggle {
+  display: flex;
   flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pool-priority-toggle input {
+  flex: none;
+  margin: 0;
+}
+
+.pool-priority-name {
   min-width: 0;
   text-align: left;
 }
@@ -4423,6 +4437,18 @@ body.light-mode .tabs-drawer {
 
   .job-config-actions .settings-button {
     min-height: 44px;
+  }
+
+  /* The job pool dialogs' checkboxes match. */
+  .pool-check {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .pool-check input[type='checkbox'] {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
   }
 }
 
