@@ -90,6 +90,12 @@ const FaqView: Component = () => (
       </div>
     </details>
     <details class="faq-entry">
+      <summary>What&apos;s the deal with the market?</summary>
+      <div class="faq-answer">
+        <p>Yes, it is currently underpowered. Yes, it teaches a mechanic (resources accessible only via trade) that does not payoff later. Call both of those parts a work in progress. I like the core conceipt of not needing to tax your people for money - it&apos;s a medium of exchange, not tax, your people worship you - but those two details are currently a weakness of the system.</p>
+      </div>
+    </details>
+    <details class="faq-entry">
       <summary>Does population management get easier?</summary>
       <div class="faq-answer">
         <p>Easily, yes. Primarily via three interlocking upgrades, I think:</p>
