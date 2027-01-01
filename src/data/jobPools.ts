@@ -78,10 +78,9 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     builtInPriorities: [
       {
         id: 'builtin_short_copper_tin',
-        name: 'Short on stored copper/tin',
+        name: 'Missing copper/tin',
         condition: { kind: 'short', resources: ['copper', 'tin'] },
-        // Any ratio fills the few mine slots; 100 keeps them filled against large wood and stone ratios.
-        overlayOnCreate: { copper: 100, tin: 100 },
+        overlayOnCreate: { copper: 30, tin: 30 },
         needsBuildingQueue: true,
       },
     ],
