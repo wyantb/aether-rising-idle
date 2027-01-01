@@ -394,7 +394,7 @@ export const GOALS: Goal[] = [
         'With your monument built, Dr Aether has enough knowledge and reason to return to his lab and jump back in time.',
         'Open the Time Travel tab to start your next Loop. In general you need a monument built, a village befriended in this Loop, some time to have progressed, and Food in stock to perform jumps.',
         'In the New Loop screen, you will be able to choose from different boosts that will improve your power for the next loop. Try `Foundation - Steel` and `Foundation - Productivity` in the first pass.',
-        'If you still feel lost in your first handful of loops, check the Tips tab in the global info dialog, accessible from the book you see in the topbar header at any time.',
+        'If you still feel lost in your first handful of loops, check the FAQ tab in the global info dialog, accessible from the book you see in the topbar header at any time.',
       ],
     },
   },

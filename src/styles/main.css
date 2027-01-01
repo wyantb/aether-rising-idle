@@ -2722,8 +2722,8 @@ body.light-mode .dialog-resource-header {
   color: #b8860b;
 }
 
-/* Tips tab: notes in readable paragraphs */
-.tips-view {
+/* FAQ tab: notes in readable paragraphs */
+.faq-view {
   max-height: 65vh;
   overflow-y: auto;
   line-height: 1.5;
@@ -2732,18 +2732,34 @@ body.light-mode .dialog-resource-header {
   gap: 12px;
 }
 
-.tips-view h3,
-.tips-view p {
+.faq-view h3,
+.faq-view p {
   margin: 0;
 }
 
-.tips-answer {
+.faq-answer {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.tips-entry summary {
+.faq-answer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.faq-answer li::marker {
+  color: #ffd700;
+}
+
+body.light-mode .faq-answer li::marker {
+  color: #b8860b;
+}
+
+.faq-entry summary {
   cursor: pointer;
   font-weight: 600;
   padding: 8px 0;

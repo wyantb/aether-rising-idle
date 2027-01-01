@@ -1,18 +1,18 @@
 import type { Component } from 'solid-js';
 
 /**
- * The dialog's Tips tab: free-form strategy notes. An introduction is always
+ * The dialog's FAQ tab: free-form strategy notes. An introduction is always
  * shown; below it, each question is a collapsible `<details>` entry that starts
- * closed, with the question as its `<summary>` and its answer in `<p>`s.
+ * closed, with the question as its `<summary>` and its answer in `<p>`s and `<ul>`s.
  */
-const TipsView: Component = () => (
-  <div class="tips-view">
-    <h3>Tips</h3>
+const FaqView: Component = () => (
+  <div class="faq-view">
+    <h3>FAQ</h3>
     <p>Spoilers abound in here. You&apos;ve been warned :). Early loop 1-6 game balance closely skews to the FP buys I made, but you do you. Looping extra times for more stats/FP buys can be useful, but is not assumed for the timings I quote here.</p>
     <p>Hint: clicking or tapping on a resource in that panel brings up a dedicated tab focused on consumption/production of that resource, both in terms of jobs and buildings, and sometimes more. I've found it very convenient.</p>
-    <details class="tips-entry">
+    <details class="faq-entry">
       <summary>What is the 'designed' sequence of early loops 1-6 and matching FP buys?</summary>
-      <div class="tips-answer">
+      <div class="faq-answer">
         <p>First loop: first buy a hut, lumberjack post/quarry, and farm. Huts increase your population cap; it&apos;ll take some time for new population to be born, but ultimately they&apos;ll greatly increase your productive capacity and every life contributes a bit of research as a result of day-to-day discoveries. Research like hierarchy is your early research/s boost; the paper making -&gt; library line gets you increased research cap for more expensive technologies. Keep everything in decent balance and you&apos;ll proceed through to the iron age. Once you&apos;ve researched bronze machete, it&apos;s worth staffing an explorer up until you discover Riverrun. Beyond that isn&apos;t necessary (unless you&apos;re ITRTG&apos;s Arty, who&apos;s playstyle isn&apos;t (yet!) supported). They&apos;ll want a bit of play production to make them friendly (play auto-produces cultural influence). In my playtesting I can get the iron techs, village1 friendly, and start building the first monument at around the 1 hour mark. With first monument completed at around the 1h 30min mark. As soon as that&apos;s complete, you can trim travel (from the dedicated tab); you&apos;ll want to do so ASAP.</p>
         <p>First loop FP buys: I recommend "Foundation - Steel" (unlocks new content, acting as a intro guide to a common unlock mechanic) and "Foundation - Productivity" (10% production boost for many resources). Life 2 is balanced around this assumption; though there&apos;s nothing stopping you from time traveling extra to accumulate additional FP/power even at this point, my balancing doesn&apos;t require it. I kept climbing higher.</p>
         <p>Second loop: do accept the default allocation of 4 humans, 1 elf. The elf, whose DNA you collected in Life 1, has far better stats than your humans, and you&apos;ll have a chance to get more every time a new birth is rolled. In this life, job order on that tab becomes relevant - the job on the top of the job order list will take species that perform best at the job; then the job below it picks the best species; on and on until all jobs have a species allocation. In my playtesting for example, in this life I put ceramist first (I always needed more clay) and paper maker second, so that elves would staff these jobs before anything else and boost those jobs&apos; productions compared to human staffers.</p>
@@ -28,15 +28,15 @@ const TipsView: Component = () => (
         <p>Sixth loop FP buys: it&apos;s up to you, now! I went with production influence (later QoL buys), and started a BRC (Basic Restart Challenge) - just remember your ABCs at this point - Always Be Challenging. (At least, in spirit; the demo doesn&apos;t have enough challenges to meaningfully support this beyond a few days, yet. Call that a TODO)</p>
       </div>
     </details>
-    <details class="tips-entry">
+    <details class="faq-entry">
       <summary>What&apos;s the deal with steam technology?</summary>
-      <div class="tips-answer">
+      <div class="faq-answer">
         <p>Steam is intentionally designed as powerful, AND far too expensive to make use of when first researched. Hence the story beat. This represents that Dr Aether has the _knowledge_ to make it work, but between aether interfering with materials (requiring more maintenance) and it being mildly impractical technology period (only used because of the electric discovery/emergency)...it stays impractical to use at that time. With a few boosts to productivity, species stats, temple boosts and other FP buys - by the time loop 6 rolls out, it&apos;s just barely viable to run a single engineer powering a single function to achieve the first big 'quest'.</p>
       </div>
     </details>
-    <details class="tips-entry">
+    <details class="faq-entry">
       <summary>What&apos;s the deal with aether?</summary>
-      <div class="tips-answer">
+      <div class="faq-answer">
         <p>Aether is, in my head, mana, just with a more greek/scientific flair - hence the story beats.</p>
         <p>More importantly, aether, somewhat like steam parts, is a _sparse_ resource. In any loop - apart from the first, where you only have shamans to make use of aether - it is designed to force a heavy tradeoff between jobs that make use of it.</p>
         <p>So for example in any loop where you&apos;re making use of the crystallizers to prep for a future heavy-aether-using loop, I would _only_ employ crystallizers for the bulk of time as your aether consumers. When building towards the initial capstone multistage project, you want to have spent all your crystallized aether and have a few aether siphons on hand.</p>
@@ -44,9 +44,9 @@ const TipsView: Component = () => (
         <p>Doing your homework leading up to achieving a big goal, in this way (crystallizers and acolytes acting as prep for future loop) is a core design element.</p>
       </div>
     </details>
-    <details class="tips-entry">
+    <details class="faq-entry">
       <summary>Does population management get easier?</summary>
-      <div class="tips-answer">
+      <div class="faq-answer">
         <p>Easily, yes. Primarily via three interlocking upgrades, I think:</p>
         <ul>
           <li>Every loop you get more powerful species stats - at minimum this makes it easier to sustain every production chain because you need fractionally fewer workers to sustain the same net productivity.</li>
@@ -58,4 +58,4 @@ const TipsView: Component = () => (
   </div>
 );
 
-export default TipsView;
+export default FaqView;

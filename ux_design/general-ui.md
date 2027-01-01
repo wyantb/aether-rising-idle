@@ -157,8 +157,8 @@ Rules:
   as key labels beside a short description (`ControlsView.tsx`, rendered from
   the `KEYBINDINGS` catalog in `src/data/keybindings.ts`, which also holds the
   key maps the global handler reads). It sits immediately before the final
-  Tips tab, which holds free-form strategy
-  notes written directly in `TipsView.tsx`: a heading and introduction that
+  FAQ tab, which holds free-form strategy
+  notes written directly in `FaqView.tsx`: a heading and introduction that
   are always shown, then one collapsible entry per question (`<details>`,
   starting closed so spoilers stay hidden), filling the dialog's width and
   scrolling past `65vh`.

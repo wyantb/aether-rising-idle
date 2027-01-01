@@ -15,7 +15,7 @@ import EquipmentView from './EquipmentView.js';
 import { EQUIPMENT_SKILL_ID } from '../../data/equipment.js';
 import FaithPurchases from './FaithPurchases.js';
 import ControlsView from './ControlsView.js';
-import TipsView from './TipsView.js';
+import FaqView from './FaqView.js';
 import CreditsView from './CreditsView.js';
 import OfflineBoostMenu from './OfflineBoostMenu.js';
 import StoryButtonGlow from './StoryButtonGlow.js';
@@ -178,7 +178,7 @@ const GameHeader: Component = () => {
   const { isPaused, togglePaused } = useSettings();
   // The common dialog behind the person and storybook buttons: `null` is
   // closed, otherwise the tab it opens on.
-  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'tips' | 'credits' | null>(null);
+  const [dialogTab, setDialogTab] = createSignal<'avatar' | 'equipment' | 'story' | 'purchases' | 'controls' | 'faq' | 'credits' | null>(null);
   const hasPurchases = createMemo(() => gameState.getFaithPurchases().length > 0);
 
   const date = createMemo(() => formatCalendarDate(gameState.getGameTime()));
@@ -335,11 +335,11 @@ const GameHeader: Component = () => {
             Keybindings
           </button>
           <button
-            class={`tab ${dialogTab() === 'tips' ? 'active' : ''}`}
+            class={`tab ${dialogTab() === 'faq' ? 'active' : ''}`}
             type="button"
-            onClick={() => setDialogTab('tips')}
+            onClick={() => setDialogTab('faq')}
           >
-            Tips
+            FAQ
           </button>
           <button
             class={`tab ${dialogTab() === 'credits' ? 'active' : ''}`}
@@ -364,8 +364,8 @@ const GameHeader: Component = () => {
         <Show when={dialogTab() === 'controls'}>
           <ControlsView />
         </Show>
-        <Show when={dialogTab() === 'tips'}>
-          <TipsView />
+        <Show when={dialogTab() === 'faq'}>
+          <FaqView />
         </Show>
         <Show when={dialogTab() === 'credits'}>
           <CreditsView />
