@@ -656,6 +656,7 @@ export const decodeEnvelope = async (text: string): Promise<LoadResult> => {
 const JOB_POOL_DEFAULTS_0_4_2: Record<string, Record<string, number>> = {
   raw: { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
   manufactured: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+  cultural: { plays: 100, painting: 17, sculpture: 17, curios: 11 },
 };
 
 /**

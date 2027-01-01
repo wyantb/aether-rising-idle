@@ -17,7 +17,7 @@ const MUSE = 'temple_of_the_muse';
 const SHORT = JOB_POOLS['raw']!.builtInPriorities![0]!.id;
 const [ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED] = JOB_POOLS['manufactured']!.builtInPriorities!.map((entry) => entry.id);
 
-const engineWith = (buys: ('raw_job_pool' | 'manufactured_job_pool' | 'building_queue')[], overrides: WorldOverrides = {}): GameEngine => {
+const engineWith = (buys: ('raw_job_pool' | 'manufactured_job_pool' | 'cultural_job_pool' | 'building_queue')[], overrides: WorldOverrides = {}): GameEngine => {
   const engine = new GameEngine(createTestWorld({ population: 5, ...overrides }));
   engine.getState().prestige.faithPower = buys.reduce((sum, id) => sum + FAITH_BUYS[id].cost, 0);
   for (const id of buys) {engine.purchaseFaithBuy(id);}
@@ -307,6 +307,19 @@ describe('the config file', () => {
   });
 });
 
+describe('the cultural pool', () => {
+  it('uses the Muse ratios while the Muse is being built, and its own otherwise', () => {
+    expect.assertions(3);
+    const engine = engineWith(['raw_job_pool', 'manufactured_job_pool', 'cultural_job_pool']);
+    const muse = JOB_POOLS['cultural']!.builtInPriorities![0]!;
+    expect(ids(engine, 'cultural')).toEqual([muse.id]);
+    expect(engine.getActiveJobPoolPriority('cultural')).toBeUndefined();
+
+    engine.getState().monuments[MUSE]!.building = true;
+    expect(engine.getActiveJobPoolPriority('cultural')?.ratios).toEqual(muse.ratios);
+  });
+});
+
 describe('ratios stored by 0.4.2', () => {
   const OLD_RAW = { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 };
 
@@ -332,6 +345,17 @@ describe('ratios stored by 0.4.2', () => {
     expect.assertions(2);
     expect(load('0.4.2', { ...OLD_RAW, wood: 51 }).settings.jobPools['raw']!.ratios['wood']).toBe(51);
     expect(load('0.4.1', OLD_RAW).settings.jobPools['raw']!.ratios).toEqual(OLD_RAW);
+  });
+
+  it('cover the cultural pool too', () => {
+    expect.assertions(1);
+    const payload = JSON.parse(JSON.stringify(serializeState(engineWith([]).getState())));
+    delete payload.settings.jobPoolRatiosUpgraded;
+    payload.settings.jobPools.cultural = { ratios: { plays: 100, painting: 17, sculpture: 17, curios: 11 } };
+    const loaded = decodeEnvelopeText(JSON.stringify({ ...createEnvelope(payload), gameVersion: '0.4.2' }));
+
+    expect(loaded.ok ? loaded.envelope.state.settings?.jobPools['cultural']?.ratios : undefined)
+      .toEqual(JOB_POOLS['cultural']!.defaultRatios);
   });
 
   it('stay when set by hand after the upgrade', () => {

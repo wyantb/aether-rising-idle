@@ -52,8 +52,7 @@ export interface JobPoolDef {
   /**
    * The ratios a pool starts with and the wrench's Restore Default Ratios
    * returns to; a resource not listed has none. Every resource a pool manages is
-   * listed, 0s included, so a default can be tuned in place. The manufactured
-   * and cultural ones follow the bills of the first three monuments, scaled so
+   * listed, 0s included, so a default can be tuned in place. Each is scaled so
    * the largest is 100.
    *
    * Most pools manage resource's rate/s net income; research behaves differently and optimizes a few goals,
@@ -151,7 +150,19 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     group: 'cultural',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages cultural jobs' },
-    defaultRatios: { plays: 100, painting: 17, sculpture: 17, curios: 11 },
+    // Plays first, since buildings spend them. The arts build up a stock, sculpture ahead as it
+    // pays the most cultural influence per worker.
+    defaultRatios: { plays: 100, painting: 8, sculpture: 14, curios: 7 },
+    builtInPriorities: [
+      {
+        id: 'builtin_muse',
+        // TODO BRIAN
+        name: 'Building the Muse',
+        condition: { kind: 'buildingAny', monumentIds: ['temple_of_the_muse'] },
+        // The cultural part of the Muse's bill, scaled so the largest is 100.
+        ratios: { plays: 100, painting: 17, sculpture: 17, curios: 11 },
+      },
+    ],
   },
   research: {
     id: 'research',
