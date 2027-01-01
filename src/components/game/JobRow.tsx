@@ -26,9 +26,22 @@ import SteamParticles from './SteamParticles.js';
 import JobConfigDialog from './JobConfigDialog.js';
 import ShamanConfigDialog from './ShamanConfigDialog.js';
 import TempleBoostButton from './TempleBoostButton.js';
+import QueueButton from './QueueButton.js';
+import { getBuildingType } from '../../data/buildings.js';
+import { BUILDING_FOR_JOB } from '../../data/jobs.js';
+import type { QueueBlock } from '../../systems/engineLogic.js';
 import NetProductivity, { getJobStatFactors, perSecond } from './NetProductivity.js';
 import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { createHoldRepeater } from '../../utils/holdRepeat.js';
+
+/** Why the queue button of a job row queues nothing. */
+const QUEUE_BLOCK_TEXT: Record<QueueBlock, string> = {
+  locked: 'not unlocked yet.',
+  limit: 'building limit reached.',
+  village: 'needs another friendly village.',
+  storage: 'the next one costs more than your storage holds.',
+  full: 'the building queue is full.',
+};
 
 /** The label shown inside a category pill. */
 const PILL_LABELS: Record<JobCategoryPill['category'], string> = {
@@ -530,6 +543,21 @@ const JobRow: Component<{
   // A job its pool manages is staffed through the pool, so its own buttons are locked.
   const poolManaged = (): boolean => gameState.isJobPoolManaged(job().id);
 
+  // With Building Queue, a job that has a building and no default button
+  // queues another of that building from the same place.
+  const queuesBuilding = (): boolean => gameState.hasBuildingQueue()
+    && !job().canDefault && BUILDING_FOR_JOB[job().id] !== undefined;
+  const queueBlock = () => gameState.getJobQueueBlock(job().id);
+  const queueText = (): string => {
+    const name = getBuildingType(BUILDING_FOR_JOB[job().id] ?? '')?.name ?? '';
+    const block = queueBlock();
+
+    return block === undefined ? `Queue one more ${name}` : `Cannot queue ${name}: ${QUEUE_BLOCK_TEXT[block]}`;
+  };
+  const queueButton = () => (
+    <QueueButton text={queueText} disabled={() => queueBlock() !== undefined} onQueue={() => gameState.queueJobBuilding(job().id)} />
+  );
+
   const capacityLabel = (w: number, cap: number): string => {
     if (cap === 0) { return `${w}`; }
 
@@ -717,9 +745,12 @@ const JobRow: Component<{
               </button>
             </Tooltip>
           ) : (
-            <div class="job-btn job-btn-default" aria-hidden="true">
-              {'\u00A0'}
-            </div>
+            <Show
+              when={queuesBuilding()}
+              fallback={<div class="job-btn job-btn-default" aria-hidden="true">{'\u00A0'}</div>}
+            >
+              {queueButton()}
+            </Show>
           )}
         </Show>
         <Show when={mobile() && gameState.hasAnyTempleBoostDevotion()}>

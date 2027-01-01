@@ -302,6 +302,33 @@ readable JSON file and imports one after a confirm (`jobPoolConfig.ts`). An
 import replaces those for the pools in the file and touches nothing else,
 the pool switches included.
 
+### Pool wants and the queue button
+
+A resource pool **wants** a building (`getJobPoolWants`) when the pool fills
+every slot of the job it powers and would put more workers there, the job's
+resource is holding the city back (a queued building is short of it, or its
+stock is falling), and another copy can be built. The **amount** wanted is the
+further copies that would seat the workers the pool would put on the job given
+room, less the copies already queued. A pool that is on and wants something
+carries a warning on its row that lists the buildings and any amount above one,
+with or without Building Queue. The research pool wants none.
+
+With Building Queue, rows have a **Q** button:
+
+- On a job row it queues one more of the building that gives the job its slots
+  (`BUILDING_FOR_JOB`). Settler and Unemployed have their default button there.
+  Job rows have it on wide screens only.
+- On a pool row each press queues one of each wanted building, so a want of
+  several takes that many presses, each building dropping out once its amount
+  is queued. When nothing wanted can be queued, a press queues one of each
+  whose job is fully staffed (`getJobPoolQueuePlan`). Both go in job order, up
+  to the room in the queue. On a narrow screen it takes the slot of the job
+  rows' temple boost.
+
+A copy cannot be queued past a building limit or village gate (queued copies
+count), when it costs more than storage holds, or when the queue is full; the
+button is then greyed out and its tooltip says why.
+
 ### The research pool
 
 The research pool (`group: 'research'`, `research: { resource: 'research' }` on its def) manages

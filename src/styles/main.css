@@ -1817,10 +1817,6 @@ body.light-mode .settings-select {
   text-align: center;
 }
 
-.job-btn-default {
-  color: #4dffb8;
-}
-
 /* The Temple Boost cell (see game_design/monuments.md, "Temple Boost"): a
  * fixed-width button so the cells line up as a column, and a dropdown of the
  * temple boost slots under it. */
@@ -1916,15 +1912,16 @@ body.light-mode .job-btn {
   border-color: #aaa;
 }
 
-.job-btn:hover:not(:disabled) {
+.job-btn:hover:not(:disabled, [aria-disabled='true']) {
   background-color: #555;
 }
 
-body.light-mode .job-btn:hover:not(:disabled) {
+body.light-mode .job-btn:hover:not(:disabled, [aria-disabled='true']) {
   background-color: #bbb;
 }
 
-.job-btn:disabled {
+.job-btn:disabled,
+.job-btn[aria-disabled='true'] {
   opacity: 0.3;
   cursor: not-allowed;
 }
@@ -4242,14 +4239,32 @@ body.light-mode .resource-cell {
   text-align: right;
 }
 
+/* The same square as the step buttons; a pool's queue button takes this slot. */
 .temple-boost-mobile {
-  width: 52px;
-  flex: 0 0 52px;
+  width: 40px;
+  flex: 0 0 40px;
+}
+
+.job-row-mobile.job-pool-row .job-warning-icon {
+  margin: 0 4px 0 0;
+  vertical-align: middle;
+}
+
+.job-row-mobile .job-btn-queue {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: normal;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 .temple-boost-mobile .temple-boost-btn {
   min-height: 40px;
-  padding: 3px 8px;
+  padding: 0;
   gap: 6px;
   font-size: 1rem;
   justify-content: center;

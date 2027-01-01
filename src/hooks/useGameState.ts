@@ -6,6 +6,8 @@ import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMo
 import { createInitialState } from '../types/worldState.js';
 import { JOB_POOLS, clampJobPoolRatio, copyJobPoolPriority, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
 import type { JobPoolConfig } from '../systems/jobPoolConfig.js';
+import type { BuildingId } from '../data/buildings.js';
+import type { PoolWant } from '../systems/gameEngine.js';
 import type { CappedResource, ResourceEnum } from '../data/resources.js';
 import { RESOURCES, EMPTY_RESOURCE_BASE, CAPPED_RESOURCES } from '../data/resources.js';
 import type { FaithPurchase, FaithTabId, SimpleFaithBuyId } from '../data/faithBuys.js';
@@ -36,7 +38,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -2016,6 +2018,56 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  /** Subscribes to what can be queued from a job or pool row. */
+  const trackQueueing = (): void => {
+    trackBuildingOverCap();
+    void state.buildingQueue.length;
+    void state.unlockedBuildings.length;
+    void state.prestige.purchases['build_bank'];
+    for (const count of Object.values(state.buildingCounts)) {void count;}
+  };
+
+  /** Why a job's building cannot be queued now, or undefined when it can. */
+  const getJobQueueBlock = (jobId: string): QueueBlock | undefined => {
+    trackQueueing();
+
+    return gameEngine.getJobQueueBlock(jobId);
+  };
+
+  const queueJobBuilding = (jobId: string): void => {
+    if (gameEngine.queueJobBuilding(jobId)) {mirrorEngineState();}
+  };
+
+  /** Subscribes to what a pool's wants depend on. */
+  const trackJobPool = (poolId: string): void => {
+    trackQueueing();
+    // The stocks and rates move with the clock.
+    void state.gameTime;
+    void state.settings.jobPools[poolId]?.enabled;
+    for (const member of getJobPoolMembers(poolId)) {
+      void state.jobs[member.jobId]?.workers;
+      void state.jobs[member.jobId]?.capacity;
+    }
+  };
+
+  /** The jobs a pool wants another building for (see the engine's `getJobPoolWants`). */
+  const getJobPoolWants = (poolId: string): PoolWant[] => {
+    trackJobPool(poolId);
+
+    return gameEngine.getJobPoolWants(poolId);
+  };
+
+  /** The buildings a press of a pool's queue button adds. */
+  const getJobPoolQueuePlan = (poolId: string): BuildingId[] => {
+    trackJobPool(poolId);
+
+    return gameEngine.getJobPoolQueuePlan(poolId);
+  };
+
+  const queueJobPoolBuildings = (poolId: string): void => {
+    if (gameEngine.queueJobPoolBuildings(poolId)) {mirrorEngineState();}
+  };
+
   const getJobPoolPriorities = (poolId: string): readonly JobPoolPriority[] =>
     state.settings.jobPools[poolId]?.priorities ?? [];
 
@@ -2472,6 +2524,11 @@ export const useGameState = () => {
     isJobPoolOwned,
     isJobPoolOn,
     isJobPoolManaged,
+    getJobQueueBlock,
+    queueJobBuilding,
+    getJobPoolWants,
+    getJobPoolQueuePlan,
+    queueJobPoolBuildings,
     getJobPoolSummary,
     getJobPoolRatio,
     assignJobPoolWorkers,

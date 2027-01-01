@@ -30,6 +30,8 @@ export interface BuiltInPriority {
 export interface JobPoolDef {
   id: string;
   name: string;
+  /** The name on the pool's row on a narrow screen. */
+  shortName: string;
   description: string;
   /** The Faith buy that unlocks the pool. */
   buyId: SimpleFaithBuyId;
@@ -67,6 +69,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   raw: {
     id: 'raw',
     name: 'Raw Resource Pool',
+    shortName: 'Raw Resources',
     description: 'A virtual job pool; the people allocated here work raw resource production. First so no raw resource runs short for the jobs that need it, and then by the ratios set with the wrench.',
     buyId: 'raw_job_pool',
     category: 'rawMaterial',
@@ -87,6 +90,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   manufactured: {
     id: 'manufactured',
     name: 'Manufactured Resource Pool',
+    shortName: 'Manufactured Resources',
     description: 'A virtual job pool; the people allocated here work manufactured resource production. First so no manufactured resource runs short, then by the ratios set with the wrench. It assumes each job can be staffed usefully; jobs may get overallocated if any resource inputs are actually running short.',
     buyId: 'manufactured_job_pool',
     category: 'manufactured',
@@ -139,6 +143,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   cultural: {
     id: 'cultural',
     name: 'Cultural Resource Pool',
+    shortName: 'Cultural Resources',
     description: 'A virtual job pool; the people allocated here work cultural resource production. First so no cultural resource runs short, then by the ratios set with the wrench. It assumes each job can be staffed usefully; jobs may get overallocated if any resource inputs are actually running short.',
     buyId: 'cultural_job_pool',
     category: 'manufactured',
@@ -150,6 +155,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
   research: {
     id: 'research',
     name: 'Research Pool',
+    shortName: 'Research Pool',
     description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative; ratios and options available with the wrench.',
     buyId: 'research_job_pool',
     category: 'metaphysical',

@@ -964,6 +964,9 @@ export function canQueueBuildingState(state: WorldState, buildingId: string): bo
     && state.buildingQueue.length < getBuildingQueueCapState(state);
 }
 
+/** Why a building copy cannot be put on the queue. */
+export type QueueBlock = 'locked' | 'limit' | 'village' | 'storage' | 'full';
+
 /**
  * Whether the queue entry at `index` can never be paid for as things stand: a
  * capped resource it costs is above that resource's storage cap. The entry is

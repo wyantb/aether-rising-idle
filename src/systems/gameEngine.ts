@@ -10,6 +10,7 @@ import { createInitialState } from '../types/worldState.js';
 import { updateGoalProgress } from './goals.js';
 import type { WorldState, Resource, Stats, Job, PendingRebirth, StoryLogEntry, StorySettings, Settings, JobPoolSettings, JobPoolPriority, JobPoolCondition } from '../types/worldState.js';
 import { getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveJobBonus, getExtraJobSlots, EXTRA_SLOT_JOB_IDS, BUILDING_TYPES } from '../data/buildings.js';
+import type { BuildingId } from '../data/buildings.js';
 import { BUILDING_FOR_JOB, BUILDING_JOB_MAP, DEFAULT_JOB_ORDER, getAvailableJobIds, getJobPriorityOrder, isJobTechLocked, JOB_STATS, JOBS, normalizeJobOrder } from '../data/jobs.js';
 import { MARKET_RESOURCES } from '../data/market.js';
 import type { MarketResource } from '../data/market.js';
@@ -50,11 +51,18 @@ import { allocateResearchPool } from './researchPool.js';
 import { allocateJobPool } from './jobPool.js';
 import { JOB_POOL_CONFIG_FORMAT } from './jobPoolConfig.js';
 import type { JobPoolConfig } from './jobPoolConfig.js';
-import type { PoolJobInput } from './jobPool.js';
+import type { PoolAllocationInput, PoolJobInput } from './jobPool.js';
 import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+
+/** A building a job pool wants more of, and how many more. */
+export interface PoolWant {
+  jobId: string;
+  buildingId: BuildingId;
+  amount: number;
+}
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isNextBuildingCopyOverCapState, type QueueBlock, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -856,6 +864,30 @@ class GameEngine {
       return;
     }
 
+    for (const member of getJobPoolMembers(poolId)) {
+      if (this.state.jobs[member.jobId]) {this.updateJobPoolFull(member.resource);}
+    }
+    const alloc = allocateJobPool(this.getJobPoolInput(poolId, total));
+
+    let changed = false;
+    for (const { jobId } of getJobPoolMembers(poolId)) {
+      const job = this.state.jobs[jobId];
+      if (!job) {continue;}
+
+      const next = alloc[job.id] ?? 0;
+      if (next !== job.workers) {
+        job.workers = next;
+        changed = true;
+      }
+    }
+
+    // The species are re-dealt from the counts; the people the pool left off
+    // go back to the default job.
+    if (changed) {this.balanceWorkers();}
+  }
+
+  /** What a resource pool's allocation of `total` workers is worked out from (see `allocateJobPool`). */
+  private getJobPoolInput(poolId: string, total: number): PoolAllocationInput {
     const state = this.state;
     const rates = this.getTickRates();
     const granters = this.getActiveGranters();
@@ -908,10 +940,9 @@ class GameEngine {
         current: job.workers,
         ...(Object.keys(consumes).length > 0 ? { consumes } : {}),
       });
-      this.updateJobPoolFull(key);
     }
 
-    const alloc = allocateJobPool({
+    return {
       total,
       jobs: inputs,
       baseNet,
@@ -919,20 +950,128 @@ class GameEngine {
       full: this.jobPoolFull,
       ratios: this.getActiveJobPoolPriority(poolId)?.ratios ?? this.getJobPoolRatios(poolId),
       mode: state.settings.jobPoolBalance,
+    };
+  }
+
+  // ---- Queueing from job rows ------------------------------------------
+
+  /** Why no further copy of a building can be queued, the queue's own room aside. */
+  private getBuildingCopyBlock(buildingId: string): Exclude<QueueBlock, 'full'> | undefined {
+    if (!this.state.unlockedBuildings.includes(buildingId)) {return 'locked';}
+
+    // The copies already queued count towards the limits.
+    const queued = this.state.buildingQueue.filter((id) => id === buildingId).length;
+    if ((this.state.buildingCounts[buildingId] ?? 0) + queued >= this.getBuildingCap(buildingId)) {return 'limit';}
+    if (this.isVillageGatedBuilding(buildingId) && this.getVillageGatedBuildRemaining(buildingId) <= queued) {return 'village';}
+
+    return isNextBuildingCopyOverCapState(this.state, buildingId) ? 'storage' : undefined;
+  }
+
+  /** Why a job's building cannot be queued now, or undefined when it can. */
+  getJobQueueBlock(jobId: string): QueueBlock | undefined {
+    const buildingId = BUILDING_FOR_JOB[jobId];
+    if (!buildingId) {return 'locked';}
+
+    return this.getBuildingCopyBlock(buildingId)
+      ?? (this.state.buildingQueue.length >= getBuildingQueueCapState(this.state) ? 'full' : undefined);
+  }
+
+  /** Put one more of a job's building on the queue. Returns false when it cannot be queued. */
+  queueJobBuilding(jobId: string): boolean {
+    const buildingId = BUILDING_FOR_JOB[jobId];
+    if (!buildingId || this.getJobQueueBlock(jobId) !== undefined) {return false;}
+
+    return this.queueBuilding(buildingId);
+  }
+
+  /** A pool's jobs that have a building, in the order the job list shows them. */
+  private getJobPoolBuildingJobs(poolId: string): { jobId: string; resource: ResourceEnum; buildingId: BuildingId }[] {
+    const order = getJobPriorityOrder(this.state);
+
+    return getJobPoolMembers(poolId)
+      .flatMap(({ jobId, resource }) => {
+        const buildingId = BUILDING_FOR_JOB[jobId];
+
+        return buildingId && this.state.jobs[jobId] ? [{ jobId, resource, buildingId }] : [];
+      })
+      .sort((a, b) => order.indexOf(a.jobId) - order.indexOf(b.jobId));
+  }
+
+  /**
+   * The buildings a pool wants more of, as the jobs they power, top first. A
+   * job is wanted when the pool fills every slot it has and would put more
+   * workers there; its resource is holding the city back (a queued building is
+   * short of it, or its stock is falling); and its building can be built again.
+   * `amount` is the further copies it takes to seat the workers the pool would
+   * put on the job given room, less the copies already queued; a job with none
+   * left is not listed. The research pool wants none.
+   */
+  getJobPoolWants(poolId: string): PoolWant[] {
+    const workers = this.getJobPoolWorkers(poolId);
+    if (!this.isJobPoolOn(poolId) || JOB_POOLS[poolId]?.research || workers <= 0) {return [];}
+
+    const input = this.getJobPoolInput(poolId, workers);
+    const alloc = allocateJobPool(input);
+    const rates = this.getTickRates();
+    const capacityOf = (jobId: string): number => this.state.jobs[jobId]?.capacity ?? 0;
+
+    const candidates = this.getJobPoolBuildingJobs(poolId).filter(({ jobId, resource, buildingId }) =>
+      (alloc[jobId] ?? 0) >= capacityOf(jobId)
+      && !isJobTechLocked(jobId, this.state.researchedTechnologies)
+      // Judged on the copies built alone, so queueing toward one want leaves the others as they are.
+      && this.state.unlockedBuildings.includes(buildingId)
+      && !this.isBuildingCopyBlocked(buildingId)
+      && (rates[resource] < 0 || this.isShortForQueuedBuilding([resource])));
+    if (candidates.length === 0) {return [];}
+
+    // Where the same workers go when the candidates have slots for all of them.
+    const open = new Set(candidates.map(({ jobId }) => jobId));
+    const unbounded = allocateJobPool({
+      ...input,
+      jobs: input.jobs.map((job) => open.has(job.jobId) ? { ...job, room: job.room + workers } : job),
     });
+    const researched = new Set(this.state.researchedTechnologies);
 
-    let changed = false;
-    for (const { job } of jobsOfPool) {
-      const next = alloc[job.id] ?? 0;
-      if (next !== job.workers) {
-        job.workers = next;
-        changed = true;
-      }
-    }
+    return candidates.flatMap(({ jobId, buildingId }) => {
+      const type = getBuildingType(buildingId);
+      const perCopy = 1 + (type ? getEffectiveJobBonus(type, researched) : 0);
+      const needed = Math.ceil(Math.max(0, (unbounded[jobId] ?? 0) - capacityOf(jobId)) / perCopy);
+      const amount = needed - this.state.buildingQueue.filter((id) => id === buildingId).length;
 
-    // The species are re-dealt from the counts; the people the pool left off
-    // go back to the default job.
-    if (changed) {this.balanceWorkers();}
+      return amount > 0 && this.getBuildingCopyBlock(buildingId) === undefined ? [{ jobId, buildingId, amount }] : [];
+    });
+  }
+
+  /**
+   * The buildings one press of a pool's queue button adds, one of each, up to
+   * the room left in the queue: the wanted buildings, or when nothing wanted
+   * can be queued, those whose job is fully staffed.
+   */
+  getJobPoolQueuePlan(poolId: string): BuildingId[] {
+    if (!this.isJobPoolOn(poolId)) {return [];}
+
+    const room = getBuildingQueueCapState(this.state) - this.state.buildingQueue.length;
+    if (room <= 0) {return [];}
+
+    const wanted = this.getJobPoolWants(poolId).map(({ buildingId }) => buildingId);
+    if (wanted.length > 0) {return wanted.slice(0, room);}
+
+    return this.getJobPoolBuildingJobs(poolId)
+      .filter(({ jobId, buildingId }) => {
+        const job = this.state.jobs[jobId]!;
+
+        return job.capacity > 0 && job.workers >= job.capacity && this.getBuildingCopyBlock(buildingId) === undefined;
+      })
+      .map(({ buildingId }) => buildingId)
+      .slice(0, room);
+  }
+
+  /** Queue what `getJobPoolQueuePlan` lists. Returns false when it lists nothing. */
+  queueJobPoolBuildings(poolId: string): boolean {
+    let queued = false;
+    for (const buildingId of this.getJobPoolQueuePlan(poolId)) {queued = this.queueBuilding(buildingId) || queued;}
+
+    return queued;
   }
 
   /**

@@ -1,11 +1,13 @@
-import { Show, createSignal } from 'solid-js';
+import { Show, createMemo, createSignal } from 'solid-js';
 import type { Component } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { getGameState } from '../../hooks/useGameState.js';
 import { JOB_POOLS } from '../../data/jobPools.js';
 import { getCurrentBreakpoint } from '../../hooks/useBreakpoint.js';
 import { createHoldRepeater } from '../../utils/holdRepeat.js';
-import { WrenchIcon } from '../ui/icons.js';
+import { WarningIcon, WrenchIcon } from '../ui/icons.js';
+import { getBuildingType } from '../../data/buildings.js';
+import QueueButton from './QueueButton.js';
 import Tooltip from '../ui/Tooltip.js';
 import JobPoolConfigDialog from './JobPoolConfigDialog.js';
 
@@ -29,6 +31,37 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
     .reduce((left, job) => left - job.workers, gameState.state.population);
   const canAdd = (): boolean => on() && free() > 0 && summary().workers < summary().capacity;
   const canRemove = (): boolean => on() && summary().workers > 0;
+
+  const buildingName = (id: string): string => getBuildingType(id)?.name ?? id;
+  const counted = (id: string, amount: number): string => amount > 1 ? `${buildingName(id)} ×${amount}` : buildingName(id);
+  const wants = createMemo(() => gameState.getJobPoolWants(props.poolId)
+    .map((want) => counted(want.buildingId, want.amount)).join(', '));
+  const queuePlan = createMemo(() => gameState.getJobPoolQueuePlan(props.poolId).map(buildingName).join(', '));
+  const queueText = (): string => {
+    if (queuePlan() !== '') {return `Queue: ${queuePlan()}`;}
+    if (!on()) {return 'Switch the pool on to queue its buildings.';}
+    if (gameState.getBuildingQueue().length >= gameState.getBuildingQueueCap()) {return 'The building queue is full.';}
+    return 'Nothing to queue: all jobs have enough buildings to support current requested capacity.';
+  };
+  const queueButton = () => (
+    <QueueButton
+      text={queueText}
+      disabled={() => queuePlan() === ''}
+      onQueue={() => gameState.queueJobPoolBuildings(props.poolId)}
+    />
+  );
+
+  // On a narrow screen the warning leads the name, so the two take two lines
+  // rather than three.
+  const warning = () => (
+    <Show when={wants() !== ''}>
+      <Tooltip content={`Needs additional buildings to meet target ratios: ${wants()}`} placement="top">
+        <span class="job-warning-icon" tabindex="0" role="img" aria-label={`Wants: ${wants()}`}>
+          <WarningIcon />
+        </span>
+      </Tooltip>
+    </Show>
+  );
 
   const holdProps = (delta: 1 | -1) => {
     const canStep = (): boolean => delta > 0 ? canAdd() : canRemove();
@@ -78,9 +111,11 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
       {props.leading}
       <div class="job-row-job">
         <div class="job-row-name">
+          <Show when={mobile()}>{warning()}</Show>
           <Tooltip content={tooltip()} placement="top">
-            <span class="job-label">{pool()?.name}</span>
+            <span class="job-label">{mobile() ? pool()?.shortName : pool()?.name}</span>
           </Tooltip>
+          <Show when={!mobile()}>{warning()}</Show>
         </div>
         <div class="job-row-pills">
           <Show when={!mobile()}>
@@ -125,10 +160,18 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
           </button>
         </Tooltip>
         <Show when={!mobile()}>
-          <div class="job-btn job-btn-default" aria-hidden="true">{'\u00A0'}</div>
+          <Show
+            when={gameState.hasBuildingQueue()}
+            fallback={<div class="job-btn job-btn-default" aria-hidden="true">{'\u00A0'}</div>}
+          >
+            {queueButton()}
+          </Show>
         </Show>
-        <Show when={mobile() && gameState.hasAnyTempleBoostDevotion()}>
-          <div class="temple-boost-mobile" aria-hidden="true" />
+        {/* A pool takes no temple boost, so its queue button sits in that slot. */}
+        <Show when={mobile() && (gameState.hasAnyTempleBoostDevotion() || gameState.hasBuildingQueue())}>
+          <div class="temple-boost-mobile">
+            <Show when={gameState.hasBuildingQueue()}>{queueButton()}</Show>
+          </div>
         </Show>
         <Tooltip content="Add 1 worker" placement="top">
           <button class="job-btn job-btn-step" {...addHold} disabled={!canAdd()}>

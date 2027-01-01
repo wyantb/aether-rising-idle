@@ -596,19 +596,24 @@ filter and the sort. The state is UI-only, module-scope and never saved (`useJob
   keeps Job and Workers). The select is a compact `B ▾` button
   (`.temple-boost-mobile`) between the `‹` and `›` step buttons, in the slot
   the default button holds on larger screens, one fixed-width cell per row so
-  rows line up. It is gold while the job holds a boost in effect, dimmed for a
+  rows line up, the same square as the step buttons. It is gold while the job holds a boost in effect, dimmed for a
   job that cannot be boosted, and carries the Temple Boost tooltip and
   aria-label. The step buttons are larger touch targets, and the dropdown
   opens leftwards from the cell's right edge.
 - **Spacer** — the flexible column; it collapses on screens under 700px.
-- **Workers** — the count and the worker buttons (wrench, `«`, `‹`, `D`, `›`, `»`).
+- **Workers** — the count and the worker buttons (wrench, `«`, `‹`, `D`, `›`, `»`). With
+  Building Queue a job with a building has `Q` in the `D` place (see
+  `game_design/jobs.md`, "Pool wants and the queue button"). These buttons share
+  one neutral colour.
 
 ## Job pool row
 
 A job pool (see `game_design/jobs.md`, "Job pools") has a row (`JobPoolRow.tsx`)
 that shares the job table's grid and classes (`.job-row`, `.job-pool-row`): the
-name with a Raw pill, an empty Temple Boost cell, the count (`workers / capacity`,
-or `Off`), and the controls: the wrench, `«`, `‹`, an empty default cell, `›`, `»`.
+name (the def's `shortName` on a narrow screen) with a Raw pill, an empty Temple Boost cell, the count (`workers / capacity`,
+or `Off`), and the controls: the wrench, `«`, `‹`, `Q` in the default cell (empty
+without Building Queue), `›`, `»`. On a narrow screen `Q` takes the Temple Boost
+slot, in the style of `B`.
 It sits above the jobs on the Jobs tab (with empty cells where the drag handle and
 arrows go) and once at the top of the Producer Jobs of a resource tab whose resource
 the pool manages, and once at the top of the population tab's Global Jobs (every
