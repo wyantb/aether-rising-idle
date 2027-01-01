@@ -2751,14 +2751,6 @@ body.light-mode .dialog-resource-header {
   padding-left: 24px;
 }
 
-.faq-answer li::marker {
-  color: #ffd700;
-}
-
-body.light-mode .faq-answer li::marker {
-  color: #b8860b;
-}
-
 .faq-entry summary {
   cursor: pointer;
   font-weight: 600;

@@ -8,8 +8,8 @@ import type { Component } from 'solid-js';
 const FaqView: Component = () => (
   <div class="faq-view">
     <h3>FAQ</h3>
-    <p>Spoilers abound in here. You&apos;ve been warned :). Early loop 1-6 game balance closely skews to the FP buys I made, but you do you. Looping extra times for more stats/FP buys can be useful, but is not assumed for the timings I quote here.</p>
-    <p>Hint: clicking or tapping on a resource in that panel brings up a dedicated tab focused on consumption/production of that resource, both in terms of jobs and buildings, and sometimes more. I've found it very convenient.</p>
+    <p>Spoilers abound in here. You&apos;ve been warned :). Early loop 1-6 game balance closely skews to the FP buys I made in the 'designed' sequence, but you do you. Looping extra times for more stats/FP buys can be useful, but is not assumed for the timings I quote in that section.</p>
+    <p>Hint: clicking or tapping on a resource in the side panel (desktop) or heatmap (mobile) brings up a dedicated tab focused on consumption/production of that resource, both in terms of jobs and buildings, and sometimes more. I've found it very convenient.</p>
     <details class="faq-entry">
       <summary>What is the 'designed' sequence of early loops 1-6 and matching FP buys?</summary>
       <div class="faq-answer">
