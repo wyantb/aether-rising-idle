@@ -105,9 +105,16 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
         ratios: { clay: 100, paper: 81, concrete: 23, bronze: 14, iron: 12, glass: 12, steel: 1, brass: 1, steam_parts: 100 },
       },
       {
-        id: 'builtin_all_monuments',
-        name: 'Building core three monuments',
-        condition: { kind: 'buildingAll', monumentIds: ['temple_of_the_grand_forge', 'monument_of_the_unknown', 'temple_of_the_muse'] },
+        id: 'builtin_yyn_monuments',
+        name: 'Building multi-monument (y/y/n)',
+        condition: { kind: 'buildingAll', monumentIds: ['temple_of_the_grand_forge', 'monument_of_the_unknown'] },
+        // Their manufactured bills together, scaled so the largest is 100.
+        ratios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+      },
+      {
+        id: 'builtin_yny_monuments',
+        name: 'Building multi-monument (y/n/y)',
+        condition: { kind: 'buildingAll', monumentIds: ['temple_of_the_grand_forge', 'temple_of_the_muse'] },
         // Their manufactured bills together, scaled so the largest is 100.
         ratios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
       },
@@ -126,7 +133,8 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
         // For the Unknown or the Muse: their manufactured bills (clay 100, concrete 43, glass 11)
         // averaged with a building-cost list in which each building's bill counts as one vote split
         // by resource.
-        ratios: { clay: 100, concrete: 67, iron: 34, paper: 27, bronze: 19, glass: 18, steel: 5, brass: 1, steam_parts: 0 },
+        // paper bumped up semi-arbitrarily; stocking it tends to pay off (27 nat -> 37)
+        ratios: { clay: 100, concrete: 67, iron: 34, paper: 37, bronze: 19, glass: 18, steel: 5, brass: 1, steam_parts: 0 },
       },
       {
         id: 'builtin_learned_society',
