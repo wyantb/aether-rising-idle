@@ -236,6 +236,36 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     requiresSkills: ['faith_production_knowledge'],
     levelCosts: [10, 20, 50],
   },
+  power_raw_buildings: {
+    id: 'power_raw_buildings',
+    name: 'Proven Power - Raw Building Optimization',
+    description: 'Your people can optimize where they work; true continuous process improvement. Each raw material job, except Food, gains production for every one of its built buildings: +1% each, then +2% each.',
+    cost: 15,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [15, 20],
+    buildingOptimization: { group: 'raw', perBuilding: [0.01, 0.02] },
+  },
+  power_manufactured_buildings: {
+    id: 'power_manufactured_buildings',
+    name: 'Proven Power - Manufactured Building Optimization',
+    description: 'Your crafters optimize where they work; true continuous process improvement. Each manufacturing job gains production for every one of its buildings: +1% each, then +2% each. Aether goods are unaffected.',
+    cost: 25,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [25, 40],
+    buildingOptimization: { group: 'manufactured', perBuilding: [0.01, 0.02] },
+  },
+  power_culture_buildings: {
+    id: 'power_culture_buildings',
+    name: 'Proven Power - Culture Building Optimization',
+    description: 'Your aesthetes draw inspiration from where they work. Each cultural job gains production for every one of its buildings: +1% each, then +2% each.',
+    cost: 25,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [25, 40],
+    buildingOptimization: { group: 'culture', perBuilding: [0.01, 0.02] },
+  },
   birth_policy_preserved: {
     id: 'birth_policy_preserved',
     name: 'Birth Policy: Preserved',
@@ -279,36 +309,6 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 7,
     repeatable: true,
   },
-  power_raw_buildings: {
-    id: 'power_raw_buildings',
-    name: 'Proven Power - Raw Building Optimization',
-    description: 'Your people can optimize where they work; true continuous process improvement. Each raw material job, except Food, gains production for every one of its built buildings: +1% each, then +2% each.',
-    cost: 15,
-    repeatable: true,
-    requiresSkills: ['basic_restart_completed'],
-    levelCosts: [15, 20],
-    buildingOptimization: { group: 'raw', perBuilding: [0.01, 0.02] },
-  },
-  power_manufactured_buildings: {
-    id: 'power_manufactured_buildings',
-    name: 'Proven Power - Manufactured Building Optimization',
-    description: 'Your crafters optimize where they work; true continuous process improvement. Each manufacturing job gains production for every one of its buildings: +1% each, then +2% each. Aether goods are unaffected.',
-    cost: 25,
-    repeatable: true,
-    requiresSkills: ['basic_restart_completed'],
-    levelCosts: [25, 40],
-    buildingOptimization: { group: 'manufactured', perBuilding: [0.01, 0.02] },
-  },
-  power_culture_buildings: {
-    id: 'power_culture_buildings',
-    name: 'Proven Power - Culture Building Optimization',
-    description: 'Your aesthetes draw inspiration from where they work. Each cultural job gains production for every one of its buildings: +1% each, then +2% each.',
-    cost: 25,
-    repeatable: true,
-    requiresSkills: ['basic_restart_completed'],
-    levelCosts: [25, 40],
-    buildingOptimization: { group: 'culture', perBuilding: [0.01, 0.02] },
-  },
 };
 
 /**
@@ -319,6 +319,9 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
 export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   ...(Object.values(FAITH_BUYS) as FaithBuyEntry[]).filter((entry) => !entry.repeatable).map((entry) => entry.id),
   'capped_influence',
+  'power_raw_buildings',
+  'power_manufactured_buildings',
+  'power_culture_buildings',
   'hoarding',
   'scholarship',
   'insight',
@@ -326,9 +329,6 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'craftsmanship',
   'time_bank',
   'build_bank',
-  'power_raw_buildings',
-  'power_manufactured_buildings',
-  'power_culture_buildings',
 ];
 
 /** The flat addend a single City Vault buy grants to one resource. */
