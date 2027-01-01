@@ -1840,7 +1840,7 @@ export const useGameState = () => {
 
   /**
    * The research queue's warnings. The engine's pure rule runs over the
-   * store, so it reads the storage leaves (buildings, ceramists, researched
+   * store, so it reads the storage leaves (buildings, researched
    * techs, monuments, Faith buys), the queue and the order setting itself.
    */
   const getResearchQueueWarnings = (): ResearchQueueWarning[] =>

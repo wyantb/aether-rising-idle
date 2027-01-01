@@ -30,14 +30,14 @@ const shedContribution = (
   resource: CappedResource,
   sheds: number,
   techs: TechnologyId[],
-  workers: Record<string, number> = {},
+  studios = 0,
 ): number => {
+  const others: string[] = Array(studios).fill('pottery_studio');
   const withSheds = new GameEngine(createTestWorld({
-    buildings: Array(sheds).fill('shed'),
+    buildings: [...Array(sheds).fill('shed'), ...others],
     researchedTechs: techs,
-    workers,
   }));
-  const without = new GameEngine(createTestWorld({ researchedTechs: techs, workers }));
+  const without = new GameEngine(createTestWorld({ buildings: others, researchedTechs: techs }));
 
   return withSheds.getMaxStorage(resource) - without.getMaxStorage(resource);
 };
@@ -138,14 +138,13 @@ describe('shed storage upgrades', () => {
         + upgradeFor('iron_reinforcement').bonus.wood!);
   });
 
-  it('the ceramist multiplier applies to the full reinforced bonus', () => {
+  it('each pottery studio boosts the full reinforced bonus, and the boosts add up', () => {
     expect.assertions(1);
     const techs: TechnologyId[] = ['clay_making', 'bronze_alloy', 'mining', 'bronze_reinforcement'];
     const plain = shedContribution('wood', 1, techs);
-    const withCeramists = shedContribution('wood', 1, techs, { ceramist: 2 });
+    const boost = getBuildingType('pottery_studio')!.storageBoosts!['shed']!;
 
-    // The multiplier is above 1 and scales the base and the upgrade together.
-    expect(withCeramists).toBeGreaterThan(plain);
+    expect(shedContribution('wood', 1, techs, 2)).toBeCloseTo(plain * (1 + 2 * boost));
   });
 
   it('the storage breakdown includes the reinforced bonus', () => {
@@ -160,19 +159,30 @@ describe('shed storage upgrades', () => {
     expect(shedEntry!.value).toBe(upgradeFor('bronze_reinforcement').bonus.bronze);
   });
 
-  it('ceramists do not inflate non-shed buildings storage (cap matches breakdown)', () => {
+  it('employed ceramists leave storage caps alone', () => {
+    expect.assertions(1);
+    const world = { buildings: ['shed', 'pottery_studio', 'pottery_studio'] };
+    const idle = new GameEngine(createTestWorld(world));
+    const staffed = new GameEngine(createTestWorld({ ...world, workers: { ceramist: 2 } }));
+
+    expect(staffed.getMaxStorage('wood')).toBe(idle.getMaxStorage('wood'));
+  });
+
+  it('pottery studios do not inflate non-shed buildings storage (cap matches breakdown)', () => {
     expect.assertions(2);
-    // The ceramist multiplier applies to sheds only, never to other
+    // The studio boost applies to sheds only, never to other
     // buildings' storage bonuses (theatres plays, library research, ...),
     // and the cap must agree with the per-building breakdown.
     const world = { buildings: ['theatre', 'theatre'], researchedTechs: ['drama' as TechnologyId] };
     const plain = new GameEngine(createTestWorld(world));
-    const withCeramists = new GameEngine(createTestWorld({ ...world, workers: { ceramist: 3 } }));
-    const breakdownSum = withCeramists.getStorageBreakdown('plays')
+    const withStudios = new GameEngine(createTestWorld({
+      ...world, buildings: [...world.buildings, 'pottery_studio', 'pottery_studio'],
+    }));
+    const breakdownSum = withStudios.getStorageBreakdown('plays')
       .reduce((sum, e) => sum + e.value, 0);
 
-    expect(withCeramists.getMaxStorage('plays')).toBe(plain.getMaxStorage('plays'));
-    expect(breakdownSum).toBeCloseTo(withCeramists.getMaxStorage('plays'), 5);
+    expect(withStudios.getMaxStorage('plays')).toBe(plain.getMaxStorage('plays'));
+    expect(breakdownSum).toBeCloseTo(withStudios.getMaxStorage('plays'), 5);
   });
 });
 

@@ -121,6 +121,12 @@ export interface BuildingType {
    * one. Absent means no such limit.
    */
   maxBuildingsFromBuilding?: string;
+  /**
+   * Storage each copy adds to another building, as a fraction of what that
+   * building stores (building id → fraction per copy). Copies add up, and the
+   * sum multiplies every copy of the boosted building, upgrades included.
+   */
+  storageBoosts?: Record<string, number>;
 }
 
 export const BUILDING_TYPES: BuildingType[] = [
@@ -259,10 +265,11 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'pottery_studio',
     name: 'Pottery Studio',
-    description: 'A workshop for shaping earth into useful clay and fired wares.',
+    description: 'A workshop for shaping earth into useful clay and fired wares. Having a bank of functional pottery and ready ceramists on hand helps your people make better use of your sheds.',
     cost: { wood: 30, stone: 80 },
     requiresTechs: ['clay_making'],
     category: 'Crafts',
+    storageBoosts: { shed: 0.05 },
   },
   {
     id: 'estate',

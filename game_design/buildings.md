@@ -80,8 +80,13 @@ The Shed and the Shaman Hut have tech-raised copy caps. A base cap applies befor
 hard limit, not a cost gate: the build button is disabled at the limit
 and re-enables the instant a reinforcement tech lands.
 
-The ceramist's spacing multiplier applies to the full reinforced
-bonus, not just the base.
+### Pottery Studio storage boost
+
+Each Pottery Studio makes every shed hold more (`storageBoosts` on the studio
+def). The boosts of all studios add up and apply to a shed's full reinforced
+bonus, not just the base. The boost follows the building, whether or not a
+ceramist works there, so moving ceramists between jobs leaves storage caps
+alone.
 
 ## The Glass / Observatory chain (Classical Age)
 

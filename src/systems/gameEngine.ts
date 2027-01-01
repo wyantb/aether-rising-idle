@@ -2671,8 +2671,7 @@ class GameEngine {
    * Each building that declares a storageBonus in the catalog adds its
    * per-copy amount to the relevant cap.
    * Clay storage is only revealed once clay making is researched.
-   * Each ceramist employed makes sheds 5% more spacious for wood, stone,
-   * and clay.
+   * Buildings with `storageBoosts` make another building's copies hold more.
    */
   getMaxStorage(resource: CappedResource): number {
     return getMaxStorageState(this.state, resource);

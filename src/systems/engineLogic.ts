@@ -1289,7 +1289,7 @@ export function getPopulationCapacityState(state: WorldState): number {
  * The maximum amount of a resource the storage structures can hold.
  *
  * Gold is uncapped. Tech-gated resources return 0 until unlocked.
- * Each ceramist employed makes sheds 5% more spacious.
+ * Buildings with `storageBoosts` make another building's copies hold more.
  */
 export function getMaxStorageState(
   state: WorldState,
@@ -1298,13 +1298,20 @@ export function getMaxStorageState(
   return cachedRuleReads.get(state)?.maxStorage.get(resource)?.() ?? computeMaxStorage(state, resource);
 }
 
-function computeMaxStorage(state: WorldState, resource: CappedResource): number {
-  // The ceramist multiplier applies only to sheds (ceramists make sheds
-  // more spacious), not to every building's storage bonus. Computing it
-  // once and applying it per-building keeps this function in agreement with
-  // `getStorageBreakdownState`, which does the same.
-  const ceramistMultiplier = 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0);
+/** What other buildings' `storageBoosts` multiply one building's storage by. */
+function getStorageBoostMultiplier(state: WorldState, buildingId: string): number {
+  let boost = 0;
+  for (const type of BUILDING_TYPES) {
+    const perCopy = type.storageBoosts?.[buildingId];
+    if (perCopy) {
+      boost += perCopy * (state.buildingCounts[type.id] ?? 0);
+    }
+  }
 
+  return 1 + boost;
+}
+
+function computeMaxStorage(state: WorldState, resource: CappedResource): number {
   // Sum per-copy bonuses across all building types for the target resource.
   let buildingBonus = 0;
   for (const type of BUILDING_TYPES) {
@@ -1312,7 +1319,7 @@ function computeMaxStorage(state: WorldState, resource: CappedResource): number 
     if (!bonus) {continue;}
     const count = state.buildingCounts[type.id] ?? 0;
     if (count === 0) {continue;}
-    const mult = type.id === 'shed' ? ceramistMultiplier : 1;
+    const mult = getStorageBoostMultiplier(state, type.id);
     const b = bonus[resource];
     if (b && b > 0) {
       buildingBonus += count * b * mult;
@@ -1434,10 +1441,6 @@ export function getStorageBreakdownState(
     const count = state.buildingCounts[type.id] ?? 0;
     if (count === 0) {continue;}
 
-    const ceramistMultiplier = type.id === 'shed'
-      ? 1 + 0.05 * (state.jobs['ceramist']?.workers ?? 0)
-      : 1;
-
     let perCopy = 0;
     if (bonus && bonus > 0) {perCopy += bonus;}
 
@@ -1451,7 +1454,7 @@ export function getStorageBreakdownState(
     }
 
     if (perCopy > 0) {
-      entries.push({ label: type.name, value: count * perCopy * ceramistMultiplier });
+      entries.push({ label: type.name, value: count * perCopy * getStorageBoostMultiplier(state, type.id) });
     }
   }
 

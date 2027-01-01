@@ -259,7 +259,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   ceramist: {
     id: 'ceramist',
     name: 'Ceramist',
-    description: 'Shapes clay into useful wares. Each ceramist makes sheds 5% more spacious.',
+    description: 'Works softer stones, mixed with water, into useful wares - pottery and clay construction materials.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'pottery_studio',
