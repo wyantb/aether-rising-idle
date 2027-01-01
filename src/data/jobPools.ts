@@ -94,9 +94,8 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     category: 'manufactured',
     filterCategory: 'manufactured',
     pill: { label: 'Mfg', className: 'pill pill-manufactured pill-tier-1', tooltip: 'Manages manufacturing jobs' },
-    // The early city, where libraries make paper count: clay, paper and bronze as its buildings cost them,
-    // the resources it has no buildings for yet from the one-vote-per-building list.
-    defaultRatios: { clay: 100, paper: 82, bronze: 65, concrete: 90, iron: 68, glass: 24, steel: 9, brass: 2, steam_parts: 0 },
+    // The early city, where libraries and academias kinda all the research cap and every top priority, we'll boost clay/paper plenty
+    defaultRatios: { clay: 100, paper: 82, bronze: 60, concrete: 75, iron: 63, glass: 19, steel: 9, brass: 2, steam_parts: 0 },
     builtInPriorities: [
       {
         id: 'builtin_rocket',
@@ -155,7 +154,6 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     builtInPriorities: [
       {
         id: 'builtin_muse',
-        // TODO BRIAN
         name: 'Building the Muse',
         condition: { kind: 'buildingAny', monumentIds: ['temple_of_the_muse'] },
         // The cultural part of the Muse's bill, scaled so the largest is 100.
