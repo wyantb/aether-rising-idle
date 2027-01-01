@@ -36,7 +36,7 @@ import { CAPPED_RESOURCES, type CappedResource, EMPTY_RESOURCE_BASE, isManufactu
 import { FAITH_BUYS, simpleFaithBuyCost, type SimpleFaithBuyId, cityVaultBuyKey, cityVaultCost, lineageBuyKey, lineageCost, tradePartnerBuyKey, tradePartnerCost, EXTRA_TRADE_ROUTES_BUY_ID, devotionBuyKey, devotionMaxLevel, getSmithPerk, SMITH_PERK_MAX_LEVEL, smithPerkBuyKey, SINGLE_YIELD_MAX_LEVEL, SINGLE_YIELD_RESOURCES, singleYieldMultiplier, isResourceEverDiscovered, singleYieldBuyKey, TRADE_PARTNER_ELIGIBLE_RESOURCES, CITY_VAULT_FLAT_STORAGE, CITY_VAULT_ELIGIBLE_RESOURCES, LINEAGE_STAT_GAIN, faithPurchaseName, faithPurchaseDescription, isRepeatableFaithPurchase, type FaithPurchase, type FaithTabId } from '../data/faithBuys.js';
 import type { StatName } from '../data/species.js';
 import { createSeededSource } from './seededRandom.js';
-import { getChallenge } from '../data/challenges.js';
+import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
 import type { ChallengeProgress } from './challenges.js';
 import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getChallengeProductionFactorsState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState } from './challenges.js';
@@ -63,7 +63,7 @@ export interface PoolWant {
   buildingId: BuildingId;
   amount: number;
 }
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isNextBuildingCopyOverCapState, type QueueBlock, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isNextBuildingCopyOverCapState, type QueueBlock, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getJobBuildingOptimizationState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -249,6 +249,7 @@ class GameEngine {
     ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
     this.state.prestige.faithSeenOptions ??= [];
+    this.grantCompletedChallengeSkills();
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.marketSystem = new MarketSystem(this.state);
@@ -434,6 +435,7 @@ class GameEngine {
     ensureRocketEntries(this.state.rocket);
     this.state.techLevels ??= {};
     this.state.prestige.faithSeenOptions ??= [];
+    this.grantCompletedChallengeSkills();
     this.normalizeResearchMemory();
     ensureMonumentEntries(this.state.monuments);
     this.state.jobOrder = normalizeJobOrder(this.state.jobOrder);
@@ -962,7 +964,7 @@ class GameEngine {
           * this.getJobToolBoost(job.id, granters, unlocked)
           * (category ? getFaithProductivityMultiplierState(state, category, key) : 1)
           * (boosts[key] ?? 1)
-          * getJobShamanBoostState(state, job.id) * getJobTempleBoostState(state, job.id))
+          * this.getJobSiteBoost(job.id))
         - job.consumption[key] * consumptionBoost;
 
       // The inputs one worker eats. A staffed job that can pay for them has
@@ -1209,7 +1211,7 @@ class GameEngine {
 
       return [job.id, {
         factor,
-        district: getJobShamanBoostState(state, job.id) * getJobTempleBoostState(state, job.id),
+        district: this.getJobSiteBoost(job.id),
         aether: isAetherJobWorkingState(state, job.id),
       }];
     }));
@@ -1791,10 +1793,10 @@ class GameEngine {
       }
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
+      const siteBoost = this.getJobSiteBoost(job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * siteBoost - job.consumption[key] * consumptionBoost) * job.workers;
         this.state.resources[key] += delta;
         jobRates[key] = delta;
         if (job.production[key] > 0) {
@@ -4690,6 +4692,15 @@ class GameEngine {
     return this.state.prestige.skills.includes(skillId);
   }
 
+  /** Give the completion skill of every challenge completed without it. */
+  private grantCompletedChallengeSkills(): void {
+    for (const challenge of CHALLENGES) {
+      if (getChallengeCompletionsState(this.state, challenge.id) > 0) {
+        this.grantSkill(challenge.completionSkill);
+      }
+    }
+  }
+
   /** Grant a skill. Idempotent; an unknown skill id is ignored. */
   private grantSkill(skillId: string): void {
     if (!getSkill(skillId) || this.hasSkill(skillId)) {return;}
@@ -5113,6 +5124,7 @@ class GameEngine {
     this.state.prestige.faithPowerEarned = (this.state.prestige.faithPowerEarned ?? 0) + faithPower;
     this.state.prestige.activeChallenge = null;
     this.state.challengesCompleted.push(challenge.id);
+    this.grantSkill(challenge.completionSkill);
     const skill = capstone?.grantsSkill;
     if (skill) {this.grantSkill(skill);}
     this.fireStoryOnce(challenge.completionStories?.[completions[challenge.id]!]);
@@ -5316,10 +5328,20 @@ class GameEngine {
   }
 
   /**
+   * The production boosts that belong to the job itself, whatever it makes:
+   * its shaman district, its temple slots and its Building Optimization.
+   */
+  private getJobSiteBoost(jobId: string): number {
+    return getJobShamanBoostState(this.state, jobId)
+      * getJobTempleBoostState(this.state, jobId)
+      * getJobBuildingOptimizationState(this.state, jobId);
+  }
+
+  /**
    * The boosts, beyond worker stats, that scale one resource of a job's
    * production right now: the smiths' tool boost, the Faith productivity
-   * buys, the temple boost assigned to the job, and the shamans' district
-   * boost, and the challenge rewards. These are the same helpers the tick loop multiplies by, so the
+   * buys, the temple boost assigned to the job, the shamans' district
+   * boost, the Building Optimization buys, and the challenge rewards. These are the same helpers the tick loop multiplies by, so the
    * tooltip matches the realized rate.
    */
   getJobProductionBoosts(jobId: string, resource: ResourceEnum): {
@@ -5329,6 +5351,7 @@ class GameEngine {
     district: number;
     challenge: number;
     equipment: number;
+    optimization: number;
   } {
     const category = getResourceCategory(resource);
 
@@ -5343,6 +5366,7 @@ class GameEngine {
       district: getJobShamanBoostState(this.state, jobId),
       challenge: getChallengeMultiplierState(this.state, category),
       equipment: getEquipmentResourceMultiplier(this.state.equipment, resource),
+      optimization: getJobBuildingOptimizationState(this.state, jobId),
     };
   }
 
@@ -5371,6 +5395,7 @@ class GameEngine {
     factors.push(
       { label: 'faith buys', factor: faith / single },
       { label: 'Single Yield', factor: single },
+      { label: 'building optimization', factor: getJobBuildingOptimizationState(this.state, jobId) },
       ...getJobTempleBoostFactorsState(this.state, jobId)
         .map((entry) => ({ label: `temple boost: ${entry.label}`, factor: entry.factor })),
       { label: 'shaman aether', factor: getJobShamanBoostState(this.state, jobId) },
@@ -5747,10 +5772,10 @@ class GameEngine {
       if (!canAfford) {continue;}
 
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
+      const siteBoost = this.getJobSiteBoost(job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         const delta
-          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost - job.consumption[key] * consumptionBoost) * job.workers;
+          = (job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * siteBoost - job.consumption[key] * consumptionBoost) * job.workers;
         rates[key] += delta;
         jobRates[key] = delta;
       }
@@ -5983,7 +6008,7 @@ class GameEngine {
 
       const prodRate = job.production[resource];
       if (prodRate) {
-        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id)) * job.workers;
+        const perTick = prodRate * factor * toolBoost * faithMult * worldMult * this.getJobSiteBoost(job.id) * job.workers;
         if (perTick !== 0) {
           producers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
@@ -6215,10 +6240,10 @@ class GameEngine {
       }
       if (!canAfford) {continue;}
       const jobRates: Resource = { ...EMPTY_RESOURCE_BASE };
-      const districtBoost = (getJobShamanBoostState(this.state, job.id) * getJobTempleBoostState(this.state, job.id));
+      const siteBoost = this.getJobSiteBoost(job.id);
       for (const key of RESOURCE_DISPLAY_ORDER) {
         jobRates[key]
-          = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * districtBoost * job.workers;
+          = job.production[key] * factor * toolBoost * (faithProdMult[key] ?? 1) * (prodBoostMult[key] ?? 1) * siteBoost * job.workers;
       }
       perTickRatesByJob.set(job.id, jobRates);
     }

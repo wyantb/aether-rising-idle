@@ -9,6 +9,7 @@ import { AETHER_MANUFACTURED_RESOURCES, RESOURCES } from '../../data/resources.j
 import type { ResourceEnum } from '../../data/resources.js';
 import { ROCKET } from '../../data/rocket.js';
 import { STORIES } from '../../data/story.js';
+import { getSkill } from '../../data/skills.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { getChallengeMultiplierState, getChallengeResearchTargetState, getStoryChallengeLabel, isChallengeUnlockedState } from '../challenges.js';
 import type { WorldState } from '../../types/worldState.js';
@@ -457,5 +458,55 @@ describe('challenges', () => {
 
       expect(loaded.researchAcquired).toBe(1234);
     });
+  });
+});
+
+describe('challenge completion skills', () => {
+  it('each is a hidden skill of its own', () => {
+    const skills = CHALLENGES.map((challenge) => challenge.completionSkill);
+    expect.assertions(1 + skills.length);
+
+    expect(new Set(skills).size).toBe(CHALLENGES.length);
+    for (const skill of skills) {expect(getSkill(skill)?.hidden).toBe(true);}
+  });
+
+  it('is granted by the first completion, once, without a story entry', () => {
+    expect.assertions(6);
+    const engine = new GameEngine(launchReadyWorld());
+    const holds = (): number =>
+      engine.getState().prestige.skills.filter((id) => id === CHALLENGE.completionSkill).length;
+    const complete = (): void => {
+      const state = engine.getState();
+      state.prestige.activeChallenge = CHALLENGE.id;
+      state.rocket.launched = false;
+      for (const [key, amount] of Object.entries(ROCKET.launchCost)) {
+        state.resources[key as ResourceEnum] = amount * 2;
+      }
+      engine.launchRocket();
+    };
+
+    expect(holds()).toBe(0);
+    complete();
+    expect(holds()).toBe(1);
+    expect(engine.getChallengeCompletions(CHALLENGE.id)).toBe(1);
+    complete();
+    expect(engine.getChallengeCompletions(CHALLENGE.id)).toBe(2);
+    expect(holds()).toBe(1);
+    expect(engine.getState().storyLog.some((entry) => entry.id.endsWith(CHALLENGE.completionSkill))).toBe(false);
+  });
+
+  it('is given on load to a save that completed the challenge without it', () => {
+    expect.assertions(4);
+    const old = createTestWorld();
+    old.prestige.challengeCompletions[CHALLENGE.id] = 2;
+    const loaded = (): WorldState => deserializePayload(serializeState(old));
+    const built = new GameEngine(loaded());
+    const imported = new GameEngine(createTestWorld());
+    imported.loadState(loaded());
+
+    for (const engine of [built, imported]) {
+      expect(engine.hasSkill(CHALLENGE.completionSkill)).toBe(true);
+      expect(engine.hasSkill(getChallenge('research_surge')!.completionSkill)).toBe(false);
+    }
   });
 });

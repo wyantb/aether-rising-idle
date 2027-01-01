@@ -82,6 +82,9 @@ unlock a new species (species will start getting FP buys to multiply against the
 - **Completion.** When the goal is met (the rocket launches, or the loop's
   research acquired reaches the target) the challenge's completion count in `prestige.challengeCompletions` goes up, the challenge
   ends. A def's `completionStories` maps a completion number to a story beat in `STORIES`: the beat is logged when that completion happens, in the loop that met the goal (for a launch, after the launch's own beat). A count already passed logs nothing. A challenge can always be started and completed again, past its reward limit too; the count keeps rising and only the production reward stops growing. A def's `faithPowerPerCompletion` banks that much Faith Power on every completion, past the limit as well.
+- **Completion skills.** A def's `completionSkill` is a hidden skill the
+  challenge's first completion grants, for content to require. A world that
+  holds a completion without the skill gains it on load.
 - **Rules.** A def's `rules` hold what it plays under; `newLoopAllowed` says
   whether a normal Loop is allowed while it is active (true for the Basic
   Restart Challenge, false for the Research Surge Challenge). Time travelling

@@ -12,7 +12,7 @@
 import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost, getBuildingCap } from '../data/buildings.js';
 import { TECHNOLOGIES, getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import type { Technology, TechnologyId } from '../data/technologies.js';
-import { getAvailableJobIds, JOBS } from '../data/jobs.js';
+import { getAvailableJobIds, BUILDING_FOR_JOB, JOBS } from '../data/jobs.js';
 import {
   getMonumentCostMultiplier,
   getMonumentInfluenceCostMultiplier,
@@ -343,6 +343,29 @@ export function getFaithProductivityMultiplierState(
  */
 export function getFaithResearchMultiplierState(state: WorldState): number {
   return 1 + 0.05 * faithBuyCount(state, 'insight');
+}
+
+/**
+ * What the Building Optimization buys multiply one job's production by: the
+ * copies of the job's building times the per-building bonus of the level
+ * owned. 1 for a job outside every group or without a building. Production
+ * only, never consumption or the boosts the job grants.
+ */
+export function getJobBuildingOptimizationState(state: WorldState, jobId: string): number {
+  const group = JOBS[jobId]?.buildingOptimization;
+  const buildingId = BUILDING_FOR_JOB[jobId];
+  if (!group || !buildingId) {return 1;}
+
+  let perBuilding = 0;
+  for (const id of SIMPLE_FAITH_BUY_IDS) {
+    const optimization = FAITH_BUYS[id].buildingOptimization;
+    if (optimization?.group !== group) {continue;}
+
+    const level = Math.min(faithBuyCount(state, id), optimization.perBuilding.length);
+    perBuilding += optimization.perBuilding[level - 1] ?? 0;
+  }
+
+  return 1 + (state.buildingCounts[buildingId] ?? 0) * perBuilding;
 }
 
 /** A raw resource's Single Yield level: its purchases count, capped at the top level. */

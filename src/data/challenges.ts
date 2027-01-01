@@ -99,6 +99,11 @@ export interface ChallengeDef {
   rules: ChallengeRules;
   reward: ChallengeReward;
   capstone?: ChallengeCapstone;
+  /**
+   * The hidden skill the first completion grants, for content to require. A
+   * world that holds a completion without it gains it on load.
+   */
+  completionSkill: SkillId;
   /** Faith Power banked on every completion, past the reward's limit too. */
   faithPowerPerCompletion?: number;
   /**
@@ -113,6 +118,7 @@ export interface ChallengeDef {
 export const CHALLENGES: readonly ChallengeDef[] = [
   {
     id: 'basic_restart',
+    completionSkill: SKILLS.basic_restart_completed.id,
     name: 'Basic Restart Challenge',
     shortName: 'BRC',
     description: 'You must prove your people\'s faith is well founded. Start again with nothing carried over but what you have learned: no influence from earlier loops, no aether crystals, no equipment. No other rules change. Reach space once more.',
@@ -125,6 +131,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
   },
   {
     id: 'restricted_population',
+    completionSkill: SKILLS.restricted_population_completed.id,
     name: 'Restricted Population Challenge',
     shortName: 'RPC',
     description: 'Chase efficiency; do more with fewer. Challenge yourself with a limit on how many people your world can hold. Each completion tightens the limit, and gives your next loops one more life. Reach space once more.',
@@ -142,6 +149,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
   },
   {
     id: 'research_surge',
+    completionSkill: SKILLS.research_surge_completed.id,
     name: 'Research Surge Challenge',
     shortName: 'RSC',
     description: 'Learn all that you can in a single loop. Your influence history, aether crystals, equipment and Blessings all carry over as in any regular loop. Each completion raises the research target.',

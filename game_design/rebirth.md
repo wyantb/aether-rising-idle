@@ -205,6 +205,9 @@ monument defs for Devotion); this table names the mechanism.
 | Yield | forever | Percentage boost to raw material productivity per buy (not a resource whose def sets `noFaithProductivity`, such as Food) |
 | Craftsmanship | forever | Percentage boost to manufactured resource productivity per buy (not the aether-manufactured infuser outputs) |
 | Single Yield | levels per raw resource | Boosts production of one raw resource per level; the final level doubles the total boost |
+| Power - Raw Building Optimization | levels bought in order; needs the hidden `basic_restart_completed` skill (the first Basic Restart Challenge completion; see `challenges.md`) | Each raw material job's production is multiplied up for every copy of that job's building; see "Building Optimization" below |
+| Power - Manufactured Building Optimization | as above | The same for the manufacturing jobs |
+| Power - Culture Building Optimization | as above | The same for the cultural jobs, the dramaturge included |
 | Lineage | per-species-per-stat | Raises one species stat |
 | City Vault | per-resource | Flat storage for one resource, at an exponentially rising cost |
 | Smith Perks (bronze / iron / steel) | 2 steps per smith perk, bought in order | Step 1 makes the smith's tool improvement compound per worker; step 2 opens a tech in future worlds that extends the improvement to the matching caster |
@@ -221,6 +224,15 @@ monument defs for Devotion); this table names the mechanism.
 | Birth Policy: Preserved | one-time; needs `BIRTH_POLICY_MIN_SPECIES` chooseable species; Lineage tab | Births go to the species furthest below its starting share, so the starting mix holds at every multiple (see "Birth Policy: Preserved" below) |
 | Monument Devotion (Forge Devotion) | levels, one buy per monument | Level 1 makes that monument's finished copies Temple Boost slots, level 2 unlocks its cap bonus (with the copies; see `monuments.md`) |
 
+- **Building Optimization.** A buy's `buildingOptimization` names a group of
+  jobs and the bonus per building at each level; a job joins a group with the
+  same-named prop on its def. A job's multiplier is `1 + copies × bonus`, where
+  the copies are every copy of its building, staffed or not. It stacks
+  multiplicatively with every other boost and scales production only, never
+  consumption; influence co-produced from a boosted output grows with it. Only
+  a job's own output is boosted: nothing a smith, librarian or other granter
+  gives others. Jobs without a building, the farmer, the research jobs and the
+  aether and aether-manufactured jobs belong to no group.
 - The repeating % buys (Hoarding, Scholarship, Insight, Yield, Craftsmanship) are
   **flat-cost-forever**: the cost never rises with the count owned.
 - **The Faith screen is split into tabs**, one per class of buy: Upgrades (the

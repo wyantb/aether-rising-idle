@@ -55,7 +55,13 @@ export type SimpleFaithBuyId =
   | 'raw_job_pool'
   | 'manufactured_job_pool'
   | 'cultural_job_pool'
-  | 'research_job_pool';
+  | 'research_job_pool'
+  | 'power_raw_buildings'
+  | 'power_manufactured_buildings'
+  | 'power_culture_buildings';
+
+/** The kinds of job a Building Optimization buy boosts; a job's def names its own. */
+export type BuildingOptimizationGroup = 'raw' | 'manufactured' | 'culture';
 
 /** A Faith buy, as the catalog holds it. */
 export interface FaithBuyEntry {
@@ -80,6 +86,12 @@ export interface FaithBuyEntry {
    * `cost` is the first level's.
    */
   levelCosts?: readonly number[];
+  /**
+   * Multiplies the production of each job in `group` by
+   * `1 + copies × perBuilding[level - 1]`, where `copies` counts that job's
+   * building.
+   */
+  buildingOptimization?: { group: BuildingOptimizationGroup; perBuilding: readonly number[] };
 }
 
 export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
@@ -267,6 +279,39 @@ export const FAITH_BUYS: Record<SimpleFaithBuyId, FaithBuyEntry> = {
     cost: 7,
     repeatable: true,
   },
+  power_raw_buildings: {
+    id: 'power_raw_buildings',
+    name: 'Power - Raw Building Optimization',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your people choose where they work. With jobs better allocated and more sites to go around, less time is lost waiting. Each raw material job gains production for every one of its buildings: +1% each, then +2% each. Food is unaffected.',
+    cost: 15,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [15, 20],
+    buildingOptimization: { group: 'raw', perBuilding: [0.01, 0.02] },
+  },
+  power_manufactured_buildings: {
+    id: 'power_manufactured_buildings',
+    name: 'Power - Manufactured Building Optimization',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your crafters choose where they work. With jobs better allocated and more workshops to go around, less time is lost waiting. Each manufacturing job gains production for every one of its buildings: +1% each, then +2% each. Aether goods are unaffected.',
+    cost: 25,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [25, 40],
+    buildingOptimization: { group: 'manufactured', perBuilding: [0.01, 0.02] },
+  },
+  power_culture_buildings: {
+    id: 'power_culture_buildings',
+    name: 'Power - Culture Building Optimization',
+    // TODO BRIAN: Claude-written copy, needs a flavor pass.
+    description: 'Your artists choose where they work. With jobs better allocated and more venues to go around, less time is lost waiting. Each cultural job gains production for every one of its buildings: +1% each, then +2% each.',
+    cost: 25,
+    repeatable: true,
+    requiresSkills: ['basic_restart_completed'],
+    levelCosts: [25, 40],
+    buildingOptimization: { group: 'culture', perBuilding: [0.01, 0.02] },
+  },
 };
 
 /**
@@ -284,6 +329,9 @@ export const SIMPLE_FAITH_BUY_IDS: readonly SimpleFaithBuyId[] = [
   'craftsmanship',
   'time_bank',
   'build_bank',
+  'power_raw_buildings',
+  'power_manufactured_buildings',
+  'power_culture_buildings',
 ];
 
 /** The flat addend a single City Vault buy grants to one resource. */

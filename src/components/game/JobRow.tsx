@@ -384,9 +384,12 @@ const getJobTooltip = (
   // The boosts beyond stats: smiths, Faith buys, the temple boost assigned to
   // this job, the shamans' district boost, challenges and equipment. Each line
   // shows only when it actually lifts output above the stat-only result.
+  // The engine reads the building count from its own state, which the store
+  // cannot track.
+  void state.buildingCounts[BUILDING_FOR_JOB[jobId] ?? ''];
   const boosts = producedResource
     ? engine.getJobProductionBoosts(jobId, producedResource[0] as ResourceEnum)
-    : { tool: 1, faith: 1, temple: 1, district: 1, challenge: 1, equipment: 1 };
+    : { tool: 1, faith: 1, temple: 1, district: 1, challenge: 1, equipment: 1, optimization: 1 };
   const resourceBoost = engine.getJobResourceBoost(jobId);
   const granted = JOBS[jobId]?.boosts?.byTech ? engine.getGranterBreakdown(jobId) : null;
   const productivityFactors = [
@@ -394,6 +397,7 @@ const getJobTooltip = (
     ...[
       { label: 'smith/similar job boosts', factor: boosts.tool },
       { label: 'faith buys', factor: boosts.faith },
+      { label: 'building optimization', factor: boosts.optimization },
       { label: 'temple boost', factor: boosts.temple },
       { label: 'shaman aether', factor: boosts.district },
       { label: 'challenges', factor: boosts.challenge },
@@ -407,7 +411,7 @@ const getJobTooltip = (
 
     return {
       name: RESOURCES[key as ResourceEnum]?.name ?? key,
-      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district * b.challenge * b.equipment,
+      perTick: rate * primaryFactor * secondaryFactor * b.tool * b.faith * b.temple * b.district * b.challenge * b.equipment * b.optimization,
     };
   });
 

@@ -139,6 +139,24 @@ export const SKILLS = {
     name: 'Quest for Power',
     description: 'Your people have the knowledge, the power, to build rockets and escape this world. This only revealed that the dangers to overcome are close, and watching. Knowledge is power, and you have the will to seek far more of it than these creatures ever will. You commit to challenging yourself in new ways; only through self-imposed limits can you reach greater heights and break through these controlling abominations. Leviathons - they must fall. You cannot fail.',
   },
+  basic_restart_completed: {
+    id: 'basic_restart_completed',
+    name: 'Basic Restart Completed',
+    description: 'HIDDEN EDIT IF CHANGED You have completed the Basic Restart Challenge.',
+    hidden: true,
+  },
+  restricted_population_completed: {
+    id: 'restricted_population_completed',
+    name: 'Restricted Population Completed',
+    description: 'HIDDEN EDIT IF CHANGED You have completed the Restricted Population Challenge.',
+    hidden: true,
+  },
+  research_surge_completed: {
+    id: 'research_surge_completed',
+    name: 'Research Surge Completed',
+    description: 'HIDDEN EDIT IF CHANGED You have completed the Research Surge Challenge.',
+    hidden: true,
+  },
   research_skill: {
     id: 'research_skill',
     name: 'Research',

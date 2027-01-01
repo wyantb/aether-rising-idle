@@ -3,6 +3,7 @@ import type { Job, ResourceOptional } from '../types/worldState.js';
 import { RESOURCES, isManufacturedCategory, type ResourceEnum } from './resources.js';
 import { getUnitsPerTrade } from './market.js';
 import type { BuildingId } from './buildings.js';
+import type { BuildingOptimizationGroup } from './faithBuys.js';
 import type { JobStats } from '../systems/stats.js';
 import { REQUIRED_STAT_MINIMUM } from './jobWarnings.js';
 
@@ -59,6 +60,8 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
    * carry 'research'.
    */
   poolGroup?: 'cultural' | 'research';
+  /** The Building Optimization Faith buy that boosts this job's production, if any. */
+  buildingOptimization?: BuildingOptimizationGroup;
   /** Marks a steam-age job; the Jobs tab's Steam category filter selects it. */
   steamtech?: boolean;
   /** Marks a faith or influence job; its row shows the divine light effect beside the category pills. */
@@ -213,6 +216,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'lumberjack',
+    buildingOptimization: 'raw',
     production: { wood: 1.0 },
     consumption: ZERO,
   },
@@ -223,6 +227,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'quarry',
+    buildingOptimization: 'raw',
     production: { stone: 0.8 },
     consumption: ZERO,
   },
@@ -255,6 +260,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'pottery_studio',
+    buildingOptimization: 'manufactured',
     production: { clay: 0.2 },
     consumption: { stone: 0.6 },
   },
@@ -347,6 +353,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_mine',
+    buildingOptimization: 'raw',
     production: { copper: 0.25 },
     consumption: ZERO,
   },
@@ -357,6 +364,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'tin_mine',
+    buildingOptimization: 'raw',
     production: { tin: 0.15 },
     consumption: ZERO,
   },
@@ -367,6 +375,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'copper_kiln',
+    buildingOptimization: 'manufactured',
     production: { bronze: 0.25 },
     consumption: { copper: 0.2, tin: 0.1 },
   },
@@ -377,6 +386,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'paper_mill',
+    buildingOptimization: 'manufactured',
     // 0.1 paper/tick → 0.5/s (3:1 ratio like clay: 0.3 wood → 0.1 paper)
     production: { paper: 0.1 },
     consumption: { wood: 0.3 },
@@ -443,6 +453,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'theatre',
+    buildingOptimization: 'culture',
     poolGroup: 'cultural',
     // Plays carry the productionInfluence flag (see RESOURCES.plays), so the
     // tick logic derives cultural influence from the realized plays output —
@@ -458,6 +469,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'iron_mine',
+    buildingOptimization: 'raw',
     // 0.20 iron_ore/tick → 1.0/s (slower than copper; deeper, harder rock)
     production: { iron_ore: 0.20 },
     consumption: ZERO,
@@ -469,6 +481,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'iron_smelter',
+    buildingOptimization: 'manufactured',
     production: { iron: 0.25 },
     consumption: { iron_ore: 0.3 },
   },
@@ -479,6 +492,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'coal_mine',
+    buildingOptimization: 'raw',
     production: { coal: 0.18 },
     consumption: ZERO,
   },
@@ -489,6 +503,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'limestone_quarry',
+    buildingOptimization: 'raw',
     // 0.3 lime/tick → 1.5/s. Lime arrives after the Iron Age, so iron picks are its baseline
     production: { lime: 0.3 },
     consumption: ZERO,
@@ -500,6 +515,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sand_quarry',
+    buildingOptimization: 'raw',
     // 0.625 sand/tick → 3.125/s. Sand arrives after the Iron Age, so iron picks are its baseline
     production: { sand: 0.625 },
     consumption: ZERO,
@@ -511,6 +527,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'concrete_mixer',
+    buildingOptimization: 'manufactured',
     production: { concrete: 0.25 },
     consumption: { lime: 0.3, stone: 0.4 },
   },
@@ -521,6 +538,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'glassworks',
+    buildingOptimization: 'manufactured',
     // 0.15 glass/tick; 0.45 sand (3 per glass) plus 0.3 wood (2 per glass) as furnace fuel
     production: { glass: 0.15 },
     consumption: { sand: 0.45, wood: 0.3 },
@@ -583,6 +601,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scriptorium',
+    buildingOptimization: 'culture',
     poolGroup: 'research',
     // Its manuscripts feed the research chain, so the research tab lists it.
     affectsResources: ['research'],
@@ -596,6 +615,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'drama_guild',
+    buildingOptimization: 'culture',
     // Cultural influence is the only output. Its rate follows the
     // baseFactor convention, manually bumped for
     // significant increase
@@ -622,6 +642,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'bessemer_converter',
+    buildingOptimization: 'manufactured',
     production: { steel: 0.25 },
     consumption: { iron: 0.3, coal: 0.25 },
   },
@@ -632,6 +653,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'salon',
+    buildingOptimization: 'manufactured',
     managedViaPool: false,
     production: { discourse: 1.2 },
     // Half of what one trade position carries.
@@ -644,6 +666,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'painter_studio',
+    buildingOptimization: 'culture',
     poolGroup: 'cultural',
     production: { painting: 0.1 },
     consumption: { paper: 0.4, plays: 0.15 },
@@ -655,6 +678,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'sculpture_studio',
+    buildingOptimization: 'culture',
     poolGroup: 'cultural',
     production: { sculpture: 0.1 },
     consumption: { clay: 0.6, plays: 0.15 },
@@ -666,6 +690,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'artisan_workshop',
+    buildingOptimization: 'culture',
     poolGroup: 'cultural',
     // Curios carry the productionInfluence flag, so cultural influence
     // follows the realized output at baseFactor per unit.
@@ -754,6 +779,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'zinc_mine',
+    buildingOptimization: 'raw',
     production: { zinc: 0.08 },
     consumption: ZERO,
   },
@@ -764,6 +790,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'brass_foundry',
+    buildingOptimization: 'manufactured',
     production: { brass: 0.2 },
     consumption: { copper: 0.2, zinc: 0.1 },
   },
@@ -774,6 +801,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_works',
+    buildingOptimization: 'manufactured',
     steamtech: true,
     production: { steam_parts: 0.10 },
     consumption: { steel: 0.08, coal: 0.2, copper: 0.12, brass: 0.08, bronze: 0.1 },
@@ -903,6 +931,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_drill_derrick',
+    buildingOptimization: 'raw',
     managedViaPool: false,
     steamtech: true,
     poweredBy: ['steam_engineer', 'diviner'],
