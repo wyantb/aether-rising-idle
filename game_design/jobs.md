@@ -397,13 +397,17 @@ multiplications:
    (at most its slots, and within the discourse limit), and none while manuscript storage is full (full from 99% of
    the cap until it falls under 90%), unless research storage is full too (same margin): manuscripts pay
    scientific influence as they are made, so a full store of them still earns, and the Scribes keep their slots. Beyond break-even it takes part by its ratio like any other job (step 2); with no ratio
-   it gets only its break-even workers and the optimizer never places it.
+   it gets its break-even workers, the optimizer never places it, and it takes others only as in step 4.
 2. **Ratios.** Jobs with a ratio fill in proportion to it, up to their slots.
 3. **The optimizer.** Every other job except the scribe (the librarians included) gets workers one at a time wherever the
-   net research rate rises most, stopping when no job adds research. Workers who fit nowhere go to the default job.
+   net research rate rises most, stopping when no job adds research.
+4. **Anyone left** goes to the scribe while it has a slot and the discourse for it, whatever its ratio and
+   however full the manuscripts, so the pool keeps its people. Only then do workers go to the default job.
 
 Discourse is a hard limit: a job that eats discourse (the researcher) is never given a worker that would take
 the net discourse rate below zero, so when discourse is already negative the pool places none of them.
+The limit is asked again as workers go in: a job held back while its producers are still unplaced is
+retried after each placement.
 
 ## Required stats
 

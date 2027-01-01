@@ -62,6 +62,45 @@ describe('allocateResearchPool', () => {
     expect(sum(allocateResearchPool({ total: 5, jobs: [job('a', 10)], ratios: {}, evaluate }))).toBe(0);
   });
 
+  describe('a discourse eater placed alongside its discourse', () => {
+    // Nothing else makes discourse: each philosopher adds 2, each scribe eats 1 and adds 1 feed.
+    const evaluate = (drain: number) => (counts: Record<string, number>): ResearchPoolRates => ({
+      research: counts['phil'] ?? 0,
+      discourse: 2 * (counts['phil'] ?? 0) - (counts['scribe'] ?? 0),
+      feed: (counts['scribe'] ?? 0) - drain,
+    });
+    const jobs: ResearchPoolJob[] = [job('phil', 3), { jobId: 'scribe', room: 3, consumesDiscourse: true, feeder: true }];
+
+    it('takes its ratio share once the producers are in, though it was refused before them', () => {
+      expect.assertions(2);
+      const alloc = allocateResearchPool({ total: 4, jobs, ratios: { phil: 50, scribe: 8 }, evaluate: evaluate(0) });
+
+      expect(alloc['phil']).toBe(3);
+      expect(alloc['scribe']).toBe(1);
+    });
+
+    it('breaks even as a feeder with no ratio', () => {
+      expect.assertions(2);
+      const alloc = allocateResearchPool({ total: 5, jobs, ratios: { phil: 50 }, evaluate: evaluate(2) });
+
+      expect(alloc['phil']).toBe(3);
+      expect(alloc['scribe']).toBe(2);
+    });
+  });
+
+  it('keeps a worker with nowhere else to go on a feeder, even into full storage', () => {
+    expect.assertions(2);
+    const evaluate = (counts: Record<string, number>): ResearchPoolRates => ({
+      research: counts['club'] ?? 0, discourse: 10 - (counts['scribe'] ?? 0), feed: counts['scribe'] ?? 0,
+    });
+    const alloc = allocateResearchPool({
+      total: 4, jobs: [job('club', 3), { jobId: 'scribe', room: 3, consumesDiscourse: true, feeder: true, feedFull: true }], ratios: { scribe: 8 }, evaluate,
+    });
+
+    expect(alloc['club']).toBe(3);
+    expect(alloc['scribe']).toBe(1);
+  });
+
   describe('feeders', () => {
     // Each scribe adds 1 feed a tick and eats 1 discourse; the world already eats `drain` feed.
     const feeding = (drain: number, discourse = 100) => (counts: Record<string, number>): ResearchPoolRates => ({

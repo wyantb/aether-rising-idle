@@ -65,16 +65,20 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     return job.consumesDiscourse && rates.discourse < -EPSILON ? null : rates;
   };
 
-  // 1. The feeders, to break even.
+  // 1. The feeders, to break even. Asked again after each later placement: the
+  // discourse a feeder eats may only be there once its producers are placed.
   const feeders = input.jobs.filter((job) => job.feeder && !job.feedFull);
-  for (const feeder of feeders) {
-    while (remaining > 0 && counts[feeder.jobId]! < feeder.room && (input.evaluate(counts).feed ?? 0) < -EPSILON) {
-      if (feeder.consumesDiscourse && allowed(feeder) === null) {break;}
+  const feed = (): void => {
+    for (const feeder of feeders) {
+      while (remaining > 0 && counts[feeder.jobId]! < feeder.room && (input.evaluate(counts).feed ?? 0) < -EPSILON) {
+        if (feeder.consumesDiscourse && allowed(feeder) === null) {break;}
 
-      counts[feeder.jobId]!++;
-      remaining--;
+        counts[feeder.jobId]!++;
+        remaining--;
+      }
     }
-  }
+  };
+  feed();
 
   // 2. The ratio'd jobs, one worker at a time to the one furthest below its share.
   const ratioed = input.jobs.filter((job) => (input.ratios[job.jobId] ?? 0) > 0 && !(job.feeder && job.feedFull));
@@ -102,6 +106,9 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
 
     counts[pick.jobId]!++;
     remaining--;
+    // The worker placed may make the discourse a held-back job was waiting for.
+    blocked.clear();
+    feed();
   }
 
   // 3. The rest to wherever research rises most.
@@ -131,6 +138,18 @@ export const allocateResearchPool = (input: ResearchPoolInput): Record<string, n
     counts[best.jobId]!++;
     base = bestRates;
     remaining--;
+    const before = remaining;
+    feed();
+    if (remaining !== before) {base = input.evaluate(counts);}
+  }
+
+  // 4. A worker with nowhere else to go stays in the pool as a feeder, even
+  // into full storage, as long as the discourse is there.
+  for (const feeder of input.jobs.filter((job) => job.feeder)) {
+    while (remaining > 0 && counts[feeder.jobId]! < feeder.room && (!feeder.consumesDiscourse || allowed(feeder) !== null)) {
+      counts[feeder.jobId]!++;
+      remaining--;
+    }
   }
 
   return counts;
