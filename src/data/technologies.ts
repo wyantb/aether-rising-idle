@@ -885,6 +885,7 @@ export const TECHNOLOGIES = {
     prereqs: ['zinc_supply'],
     steamtech: true,
     period: 'steam_age',
+    triggersStory: STORIES.steamParts.id,
   }),
   steam_engine: makeTech({
     id: 'steam_engine',

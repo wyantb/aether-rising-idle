@@ -103,8 +103,7 @@ export const parseJobPoolConfig = (text: string): JobPoolConfigResult => {
   try {
     json = JSON.parse(text);
   } catch {
-    // TODO BRIAN
-    return { ok: false, error: 'it is not valid JSON' };
+    return { ok: false, error: 'Imported pool config is not valid JSON' };
   }
 
   const parsed = ConfigSchema.safeParse(json);
@@ -114,7 +113,6 @@ export const parseJobPoolConfig = (text: string): JobPoolConfigResult => {
     return { ok: false, error: `${issue.path.join('.') || 'file'}: ${issue.message}` };
   }
 
-  // TODO BRIAN: this and the reasons in `findUnknownName`.
   const extra = findUnknownEntry(json, parsed.data, '');
   const error = extra === undefined ? findUnknownName(parsed.data) : `${extra}: unknown entry`;
 
