@@ -1050,7 +1050,7 @@ export const createInitialState = (): WorldState => {
       jobPoolBalance: DEFAULT_JOB_POOL_BALANCE,
       shamanAttunement: defaultShamanAttunement(),
       showFirstLoopTutorial: true,
-      story: { maxRebirthEntries: 100 },
+      story: { maxRebirthEntries: 500 },
     },
     goalsDone: [],
     peakPopulation: startingPopulation,
