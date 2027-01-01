@@ -115,8 +115,10 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
         id: 'builtin_yny_monuments',
         name: 'Building multi-monument (y/n/y)',
         condition: { kind: 'buildingAll', monumentIds: ['temple_of_the_grand_forge', 'temple_of_the_muse'] },
-        // Their manufactured bills together, scaled so the largest is 100.
-        ratios: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+        // Their manufactured bills together, scaled so the largest is 100, with a little clay and
+        // paper so neither stops.
+        // then edited a little arbitrarily by brian, bumping up clay and concrete down, so it's a little more generalist
+        ratios: { clay: 40, bronze: 30, paper: 20, iron: 30, concrete: 80, glass: 30, steel: 0, brass: 0, steam_parts: 0 },
       },
       {
         id: 'builtin_forge',
