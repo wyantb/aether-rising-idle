@@ -529,7 +529,9 @@ Wrap the trigger:
 - The delay is app-wide and user-configurable (Settings → tooltip delay,
   default 250ms; 0 means show immediately). It lives in the world's
   `settings` bundle (`settings.tooltipDelay`), saved with the world; the
-  Tooltip layer reads it synchronously through the engine.
+  Tooltip layer reads it synchronously through the engine. Read stored
+  settings inside JSX, not the component body, to avoid
+  `STRICT_READ_UNTRACKED`.
 - Tooltips open on hover **and** on keyboard focus, and close on blur,
   pointer down, and mouse leave. Keep new triggers keyboard reachable.
 - The bubble's `z-index` (3000) sits above the dialog overlay (2000), so tooltips
@@ -557,6 +559,16 @@ Workers**. Header and rows share one grid (`.job-row`), so the labels sit over
 their columns. The Jobs tab adds the drag handle and order arrows in front
 (empty header cells); the resource tab and a filtered or sorted Jobs tab leave
 them out (`.job-row-filtering`).
+
+**Job order.** `jobOrder` is a permutation of every job in the catalog;
+`getAvailableJobIds` filters it to the visible jobs, and an off-screen job keeps
+its slot. `reorderJob(jobId, targetIndex)` takes an index into the **visible**
+list and writes the visible jobs back into the slots they hold in the full
+order. The arrows (`moveJob`) and the drag handle (`reorderJob`) write the same
+saved `jobOrder`. The handle is the draggable and the row is the droppable
+(`createDraggable` / `createDroppable`, not `createSortable`, which would make
+the whole row draggable and swallow the arrow clicks). The `For` is keyed by
+job id. The player rules are in `game_design/jobs.md`.
 
 **Filter and sort bar.** Above the table, the Jobs tab has a bar
 (`.job-filter-bar`, wrapping on narrow screens) with three selects:

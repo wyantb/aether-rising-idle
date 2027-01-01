@@ -17,18 +17,45 @@ import { CAPPED_RESOURCES, type CappedResource } from '../../data/resources.js';
 /**
  * The pacing simulator: a runnable model of the canonical player policy.
  *
- * A controller plays the canonical policy — a slightly suboptimal,
- * typical first-rebirth player — on a real engine, ticking until a
- * milestone lands. The pacing test asserts the milestone arrives inside
- * an approved time band, so a balance change that breaks pacing fails
- * in CI instead of in a playtest.
+ * A development tool, not a game system. A controller plays a canonical,
+ * slightly suboptimal, typical first-rebirth player policy on a real
+ * `GameEngine`, ticking until a milestone lands. `pacing.test.ts` asserts the
+ * milestone arrives inside a time band, to catch a balance change that breaks
+ * the game's pace. The policy, simulator, bands, goals and milestone tech
+ * lists are here.
  *
- * See the "Pacing sim model" section of AGENTS.md for how to run the
- * simulator, re-measure bands, and add milestones.
- *
- * Why bands and not point values: births are Bernoulli rolls and the
- * policy is one point in a wide space of player skill. The band is the
- * deliverable.
+ * - **Run it by hand:** `npm run test:pacing`. It is not part of
+ *   `npm run check` (balance is in flux, and a stale band must not block a
+ *   correctness change); run it when you touch balance, after re-measuring.
+ * - **Bands, not points.** Births are Bernoulli rolls and the policy is one
+ *   point in a wide space of player skill, so each milestone has a
+ *   `{ min, max }` band (minutes at 1x) padded over the measured spread, with
+ *   a `~p75` comment naming the typical cluster.
+ * - **Re-measuring.** Write a throwaway `*.test.ts` that calls
+ *   `simulate(isDone, maxTicks, scope, seed)` per milestone across ~10 seeds
+ *   and writes per-seed minutes with `fs.writeFileSync` (vitest hides
+ *   `console`). Pad the measured range, then delete the scaffold. Use a
+ *   generous `maxTicks`, and mind the `scope`: `'firstRebirth'` before the
+ *   iron age, `'ironAge'` after (it lifts the research ceiling and changes
+ *   late-game staffing).
+ * - **Adding a milestone.** A predicate `(engine) => boolean` (for a tech
+ *   set, export a `const` id array like `BRONZE_AGE_TECHS` and use
+ *   `.every(isTechnologyResearched)`), a `BANDS` entry, and a
+ *   `pacing.test.ts` case asserting the result is non-null and inside the band.
+ * - **Goals.** On top of the status-quo allocation, the policy pursues an
+ *   ordered `GOALS` list (eligible gate, `done` target, `jobCaps`,
+ *   `buildCaps`, `tradeHold`, forced `trades`); `selectGoal` picks the first
+ *   eligible, unfinished goal with a short latch. Add a goal for a new
+ *   milestone chain rather than raising a status-quo cap, and raise job caps
+ *   only for what the goal's bill needs, since goals compete for a small
+ *   population.
+ * - **Run artifacts.** Each `simulate` run writes a debug-state JSON plus a
+ *   `pacingSim` timeline to the gitignored `__test_data__/` folder.
+ *   Best-effort; no test reads them.
+ * - **Canonical, not optimal.** If a change makes the policy unable to reach a
+ *   milestone, either it broke a chain or the policy needs updating: tune the
+ *   policy to keep the milestone reachable, re-tune the band when it lands at
+ *   a new time.
  */
 
 // ---------------------------------------------------------------- policy
@@ -1559,7 +1586,7 @@ export function simulate(
  * earlier version of it.
  *
  * Bands are re-measured by running the canonical policy across a spread
- * of seeds (see the "Pacing sim model" section of AGENTS.md for how).
+ * of seeds (see the header of this file for how).
  */
 export const BANDS = {
   /** ~p75: ~9.1 min across ten seeds (range 7.3-9.9). Tight band; the

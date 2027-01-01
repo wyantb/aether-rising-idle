@@ -15,6 +15,16 @@
  * from the current working tree, ships the `dist/` output to `gh-pages`, and
  * leaves your source branches alone.
  *
+ * The version must be `major.minor.patch`. `latest/` is removed and rewritten
+ * on every publish, an older version number included. Apart from the asset path
+ * repair below, only the target version's folder and `latest/` change, so a
+ * save (which records `gameVersion`) always has the build that wrote it under
+ * its version number. All the folders share one origin, so they share one
+ * browser save. Never hand-edit a built `index.html`. Every build renders
+ * `CHANGELOG.md` to `changelog.html` (`scripts/changelogPage.mjs`), which About
+ * & Credits links to. Pages must be enabled once in the GitHub UI (Settings ->
+ * Pages -> Source: `gh-pages`); the deploy token cannot do it.
+ *
  * What it does, in order:
  *   1. Read the version (argument, else GAME_VERSION from src).
  *   2. Run the full gate (`npm run check`) so a broken build never ships.

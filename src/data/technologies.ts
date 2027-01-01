@@ -11,8 +11,8 @@ import { STORIES } from './story.js';
  * Every technology also carries a `period` tag naming the historical era
  * it belongs to. The tags are time-ordered by `TECH_PERIODS` and a tech's
  * period is never earlier than any of its prereqs', so a period is a
- * chapter of the game: the pacing simulator (see the "Pacing sim model"
- * section of AGENTS.md) measures how long each chapter takes, and the
+ * chapter of the game: the pacing simulator (`systems/__tests__/pacingSim.ts`)
+ * measures how long each chapter takes, and the
  * research panel groups its buttons under period headers.
  */
 

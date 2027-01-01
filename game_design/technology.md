@@ -39,7 +39,7 @@ Vitest invariant), so each period is a chapter of the game.
 Eras may overlap for the player: nothing gates a period on finishing the one
 before it. The Research
 panel groups buttons under period headers, and the pacing simulator
-(`AGENTS.md`, "Pacing sim model") uses the tags to measure chapter length.
+(`src/systems/__tests__/pacingSim.ts`) uses the tags to measure chapter length.
 
 ## The eras
 
@@ -213,7 +213,9 @@ when its first tech lands.
   techs that the matching forge (bronzesmith, blacksmith, steelsmith) turns into a
   per-worker boost on the jobs those techs name. Iron also reaches two eras
   back (kiln, press), and steel reaches back to the kiln, press and concrete
-  mixer. When a new metal tier lands, extend the same split. The farmer's hoe
+  mixer. When a new metal tier lands, extend the same split
+  at escalating research costs, with its own boost techs for jobs from two eras
+  back. The farmer's hoe
   boost grows with each metal on purpose.
 - **Building reinforcement.** Some metal techs instantly expand every
   existing shed and make new sheds cost that metal. Their research cost is

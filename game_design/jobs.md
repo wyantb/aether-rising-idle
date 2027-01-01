@@ -190,6 +190,29 @@ steam parts) is what the powered job costs; the driller consumes nothing itself.
 When the diviner powers a job, how well the diviners work scales its
 production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` while each diviner captures just what it needs, rising linearly to full yield at `aetherNeed.fullMultiple` times that need.
 
+## Tool boosts
+
+- **Boosts stack in two layers** (`getJobToolBoost`, which returns the final
+  multiplier, base 1). Within one granter (a job with `boosts`, such as the
+  bronzesmith), the contributions of its workers and matching techs sum:
+  `n` workers at `perWorker` `p` give `1 + n×p`. Across granters the per-granter
+  factors **multiply**, so iron tools compound on bronze tools. A smith perk
+  changes the first layer (see `rebirth.md`, Faith buys).
+- **A granter that cannot pay its consumption grants nothing**
+  (`getActiveGranters`): a starved smith is simply absent that tick.
+- **The smiths front-load their boost onto a single worker**, so their
+  buildings declare a steep `scaleFactor` (see `buildings.md`).
+- **The tool splits** per metal tier are in `technology.md`, Patterns; the
+  tech-to-job mapping and the `perWorker` values are in `src/data/jobs.ts`.
+
+## Explorer cache finds
+
+The chance of a cache find is `CACHE_CHANCE_PER_TICK`
+(`explorationSystem.ts`) times the explorer's stat factor and tool boost, the
+same two multipliers as its geo-knowledge. The engine works it out per job and
+`rollCaches` rolls against it. `getCacheChancePerTick(jobId)` exposes it for the
+job tooltip, which shows it below a divider.
+
 ## Job pools
 
 A **job pool** is a virtual job that hands the workers put in it to a family

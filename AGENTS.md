@@ -11,36 +11,33 @@ in the same way: code keeps "rebirth".
 
 ## Game Design Docs
 
-Core game rules live in `game_design/`. Always consult the relevant document
-before modifying the systems it describes:
+Core game rules live in `game_design/`. Read the matching doc before modifying
+the system it describes, and keep the implementation consistent with it. If doc
+and code drift, fix one of them, but do not change both in uncoordinated
+commits.
 
-| Area | Doc | What it covers |
-|------|-----|----------------|
-| Buildings | `game_design/buildings.md` | Building catalog, costs, job slots, scaling |
-| City Center | `game_design/city-center.md` | Starting provisions, housing, storage, research caps |
-| Jobs | `game_design/jobs.md` | Job types, production rates, capacity, defaults |
-| Market | `game_design/market.md` | Tick-based orders, merchant trade capacity, prices, rates |
-| Population | `game_design/population.md` | Housing capacity, the birth roll, the growth curve |
-| Monuments | `game_design/monuments.md` | Monuments built 1% at a time in the City Center, the cost curve, the influence sink, Faith Power milestones, skills, the WI boost lock |
-| Channelling Blessings | `game_design/blessings.md` | The Sanctum and acolyte job, the Faith Efficiency stat, the Channelling Blessings project in the City Center, its draw from the largest influence, the per-loop charges it banks at time travel |
-| Rocket | `game_design/rocket.md` | The multistage rocket City Center project: the `rocketry` tech, locked stages built in 1% steps from resource bills, the launch that spends infused oil |
-| Time Travel | `game_design/rebirth.md` | Player-facing terms are "Time Travel" (the act and tab) and "Loop" (one run); code, saves and the file name keep "rebirth". The time travel gate (a finished monument, Spring day 14), the time travel view, the gene roll, the prestige ledger, Faith Power, World Influence |
-| Aether | `game_design/mana.md` | The world aether pool, pulses and decay, shamans, the Faith/tech/building unlock chain, the district boost and how its district is chosen |
-| Resources | `game_design/resources.md` | Capped resources, job-based production, species consumption, resource lifetimes across loops, sand/glass/World Influence |
-| Technology | `game_design/technology.md` | Per-person research generation, research storage, period tags (incl. Classical/Steel), the Glass/Observatory chain |
-| Offline Boost | `game_design/offline-boost.md` | The banked offline time: how it accrues (paused, loaded saves, a late loop), the speed and jump spends, conversion rates |
-| First loop tutorial | `game_design/goals.md` | The ordered goal list shown under the header in the first loop, when a goal finishes, Help, hiding and restoring it |
-| Challenges | `game_design/challenges.md` | How challenges work (the built Basic Restart Challenge, the Challenge Loop, completion, cancelling, the production reward); ideas for later challenges: type, restrictions, goal, limit, reward; the village/monument tech gates |
+| Doc (`game_design/`) | Covers |
+|-----|--------|
+| `buildings.md` | Catalog, costs, job slots, building queue |
+| `city-center.md` | Starting provisions, housing, storage |
+| `jobs.md` | Jobs, order, tool boosts, pools, warnings |
+| `market.md` | Merchants, orders, prices, settlement |
+| `population.md` | Housing capacity, births |
+| `monuments.md` | Monuments, Temple Boost, skills |
+| `blessings.md` | Acolytes, Channelling Blessings |
+| `rocket.md` | The rocket project and launch |
+| `rebirth.md` | Time Travel, Faith Power, World Influence |
+| `mana.md` | Aether, shamans and the other pullers |
+| `resources.md` | Resources, caps, influence |
+| `technology.md` | Research, eras, queue, skill gates |
+| `offline-boost.md` | Banked offline time |
+| `goals.md` | First-loop tutorial goals |
+| `challenges.md` | Challenges, built and planned |
 
 The docs describe mechanics and formulas and name the def, prop or constant
 that holds a value (`COST_SCALE_FACTOR`, `MONUMENT_STEPS`); they do not
 restate exact costs, rates, thresholds, multipliers or counts, which live in
 `src/data` and the engine and are tuned often.
-
-When implementing or refactoring features that touch buildings, jobs, markets etc read
-the matching doc first and keep the implementation consistent with it. If the
-doc and code drift, fix the doc or the code — but do not change both in
-uncoordinated commits.
 
 ## Suggested job order
 
@@ -50,17 +47,11 @@ to the jobs of similar priority, and say where it went.
 
 ## UX Design Docs
 
-UI/interaction specs live in `ux_design/`. Consult the relevant doc
-before touching the area it describes:
+UI specs live in `ux_design/`, under the same drift rule as the game docs:
 
-| Area | Doc | What it covers |
-|------|-----|----------------|
-| General UI | `ux_design/general-ui.md` | Layout, color palette, tabs, buttons, tooltips, dialogs, Solid reactivity reminders |
-| Particles | `ux_design/particles.md` | `@tsparticles/slim` tips: the Solid 2 `onSettled`-returns-cleanup trap, mount/unmount with `<Show>`, glow options, swirly `spin`, bleed-past-element CSS |
-
-Keep new UI consistent with `general-ui.md`; reach for `particles.md`
-when adding any `@tsparticles` effect. If a doc and the code drift, fix
-the doc or the code — but not both in uncoordinated commits.
+- `general-ui.md`: layout, palette, tabs, buttons, tooltips, dialogs, job
+  table and order, Solid reactivity reminders. Keep new UI consistent with it.
+- `particles.md`: read before adding any `@tsparticles` effect.
 
 ## Development Workflow
 
@@ -171,226 +162,54 @@ Rules of the gate:
 
 ### Pacing sim model
 
-A development tool, not a game system: it plays a canonical, slightly
-suboptimal player policy on a real `GameEngine` and asserts that milestones
-land inside time **bands**, to catch a balance change that breaks the game's
-pace. The policy, simulator, bands, goals and milestone tech lists are in
-`src/systems/__tests__/pacingSim.ts`; the tests are in `pacing.test.ts`.
-
-- **Run it by hand:** `npm run test:pacing`. It is deliberately not part of
-  `npm run check` (balance is in flux, and a stale band must not block a
-  correctness change); run it when you touch balance, after re-measuring.
-- **Bands, not points.** Births are Bernoulli rolls and the policy is one point
-  in a wide space of player skill, so each milestone has a `{ min, max }` band
-  (minutes at 1x) padded over the measured spread, with a `~p75` comment naming
-  the typical cluster.
-- **Re-measuring.** Write a throwaway `*.test.ts` that calls
-  `simulate(isDone, maxTicks, scope, seed)` per milestone across ~10 seeds and
-  writes per-seed minutes with `fs.writeFileSync` (vitest hides `console`).
-  Pad the measured range, then delete the scaffold. Use a generous `maxTicks`,
-  and mind the `scope`: `'firstRebirth'` before the iron age, `'ironAge'` after
-  (it lifts the research ceiling and changes late-game staffing).
-- **Adding a milestone.** A predicate `(engine) => boolean` (for a tech set,
-  export a `const` id array like `BRONZE_AGE_TECHS` and use
-  `.every(isTechnologyResearched)`), a `BANDS` entry, and a `pacing.test.ts`
-  case asserting the result is non-null and inside the band.
-- **Goals.** On top of the status-quo allocation, the policy pursues an ordered
-  `GOALS` list (eligible gate, `done` target, `jobCaps`, `buildCaps`,
-  `tradeHold`, forced `trades`); `selectGoal` picks the first eligible,
-  unfinished goal with a short latch. Add a goal for a new milestone chain
-  rather than raising a status-quo cap, and raise job caps only for what the
-  goal's bill needs, since goals compete for a small population.
-- **Run artifacts.** Each `simulate` run writes a debug-state JSON plus a
-  `pacingSim` timeline to the gitignored `__test_data__/` folder. Best-effort;
-  no test reads them.
-- **Canonical, not optimal.** If a change makes the policy unable to reach a
-  milestone, either it broke a chain or the policy needs updating: tune the
-  policy to keep the milestone reachable, re-tune the band when it lands at a
-  new time.
+An on-demand balance check (`npm run test:pacing`). How to run, re-measure and
+extend it is in the header of `src/systems/__tests__/pacingSim.ts`.
 
 ## Nonfunctional Design Principles
 
-- **Derive, don't hardcode, by default.** Use `Object.keys(RESOURCES)`, `CAPPED_RESOURCES`,
-  `RESOURCE_DISPLAY_ORDER`, `BUILDING_TYPES`, `JOB_TYPES`, and other catalog-derived
-  arrays instead of inline lists like `['wood', 'stone', 'food']` whenever possible. New resources
-  (copper, tin, bronze, paper) have broken hardcoded paths before.
-- **Initialize resource records from the catalog.** Never write
-  `{ wood: 0, stone: 0, ... }` by hand. Use `EMPTY_RESOURCE_BASE` to zero-init a `Resource` object.
-- **Loop over building cost keys.** When checking or deducting costs, iterate
-  `Object.entries(buildingCost)` rather than a fixed set of four resources.
-  Buildings like `library` (costs clay + paper) will otherwise silently skip unpaid resources.
-- **Engine is the single source of business logic.** `gameEngine` owns the
-  authoritative rules — `getPopulationCapacity`, `getMaxStorage`,
-  `getStorageBreakdown`, `canRebirth`, `isTechnologyResearched`,
-  `getMerchantCount`, `getCaravanseraiCount`, etc. Hooks and UI components should
-  delegate to the engine, not reimplement the same logic from mirrored state.
-- **Hook mirror, don't compute.** `useGameState` is a reactive mirror of engine
-  state. If a method needs to compute something (rates, capacities, affordability
-  checks), put it on the engine and delegate from the hook.
-
-## Resource Rates
-
-- **Rates are derived, never measured.** A resource's rate is the net
-  per-tick change summed over staffed jobs (and market orders), multiplied by
-  the tick frequency (`TICKS_PER_SECOND`). Never compute a rate from a before/after snapshot of
-  the resource amounts: that lags a tick behind, folds one-off events such as
-  building costs into the rate, and drifts in floating point.
-- **Market rates show what actually settles.** The engine plans the tick's
-  trades from the current state and applies that same plan, so a buy that
-  cannot be paid for never appears as realized flow. The gold figure in the
-  market panel and the gold rate in the resources panel must agree.
-- **The engine is the single source for rates.** `GameEngine.getTickRates()`
-  and `getResourceRates()` are authoritative. The store mirrors them; it never
-  recomputes them from mirrored state.
-
-## Tool Boosts
-
-- **Boosts stack in two layers.** Within one granter (e.g. the bronzesmith),
-  the contributions of its workers and matching techs sum additively: `n`
-  workers at `perWorker` `p` give `1 + n×p`. Across granters (e.g. bronzesmith
-  + blacksmith), the per-granter factors **multiply**, so iron tools compound
-  on bronze tools rather than merely adding.
-  This is `getJobToolBoost` in `gameEngine.ts`; it returns the final
-  multiplier (base 1), not `1 + sum`.
-- **A granter that cannot pay its consumption grants nothing.**
-  `getActiveGranters` snapshots the jobs whose stock covers their full
-  per-worker consumption this tick. A starved bronzesmith/blacksmith is
-  simply absent from the map.
-- **The smiths front-load their boost onto a single worker, and their cost
-  reflects it.** A second bronzesmith/blacksmith adds nothing but upkeep, so
-  both forges declare a large `scaleFactor`, so a second copy costs far more
-  than the default scaling, making a second forge a deliberate, expensive
-  choice. `BuildingType.scaleFactor` is the per-building
-  override; `getScaledCost(cost, count, factor)` defaults to
-  `COST_SCALE_FACTOR` when it is absent.
-- **The explorer gate is a separate, global check.** Explorers need a
-  staffed, affordable tool forge to work at all (see
-  `explorationSystem.isExplorerGateOpen`); the tool boost is on top of that.
-  Either forge qualifies: the bronzesmith (`brazier_tender`, gated by
-  `bronze_machete`) or the blacksmith (gated by `iron_machete`). The engine
-  records a tick-level `bronzeToolsMadeThisTick` / `ironToolsMadeThisTick`
-  flag as each forge passes its affordability check, so the gate reflects
-  whether tools were actually made this tick rather than a post-drain stock
-  snapshot.
-- **The cache-find chance scales like geo-knowledge.** The base
-  `CACHE_CHANCE_PER_TICK` (exported from `explorationSystem.ts`) is
-  multiplied by the explorer's stat factor and tool boost — the same two
-  multipliers as its geo-knowledge production — and the product is what
-  `rollCaches` rolls against. The engine computes the per-job effective
-  chance in the resource-generation loop (`cacheChanceByJob`), passes it
-  through `processExploration` → `rollCaches`, and exposes it read-only via
-  `getCacheChancePerTick(jobId)` for the JobPanel tooltip (which shows it
-  below a divider, with a gate-closed note when no forge made tools).
-
-### Age-N tool-tech split
-
-Each metal tier splits its "tools" into per-job techs that the matching
-forge grants, with escalating research costs; bronze set the pattern and iron
-mirrors it. Beyond re-offering the previous tier's boosts, each tool tier also
-introduces boosts for jobs from two eras back. When a later metal tier lands,
-extend the same split and add its own "two eras back" boost techs. The
-tech-to-job mapping and the `perWorker` values live in `src/data`.
-- **New high-value, tech-gated resources break naive market surplus checks.**
-  A resource whose cap is 0 (tech not researched) satisfies `have >= cap*0.8`
-  trivially (`0 >= 0`). The pacing sim's `marketStep` skips `cap <= 0`
-  resources, or it pins the sell allocation on an unsellable resource and
-  banks no gold. Any new market-derivable resource with a high sell price
-  and a tech gate hits this.
+- **Derive, don't hardcode.** Use `Object.keys(RESOURCES)`, `CAPPED_RESOURCES`,
+  `RESOURCE_DISPLAY_ORDER`, `BUILDING_TYPES`, `JOB_TYPES` and the other
+  catalog-derived arrays, never inline lists like `['wood', 'stone', 'food']`.
+  Zero-init a `Resource` with `EMPTY_RESOURCE_BASE`, and loop over a cost's
+  entries rather than a fixed set, or some costs go silently unpaid.
+- **The engine is the single source of business logic and the single writer.**
+  Rules, capacities, affordability and rates (`getTickRates()`,
+  `getResourceRates()`) live on `gameEngine`. `useGameState` mirrors its state
+  and delegates to it; components, hooks and the store never recompute or write
+  it. New data is added to the engine and mirrored out.
+- **Rates are derived, never measured** from before/after snapshots (see
+  `game_design/jobs.md` and `game_design/market.md`).
 
 ## Persistence / Saves
 
-The game autosaves to local storage on a timer, and also when the tab is
-hidden or closed. Settings → Data holds the manual controls.
+The save system is `src/systems/saveSystem.ts` and `src/hooks/useSaveSystem.ts`.
 
-- **The save holds gameplay state only.** Job rates, building costs and most
-  other values that comes from `src/data/` are left out, so a balance change
-  applies to an old save instead of being frozen inside it. The catalog is
-  read back in on load; a job or building the catalog no longer knows about is
-  skipped with a warning.
-- **The encoding is gzip + base64** (Compression Streams, `BG1:` prefix).
-- **Saves carry two versions.** `saveVersion` is the format of the save
-  payload; `gameVersion` is the build of the game that wrote it. A different
-  major game version is refused; a different minor version loads with a
+- **The save holds gameplay state only.** Values from `src/data/` are left out,
+  so a balance change applies to an old save.
+- **Migrations live in `saveSystem.ts`.** Add a step when the *shape* of a saved
+  object changes in a way the lenient schemas cannot paper over (a renamed
+  field, a restructured object). A purely additive change (a new resource or
+  optional field) needs none.
+- **`GAME_VERSION` is a release coordinate, not a per-change bump.** Do not bump
+  it for an in-development change, even one that affects a saved world. When you
+  are about to publish, **ask the user for the desired version**. A different
+  major version refuses a save; a different minor version loads it with a
   warning.
-- **The engine is the single writer.** A load replaces the engine's world and
-  then replaces the store's subtrees, so nothing from the old world survives.
-  Use `replaceEngineState`, not `mirrorEngineState`, after a load: the mirror
-  only adds and updates, and would leave stale building instances behind.
-- **`useSaveSystem()` is called once**, from the component that owns the game
-  loop; other components use `useSaveActions()`.
-- **Migrations live in `saveSystem.ts`.** The chain holds the steps that move
-  an older save format to the current one. Add a step when the *shape* of a saved object changes in a way the
-  lenient schemas cannot paper over (a renamed field, a restructured object).
-  A purely additive change — a new resource, a new optional field — needs no
-  migration, because the save schema tolerates the missing key and
-  `deserializePayload` fills it.
-- **Save operations are serialized** through `runExclusive` in
-  `useSaveSystem.ts`; the `busy` signal disables the Settings controls.
-- **A hard reset empties the world, not the save.** It holds the autosave
-  until the player saves or loads by hand, so the empty world is never written
-  over a game they might want back.
-- **Unlocked buildings merge on load.** `deserializePayload` merges the saved
-  `unlockedBuildings` with the new-game set; a building that must be unlocked
-  during play is not in that set, so the merge never hands one out early.
-- **Saved resources are a lenient record** (`z.record(z.string(), z.number())`),
-  merged over `EMPTY_RESOURCE_BASE` on load, so adding a resource needs no
-  `SAVE_VERSION` bump or migration.
-- **`GAME_VERSION` gates compatibility, but it is a release coordinate, not
-  a per-change bump.** It moves only when a version is published; do not
-  bump it for an in-development change, even one that affects a saved world
-  (a balance change to a job or a building, a new mechanic, a schema change).
-  When you are about to publish, **ask the user for the desired version** and
-  set it then. A different major version refuses the save; a different minor
-  version loads it with a warning. Compatibility for an unpublished change is
-  handled in code (optional schema fields, migration steps) rather than by a
-  version bump.
-
 
 **`__compat_saves__/` is read-only for scripts and agents.** It holds saves
-kept exactly as a released build wrote them, for testing that later versions
-still load them. No script, test or tool writes, moves, renames, reformats or
-deletes anything in it, `npm run sync:story-debug` included.
-
-**Every file in `__compat_saves__/` stays loadable, in every later version.**
-`compatSaves.test.ts` imports each one into the game and fails on a save that is
-refused or loses part of its world; it passes when the folder is missing or
-empty. A failure is fixed in the game (a migration step, a lenient schema field,
-a fallback in `deserializePayload`), never by editing, replacing or removing the
-save.
-
-Compression falls back to the main thread when a worker cannot be started.
-See `tech_debt.md` for the known limit: it needs a browser with the
-Compression Streams API.
+kept exactly as a released build wrote them. No script, test or tool writes,
+moves, renames, reformats or deletes anything in it, `npm run sync:story-debug`
+included. Every file in it stays loadable in every later version
+(`compatSaves.test.ts`); fix a failure in the game (a migration step, a lenient
+schema field, a fallback in `deserializePayload`), never by touching the save.
 
 ## Releases / GitHub Pages
 
-Playable builds ship to `https://wyantb.github.io/aether-rising-idle/<version>/index.html`,
-one directory per release on the `gh-pages` branch. The newest publish is also
-served at `.../aether-rising-idle/latest/index.html`, and a root landing page lists
-every version and links to `latest`.
-
-- **Write the changelog entry first.** A release adds a `## <version> (YYYY-MM-DD)` section to
-  `CHANGELOG.md`, agreed with the user, before `npm run deploy`. The file is the
-  only source of the player changelog: every build, the deploy's included,
-  renders it to `changelog.html` (`scripts/changelogPage.mjs`), which About &
-  Credits links to.
-- `npm run deploy` reads `GAME_VERSION` from `src/systems/gameVersion.ts`, runs
-  `npm run check`, builds with `VITE_BASE=./` and pushes `dist/` to both
-  `gh-pages/<version>/` and `gh-pages/latest/` in one commit
-  (`scripts/deploy.mjs`; pass a version to override). The version must be
-  `major.minor.patch`.
-- `VITE_BASE=./` makes asset URLs relative, so each folder loads its own files;
-  never hand-edit the built `index.html`.
-- Releases built with an absolute `/build-grow/<version>/` base get those paths
-  pointed at `/aether-rising-idle/<version>/` by the deploy.
-- The deploy never touches `main`, and apart from that path repair the only
-  directories it changes are the target version's and `latest`, so a save
-  (which records `gameVersion`) always has the build that wrote it under its
-  version number. `latest` is removed and rewritten on every publish, including
-  a publish of an older version number.
-- All the folders share one origin, so they share one browser save.
-- Pages must be enabled once in the GitHub UI (Settings → Pages → Source:
-  `gh-pages`); the deploy token cannot do it.
+- **Write the changelog entry first.** A release adds a `## <version> (YYYY-MM-DD)`
+  section to `CHANGELOG.md`, agreed with the user, before `npm run deploy`.
+- `npm run deploy` publishes `GAME_VERSION` (`src/systems/gameVersion.ts`) to the
+  `gh-pages` branch after running `npm run check`; it never touches `main`.
+  Details are in the header of `scripts/deploy.mjs`.
 
 ## Testing
 
@@ -398,9 +217,9 @@ every version and links to `latest`.
 Anything with a rule, a rate, a capacity, or a settlement order belongs in
 `src/systems/__tests__/`, asserted against the engine rather than the UI.
 
-- **Do not test math by UI clicking.** Resource rates, market settlement, and
-  capacity limits are engine rules; assert them in Vitest. Reading a
-  computed number off the screen is not a test.
+- **Do not test math by UI clicking.** Reading a computed number off the screen
+  is not a test. UI checks are optional and brief: that a tab or pane appears
+  when its condition is met, and that a control is present.
 - **`src/data` and the engine are the source of truth for numbers.** Costs,
   rates, thresholds, multipliers and counts change often. Tests do not
   restate them as literals; when a test needs one it reads it from the def
@@ -416,63 +235,30 @@ Anything with a rule, a rate, a capacity, or a settlement order belongs in
 - **Story tests assert the id of the beat that fired, never its copy.** The
   copy is placeholder text that gets rewritten freely, so a test checks
   `hasStoryEntry(STORIES.x.id)` (or an entry's `id`), not its `text`.
-- **Reach a game state through the engine, not through clicks.** Build a
-  market, assign merchants, or set up any other world through
-  `createTestWorld` overrides rather than clicking through the tabs.
-- **UI checks are optional and must be brief.** Check visibility at most:
-  that a tab or pane appears when its condition is met, and that a control
-  is present.
 
 Writing engine tests:
 - **Every test case starts with `expect.assertions(n)`**, where `n` is the
   exact number of assertions the case runs, loop iterations included. It is
   the first statement of each `it`/`test` body, `it.each` included. A case
   whose count follows a catalog needs `n` updated when the catalog changes.
-- The engine takes an optional `WorldState` in its constructor, so a test
-  can start from an exact world. `createTestWorld` in
-  `src/systems/__tests__/testWorld.ts` builds one from a small set of
-  overrides (population, resources, workers per job, buildings).
+- Reach a game state through the engine, not clicks: its constructor takes an
+  optional `WorldState`, and `createTestWorld`
+  (`src/systems/__tests__/testWorld.ts`) builds one from a few overrides.
 - Tests assert against the job table's numbers, not against values copied
   from the implementation. If a job's rates change, the test should fail.
 - `engine.runTicks(n)` advances the world by `n` ticks and notifies
   subscribers once. Use it instead of a loop of `update()` calls: it is the
   same simulation and it is the path the game will use to catch up on a
   backlog of ticks.
-- `engine.getState()` returns a **shallow** copy (`{ ...this.state }`).
-  Nested objects (`resources`, `buildingCounts`, `exploration.villages`)
-  are shared by reference, so mutating them on the returned copy reaches
-  the real state. Top-level scalars (`gameTime`, `population`,
-  `peakPopulation`) are copied by value, so assigning them on the copy does
-  NOT reach the real state. To set a scalar in a test, either build the
-  world with `createTestWorld({ gameTime })` and hand it to the constructor,
-  or mutate the copy and call `engine.loadState(copy)`. Mutating
-  `getState().gameTime` directly is a silent no-op.
+- `engine.getState()` returns a **shallow** copy. Nested objects (`resources`,
+  `buildingCounts`) are shared, but assigning a top-level scalar (`gameTime`,
+  `population`) is a silent no-op: set it with `createTestWorld`, or mutate the
+  copy and call `engine.loadState(copy)`.
 - Use `toBeCloseTo` for resource amounts. Accumulating a per-tick delta
   over many ticks drifts in floating point (3.75 arrives as
   3.750000000000006).
 
 ## Code Organization
-
-### File Structure
-```
-src/
-├── main.tsx            # Entry point
-├── styles/             # CSS files
-├── types/              # Zod schemas and TypeScript types
-├── data/               # Static game content (building catalog, etc.)
-├── systems/            # Core game logic (gameEngine, marketSystem)
-├── hooks/              # SolidJS hooks bridging engine and store
-├── components/game/    # Game-screen components
-├── components/ui/      # Reusable presentation components (Tooltip)
-└── utils/              # Formatting helpers
-```
-
-### Component Architecture
-- GameEngine: Core game state and logic. Owns the authoritative state and is the **single writer**.
-- Solid store (`useGameState`): a reactive **mirror** of the engine, not a second writer.
-- Never write state from a component, hook, or store. If a new piece of data is
-  needed, add it to the engine and mirror it out.
-- Components should be modular and reusable. State management through GameEngine events.
 
 ### SolidJS / TypeScript Conventions
 - `verbatimModuleSyntax` is on: type-only imports must use `import type`, otherwise they
@@ -498,34 +284,12 @@ src/
   **in the browser** — see `## Testing`.
 
 ### Tooltips and Settings
-- `src/components/ui/Tooltip.tsx` is the only tooltip implementation; wrap the
-  trigger in `<Tooltip content="..." placement="top|right|bottom|left">`.
-- The trigger wrapper is `display: contents` and the tooltip measures its anchor
-  with a `Range`; do not swap it back to `inline-flex`, which re-breaks the flex
-  layout of every row. The bubble renders through `Portal`, flips and clamps to
-  stay on screen.
-- The delay is app-wide, lives in `WorldState.settings.tooltipDelay` and is read
-  with `getTooltipDelay()`. Read stored settings inside JSX, not the component
-  body, to avoid `STRICT_READ_UNTRACKED`.
-- Tooltips open on hover and keyboard focus; keep new triggers keyboard reachable.
-- **Settings are one bundle.** `WorldState.settings` holds every setting
-  (`tooltipDelay`, `paused`, `saveOnExit`, `researchQueueAnyOrder`,
-  `shamanAttunement`, `story`). The engine is the single writer, the store
-  mirrors it leaf by leaf, time travel and a hard reset copy it across, and
-  `useSettings` is a thin facade over the engine's setters. Do not add settings
-  as root properties of the world.
-
-## Job Order
-
-- `jobOrder` is a permutation of every job in the catalog; `getAvailableJobIds`
-  filters it to the visible jobs, and an off-screen job keeps its slot.
-- `reorderJob(jobId, targetIndex)` takes an index into the **visible** list and
-  writes the visible jobs back into the slots they hold in the full order. The
-  arrows (`moveJob`) and the drag handle (`reorderJob`) write the same saved
-  `jobOrder`.
-- The handle is the draggable and the row is the droppable (`createDraggable` /
-  `createDroppable`, not `createSortable`, which would make the whole row
-  draggable and swallow the arrow clicks). The `For` is keyed by job id.
+- `src/components/ui/Tooltip.tsx` is the only tooltip implementation (see
+  `ux_design/general-ui.md`, "Tooltips").
+- **Settings are one bundle.** `WorldState.settings` holds every setting. The
+  engine is the single writer, the store mirrors it leaf by leaf, time travel
+  and a hard reset copy it across, and `useSettings` is a thin facade over the
+  engine's setters. Do not add settings as root properties of the world.
 
 ## Debug Conditional Pattern
 
@@ -535,10 +299,8 @@ the dead branches, so nothing debug-only ships to production.
 
 ## Coding Conventions
 
-### Style Rules
-ESLint enforces style (semicolons, two-space indent, single quotes, braces for
-multi-line bodies, `prefer-const`); `npm run lint:fix` applies it. Use
-`console.info` for intentional game-event logging; `console.log` is rejected.
+ESLint enforces style; `npm run lint:fix` applies it. Use `console.info` for
+intentional game-event logging.
 
 ### Comments and Docs Describe the Present
 - Code comments, doc comments, tests' comments, `game_design/` and `ux_design/` docs
@@ -567,12 +329,6 @@ multi-line bodies, `prefer-const`); `npm run lint:fix` applies it. Use
 
 ## Troubleshooting
 
-Start with the browser console and network tabs, then `npm run lint` and
-`npm run typecheck`. If the dev server misbehaves, stop it, `npm run clean` and
-restart; if that fails, `npm run clean-all`, `npm install`, `npm run dev`.
-
-A browser error like `The requested module '.../node_modules/.vite/deps/<pkg>.js?v=<hash>'
-doesn't provide an export named: '<name>'` means a **stale optimized
-dependency** in `node_modules/.vite`; `npm run clean` and restart. A package in
-`node_modules/.vite/deps/_metadata.json` that is absent from `package.json` is
-the stale one.
+A browser error like `.../node_modules/.vite/deps/<pkg>.js doesn't provide an
+export named '<name>'` is a stale optimized dependency: `npm run clean` and
+restart the dev server.

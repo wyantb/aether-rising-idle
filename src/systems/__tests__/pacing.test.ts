@@ -12,7 +12,7 @@ import type { SavePayload } from '../../types/saveFile.js';
 
 /**
  * Pacing bands, executed. The policy and simulator live in pacingSim.ts;
- * see the "Pacing sim model" section of AGENTS.md for the methodology. A
+ * see the header of `pacingSim.ts` for the methodology. A
  * balance change that pushes a milestone out of its band fails here.
  */
 
