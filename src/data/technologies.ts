@@ -691,6 +691,7 @@ export const TECHNOLOGIES = {
     infinite: true,
     scaleFactor: 2.5,
     aetherTech: true,
+    triggersStory: STORIES.divinerDedication.id,
   }),
   divination_heavens: makeTech({
     id: 'divination_heavens',
@@ -876,6 +877,7 @@ export const TECHNOLOGIES = {
     infinite: true,
     scaleFactor: 2.5,
     divinetech: true,
+    triggersStory: STORIES.ritesOfBlessing.id,
   }),
   steam_parts: makeTech({
     id: 'steam_parts',
@@ -1023,6 +1025,7 @@ export const TECHNOLOGIES = {
     infinite: true,
     scaleFactor: 2,
     aetherTech: true,
+    triggersStory: STORIES.aetherCrystallization.id,
   }),
   rocketry: makeTech({
     id: 'rocketry',

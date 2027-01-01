@@ -102,11 +102,15 @@ export const STORIES = {
     text: 'Actually working with this influence converter in your lab manages to be slow, painful. It resonated with the gnomes; it may yet resonate with your own people, yet...it\'s frustrating, yet again. It hardly seems to have some real, physical effect that you can see and measure. You just sense it, with some sixth sense, doing...something.\n\nSomething. Fantastic. All your powers of observation; all your tools; all your knowledge - something. In a quiet moment, you put your hands on the converter, lean on it, and curse in desperation. "BULL, I MUST know! This device has a purpose, I WILL see into it!"\n\nA moment of weakness. You close your eyes for a moment; you feel...tired. Drained. As you slump to the floor, you bump a cloudy gem on the floor. Confusing; it wasn\'t there before. Picking it up, you can see - you can intuit the flow of the land, you sense where there are different pockets of materials, so much data your mind just digests fluidly. You stop focusing through the gem; if you set this on a staff, perhaps your people could work it as well for greater finds. Perhaps there are yet more people, and rare resources like oil, to be found.\n\nSo. The converter helps make your people\'s faith material. You smirk. Power. That will do.',
     hint: 'Next loop you\'ll want to use this diviner\'s staff (Diviner Dedication research -> Scrying Pavilion building -> Diviner job) to find village 5, which you must befriend for new skills for Dr Aether, while in parallel building up some Blessings using the Per-Thoth device (Rites of Blessing research -> Sanctum building -> Acolyte job) to allocate for the loop after. This tradeoff is as designed - deciding what to optimize for _within_ a loop, to better prepare for _future_ loops and achieve some goal - this is an intentional recurring design element of the game.',
   },
-  // TODO BRIAN: story beat for the first time Diviner Dedication (`diviner_dedication`) is ever
-  // researched. Diviners compete with shamans for aether, but running both is still viable.
-  // TODO BRIAN: story beat for the first time Rites of Blessing (`rites_of_blessing`) is ever
-  // researched. Each Blessing finished in a loop makes the next one cost 10x the influence
-  // (`BLESSING_COST_MULTIPLIER`); the count starts over at time travel.
+  divinerDedication: {
+    id: 'story-diviner-dedication',
+    text: 'You find that your diviners seem to work best with full access to the world aether, with no shamans or others also making use of it. But aether also, as you\'ve already observed, naturally dissipates; running both captures more of the ambient pulses. You\'ll have to decide which jobs to prioritize... A natural enemy of industrialization. You frown. There must be something you can learn, from other peoples here, to capture more aether; it\'s impractical for your people to wander in anarchy to travel with the pulses.',
+  },
+  ritesOfBlessing: {
+    id: 'story-rites-of-blessing',
+    text: 'Your most devoted people can create Blessings, working as Acolytes, it seems. You\'ll need more knowledge to make more interesting equipment, and it\'s all such a fleeting power, but with some foresight, you\'re sure to achieve greater heights. You know it, deep in your heart.',
+    hint: 'This is one realization of the within-loop optimization design element. Acolytes consume your Influence to build Blessings, which scale at 10x cost; by spending those Blessings on chosen Equipment, in your lab/when time travelling, you can optimize towards a particular goal. Assuming you\'re at loop 4 in the \'designed\' sequence from the FAQ, 2 Blessings here + village 5 friendly will get you a Aether Crystallizer. Next loop you\'ll focus on powering those jobs - no shamans or diviners - to prepare for a grand goal and unlocking Challenges.',
+  },
   village5: {
     // FAQ order - discovered & friendly in loop4
     id: 'story-village-5',
@@ -122,6 +126,10 @@ export const STORIES = {
   // TODO BRIAN: story beat for the first time Aether Crystallization (`aether_crystallization`)
   // is ever researched. Crystallizers are worth min-maxing. Hint: a target of 383 aether
   // crystals, which buys 28 diffused aether (`getAetherFloorCost`).
+  aetherCrystallization: {
+    id: 'story-aether-crystallization',
+    text: 'story-aether-crystallization', // TODO BRIAN: placeholder story text.
+  },
   divineOil: {
     id: 'story-divine-oil',
     text: 'Ah, oil. The stuff of wars, both to control and to feed the engine of logistical excellence. You could recognize the viscous liquid in any universe. And as you\'ve come to expect - of course, nothing is simple, not here - oil seems to diffuse when exposed to the air here. Some dissipating effect from the aether? Perhaps less of it drifts underground? Whatever the case, you\'ll need more tools to make use of it. You\'ll find a way; of that, by now, you\'re sure. This gives you renewed hope you could build rockets and access space, discover more properties of how this universe functions.',
@@ -135,7 +143,7 @@ export const STORIES = {
     // FAQ order - discovered & friendly in loop5
     id: 'story-village-6-friendly',
     text: '(Atlantis) Infused oil, infused steel - with a sample of these goods in hand, and your increasingly powerful Influence domain, your admiration becomes mutual. They have deeply studied the aether, and are the rare society that have avoided the gaze of any demigods to date. They bring a unique perspective to your powers; working with a few of their experts, you gauge the depth of the gnomes\' influence converter and your other works; you sense there\'s a way for your most connected devotees to boost any infusion works you set your mind to.\n\nOil; steel; engines. Your mind churns. It will require some prep, the aether of this world is thin for the ambition you have in mind, but possible. You\'re convinced: you will put a devoted man or woman in space.',
-    hint: 'If you\'ve built Monuments to taste, have some decent storage of Aether Crystals (276 is enough to grant 25 Diffused Aether in the next loop; 455 for 30 Diffused Aether; costs increase from there), and some Blessings (at least 3 recommended - the diviner\'s staff is required for oil, and two Aether Siphons are worth buying to make Aether notably more available), you\'re ready to rebirth and tackle space.',
+    hint: 'If you\'ve built Monuments to taste, have some decent storage of Aether Crystals (276 is enough to grant 25 Diffused Aether in the next loop; 456 for 30 Diffused Aether; costs increase from there), and some Blessings (at least 3 recommended - the diviner\'s staff is required for oil, and two Aether Siphons are worth buying to make Aether notably more available), you\'re ready to rebirth and tackle space.',
   },
   rocketStudy: {
     id: 'story-rocket-study',
