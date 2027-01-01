@@ -9,7 +9,7 @@
  * by passing `this.state`. The store passes its reactive `state` proxy.
  */
 
-import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost, getBuildingCap } from '../data/buildings.js';
+import { BUILDING_TYPES, type BuildingType, getBuildingDisplayName, getHousingUpgradeBonus, getBuildingType, getBuildingScaledCost, getBuildingCap, getEffectiveStorageBonus } from '../data/buildings.js';
 import { TECHNOLOGIES, getTechCostAtLevel, getTechCostFactorAtLevel, getTechnology } from '../data/technologies.js';
 import type { Technology, TechnologyId } from '../data/technologies.js';
 import { getAvailableJobIds, BUILDING_FOR_JOB, JOBS } from '../data/jobs.js';
@@ -33,7 +33,7 @@ import {
 } from '../data/monuments.js';
 import type { Resource } from '../types/worldState.js';
 import type { CappedResource, ResourceCategory, ResourceEntry, ResourceEnum } from '../data/resources.js';
-import { CAPPED_RESOURCES, RESOURCES } from '../data/resources.js';
+import { CAPPED_RESOURCES, RESOURCES, RESOURCE_DISPLAY_ORDER } from '../data/resources.js';
 import { getActiveChallengeState, getChallengeLivesBonusState, getChallengePopulationCapState, getChallengeStorageMultiplierState } from './challenges.js';
 import {
   CITY_VAULT_FLAT_STORAGE,
@@ -1309,6 +1309,54 @@ function getStorageBoostMultiplier(state: WorldState, buildingId: string): numbe
   }
 
   return 1 + boost;
+}
+
+/** One end of a per-copy storage range: the amount and the resources that get it. */
+export interface StorageRangeEnd {
+  amount: number;
+  resources: CappedResource[];
+}
+
+/** What one copy of a building adds to storage caps, smallest to largest. */
+export interface PerCopyStorageRange {
+  min: StorageRangeEnd;
+  max: StorageRangeEnd;
+  /** The `storageBoosts` multiplier, already included in both amounts. */
+  boost: number;
+}
+
+/**
+ * The smallest and largest amounts one copy of a building adds to the caps of
+ * the unlocked resources it stores, with every multiplier on the cap applied.
+ * Null when it stores nothing unlocked.
+ */
+export function getPerCopyStorageRangeState(
+  state: WorldState,
+  buildingId: string,
+): PerCopyStorageRange | null {
+  const type = getBuildingType(buildingId);
+  if (!type) {return null;}
+
+  const bonus = getEffectiveStorageBonus(type, getResearchedSetState(state));
+  const boost = getStorageBoostMultiplier(state, buildingId);
+  const amounts: Array<[CappedResource, number]> = [];
+  for (const key of RESOURCE_DISPLAY_ORDER) {
+    const resource = key as CappedResource;
+    const base = bonus[resource] ?? 0;
+    if (base <= 0 || getMaxStorageState(state, resource) <= 0) {continue;}
+    amounts.push([resource, base * boost
+      * getFaithStorageMultiplierState(state, resource)
+      * getChallengeStorageMultiplierState(state, resource)]);
+  }
+  if (amounts.length === 0) {return null;}
+
+  const end = (amount: number): StorageRangeEnd => ({
+    amount,
+    resources: amounts.filter(([, value]) => value === amount).map(([resource]) => resource),
+  });
+  const values = amounts.map(([, value]) => value);
+
+  return { min: end(Math.min(...values)), max: end(Math.max(...values)), boost };
 }
 
 function computeMaxStorage(state: WorldState, resource: CappedResource): number {

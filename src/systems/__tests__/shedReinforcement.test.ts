@@ -147,6 +147,28 @@ describe('shed storage upgrades', () => {
     expect(shedContribution('wood', 1, techs, 2)).toBeCloseTo(plain * (1 + 2 * boost));
   });
 
+  it('the per-copy range is what one shed adds to the unlocked caps, boost included', () => {
+    expect.assertions(4);
+    const techs: TechnologyId[] = ['clay_making', 'bronze_alloy', 'mining', 'bronze_reinforcement'];
+    const engine = new GameEngine(createTestWorld({
+      buildings: ['shed', 'pottery_studio', 'pottery_studio'],
+      researchedTechs: techs,
+    }));
+    const { min, max, boost } = engine.getPerCopyStorageRange('shed')!;
+
+    expect(boost).toBeCloseTo(1 + 2 * getBuildingType('pottery_studio')!.storageBoosts!['shed']!);
+    expect(min.amount).toBeCloseTo(shedContribution(min.resources[0]!, 1, techs, 2));
+    expect(max.amount).toBeCloseTo(shedContribution(max.resources[0]!, 1, techs, 2));
+    expect(max.resources).toContain('wood');
+  });
+
+  it('the per-copy range leaves out locked resources', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({ buildings: ['shed'] }));
+
+    expect(engine.getPerCopyStorageRange('shed')!.min.resources).not.toContain('clay');
+  });
+
   it('the storage breakdown includes the reinforced bonus', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({

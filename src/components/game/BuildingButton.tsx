@@ -13,10 +13,26 @@ import type { BuildingType } from '../../data/buildings.js';
 import type { Resource } from '../../types/worldState.js';
 import { getFocusedResource } from '../../hooks/useResourceFocus.js';
 import { timeToIncome, timeToAvailable, biggestBlocker, formatTime } from '../../utils/formatTimeToAfford.js';
+import { formatExact } from '../../utils/formatNumber.js';
+import type { PerCopyStorageRange } from '../../systems/engineLogic.js';
 import SteamParticles from './SteamParticles.js';
 import DivineParticles from './DivineParticles.js';
 import { BUILDING_JOB_MAP } from '../../data/jobs.js';
 import { RESOURCE_DISPLAY_ORDER, RESOURCES, type ResourceEnum } from '../../data/resources.js';
+
+const resourceNames = (keys: ResourceEnum[]): string =>
+  keys.map((key) => RESOURCES[key].name.toLowerCase()).join(', ');
+
+const shedStorageText = ({ min, max, boost }: PerCopyStorageRange): string => {
+  const amounts = min.amount === max.amount
+    ? `Per shed, boosts ${resourceNames(min.resources)} storage caps by ${formatExact(max.amount)}.`
+    : `Per shed, boosts storage caps by between ${formatExact(min.amount)} (${resourceNames(min.resources.slice(0, 1))}) and ${formatExact(max.amount)} (${resourceNames(max.resources.slice(0, 1))}).`;
+  if (boost === 1) {
+    return amounts;
+  }
+
+  return `${amounts}\n\nThese amounts already include Pottery Studios' ${formatExact(boost)}x boost.`;
+};
 
 /**
  * One building's build button and its tooltip. The Buildings tab lists these
@@ -163,7 +179,16 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
               }}
             </For>
           </div>
-          <Show when={getEffectiveStorageBonus(props.type, researchedTechs())}>
+          {/* The shed stores too many resources to list, so it gets one line. */}
+          <Show when={props.type.id === 'shed' && gameState.getPerCopyStorageRange(props.type.id)}>
+            {(range) => (
+              <>
+                <div class="tooltip-divider" />
+                <div class="tooltip-storage">{shedStorageText(range())}</div>
+              </>
+            )}
+          </Show>
+          <Show when={props.type.id !== 'shed' && getEffectiveStorageBonus(props.type, researchedTechs())}>
             {(bonus) => {
               const entries = Object.entries(bonus())
                 .filter(([, v]) => v && (v as number) > 0) as [ResourceEnum, number][];
@@ -191,7 +216,8 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
                 : `Friendly villages: ${friendlyCount()} — ${buildRemaining()} more can be built.`}
             </div>
           </Show>
-          <Show when={capRemaining() !== Number.POSITIVE_INFINITY}>
+          {/* The shed shows its building limit only once it is reached. */}
+          <Show when={capRemaining() !== Number.POSITIVE_INFINITY && (props.type.id !== 'shed' || capBlocked())}>
             <div class="tooltip-divider" />
             <div class="tooltip-requirement">
               {capBlocked()

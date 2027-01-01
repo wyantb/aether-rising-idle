@@ -88,6 +88,12 @@ bonus, not just the base. The boost follows the building, whether or not a
 ceramist works there, so moving ceramists between jobs leaves storage caps
 alone.
 
+The shed's tooltip sums its storage up in one line, the smallest and largest
+amount one shed adds to an unlocked cap with every cap multiplier applied, plus
+the studio boost when there is one. It shows the building limit only once the
+limit is reached. The exact cap of each resource, by source, is in that
+resource's amount tooltip.
+
 ## The Glass / Observatory chain (Classical Age)
 
 Three Classical-era buildings form the chain that ends in the time travel
