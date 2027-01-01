@@ -22,7 +22,7 @@ const FaqView: Component = () => (
         <p>Third loop FP buys: I recommend "Foundation - Research Cap"</p>
         <p>Fourth loop: this is the first loop you&apos;ll be granted a Blessed item - a diviner&apos;s staff. (Assuming you reached the gnome village last loop). Village 5 discovery will require that you made use of a fair amount of diviner-boosted exploration time (it&apos;s the steepest maps cost yet to find them anyway, you will want them boosting your explorers). It&apos;s also the first loop you have three loop layers of influence, powering up each of your monuments and therefore influence production. Power your diviner, get village 5 discovered and friendly, all while pursuing additional temples. Get an acolyte running ASAP; for best results you want 3 Blessings for buys this loop. This is the first loop I built more than one of any monument, as my loops were getting longer to reach the new heights. Should be doable in...3h? (My test loop was slow because I left the game sitting at misc points without pursuing any coherent goal)</p>
         <p>Fourth loop FP buys: I recommend "Foundation - Storage" and "Forge Devotion(1)". Then the diviner&apos;s staff and aether crystallizer. Loop 5 was my final designed setup loop before we gun for space in loop 6.</p>
-        <p>Fifth loop: climb high, build strong! In the timing you&apos;ll hit here, 2 of each monument will serve you well for the FP boosts at count 1,2,4 etc. And get crystallizers up and running as quick as you can, except when working towards infused oil. Only run the steam/diviner/infuser triad for the minimum amount of time to make village6 friendly; I was&apos;nt aiming for more than that. In general with each new earlygame loop the space of good options to FP-buy/work to expands - it would definitely be plausible, for example, to setup an overnight loop to get 4 Blessings and therefore additional aether to work worth with for next loop. In any case - with village 6 friendly, 6 monuments worth of FP gains, a healthy world influence, at least 3 Blessings, and a decent bank of aether crystals to diffuse in the next loop, you&apos;re ready to tackle the quest for space. I completed loop5 around the 3h 45min mark; taking more time to build more crystallized aether will make the next loop more efficient is worth it.</p>
+        <p>Fifth loop: climb high, build strong! In the timing you&apos;ll hit here, 2 of each monument will serve you well for the FP boosts at each one built. And get crystallizers up and running as quick as you can, except when working towards infused oil. Only run the steam/diviner/infuser triad for the minimum amount of time to make village6 friendly; I was&apos;nt aiming for more than that. In general with each new earlygame loop the space of good options to FP-buy/work to expands - it would definitely be plausible, for example, to setup an overnight loop to get 4 Blessings and therefore additional aether to work worth with for next loop. In any case - with village 6 friendly, 6 monuments worth of FP gains, a healthy world influence, at least 3 Blessings, and a decent bank of aether crystals to diffuse in the next loop, you&apos;re ready to tackle the quest for space. I completed loop5 around the 3h 45min mark; taking more time to build more crystallized aether will make the next loop more efficient is worth it.</p>
         <p>Fifth loop FP buys: I recommend "Foundation - Infusion Cantors", "Scientific Devotion(1)", and "Single Yield - Coal" 1-3. Then the diviner&apos;s staff and two aether siphons. Convert max crystallized aether to diffused aether for this birth - at least 25 or so (that&apos;s 276 Aether Crystals).</p>
         <p>Sixth loop: to space we go! This is a big balancing act - doing the usual buildup of 2/2/x monuments and finishing out the research tree is expected. Then, assuming you reached village6 before, aether is the big limiter for building the multipart rocket; you need to have a single diviner and steam engineer staffed to source oil; you need steel and oil both getting infused at max possible rates (hence the diffused aether and aether sipon); you&apos;ve got a lot of rocket parts to build. I ran the rocket build and some extra temple builds (for the FP) overnight; 10h 47min or so loop timing.</p>
         <p>Sixth loop FP buys: it&apos;s up to you, now! I went with production influence (later QoL buys), and started a BRC (Basic Restart Challenge) - just remember your ABCs at this point - Always Be Challenging. (At least, in spirit; the demo doesn&apos;t have enough challenges to meaningfully support this beyond a few days, yet. Call that a TODO)</p>
@@ -35,17 +35,17 @@ const FaqView: Component = () => (
         <p>Otherwise... Yeah, relatable. I do recommend paying attention to story hints, though, even if you&apos;re not particularly into the story; some mechanics benefit from preparation in loop N-2, to perform a prep task in N-1, to achieve a final goal in loop N. The hints describe these goals in addition to the designed sequence above. Without further interruption...</p>
         <p>Loop 1:</p>
         <ul>
-          <li>Achieve: Village 1 friendly, first monument built. ~1h 30min.</li>
+          <li>Achieve: Village 1 friendly, first monument built (1/0/0). ~1h 30min.</li>
           <li>Buy: "Foundation - Steel" and "Foundation - Productivity".</li>
         </ul>
         <p>Loop 2:</p>
         <ul>
-          <li>Achieve: Village 1-3 friendly, first and second monument built (only 1 copy each). ~1h 50min.</li>
+          <li>Achieve: Village 1-3 friendly, first and second monument built (1/1/0). ~1h 50min.</li>
           <li>Buy: "Foundation - Shamanist Aether Rituals" and "Foundation - Craftsmanship".</li>
         </ul>
         <p>Loop 3:</p>
         <ul>
-          <li>Achieve: Village 1-4 friendly, first through third monuments built (only 1 copy each). ~2h 10min.</li>
+          <li>Achieve: Village 1-4 friendly, first through third monuments built (1/1/1). ~2h 10min.</li>
           <li>Buy: "Foundation - Research Cap"</li>
         </ul>
         <p>Loop 4:</p>
@@ -56,11 +56,12 @@ const FaqView: Component = () => (
         <p>Loop 5:</p>
         <ul>
           <li>Achieve: Village 1-6 friendly. 6 monuments built in total (2/2/2). 3 Blessings. &gt;= 276 aether crystals made. ~3h 45min.</li>
-          <li>Buy: "Foundation - Storage" and "Forge Devotion(1)". Equipment: Diviner&apos;s staff and two Aether Siphons. Aether Crystal: convert all to diffused aether.</li>
+          <li>Buy: "Foundation - Infusion Cantors", "Scientific Devotion(1)", and "Single Yield - Coal" 1-3. Equipment: Diviner&apos;s staff and two Aether Siphons. Aether Crystal: convert all to diffused aether.</li>
         </ul>
         <p>Loop 6:</p>
         <ul>
           <li>Achieve: the BIG project. Could be done overnight nicely. Doable in 6h for sure, but your timing will vary based on the quality of your prep.</li>
+          <li>Buy: I went for "Production Influence" but there are a lot of good choices at this point, including the QoL series.</li>
         </ul>
       </div>
     </details>
