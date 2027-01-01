@@ -279,6 +279,13 @@ pool's ratios; with none, the pool's own apply. Nothing is mixed between lists.
 A new priority starts as a copy of the pool's ratios. The research pool has no
 priorities.
 
+A priority is listed only once the player has seen, in any loop, what its
+condition names: every monument or tech of an "all of", one of an "any of" or a
+"short of", the project's tech (`isJobPoolConditionSeenState`). A hidden one
+cannot hold, keeps its place in the order (the arrows trade places with the
+next listed one), and is exported and imported like any other. The editor
+offers only seen resources, monuments, projects and techs.
+
 The conditions (`JobPoolConditionSchema`):
 
 - **Short of** one or more resources: some entry of the building queue needs
@@ -300,7 +307,13 @@ over between loops like every setting.
 **Settings → Saves & Data** exports every pool's ratios and priorities as a
 readable JSON file and imports one after a confirm (`jobPoolConfig.ts`). An
 import replaces those for the pools in the file and touches nothing else,
-the pool switches included.
+the pool switches included. A file with anything wrong in it is refused whole, with the
+first fault named: an unknown or missing entry, a ratio that is not a whole
+number from 0 to `MAX_JOB_POOL_RATIO`, an unknown resource, monument or
+technology, or a repeated priority id. A resource a ratio list leaves out is 0.
+
+A 0.4.2 save whose stored ratios for a pool are exactly that version's defaults
+loads with the current defaults (`upgradeJobPoolRatios`), once.
 
 ### Pool wants and the queue button
 

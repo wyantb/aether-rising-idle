@@ -118,8 +118,9 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
         id: 'builtin_forge',
         name: 'Building the Grand Forge',
         condition: { kind: 'buildingAny', monumentIds: ['temple_of_the_grand_forge'] },
-        // The manufactured part of the Grand Forge's bill, scaled so the largest is 100.
-        ratios: { clay: 0, bronze: 100, paper: 0, iron: 100, concrete: 85, glass: 33, steel: 0, brass: 0, steam_parts: 0 },
+        // The manufactured part of the Grand Forge's bill, scaled so the largest is 100, with
+        // a little clay and paper so neither stops.
+        ratios: { clay: 20, bronze: 100, paper: 20, iron: 100, concrete: 85, glass: 33, steel: 0, brass: 0, steam_parts: 0 },
       },
       {
         id: 'builtin_unknown_or_muse',

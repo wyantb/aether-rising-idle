@@ -731,6 +731,11 @@ export const SettingsSchema = z.object({
    */
   particleEffects: z.boolean().default(true),
   /**
+   * Whether the pools' stored ratios have been brought over from the 0.4.2
+   * defaults (see `upgradeJobPoolRatios`). False only in a save without it.
+   */
+  jobPoolRatiosUpgraded: z.boolean().default(false),
+  /**
    * The resource view each viewport breakpoint uses: the list or the grid,
    * beside the tabs or above them. The breakpoint is picked by viewport width.
    */
@@ -1035,6 +1040,7 @@ export const createInitialState = (): WorldState => {
       shortTabLabels: false,
       resourceTabIcons: true,
       particleEffects: true,
+      jobPoolRatiosUpgraded: true,
       resourceViews: { ...DEFAULT_RESOURCE_VIEWS },
       resourceGridScheme: DEFAULT_GRID_SCHEME,
       colorPalette: DEFAULT_COLOR_PALETTE,

@@ -22,10 +22,10 @@ const JobPoolConfigFile: Component = () => {
   };
 
   const readFile = async (file: File) => {
-    const config = parseJobPoolConfig(await file.text());
-    setPending(() => config);
+    const result = parseJobPoolConfig(await file.text());
+    setPending(() => result.ok ? result.config : undefined);
     // TODO BRIAN
-    setMessage(config ? '' : 'That file is not a job pool setup.');
+    setMessage(result.ok ? '' : `Nothing was imported. That file is not a valid job pool setup: ${result.error}.`);
   };
 
   // TODO BRIAN: the buttons, the confirm and the result line.

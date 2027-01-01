@@ -1,7 +1,7 @@
 import { createSignal, createMemo } from 'solid-js';
 import type { JobWarning } from '../systems/jobWarnings.js';
 import { createStore } from 'solid-js';
-import type { WorldState, Resource, Stats, Village, JobPoolPriority, Settings } from '../types/worldState.js';
+import type { WorldState, Resource, Stats, Village, JobPoolPriority, JobPoolCondition, Settings } from '../types/worldState.js';
 import type { Breakpoint, ColorPalette, FontChoice, GridScheme, JobPoolBalanceMode, ResourceViewMode } from '../data/settings.js';
 import { createInitialState } from '../types/worldState.js';
 import { JOB_POOLS, clampJobPoolRatio, copyJobPoolPriority, copyJobPoolSettings, getJobPoolMembers, getPoolOfJob } from '../data/jobPools.js';
@@ -2071,6 +2071,17 @@ export const useGameState = () => {
   const getJobPoolPriorities = (poolId: string): readonly JobPoolPriority[] =>
     state.settings.jobPools[poolId]?.priorities ?? [];
 
+  /** Whether a condition names only things the player may be shown. */
+  const isJobPoolConditionSeen = (condition: JobPoolCondition): boolean => {
+    void state.researchedTechnologies.length;
+    void state.prestige.discoveredTechnologies.length;
+
+    return gameEngine.isJobPoolConditionSeen(condition);
+  };
+
+  const getVisibleJobPoolPriorities = (poolId: string): readonly JobPoolPriority[] =>
+    getJobPoolPriorities(poolId).filter((priority) => isJobPoolConditionSeen(priority.condition));
+
   /** The id of the priority a pool is using now. */
   const getActiveJobPoolPriorityId = (poolId: string): string | undefined => {
     // The engine decides from its own state; these reads make the answer reactive.
@@ -2536,6 +2547,8 @@ export const useGameState = () => {
     setJobPoolRatio,
     resetJobPoolRatios,
     getJobPoolPriorities,
+    getVisibleJobPoolPriorities,
+    isJobPoolConditionSeen,
     getActiveJobPoolPriorityId,
     addJobPoolPriority,
     updateJobPoolPriority,

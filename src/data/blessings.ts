@@ -14,6 +14,8 @@ import type { InfluenceKey } from './monuments.js';
 export const BLESSING_PROJECT = {
   id: 'channelling_blessings',
   jobId: 'acolyte',
+  /** The tech that opens the project. */
+  requiresTech: 'rites_of_blessing',
 } as const;
 
 /**

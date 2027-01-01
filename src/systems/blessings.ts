@@ -4,7 +4,7 @@
  * a tick's bill is drawn from. The engine owns the writes. See
  * `game_design/blessings.md`.
  */
-import { BLESSING_BASE_INFLUENCE_COST, BLESSING_PROGRESS_PER_SECOND, BLESSING_SOURCE_INFLUENCES, BLESSING_COST_MULTIPLIER } from '../data/blessings.js';
+import { BLESSING_PROJECT, BLESSING_BASE_INFLUENCE_COST, BLESSING_PROGRESS_PER_SECOND, BLESSING_SOURCE_INFLUENCES, BLESSING_COST_MULTIPLIER } from '../data/blessings.js';
 import type { InfluenceKey } from '../data/monuments.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import type { WorldState } from '../types/worldState.js';
@@ -14,7 +14,7 @@ import { JOB_STATS } from '../data/jobs.js';
 
 /** Whether the Rites of Blessing tech is researched, so the project shows in the City Center. */
 export function isBlessingAvailableState(state: WorldState): boolean {
-  return isTechnologyResearchedState(state, 'rites_of_blessing');
+  return isTechnologyResearchedState(state, BLESSING_PROJECT.requiresTech);
 }
 
 /**

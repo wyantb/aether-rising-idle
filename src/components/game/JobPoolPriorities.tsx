@@ -9,7 +9,7 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
   const gameState = getGameState();
   const [editing, setEditing] = createSignal<string | undefined>(undefined);
 
-  const priorities = () => gameState.getJobPoolPriorities(props.poolId);
+  const priorities = () => gameState.getVisibleJobPoolPriorities(props.poolId);
   const find = (id: string) => priorities().find((priority) => priority.id === id);
   const isActive = (id: string) => gameState.getActiveJobPoolPriorityId(props.poolId) === id;
 

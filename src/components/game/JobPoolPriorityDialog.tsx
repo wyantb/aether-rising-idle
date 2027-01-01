@@ -18,8 +18,12 @@ const CONDITION_LABELS: Record<JobPoolCondition['kind'], string> = {
   project: 'Building a project',
 };
 
-const freshCondition = (kind: string): JobPoolCondition => {
-  if (kind === 'project') {return { kind, project: 'rocket' };}
+// TODO BRIAN
+const PROJECT_LABELS = { rocket: 'Rocket', blessings: 'Channelling Blessings' };
+type Project = keyof typeof PROJECT_LABELS;
+
+const freshCondition = (kind: string, project: Project): JobPoolCondition => {
+  if (kind === 'project') {return { kind, project };}
   if (kind === 'buildingAny' || kind === 'buildingAll') {return { kind, monumentIds: [] };}
   if (kind === 'researched') {return { kind, techIds: [] };}
 
@@ -41,11 +45,26 @@ const JobPoolPriorityDialog: Component<{
   const gameState = getGameState();
 
   const priority = () => gameState.getJobPoolPriorities(props.poolId).find((entry) => entry.id === props.priorityId);
-  const resources = () => getJobPoolMembers(props.poolId).map((member) => member.resource);
+  // Only what the player has seen in some loop is offered, so the lists give nothing away.
+  const resourceSeen = (id: string): boolean => gameState.isJobPoolConditionSeen({ kind: 'short', resources: [id] });
+  const resources = () => getJobPoolMembers(props.poolId).map((member) => member.resource).filter(resourceSeen);
+  const monuments = () => MONUMENTS
+    .filter((monument) => gameState.isJobPoolConditionSeen({ kind: 'buildingAll', monumentIds: [monument.id] }));
+  const projects = () => (Object.keys(PROJECT_LABELS) as Project[])
+    .filter((project) => gameState.isJobPoolConditionSeen({ kind: 'project', project }));
+  // A kind with nothing to pick is left out, unless this priority already uses it.
+  const kinds = () => (Object.entries(CONDITION_LABELS) as [JobPoolCondition['kind'], string][]).filter(([kind]) => {
+    if (kind === priority()?.condition.kind || kind === 'short') {return true;}
+    if (kind === 'project') {return projects().length > 0;}
+    if (kind === 'researched') {return gameState.state.prestige.discoveredTechnologies.length > 0;}
+
+    return monuments().length > 0;
+  });
   // The resources of jobs whose building stands, and any this priority sets apart from the pool's own ratio.
   const rows = () => getJobPoolMembers(props.poolId)
     .filter((member) => (gameState.state.jobs[member.jobId]?.capacity ?? 0) > 0
-      || (priority()?.ratios[member.resource] ?? 0) !== gameState.getJobPoolRatio(props.poolId, member.resource))
+      || (resourceSeen(member.resource)
+        && (priority()?.ratios[member.resource] ?? 0) !== gameState.getJobPoolRatio(props.poolId, member.resource)))
     .map((member) => ({ key: member.resource, label: RESOURCES[member.resource].name }));
 
   const update = (changes: Parameters<typeof gameState.updateJobPoolPriority>[2]) => {
@@ -74,7 +93,6 @@ const JobPoolPriorityDialog: Component<{
   };
   const setTech = (id: string, on: boolean) => update({ condition: { kind: 'researched', techIds: toggled(techIds(), id, on) } });
   const techName = (id: string): string => getTechnology(id)?.name ?? id;
-  // Only techs the player has seen in some loop, so the list gives nothing away.
   const addableTechs = () => [...gameState.state.prestige.discoveredTechnologies]
     .filter((id) => !techIds().includes(id))
     .sort((a, b) => techName(a).localeCompare(techName(b)));
@@ -98,9 +116,9 @@ const JobPoolPriorityDialog: Component<{
           id="pool-priority-condition"
           class="settings-input pool-priority-text"
           value={priority()?.condition.kind ?? 'short'}
-          onChange={(e) => update({ condition: freshCondition(e.currentTarget.value) })}
+          onChange={(e) => update({ condition: freshCondition(e.currentTarget.value, projects()[0] ?? 'rocket') })}
         >
-          <For each={Object.entries(CONDITION_LABELS)}>
+          <For each={kinds()}>
             {([kind, label]) => <option value={kind}>{label}</option>}
           </For>
         </select>
@@ -128,13 +146,14 @@ const JobPoolPriorityDialog: Component<{
             value={(priority()?.condition as { project?: string } | undefined)?.project ?? 'rocket'}
             onChange={(e) => update({ condition: { kind: 'project', project: e.currentTarget.value === 'blessings' ? 'blessings' : 'rocket' } })}
           >
-            <option value="rocket">Rocket</option>
-            <option value="blessings">Channelling Blessings</option>
+            <For each={projects()}>
+              {(project) => <option value={project}>{PROJECT_LABELS[project]}</option>}
+            </For>
           </select>
         </div>
       </Show>
       <Show when={priority()?.condition.kind === 'buildingAny' || priority()?.condition.kind === 'buildingAll'}>
-        <For each={MONUMENTS}>
+        <For each={monuments()}>
           {(monument) => (
             <label class="dialog-row pool-check pool-priority-pick">
               <span>{monument.name}</span>

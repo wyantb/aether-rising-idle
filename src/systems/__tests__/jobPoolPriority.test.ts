@@ -3,6 +3,8 @@ import GameEngine from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { BUILDING_TYPES, getBuildingScaledCost } from '../../data/buildings.js';
 import { JOB_POOLS } from '../../data/jobPools.js';
+import { MONUMENTS } from '../../data/monuments.js';
+import { ROCKET } from '../../data/rocket.js';
 import { CAPPED_RESOURCES } from '../../data/resources.js';
 import { createEnvelope, decodeEnvelopeText, deserializePayload, serializeState } from '../saveSystem.js';
 import { parseJobPoolConfig } from '../jobPoolConfig.js';
@@ -13,7 +15,7 @@ const FORGE = 'temple_of_the_grand_forge';
 const UNKNOWN = 'monument_of_the_unknown';
 const MUSE = 'temple_of_the_muse';
 const SHORT = JOB_POOLS['raw']!.builtInPriorities![0]!.id;
-const [ROCKET, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED] = JOB_POOLS['manufactured']!.builtInPriorities!.map((entry) => entry.id);
+const [ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED] = JOB_POOLS['manufactured']!.builtInPriorities!.map((entry) => entry.id);
 
 const engineWith = (buys: ('raw_job_pool' | 'manufactured_job_pool' | 'building_queue')[], overrides: WorldOverrides = {}): GameEngine => {
   const engine = new GameEngine(createTestWorld({ population: 5, ...overrides }));
@@ -83,7 +85,7 @@ describe('built-in priorities', () => {
 
     engine.loadState(deserializePayload(serializeState(state)));
 
-    expect(ids(engine, 'manufactured')).toEqual([ROCKET, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
   });
 });
 
@@ -137,8 +139,8 @@ describe('monument, research and project conditions', () => {
     state.monuments[UNKNOWN]!.building = true;
     expect(active()).toBe(ALL_THREE);
     state.rocket.building = true;
-    expect(active()).toBe(ROCKET);
-    engine.updateJobPoolPriority('manufactured', ROCKET!, { enabled: false });
+    expect(active()).toBe(ROCKET_ID);
+    engine.updateJobPoolPriority('manufactured', ROCKET_ID!, { enabled: false });
     expect(active()).toBe(ALL_THREE);
   });
 
@@ -199,31 +201,145 @@ describe('placement', () => {
   });
 });
 
+const SEES_ALL = [
+  ...MONUMENTS.flatMap((monument) => monument.requiresTechs), ...ROCKET.requiresTechs, 'learned_society', 'mining',
+];
+
+describe('priorities that name what the player has not seen', () => {
+  const listed = (engine: GameEngine): string[] => engine.getVisibleJobPoolPriorities('manufactured').map((entry) => entry.id);
+
+  it('are hidden until each is seen, and exported either way', () => {
+    expect.assertions(4);
+    const engine = engineWith(['raw_job_pool', 'manufactured_job_pool']);
+    const seen = engine.getState().prestige.discoveredTechnologies;
+    expect(listed(engine)).toEqual([]);
+
+    seen.push(...MONUMENTS.find((monument) => monument.id === MUSE)!.requiresTechs);
+    expect(listed(engine)).toEqual([OTHERS]);
+
+    const result = parseJobPoolConfig(JSON.stringify(engine.getJobPoolConfig()));
+    expect(result.ok && result.config.pools['manufactured']!.priorities.length).toBe(5);
+
+    seen.push(...SEES_ALL);
+    expect(listed(engine)).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+  });
+
+  it('keep their place when a listed one is moved past them', () => {
+    expect.assertions(2);
+    const engine = engineWith(['raw_job_pool', 'manufactured_job_pool']);
+    const seen = engine.getState().prestige.discoveredTechnologies;
+    seen.push(...MONUMENTS.find((monument) => monument.id === MUSE)!.requiresTechs, 'learned_society');
+    expect(listed(engine)).toEqual([OTHERS, LEARNED]);
+
+    engine.moveJobPoolPriority('manufactured', LEARNED!, -1);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, LEARNED, OTHERS]);
+  });
+});
+
 describe('the config file', () => {
   it('round trips ratios and priorities in order, leaving the switch alone', () => {
     expect.assertions(4);
     const source = engineWith(['raw_job_pool', 'manufactured_job_pool']);
+    source.getState().prestige.discoveredTechnologies.push(...SEES_ALL);
     source.setJobPoolRatio('manufactured', 'clay', 3);
     source.moveJobPoolPriority('manufactured', FORGE_ONLY!, -1);
-    const config = parseJobPoolConfig(JSON.stringify(source.getJobPoolConfig(), null, 2))!;
+    const result = parseJobPoolConfig(JSON.stringify(source.getJobPoolConfig(), null, 2));
+    const config = result.ok ? result.config : source.getJobPoolConfig();
 
     const target = engineWith(['raw_job_pool', 'manufactured_job_pool']);
     target.setJobPoolEnabled('manufactured', true);
-    target.deleteJobPoolPriority('manufactured', ROCKET!);
+    target.deleteJobPoolPriority('manufactured', ROCKET_ID!);
     target.applyJobPoolConfig(config);
 
     expect(target.getJobPoolRatios('manufactured')['clay']).toBe(3);
-    expect(ids(target, 'manufactured')).toEqual([ROCKET, FORGE_ONLY, ALL_THREE, OTHERS, LEARNED]);
+    expect(ids(target, 'manufactured')).toEqual([ROCKET_ID, FORGE_ONLY, ALL_THREE, OTHERS, LEARNED]);
     expect(target.isJobPoolOn('manufactured')).toBe(true);
     expect(target.getJobPoolConfig()).toEqual(source.getJobPoolConfig());
   });
 
-  it('refuses text that is not a job pool setup', () => {
-    expect.assertions(3);
-    const config = engineWith(['raw_job_pool', 'manufactured_job_pool']).getJobPoolConfig();
+  it('always reads back what the game writes', () => {
+    expect.assertions(2);
+    const engine = engineWith(['raw_job_pool', 'manufactured_job_pool', 'building_queue']);
+    // Names the game no longer knows, as an older save could hold them.
+    engine.getState().settings.jobPools['manufactured']!.ratios = { clay: 5, Clay: 100 };
+    engine.addJobPoolPriority('raw');
 
-    expect(parseJobPoolConfig('nonsense')).toBeUndefined();
-    expect(parseJobPoolConfig(JSON.stringify({ ...config, format: 'other' }))).toBeUndefined();
-    expect(parseJobPoolConfig(JSON.stringify({ ...config, pools: { nope: { ratios: {} } } }))).toBeUndefined();
+    const result = parseJobPoolConfig(JSON.stringify(engine.getJobPoolConfig()));
+    expect(result.ok).toBe(true);
+    expect(parseJobPoolConfig(JSON.stringify(engineWith([]).getJobPoolConfig())).ok).toBe(true);
+  });
+
+  it('refuses a file with anything wrong in it, and says where', () => {
+    const good = engineWith(['raw_job_pool', 'manufactured_job_pool']).getJobPoolConfig();
+    const pool = good.pools['manufactured']!;
+    const priority = pool.priorities[0]!;
+    const withPool = (changes: object): string =>
+      JSON.stringify({ ...good, pools: { ...good.pools, manufactured: { ...pool, ...changes } } });
+    const withPriority = (changes: object): string => withPool({ priorities: [{ ...priority, ...changes }] });
+
+    const cases: [string, string][] = [
+      ['nonsense', 'JSON'],
+      [JSON.stringify({ ...good, format: 'other' }), 'format'],
+      [JSON.stringify({ ...good, extra: 1 }), 'extra'],
+      [JSON.stringify({ ...good, pools: { nope: pool } }), 'pools.nope'],
+      [withPool({ ratios: { Clay: 100 } }), 'Clay'],
+      [withPool({ ratios: {} }), 'ratios'],
+      [withPool({ ratios: { clay: 101 } }), 'clay'],
+      [withPool({ ratios: { clay: -1 } }), 'clay'],
+      [withPool({ ratios: { clay: '5' } }), 'clay'],
+      [withPool({ priorities: undefined }), 'priorities'],
+      [withPool({ builtInsAdded: undefined }), 'builtInsAdded'],
+      [withPool({ builtInsAdded: ['nope'] }), 'nope'],
+      [withPool({ priorities: [priority, priority] }), 'twice'],
+      [withPriority({ ratios: { wood: 1 } }), 'wood'],
+      [withPriority({ extra: 1 }), 'extra'],
+      [withPriority({ condition: { kind: 'noMonument', monumentId: null } }), 'condition'],
+      [withPriority({ condition: { kind: 'buildingAny', monumentIds: ['nope'] } }), 'nope'],
+      [withPriority({ condition: { kind: 'researched', techIds: ['nope'] } }), 'nope'],
+      [withPriority({ condition: { kind: 'short', resources: ['wood'] } }), 'wood'],
+    ];
+
+    expect.assertions(cases.length);
+    for (const [text, where] of cases) {
+      const result = parseJobPoolConfig(text);
+      expect(result.ok ? '' : result.error).toContain(where);
+    }
+  });
+});
+
+describe('ratios stored by 0.4.2', () => {
+  const OLD_RAW = { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 };
+
+  /** A save written by `gameVersion`, without the upgrade mark, holding these raw ratios. */
+  const load = (gameVersion: string, ratios: Record<string, number>): ReturnType<typeof deserializePayload> => {
+    const payload = JSON.parse(JSON.stringify(serializeState(engineWith(['raw_job_pool']).getState())));
+    delete payload.settings.jobPoolRatiosUpgraded;
+    payload.settings.jobPools.raw = { enabled: true, ratios };
+    const loaded = decodeEnvelopeText(JSON.stringify({ ...createEnvelope(payload), gameVersion }));
+
+    return deserializePayload(loaded.ok ? loaded.envelope.state : payload);
+  };
+
+  it('become the current defaults when they are exactly the old ones', () => {
+    expect.assertions(2);
+    const state = load('0.4.2', OLD_RAW);
+
+    expect(state.settings.jobPools['raw']!.ratios).toEqual(JOB_POOLS['raw']!.defaultRatios);
+    expect(state.settings.jobPoolRatiosUpgraded).toBe(true);
+  });
+
+  it('stay when any differs, or the save is from another version', () => {
+    expect.assertions(2);
+    expect(load('0.4.2', { ...OLD_RAW, wood: 51 }).settings.jobPools['raw']!.ratios['wood']).toBe(51);
+    expect(load('0.4.1', OLD_RAW).settings.jobPools['raw']!.ratios).toEqual(OLD_RAW);
+  });
+
+  it('stay when set by hand after the upgrade', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(load('0.4.2', OLD_RAW));
+    for (const [resource, ratio] of Object.entries(OLD_RAW)) {engine.setJobPoolRatio('raw', resource, ratio);}
+    const saved = decodeEnvelopeText(JSON.stringify({ ...createEnvelope(serializeState(engine.getState())), gameVersion: '0.4.2' }));
+
+    expect(saved.ok ? deserializePayload(saved.envelope.state).settings.jobPools['raw']!.ratios : undefined).toEqual(OLD_RAW);
   });
 });

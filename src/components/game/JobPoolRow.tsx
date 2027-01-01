@@ -41,6 +41,7 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
     if (queuePlan() !== '') {return `Queue: ${queuePlan()}`;}
     if (!on()) {return 'Switch the pool on to queue its buildings.';}
     if (gameState.getBuildingQueue().length >= gameState.getBuildingQueueCap()) {return 'The building queue is full.';}
+
     return 'Nothing to queue: all jobs have enough buildings to support current requested capacity.';
   };
   const queueButton = () => (

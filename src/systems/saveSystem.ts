@@ -1,5 +1,5 @@
 import { DEFAULT_RESOURCE_VIEWS, DEFAULT_GRID_SCHEME, DEFAULT_COLOR_PALETTE, DEFAULT_FONT_CHOICE, DEFAULT_NEW_LOOP_DEFAULT_JOB, DEFAULT_JOB_POOL_BALANCE } from '../data/settings.js';
-import { copyJobPoolSettings } from '../data/jobPools.js';
+import { JOB_POOLS, copyJobPoolSettings } from '../data/jobPools.js';
 import { createInitialState } from '../types/worldState.js';
 import { createRandomSeed, isValidSeed } from './seededRandom.js';
 import type { WorldState, Settings } from '../types/worldState.js';
@@ -652,6 +652,34 @@ export const decodeEnvelope = async (text: string): Promise<LoadResult> => {
   return decodeEnvelopeText(json);
 };
 
+/** The pool ratios version 0.4.2 starts with, for the pools whose defaults differ from it. */
+const JOB_POOL_DEFAULTS_0_4_2: Record<string, Record<string, number>> = {
+  raw: { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 },
+  manufactured: { clay: 100, bronze: 12, paper: 20, iron: 12, concrete: 51, glass: 14, steel: 2, brass: 2, steam_parts: 0 },
+};
+
+/**
+ * A 0.4.2 save stores a pool's ratios once the pool is switched, changed or
+ * not. A list that is exactly that version's default becomes the current
+ * default; any other is the player's own and stays. The save is marked, so
+ * the same numbers set by hand afterwards are left alone.
+ */
+const upgradeJobPoolRatios = (payload: SavePayload, gameVersion: string): void => {
+  const settings = payload.settings;
+  if (!settings || settings.jobPoolRatiosUpgraded) {return;}
+
+  settings.jobPoolRatiosUpgraded = true;
+  if (gameVersion !== '0.4.2') {return;}
+
+  for (const [poolId, old] of Object.entries(JOB_POOL_DEFAULTS_0_4_2)) {
+    const pool = settings.jobPools[poolId];
+    const untouched = pool !== undefined
+      && Object.keys(pool.ratios).length === Object.keys(old).length
+      && Object.entries(old).every(([key, ratio]) => pool.ratios[key] === ratio);
+    if (untouched) {pool.ratios = { ...JOB_POOLS[poolId]!.defaultRatios };}
+  }
+};
+
 /**
  * Validate and version-check a decoded envelope.
  *
@@ -713,6 +741,8 @@ export const decodeEnvelopeText = (json: string): LoadResult => {
       error: `This save was made with version ${envelopeData.gameVersion}, and this game is version ${GAME_VERSION}. The rules changed too much to load it safely.`,
     };
   }
+
+  upgradeJobPoolRatios(envelopeData.state, envelopeData.gameVersion);
 
   const warning = envelopeData.gameVersion === GAME_VERSION
     ? undefined
