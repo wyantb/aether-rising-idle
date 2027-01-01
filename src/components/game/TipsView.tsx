@@ -44,6 +44,17 @@ const TipsView: Component = () => (
         <p>Doing your homework leading up to achieving a big goal, in this way (crystallizers and acolytes acting as prep for future loop) is a core design element.</p>
       </div>
     </details>
+    <details class="tips-entry">
+      <summary>Does population management get easier?</summary>
+      <div class="tips-answer">
+        <p>Easily, yes. Primarily via three interlocking upgrades, I think:</p>
+        <ul>
+          <li>Every loop you get more powerful species stats - at minimum this makes it easier to sustain every production chain because you need fractionally fewer workers to sustain the same net productivity.</li>
+          <li>FP earns you a variety of QoL purchases. Once you&apos;ve got the building queue, research queue, queue all research, and the different &apos;virtual job pools&apos;, balancing different activities is easier.</li>
+          <li>Various FP buys allow you to pursue multiple goals at once. For example, once you&apos;ve got "Foundation - Research Cap" and "Production Influence", it is practical to build monument 1 while still building up your research cap towards the other monuments and beyond. There are fewer tradeoffs in pursuing the core technologies and core 3 monuments, at that point.</li>
+        </ul>
+      </div>
+    </details>
   </div>
 );
 
