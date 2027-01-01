@@ -1,9 +1,9 @@
 # Project Conventions
 
 The game is **Aether Rising Idle**, and the repo,
-package and deploy paths are `aether-rising-idle`. Browser storage keys, the
-save format id and the export file name keep the `build-grow` spelling, so
-saves stay compatible. Player-facing text says "Aether" for the world's latent
+package, deploy paths and export file names are `aether-rising-idle`. Browser
+storage keys, the save format id and the job pool file's format id keep the
+`build-grow` spelling, so saves and exported files stay compatible. Player-facing text says "Aether" for the world's latent
 magic; internal ids, save keys and file names keep the
 older "mana" spelling (`mana_instinct`, `worldMana`, `src/data/mana.ts`, and so
 on), so saves stay compatible. Player-facing text is "Time Travel" and "Loop"

@@ -301,7 +301,10 @@ A condition with nothing picked never holds.
 A pool's `builtInPriorities` are handed out once the pool is owned (the raw one
 also needs the Building Queue buy), whichever buy comes last, and on loading a
 world that already owns them. `builtInsAdded` remembers them, so a deleted one
-does not come back. From then on they are ordinary priorities. Priorities carry
+does not come back. **Restore default job pools**, beside the export and import in
+Settings, puts every pool's ratios and priorities back to the catalog's after a
+confirm (`restoreDefaultJobPools`): priorities the player made are deleted and
+deleted built-ins return. Which pools are switched on stays. From then on they are ordinary priorities. Priorities carry
 over between loops like every setting.
 
 **Settings → Saves & Data** exports every pool's ratios and priorities as a

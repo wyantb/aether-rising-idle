@@ -320,6 +320,26 @@ describe('the cultural pool', () => {
   });
 });
 
+describe('restoring the default job pools', () => {
+  it('resets ratios and priorities and leaves the switches', () => {
+    expect.assertions(4);
+    const engine = engineWith(['raw_job_pool', 'manufactured_job_pool']);
+    const fresh = engineWith(['raw_job_pool', 'manufactured_job_pool']).getJobPoolPriorities('manufactured');
+    engine.setJobPoolEnabled('manufactured', false);
+    engine.setJobPoolRatio('manufactured', 'clay', 3);
+    engine.deleteJobPoolPriority('manufactured', ROCKET_ID!);
+    engine.updateJobPoolPriority('manufactured', ALL_THREE!, { enabled: false, name: 'Mine' });
+    engine.addJobPoolPriority('manufactured');
+
+    engine.restoreDefaultJobPools();
+
+    expect(engine.getJobPoolRatios('manufactured')).toEqual(JOB_POOLS['manufactured']!.defaultRatios);
+    expect(engine.getJobPoolPriorities('manufactured')).toEqual(fresh);
+    expect(engine.getState().settings.jobPools['manufactured']?.enabled).toBe(false);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+  });
+});
+
 describe('ratios stored by 0.4.2', () => {
   const OLD_RAW = { wood: 50, stone: 50, copper: 2, tin: 2, iron_ore: 0, coal: 0, lime: 0, sand: 0, zinc: 0 };
 

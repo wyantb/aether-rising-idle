@@ -8,7 +8,7 @@ import {
   decodeEnvelopeText,
   deserializePayload,
   encodeEnvelope,
-  exportEnvelopeToFile,
+  getSaveFileName,
   readEnvelopeFromFile,
   readLocalSave,
   serializeState,
@@ -633,15 +633,9 @@ describe('file export and import', () => {
     expect(result.code).toBe('corrupt');
   });
 
-  it('names the exported file after the save time', async () => {
-    expect.assertions(2);
-    const engine = new GameEngine(createTestWorld());
-    const envelope = createEnvelope(serializeState(engine.getState()));
+  it('names the exported file after the save time, to the second', () => {
+    expect.assertions(1);
 
-    // The download itself needs a DOM, so only the file name is checked here.
-    const fileName = `build-grow-save_${envelope.savedAt.replace(/[:.]/g, '-')}.json.gz`;
-
-    expect(fileName).toMatch(/^build-grow-save_.*\.json\.gz$/);
-    expect(typeof exportEnvelopeToFile).toBe('function');
+    expect(getSaveFileName('2027-01-01T13:07:37.178Z')).toBe('aether-rising-idle-save_2027-01-01T13-07-37.gz');
   });
 });

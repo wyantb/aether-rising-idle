@@ -834,9 +834,9 @@ export const clearLocalSave = (): void => {
  * The name of the file an exported save is written to.
  */
 export const getSaveFileName = (savedAt: string): string => {
-  const stamp = savedAt.replace(/[:.]/g, '-');
+  const stamp = savedAt.slice(0, 'YYYY-MM-DDTHH:mm:ss'.length).replace(/:/g, '-');
 
-  return `build-grow-save_${stamp}.json.gz`;
+  return `aether-rising-idle-save_${stamp}.gz`;
 };
 
 /**

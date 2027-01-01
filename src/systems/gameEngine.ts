@@ -842,6 +842,25 @@ class GameEngine {
     this.notify();
   }
 
+  /**
+   * Put every pool's ratios and priorities back to the catalog's: its own
+   * priorities are deleted and every built-in it is owed is handed out again.
+   * Which pools are switched on stays.
+   */
+  restoreDefaultJobPools(): void {
+    for (const poolId of Object.keys(this.state.settings.jobPools)) {
+      if (!JOB_POOLS[poolId]) {continue;}
+
+      this.resetJobPoolRatios(poolId);
+      const settings = this.ensureJobPoolSettings(poolId);
+      settings.priorities = [];
+      settings.builtInsAdded = [];
+    }
+    this.addBuiltInJobPoolPriorities();
+    this.jobPoolDirty = true;
+    this.notify();
+  }
+
   /** Choose what the pools' ratios balance. */
   setJobPoolBalance(mode: JobPoolBalanceMode): void {
     this.state.settings.jobPoolBalance = mode;

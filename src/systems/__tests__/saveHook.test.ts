@@ -470,7 +470,7 @@ describe('saving and loading through the game', () => {
     source.runTicks(12);
 
     const envelope = createEnvelope(serializeState(source.getState()));
-    const file = new File([await gzipBytes(JSON.stringify(envelope))], 'save.json.gz');
+    const file = new File([await gzipBytes(JSON.stringify(envelope))], 'save.gz');
 
     // The world being played is a different one.
     gameState.buildBuilding('hut');
@@ -495,7 +495,7 @@ describe('saving and loading through the game', () => {
     gameState.buildBuilding('hut');
     gameState.mirrorEngineState();
 
-    const file = new File(['this is not a save'], 'save.json.gz');
+    const file = new File(['this is not a save'], 'save.gz');
 
     const result = await importFromFile(file);
 
