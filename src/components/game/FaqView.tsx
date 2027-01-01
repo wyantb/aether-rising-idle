@@ -29,6 +29,42 @@ const FaqView: Component = () => (
       </div>
     </details>
     <details class="faq-entry">
+      <summary>Too many spoilers! Just give me designed loop goals and time travel buys for loops 1-6</summary>
+      <div class="faq-answer">
+        <p>First up: all the "Foundation" FP buys are absolutely high ROI, designed to get you feeling powerful quickly. Get &apos;em.</p>
+        <p>Otherwise... Yeah, relatable. I do recommend paying attention to story hints, though, even if you&apos;re not particularly into the story; some mechanics benefit from preparation in loop N-2, to perform a prep task in N-1, to achieve a final goal in loop N. The hints describe these goals in addition to the designed sequence above. Without further interruption...</p>
+        <p>Loop 1:</p>
+        <ul>
+          <li>Achieve: Village 1 friendly, first monument built. ~1h 30min.</li>
+          <li>Buy: "Foundation - Steel" and "Foundation - Productivity".</li>
+        </ul>
+        <p>Loop 2:</p>
+        <ul>
+          <li>Achieve: Village 1-3 friendly, first and second monument built (only 1 copy each). ~1h 50min.</li>
+          <li>Buy: "Foundation - Shamanist Aether Rituals" and "Foundation - Craftsmanship".</li>
+        </ul>
+        <p>Loop 3:</p>
+        <ul>
+          <li>Achieve: Village 1-4 friendly, first through third monuments built (only 1 copy each). ~2h 10min.</li>
+          <li>Buy: "Foundation - Research Cap"</li>
+        </ul>
+        <p>Loop 4:</p>
+        <ul>
+          <li>Achieve: Village 1-5 friendly, 6 optional. 4 monuments built in total (2/1/1 or 1/2/1). 3 Blessings prepared through projects. ~3h.</li>
+          <li>Buy: "Foundation - Storage" and "Forge Devotion(1)". Equipment: Diviner&apos;s staff and more importantly Aether Crystallizer.</li>
+        </ul>
+        <p>Loop 5:</p>
+        <ul>
+          <li>Achieve: Village 1-6 friendly. 6 monuments built in total (2/2/2). 3 Blessings. &gt;= 276 aether crystals made. ~3h 45min.</li>
+          <li>Buy: "Foundation - Storage" and "Forge Devotion(1)". Equipment: Diviner&apos;s staff and two Aether Siphons. Aether Crystal: convert all to diffused aether.</li>
+        </ul>
+        <p>Loop 6:</p>
+        <ul>
+          <li>Achieve: the BIG project. Could be done overnight nicely. Doable in 6h for sure, but your timing will vary based on the quality of your prep.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="faq-entry">
       <summary>What species should I allocate for new loops?</summary>
       <div class="faq-answer">
         <p>Early on, take as much non-human species as you can, while always keeping at least 1 human in all loops.</p>
