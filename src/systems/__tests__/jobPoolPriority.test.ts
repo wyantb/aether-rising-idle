@@ -15,7 +15,7 @@ const FORGE = 'temple_of_the_grand_forge';
 const UNKNOWN = 'monument_of_the_unknown';
 const MUSE = 'temple_of_the_muse';
 const SHORT = JOB_POOLS['raw']!.builtInPriorities![0]!.id;
-const [ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED] = JOB_POOLS['manufactured']!.builtInPriorities!.map((entry) => entry.id);
+const [ROCKET_ID, ALL_THREE, FORGE_MUSE, FORGE_ONLY, OTHERS, LEARNED] = JOB_POOLS['manufactured']!.builtInPriorities!.map((entry) => entry.id);
 
 const engineWith = (buys: ('raw_job_pool' | 'manufactured_job_pool' | 'cultural_job_pool' | 'building_queue')[], overrides: WorldOverrides = {}): GameEngine => {
   const engine = new GameEngine(createTestWorld({ population: 5, ...overrides }));
@@ -85,7 +85,7 @@ describe('built-in priorities', () => {
 
     engine.loadState(deserializePayload(serializeState(state)));
 
-    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_MUSE, FORGE_ONLY, OTHERS, LEARNED]);
   });
 });
 
@@ -124,7 +124,7 @@ describe('the short of condition', () => {
 
 describe('monument, research and project conditions', () => {
   it('uses the topmost one that holds', () => {
-    expect.assertions(7);
+    expect.assertions(8);
     const engine = engineWith(['raw_job_pool', 'manufactured_job_pool']);
     const state = engine.getState();
     const active = (): string | undefined => engine.getActiveJobPoolPriority('manufactured')?.id;
@@ -135,6 +135,8 @@ describe('monument, research and project conditions', () => {
     state.monuments[MUSE]!.building = true;
     expect(active()).toBe(OTHERS);
     state.monuments[FORGE]!.building = true;
+    expect(active()).toBe(FORGE_MUSE);
+    state.monuments[MUSE]!.building = false;
     expect(active()).toBe(FORGE_ONLY);
     state.monuments[UNKNOWN]!.building = true;
     expect(active()).toBe(ALL_THREE);
@@ -218,10 +220,10 @@ describe('priorities that name what the player has not seen', () => {
     expect(listed(engine)).toEqual([OTHERS]);
 
     const result = parseJobPoolConfig(JSON.stringify(engine.getJobPoolConfig()));
-    expect(result.ok && result.config.pools['manufactured']!.priorities.length).toBe(5);
+    expect(result.ok && result.config.pools['manufactured']!.priorities.length).toBe(6);
 
     seen.push(...SEES_ALL);
-    expect(listed(engine)).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+    expect(listed(engine)).toEqual([ROCKET_ID, ALL_THREE, FORGE_MUSE, FORGE_ONLY, OTHERS, LEARNED]);
   });
 
   it('keep their place when a listed one is moved past them', () => {
@@ -232,7 +234,7 @@ describe('priorities that name what the player has not seen', () => {
     expect(listed(engine)).toEqual([OTHERS, LEARNED]);
 
     engine.moveJobPoolPriority('manufactured', LEARNED!, -1);
-    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, LEARNED, OTHERS]);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_MUSE, FORGE_ONLY, LEARNED, OTHERS]);
   });
 });
 
@@ -252,7 +254,7 @@ describe('the config file', () => {
     target.applyJobPoolConfig(config);
 
     expect(target.getJobPoolRatios('manufactured')['clay']).toBe(3);
-    expect(ids(target, 'manufactured')).toEqual([ROCKET_ID, FORGE_ONLY, ALL_THREE, OTHERS, LEARNED]);
+    expect(ids(target, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, FORGE_MUSE, OTHERS, LEARNED]);
     expect(target.isJobPoolOn('manufactured')).toBe(true);
     expect(target.getJobPoolConfig()).toEqual(source.getJobPoolConfig());
   });
@@ -336,7 +338,7 @@ describe('restoring the default job pools', () => {
     expect(engine.getJobPoolRatios('manufactured')).toEqual(JOB_POOLS['manufactured']!.defaultRatios);
     expect(engine.getJobPoolPriorities('manufactured')).toEqual(fresh);
     expect(engine.getState().settings.jobPools['manufactured']?.enabled).toBe(false);
-    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_ONLY, OTHERS, LEARNED]);
+    expect(ids(engine, 'manufactured')).toEqual([ROCKET_ID, ALL_THREE, FORGE_MUSE, FORGE_ONLY, OTHERS, LEARNED]);
   });
 });
 
