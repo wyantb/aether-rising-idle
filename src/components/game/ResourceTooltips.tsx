@@ -212,7 +212,7 @@ export const POPULATION_DESCRIPTION = 'Your people. Assign them to jobs to produ
 
 /** What the population does that is not obvious, for its details dialog. */
 export const POPULATION_MECHANICS: readonly string[] = [
-  `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage.`,
+  `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage. The species chosen is random, with the % each species is born based on the initial ratio of each species you started out the loop with.`,
 ];
 
 /** What the aether is, for its counter and its details dialog. */
