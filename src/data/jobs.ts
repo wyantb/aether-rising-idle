@@ -38,9 +38,11 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
   /**
    * Marks a job without a `boosts` table whose work serves the whole
    * population (the shaman, the acolyte, the crystallizer), so the
-   * population tab lists it with the global jobs.
+   * population tab lists it with the global jobs, and its building with the
+   * global buildings. `'jobOnly'` lists the job without its building (the
+   * farmer, as the only food producer).
    */
-  globalPopJob?: true;
+  globalPopJob?: true | 'jobOnly';
   /**
    * Marks the job that boosts a whole district (the shaman): its row has a
    * wrench for the district it falls back to.
@@ -239,6 +241,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'farm',
     managedViaPool: false,
+    globalPopJob: 'jobOnly',
     production: { food: 0.3 },
     consumption: ZERO,
   },
@@ -1401,14 +1404,20 @@ export const getGoldTabEntries = (
 /**
  * The population tab's global jobs: the jobs among `visibleJobIds` that carry
  * `boosts` or `globalPopJob`, and every building that houses such a job, built
- * or not. A job a job pool manages (`isPooled`, whether or not the pool is
- * owned) is left out, along with its building.
+ * or not, unless the job is `'jobOnly'`. A job a job pool manages (`isPooled`,
+ * whether or not the pool is owned) is left out, along with its building.
  */
 export const getGlobalJobEntries = (
   visibleJobIds: string[],
   isPooled: (jobId: string) => boolean,
-): Pick<ResourceTabEntries, 'jobIds' | 'buildingIds'> => buildTabEntries(
-  visibleJobIds,
-  (jobId) => !isPooled(jobId) && (JOBS[jobId]?.boosts !== undefined || JOBS[jobId]?.globalPopJob === true),
-  () => false,
-);
+): Pick<ResourceTabEntries, 'jobIds' | 'buildingIds'> => {
+  const isGlobal = (jobId: string) =>
+    !isPooled(jobId) && (JOBS[jobId]?.boosts !== undefined || JOBS[jobId]?.globalPopJob !== undefined);
+  const { buildingIds } = buildTabEntries(
+    [],
+    (jobId) => isGlobal(jobId) && JOBS[jobId]?.globalPopJob !== 'jobOnly',
+    () => false,
+  );
+
+  return { jobIds: visibleJobIds.filter(isGlobal), buildingIds };
+};

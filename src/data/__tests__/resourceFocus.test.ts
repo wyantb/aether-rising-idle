@@ -490,13 +490,14 @@ describe('gold tab', () => {
   });
 
   it('lists the visible global jobs and their buildings, leaving out pooled jobs', () => {
-    expect.assertions(4);
+    expect.assertions(5);
     const entries = getGlobalJobEntries(
-      ['lumberjack', 'dramaturge', 'shaman', 'librarian'],
+      ['lumberjack', 'farmer', 'dramaturge', 'shaman', 'librarian'],
       (jobId) => getPoolOfJob(jobId) !== undefined,
     );
 
-    expect(entries.jobIds).toEqual(['dramaturge', 'shaman']);
+    expect(entries.jobIds).toEqual(['farmer', 'dramaturge', 'shaman']);
+    expect(entries.buildingIds.has(JOBS['farmer']!.buildingId!)).toBe(false);
     expect(entries.buildingIds.has(JOBS['blacksmith']!.buildingId!)).toBe(true);
     expect(entries.buildingIds.has(JOBS['lumberjack']!.buildingId!)).toBe(false);
     expect(entries.buildingIds.has(JOBS['librarian']!.buildingId!)).toBe(false);

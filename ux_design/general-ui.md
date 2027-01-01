@@ -463,9 +463,10 @@ slots, no housing), built or not, except one already listed under Buildings for
 its housing, and **Global Jobs**: the owned job pools' rows,
 then the rows of the visible global jobs in the player's job order.
 `getGlobalJobEntries` in `data/jobs.ts` picks the global jobs and their
-buildings. A global job has `boosts` or `globalPopJob` (the shaman, the acolyte,
-the crystallizer) and is in no job pool, since the pool's row manages it. The
-Building Queue list on this tab covers both building sections.
+buildings. A global job has `boosts` or `globalPopJob` (the farmer, as the only
+food producer, the shaman, the acolyte, the crystallizer) and is in no job pool,
+since the pool's row manages it. A `'jobOnly'` job (the farmer) brings no global
+building. The Building Queue list on this tab covers both building sections.
 
 **Gold.** The Gold tab (opened from the gold row, which still has no hover
 focus) lists the buildings that house merchants or boost them (the market
