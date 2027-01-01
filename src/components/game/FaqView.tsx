@@ -31,7 +31,7 @@ const FaqView: Component = () => (
     <details class="faq-entry">
       <summary>What&apos;s the deal with steam technology?</summary>
       <div class="faq-answer">
-        <p>Steam is intentionally designed as powerful, AND far too expensive to make use of when first researched. Hence the story beat. This represents that Dr Aether has the _knowledge_ to make it work, but between aether interfering with materials (requiring more maintenance) and it being mildly impractical technology period (only used because of the electric discovery/emergency)...it stays impractical to use at that time. With a few boosts to productivity, species stats, temple boosts and other FP buys - by the time loop 6 rolls out, it&apos;s just barely viable to run a single engineer powering a single function to achieve the first big 'quest'.</p>
+        <p>Steam is intentionally designed as powerful, AND far too expensive to make use of when it&apos;s first researched. Hence the story beat. This represents that Dr Aether has the _knowledge_ to make it work, but between aether interfering with materials (requiring more maintenance) and it being mildly impractical technology period (only used because of the electric discovery/emergency)...it stays impractical to use at that time. With a few boosts to productivity, species stats, temple boosts and other FP buys - by the time loop 6 rolls out, it&apos;s just barely viable to run a single engineer powering a single function to achieve the first big 'quest'.</p>
       </div>
     </details>
     <details class="faq-entry">
