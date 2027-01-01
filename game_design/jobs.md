@@ -276,7 +276,11 @@ its workers by its own rules (below).
      cap until it falls under 90%, so the pool does not flip-flop at the cap), unless
      nothing else has room.
   4. **Anywhere.** Workers that still have no place fill any member job with room.
-  A near-tie keeps the workers where they stand.
+  A near-tie keeps the workers where they stand. So does a move the next pass
+  would only undo: a job's yield follows the species working it, which follows
+  the headcounts, so two splits can each ask for the other. The pool tries the
+  new split, and if it asks for the standing one back without leaving any
+  resource less short, nothing moves (`isJobPoolSwapBack`).
 - **Inputs.** The pool is optimistic: it places a member's workers as if its inputs will
   be there, and counts what they eat in the input incomes it ranks. The rates shown
   to the player stay the real ones, so a shortage is visible. The raw pool reacts to

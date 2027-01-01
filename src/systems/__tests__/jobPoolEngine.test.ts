@@ -3,6 +3,7 @@ import GameEngine, { REBIRTH_SPRING_DAY_TIME } from '../gameEngine.js';
 import { FAITH_BUYS } from '../../data/faithBuys.js';
 import { JOBS } from '../../data/jobs.js';
 import { RESOURCES } from '../../data/resources.js';
+import { SPECIES } from '../../data/species.js';
 import { JOB_POOLS, JOB_POOL_IDS, MAX_JOB_POOL_RATIO, getJobPoolMembers, getPoolOfJob } from '../../data/jobPools.js';
 import { deserializePayload, serializeState } from '../saveSystem.js';
 import { createTestWorld, type WorldOverrides } from './testWorld.js';
@@ -49,6 +50,53 @@ describe('the Faith buy', () => {
     expect(engine.isJobPoolOwned(POOL)).toBe(false);
     expect(engine.purchaseFaithBuy(BUY)).toBe(true);
     expect(engine.isJobPoolOwned(POOL)).toBe(true);
+  });
+});
+
+describe('two splits that each ask for the other', () => {
+  // Elves and humans differ, so the yield per worker moves with each job's headcount.
+  const mixedEngine = (): GameEngine => {
+    const world = createTestWorld({
+      population: 9,
+      species: Object.fromEntries(SPECIES.map((species) => [species.id, species.baseStats])),
+      buildings: [...Array<string>(12).fill(LUMBER.buildingId!), ...Array<string>(12).fill(QUARRY.buildingId!)],
+      workers: { lumberjack: 5, quarrier: 4 },
+      resources: { food: 500 },
+    });
+    world.species['human']!.count = 3;
+    world.species['elf']!.count = 6;
+    const engine = new GameEngine(world);
+    engine.getState().prestige.purchases[BUY] = 1;
+    engine.setJobPoolEnabled(POOL, true);
+    engine.setJobPoolRatio(POOL, 'wood', 100);
+    engine.setJobPoolRatio(POOL, 'stone', 100);
+    engine.balanceWorkers();
+
+    return engine;
+  };
+
+  // Emptied as it goes, so full storage never decides the split.
+  const runEmpty = (engine: GameEngine, ticks: number): void => {
+    const { resources } = engine.getState();
+    resources['wood'] = 0;
+    resources['stone'] = 0;
+    engine.runTicks(ticks);
+  };
+
+  it('stay on one of them, and still move when a ratio changes', () => {
+    expect.assertions(41);
+    const engine = mixedEngine();
+    runEmpty(engine, 20);
+    const settled = workers(engine, 'lumberjack');
+
+    for (let pass = 0; pass < 40; pass++) {
+      runEmpty(engine, 5);
+      expect(workers(engine, 'lumberjack')).toBe(settled);
+    }
+
+    engine.setJobPoolRatio(POOL, 'wood', 10);
+    runEmpty(engine, 20);
+    expect(workers(engine, 'lumberjack')).toBeLessThan(settled);
   });
 });
 

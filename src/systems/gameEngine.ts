@@ -954,6 +954,7 @@ class GameEngine {
       if (this.state.jobs[member.jobId]) {this.updateJobPoolFull(member.resource);}
     }
     const alloc = allocateJobPool(this.getJobPoolInput(poolId, total));
+    if (this.isJobPoolSwapBack(poolId, total, alloc)) {return;}
 
     let changed = false;
     for (const { jobId } of getJobPoolMembers(poolId)) {
@@ -970,6 +971,41 @@ class GameEngine {
     // The species are re-dealt from the counts; the people the pool left off
     // go back to the default job.
     if (changed) {this.balanceWorkers();}
+  }
+
+  /**
+   * Whether moving a pool to `alloc` would only be undone on the next pass. A
+   * job's yield per worker follows the species working it, which follows the
+   * headcounts, so two splits can each ask for the other. Then the standing
+   * one is kept, unless `alloc` leaves the pool's resources less short.
+   */
+  private isJobPoolSwapBack(poolId: string, total: number, alloc: Record<string, number>): boolean {
+    const members = getJobPoolMembers(poolId).flatMap((member) => {
+      const job = this.state.jobs[member.jobId];
+
+      return job ? [{ job, resource: member.resource }] : [];
+    });
+    if (members.every(({ job }) => (alloc[job.id] ?? 0) === job.workers)) {return false;}
+
+    const shortage = (): number => {
+      const net = this.getPoolNetRates();
+
+      return members.reduce((sum, { resource }) => sum + Math.max(0, -(net[resource] ?? 0)), 0);
+    };
+    const shortNow = shortage();
+
+    // Put the new split on the jobs for a moment, and ask again from there.
+    const standing = Object.values(this.state.jobs).map((job) => ({ job, workers: job.workers, species: job.species }));
+    for (const { job } of members) {job.workers = alloc[job.id] ?? 0;}
+    this.balanceWorkers();
+    const shortThen = shortage();
+    const back = allocateJobPool(this.getJobPoolInput(poolId, total));
+    for (const { job, workers, species } of standing) {
+      job.workers = workers;
+      job.species = species;
+    }
+
+    return shortThen >= shortNow - 1e-9 && members.every(({ job }) => (back[job.id] ?? 0) === job.workers);
   }
 
   /** What a resource pool's allocation of `total` workers is worked out from (see `allocateJobPool`). */
