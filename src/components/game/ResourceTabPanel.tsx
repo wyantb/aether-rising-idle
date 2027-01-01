@@ -41,8 +41,9 @@ import ResearchTechButton, { isUnresearchedTechVisible } from './ResearchTechBut
  * For the population the tab lists the unlocked buildings that provide
  * housing, built or not, and then what serves the whole population: the
  * buildings that house a global job (one outside any pool) along with the
- * storage-only buildings, and one Global Jobs list holding the owned job
- * pools' rows and the visible global jobs.
+ * storage-only buildings, leaving out any already listed for its housing, and
+ * one Global Jobs list holding the owned job pools' rows and the visible
+ * global jobs.
  */
 const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influence'> }> = (props) => {
   const gameState = getGameState();
@@ -93,10 +94,15 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
     : { jobIds: [], buildingIds: new Set<string>() }));
 
   // Storage-only buildings have no job to bring them in, but serve everyone too.
-  const globalBuildings = createMemo(() => (isPopulation()
-    ? gameState.getBuildingCatalog().filter((type) =>
-      globalEntries().buildingIds.has(type.id) || isStorageOnlyBuilding(type))
-    : []));
+  // A building that also houses people is listed once, with the housing.
+  const globalBuildings = createMemo(() => {
+    if (!isPopulation()) {return [];}
+
+    const housing = new Set(buildings().map((type) => type.id));
+
+    return gameState.getBuildingCatalog().filter((type) =>
+      !housing.has(type.id) && (globalEntries().buildingIds.has(type.id) || isStorageOnlyBuilding(type)));
+  });
 
   // The buildings on this tab that are also in the building queue.
   const queuedHere = createMemo(() => {

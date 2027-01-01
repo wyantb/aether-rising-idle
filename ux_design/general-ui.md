@@ -458,7 +458,8 @@ Jobs section.
 Below that come two sections for what serves the whole population, each left
 out when empty: **Global Buildings**, the unlocked buildings that house a global
 job or give only storage (`isStorageOnlyBuilding` in `data/buildings.ts`: no job
-slots, no housing), built or not, and **Global Jobs**: the owned job pools' rows,
+slots, no housing), built or not, except one already listed under Buildings for
+its housing, and **Global Jobs**: the owned job pools' rows,
 then the rows of the visible global jobs in the player's job order.
 `getGlobalJobEntries` in `data/jobs.ts` picks the global jobs and their
 buildings. A global job has `boosts` or `globalPopJob` (the shaman, the acolyte,
