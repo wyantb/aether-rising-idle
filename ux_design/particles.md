@@ -9,6 +9,18 @@ and disappears once they're read.
 Read this alongside that file; it's the reference implementation for
 everything below.
 
+## The particle effects setting
+
+`settings.particleEffects` (Settings → Accessibility, on by default) turns off
+every effect in the game. Each effect is unmounted, not hidden, so nothing is
+drawn or scheduled. Steam, aether and divine particles check it inside their own
+component, so a new call site needs no gate. The story button swaps its glow for
+a still gold ring (`.story-unread-ring`), and the active job pool priority keeps
+its gold border without the orb. A new effect must check the setting.
+
+A browser asking for `prefers-reduced-motion: reduce` also stops every effect,
+whatever the setting says.
+
 ## Dependencies
 
 ```

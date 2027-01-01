@@ -32,6 +32,26 @@ describe('resource view settings', () => {
   });
 });
 
+describe('particle effects setting', () => {
+  it('starts on, turns off through the engine and survives a save', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({}));
+    expect(engine.getSettings().particleEffects).toBe(true);
+
+    engine.setParticleEffects(false);
+    expect(engine.getSettings().particleEffects).toBe(false);
+    expect(deserializePayload(serializeState(engine.getState())).settings.particleEffects).toBe(false);
+  });
+
+  it('is on when a save predates it', () => {
+    expect.assertions(1);
+    const payload = JSON.parse(JSON.stringify(serializeState(new GameEngine(createTestWorld({})).getState()))) as { settings: Record<string, unknown> };
+    delete payload.settings['particleEffects'];
+
+    expect(deserializePayload(payload as never).settings.particleEffects).toBe(true);
+  });
+});
+
 describe('color palette setting', () => {
   it('defaults, changes through the engine and survives a save', () => {
     expect.assertions(3);

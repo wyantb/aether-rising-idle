@@ -1,7 +1,8 @@
-import { onSettled } from 'solid-js';
+import { onSettled, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { createAetherParticles, getAetherParticleFrame } from '../../utils/aetherParticles.js';
 import type { AetherDirection } from '../../utils/aetherParticles.js';
+import { getGameState } from '../../hooks/useGameState.js';
 
 export interface AetherParticlesProps {
   /** `'in'`: dots stream from the ring to the center. `'out'`: the reverse. */
@@ -25,7 +26,7 @@ export interface AetherParticlesProps {
  * a few dozen 1px dots don't need the engine. With `prefers-reduced-motion`
  * set it draws nothing.
  */
-const AetherParticles: Component<AetherParticlesProps> = (props) => {
+const AetherParticlesCanvas: Component<AetherParticlesProps> = (props) => {
   let canvas: HTMLCanvasElement | undefined;
 
   // onSettled must return its cleanup in Solid 2; see ux_design/particles.md.
@@ -94,6 +95,17 @@ const AetherParticles: Component<AetherParticlesProps> = (props) => {
         style={{ width: `${(props.radius ?? 14) * 2}px`, height: `${(props.radius ?? 14) * 2}px` }}
       />
     </span>
+  );
+};
+
+/** Unmounted while particle effects are off, so no frames are drawn. */
+const AetherParticles: Component<AetherParticlesProps> = (props) => {
+  const gameState = getGameState();
+
+  return (
+    <Show when={gameState.getSettings().particleEffects}>
+      <AetherParticlesCanvas {...props} />
+    </Show>
   );
 };
 

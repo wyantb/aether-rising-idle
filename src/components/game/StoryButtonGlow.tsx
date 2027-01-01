@@ -1,4 +1,4 @@
-import { onSettled, Show } from 'solid-js';
+import { createSignal, onSettled, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { tsParticles } from '@tsparticles/engine';
 import { loadSlim } from '@tsparticles/slim';
@@ -82,16 +82,31 @@ const StoryButtonGlow: Component = () => {
 };
 
 /**
- * The story button's glow wrapper. Renders the particle overlay only while
- * the story log has at least one unread entry.
+ * The story button's unread marker: the particle glow, or a still gold ring
+ * while particle effects are off or the browser asks for reduced motion.
  */
 const StoryButtonGlowGate: Component = () => {
   const gameState = getGameState();
   const unread = () => gameState.hasUnreadStory();
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const [reducedMotion, setReducedMotion] = createSignal(motion.matches);
+
+  onSettled(() => {
+    const sync = () => setReducedMotion(motion.matches);
+
+    motion.addEventListener('change', sync);
+
+    return () => motion.removeEventListener('change', sync);
+  });
 
   return (
     <Show when={unread()}>
-      <StoryButtonGlow />
+      <Show
+        when={gameState.getSettings().particleEffects && !reducedMotion()}
+        fallback={<div class="story-unread-ring" />}
+      >
+        <StoryButtonGlow />
+      </Show>
     </Show>
   );
 };

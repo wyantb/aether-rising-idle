@@ -1,6 +1,7 @@
-import { onSettled } from 'solid-js';
+import { onSettled, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import { createSteamParticles, getSteamParticleFrame } from '../../utils/steamParticles.js';
+import { getGameState } from '../../hooks/useGameState.js';
 
 export interface SteamParticlesProps {
   /** Radius of the effect in CSS pixels. */
@@ -47,7 +48,7 @@ const makeSprite = (color: string): HTMLCanvasElement => {
  * Light on CPU: one pre-rendered sprite stamped per puff, drawn at ~30fps,
  * and nothing is drawn with `prefers-reduced-motion`.
  */
-const SteamParticles: Component<SteamParticlesProps> = (props) => {
+const SteamParticlesCanvas: Component<SteamParticlesProps> = (props) => {
   let canvas: HTMLCanvasElement | undefined;
 
   // onSettled must return its cleanup in Solid 2; see ux_design/particles.md.
@@ -123,6 +124,17 @@ const SteamParticles: Component<SteamParticlesProps> = (props) => {
         style={{ width: `${(props.radius ?? 14) * 2}px`, height: `${(props.radius ?? 14) * 2}px` }}
       />
     </span>
+  );
+};
+
+/** Unmounted while particle effects are off, so no frames are drawn. */
+const SteamParticles: Component<SteamParticlesProps> = (props) => {
+  const gameState = getGameState();
+
+  return (
+    <Show when={gameState.getSettings().particleEffects}>
+      <SteamParticlesCanvas {...props} />
+    </Show>
   );
 };
 

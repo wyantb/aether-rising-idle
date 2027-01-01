@@ -11,6 +11,7 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
 
   const priorities = () => gameState.getJobPoolPriorities(props.poolId);
   const find = (id: string) => priorities().find((priority) => priority.id === id);
+  const isActive = (id: string) => gameState.getActiveJobPoolPriorityId(props.poolId) === id;
 
   return (
     <>
@@ -21,7 +22,10 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
       </div>
       <For each={priorities().map((priority) => priority.id)}>
         {(id, index) => (
-          <div class="pool-priority-row">
+          <div class={{ 'pool-priority-row': true, 'pool-priority-row-active': isActive(id) }}>
+            <Show when={isActive(id) && gameState.getSettings().particleEffects}>
+              <span class="pool-priority-orb" aria-hidden="true" />
+            </Show>
             <button
               type="button"
               class="job-btn pool-priority-move"
@@ -48,8 +52,8 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
               />
               <span class="pool-priority-name">
                 {find(id)?.name}
-                <Show when={gameState.getActiveJobPoolPriorityId(props.poolId) === id}>
-                  <span class="pool-priority-active">Active now</span>
+                <Show when={isActive(id)}>
+                  <span class="sr-only">Active now</span>
                 </Show>
               </span>
             </label>

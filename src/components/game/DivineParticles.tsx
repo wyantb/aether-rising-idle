@@ -1,4 +1,4 @@
-import { onSettled } from 'solid-js';
+import { onSettled, Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import {
   createDivineMotes,
@@ -6,6 +6,7 @@ import {
   getDivineMoteFrame,
   getDivineRayFrame,
 } from '../../utils/divineParticles.js';
+import { getGameState } from '../../hooks/useGameState.js';
 
 export interface DivineParticlesProps {
   /** Reach of the beams in CSS pixels. */
@@ -90,7 +91,7 @@ const makeMoteSprite = (color: string): HTMLCanvasElement => {
  * Light on CPU: two pre-rendered sprites stamped per beam and mote, drawn at
  * ~30fps, and nothing is drawn with `prefers-reduced-motion`.
  */
-const DivineParticles: Component<DivineParticlesProps> = (props) => {
+const DivineParticlesCanvas: Component<DivineParticlesProps> = (props) => {
   let canvas: HTMLCanvasElement | undefined;
 
   // onSettled must return its cleanup in Solid 2; see ux_design/particles.md.
@@ -188,6 +189,17 @@ const DivineParticles: Component<DivineParticlesProps> = (props) => {
         style={{ width: `${(props.radius ?? 14) * 2}px`, height: `${(props.radius ?? 14) * 2}px` }}
       />
     </span>
+  );
+};
+
+/** Unmounted while particle effects are off, so no frames are drawn. */
+const DivineParticles: Component<DivineParticlesProps> = (props) => {
+  const gameState = getGameState();
+
+  return (
+    <Show when={gameState.getSettings().particleEffects}>
+      <DivineParticlesCanvas {...props} />
+    </Show>
   );
 };
 

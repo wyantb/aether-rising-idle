@@ -6524,6 +6524,12 @@ class GameEngine {
     this.notify();
   }
 
+  /** Turn the particle effects on or off. */
+  setParticleEffects(enabled: boolean): void {
+    this.state.settings.particleEffects = enabled;
+    this.notify();
+  }
+
   /** Choose whether the resource tab shows the resource's icon instead of its name. */
   setResourceTabIcons(icons: boolean): void {
     this.state.settings.resourceTabIcons = icons;

@@ -66,6 +66,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.shortTabLabels = source.shortTabLabels;
   target.resourceTabIcons = source.resourceTabIcons;
+  target.particleEffects = source.particleEffects;
   target.showFirstLoopTutorial = source.showFirstLoopTutorial;
   target.resourceViews.mobile = source.resourceViews.mobile;
   target.resourceViews.tablet = source.resourceViews.tablet;
@@ -2084,6 +2085,11 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const setParticleEffects = (enabled: boolean): void => {
+    gameEngine.setParticleEffects(enabled);
+    mirrorEngineState();
+  };
+
   const setResearchQueueAnyOrder = (anyOrder: boolean): void => {
     gameEngine.setResearchQueueAnyOrder(anyOrder);
     mirrorEngineState();
@@ -2484,6 +2490,7 @@ export const useGameState = () => {
     setResearchQueueAnyOrder,
     setShortTabLabels,
     setResourceTabIcons,
+    setParticleEffects,
     hasSkill,
     getVisibleSkills,
     getMonumentCompleted,

@@ -228,6 +228,28 @@ const SettingsPanel: Component = () => {
       </div>
 
       <div class="settings-section">
+        <h3>Motion</h3>
+
+        <p class="settings-help">
+          Turn off any drifting particles, glows, circling lights, etc. This also saves some CPU.
+          They stay off while your browser asks for reduced motion.
+        </p>
+
+        <div class="settings-row">
+          <label class="settings-label" for="particle-effects">
+            Particle effects
+          </label>
+          <input
+            id="particle-effects"
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().particleEffects}
+            onChange={(event) => gameState.setParticleEffects(event.currentTarget.checked)}
+          />
+        </div>
+      </div>
+
+      <div class="settings-section">
         <h3>Tooltips</h3>
 
         <div class="settings-row">

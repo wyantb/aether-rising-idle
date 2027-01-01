@@ -97,6 +97,7 @@ const copySettings = (settings: Settings): Settings => ({
   shortTabLabels: settings.shortTabLabels ?? false,
   showFirstLoopTutorial: settings.showFirstLoopTutorial ?? true,
   resourceTabIcons: settings.resourceTabIcons ?? true,
+  particleEffects: settings.particleEffects ?? true,
   resourceGridScheme: settings.resourceGridScheme ?? DEFAULT_GRID_SCHEME,
   colorPalette: settings.colorPalette ?? DEFAULT_COLOR_PALETTE,
   font: settings.font ?? DEFAULT_FONT_CHOICE,

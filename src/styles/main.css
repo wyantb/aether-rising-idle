@@ -422,6 +422,18 @@ body.light-mode .pause-toggle:hover {
   z-index: 0;
 }
 
+.story-unread-ring {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid #ffd700;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+body.light-mode .story-unread-ring {
+  border-color: #b8860b;
+}
+
 .story-history-toggle > .pause-icon {
   position: relative;
   z-index: 1;
@@ -2563,11 +2575,65 @@ body.light-mode .dialog-total {
   font-weight: 500;
 }
 
+/* Every row has the border, clear until active, so nothing shifts when the active one changes. */
 .pool-priority-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 0;
+  margin: 2px -7px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.pool-priority-row-active {
+  border-color: #ffd700;
+}
+
+body.light-mode .pool-priority-row-active {
+  border-color: #b8860b;
+}
+
+/* A small light that travels around the active row's border. */
+.pool-priority-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #ffd700;
+  box-shadow: 0 0 4px 1px rgba(255, 215, 0, 0.7);
+  pointer-events: none;
+  offset-path: inset(0 round 6px) border-box;
+  offset-rotate: 0deg;
+  animation: pool-priority-orbit 6s linear infinite;
+}
+
+body.light-mode .pool-priority-orb {
+  background-color: #b8860b;
+  box-shadow: 0 0 4px 1px rgba(184, 134, 11, 0.6);
+}
+
+@keyframes pool-priority-orbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pool-priority-orb {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pool-priority-toggle {
@@ -2588,17 +2654,6 @@ body.light-mode .dialog-total {
 .pool-priority-name {
   min-width: 0;
   text-align: left;
-}
-
-.pool-priority-active {
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 0.75rem;
-  color: #8ab4f8;
-}
-
-body.light-mode .pool-priority-active {
-  color: #1a56b0;
 }
 
 .pool-priority-help {
