@@ -167,6 +167,30 @@ const AetherDrawLines: Component<{
 };
 
 /**
+ * The one line a job with no direct output shows in place of its stat lines:
+ * the average of the stats that decide it, who they come from, and how well the
+ * job is working. Read inside the JSX so an open tooltip follows the world.
+ */
+const EffectivenessLine: Component<{
+  jobId: string;
+  effectiveness: ReturnType<typeof getGameState>['getJobEffectiveness'];
+  statsText: (stats: StatName[]) => string;
+}> = (props) => {
+  const text = (): string => {
+    const current = props.effectiveness(props.jobId);
+    if (!current) {return '';}
+
+    return `${props.statsText(current.stats)}, operating at ${Math.round(current.factor * 100)}% ${current.effect} effectiveness`;
+  };
+
+  return (
+    <Show when={text()}>
+      <div class="tooltip-stat">{text()}</div>
+    </Show>
+  );
+};
+
+/**
  * Build the tooltip content for a job row.
  *
  * Shows the job description, the average stats of its workers (with a
@@ -180,6 +204,7 @@ const getJobTooltip = (
   state: ReturnType<typeof getGameState>['state'],
   engine: GameEngine,
   getAetherDraw: ReturnType<typeof getGameState>['getAetherDraw'],
+  getJobEffectiveness: ReturnType<typeof getGameState>['getJobEffectiveness'],
 ): JSX.Element => {
   const job = state.jobs[jobId];
 
@@ -189,6 +214,46 @@ const getJobTooltip = (
 
   const jobStats: JobStats | undefined = JOB_STATS[jobId] || undefined;
   const hasWorkers = Object.values(species).some((c) => c > 0);
+
+  const avg = getAverageStats(species, (speciesId) =>
+    state.species[speciesId]?.stats ?? {
+      strength: NEUTRAL_STAT,
+      dexterity: NEUTRAL_STAT,
+      constitution: NEUTRAL_STAT,
+      intelligence: NEUTRAL_STAT,
+      wisdom: NEUTRAL_STAT,
+      charisma: NEUTRAL_STAT,
+      manaSensitivity: NEUTRAL_STAT,
+      faithEfficiency: NEUTRAL_STAT,
+    },
+  );
+
+  const parts = Object.entries(species)
+    .filter(([, c]) => c > 0)
+    .map(([id, c]) => {
+      const name = state.species[id]?.name ?? id;
+
+      return `${c} ${name}`;
+    })
+    .join(' + ');
+
+  const statValue = (statName: StatName): string =>
+    `${STAT_LABELS[statName] ?? statName}: ${Math.round(avg[statName])}`;
+
+  const statLine = (statName: StatName): string => `Avg ${statValue(statName)} (from ${parts})`;
+
+  // A lone species needs no head count.
+  const staffed = Object.entries(species).filter(([, c]) => c > 0);
+  const source = staffed.length === 1
+    ? state.species[staffed[0]![0]]?.name ?? staffed[0]![0]
+    : parts;
+  const effectivenessLine = () => (
+    <EffectivenessLine
+      jobId={jobId}
+      effectiveness={getJobEffectiveness}
+      statsText={(stats) => `Avg ${stats.map(statValue).join(', ')} (from ${source})`}
+    />
+  );
 
   // Smiths (brazier_tender, blacksmith) and the dramaturge are `byTech`
   // granters: they lift other jobs' productivity rather than producing
@@ -243,6 +308,7 @@ const getJobTooltip = (
               ? 'Not enough aether, no boosts granted.'
               : `Cannot afford ${consumedName}. No boosts granted.`}
           </div>
+          {effectivenessLine()}
           {aetherConsumed}
         </div>
       );
@@ -255,6 +321,7 @@ const getJobTooltip = (
         <div class="tooltip-stat">
           {breakdown.activeWorkers} worker{breakdown.activeWorkers > 1 ? 's' : ''} assigned.
         </div>
+        {effectivenessLine()}
         <div class="tooltip-divider" />
         <div class="tooltip-stat">Boosts granted:</div>
         <For each={breakdown.entries}>
@@ -275,35 +342,6 @@ const getJobTooltip = (
   if (!jobStats && jobId !== 'chief' && !hasWorkers) {
     return <div class="tooltip-description">{job.description}</div>;
   }
-
-  const avg = getAverageStats(species, (speciesId) =>
-    state.species[speciesId]?.stats ?? {
-      strength: NEUTRAL_STAT,
-      dexterity: NEUTRAL_STAT,
-      constitution: NEUTRAL_STAT,
-      intelligence: NEUTRAL_STAT,
-      wisdom: NEUTRAL_STAT,
-      charisma: NEUTRAL_STAT,
-      manaSensitivity: NEUTRAL_STAT,
-      faithEfficiency: NEUTRAL_STAT,
-    },
-  );
-
-  const parts = Object.entries(species)
-    .filter(([, c]) => c > 0)
-    .map(([id, c]) => {
-      const name = state.species[id]?.name ?? id;
-
-      return `${c} ${name}`;
-    })
-    .join(' + ');
-
-  const statLine = (statName: StatName): string => {
-    const label = STAT_LABELS[statName] ?? statName;
-    const value = Math.round(avg[statName]);
-
-    return `Avg ${label}: ${value} (from ${parts})`;
-  };
 
   const primaryFactor = jobStats?.primary
     ? getWeightedStatFactor(avg[jobStats.primary], PRIMARY_WEIGHT)
@@ -415,17 +453,32 @@ const getJobTooltip = (
     };
   });
 
+  // Stats only count once somebody works the job. A job with no direct output
+  // sums them up in its effectiveness line instead.
+  const indirect = hasWorkers && engine.getJobEffectiveness(jobId) !== null;
+  const showStats = hasWorkers && !indirect && Boolean(jobStats?.primary || jobStats?.secondary);
+
   return (
     <div class="tooltip-job">
       <div class="tooltip-description">{job.description}</div>
-      <div class="tooltip-divider" />
-      {jobStats?.primary && (
-        <div class="tooltip-stat">{statLine(jobStats.primary)}</div>
+      {indirect && (
+        <>
+          <div class="tooltip-divider" />
+          {effectivenessLine()}
+        </>
       )}
-      {jobStats?.secondary && (
-        <div class="tooltip-stat">{statLine(jobStats.secondary)}</div>
+      {showStats && (
+        <>
+          <div class="tooltip-divider" />
+          {jobStats?.primary && (
+            <div class="tooltip-stat">{statLine(jobStats.primary)}</div>
+          )}
+          {jobStats?.secondary && (
+            <div class="tooltip-stat">{statLine(jobStats.secondary)}</div>
+          )}
+        </>
       )}
-      <div class="tooltip-divider" />
+      {(resourceBoost || producedResource) && <div class="tooltip-divider" />}
       {resourceBoost && (
         <div class="tooltip-stat">
           {job.workers > 0 && resourceBoost.factor > 1
@@ -670,7 +723,7 @@ const JobRow: Component<{
       {props.leading}
       <div class="job-row-job">
         <div class="job-row-name">
-          <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine, gameState.getAetherDraw)} placement="top">
+          <Tooltip content={getJobTooltip(job().id, job().species, gameState.state, gameState.gameEngine, gameState.getAetherDraw, gameState.getJobEffectiveness)} placement="top">
             <span class="job-label">{job().name}</span>
           </Tooltip>
           <Show when={jobWarnings().length > 0}>

@@ -3,7 +3,7 @@ import { createInitialRocket, ensureRocketEntries, ROCKET } from '../data/rocket
 import { canAffordRocketStepState, canLaunchRocketState, getRocketStageProgressState, getRocketStageStatusState, getRocketStepCostState, hasStorageForRocketStepState, isRocketAvailableState, isRocketBuiltState, getRocketActiveStageId, getRocketStageNumberState, isRocketStageDoneState, isRocketStageUnlockedState } from './rocket.js';
 import type { RocketStageStatus } from './rocket.js';
 import { BLESSING_COMPLETE_EPSILON } from '../data/blessings.js';
-import { getBlessingCostState, getBlessingRatePerSecond, getBlessingSourceState, getBlessingStatusState, getBlessingTickDraw, isBlessingAvailableState } from './blessings.js';
+import { getAcolyteFactor, getBlessingCostState, getBlessingRatePerSecond, getBlessingSourceState, getBlessingStatusState, getBlessingTickDraw, isBlessingAvailableState } from './blessings.js';
 import type { BlessingStatus } from './blessings.js';
 import { getEquipment, getEquipmentBlessingsSpent, DEFAULT_BLESSING_EQUIPMENT, BLESSINGS_PER_STORY_BLESSING, BLESSING_FAITH_POWER_COST, EQUIPMENT_SKILL_ID, getEquipmentResourceMultiplier, getEquipmentResourceFactors, getEquipmentAetherPulseBonus, getEquipmentAetherHalfLifeBonus } from '../data/equipment.js';
 import { createInitialState } from '../types/worldState.js';
@@ -20,7 +20,7 @@ import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
 import type { Village } from '../types/worldState.js';
 import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
-import { getAverageStats, getJobFactor } from './stats.js';
+import { getAverageStats, getJobFactor, getStatFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { getHighestResearchPeriod } from './loopStats.js';
@@ -2304,13 +2304,18 @@ class GameEngine {
    * What one worker of a `byTech` granter adds to a target it lists as a plain
    * job id. Normally the catalog `perWorker`; a granter with a
    * `worldInfluenceCoef` follows the current World Influence instead:
-   * `coef × log10(World Influence)`, 0 below 1.
+   * `coef × log10(World Influence)`, 0 below 1, scaled by the average faith
+   * efficiency of its workers ÷ 100.
    */
   private getGranterPerWorker(granterId: string): number {
     const boosts = JOBS[granterId]?.boosts;
     if (boosts?.worldInfluenceCoef === undefined) {return boosts?.perWorker ?? 0;}
 
-    return boosts.worldInfluenceCoef * Math.max(0, Math.log10(Math.max(1, getWorldInfluenceState(this.state))));
+    const granter = this.state.jobs[granterId];
+    const faithFactor = granter ? getStatFactor(this.getJobAverageStats(granter).faithEfficiency) : 1;
+
+    return boosts.worldInfluenceCoef * Math.max(0, Math.log10(Math.max(1, getWorldInfluenceState(this.state))))
+      * faithFactor;
   }
 
   /**
@@ -5543,6 +5548,50 @@ class GameEngine {
     const toolBoost = this.getJobToolBoost(jobId, activeGranters, unlockedTechs);
 
     return CACHE_CHANCE_PER_TICK * factor * toolBoost;
+  }
+
+  /**
+   * How well the workers of a job with no direct output are doing it: the
+   * stats that decide it, what it affects, and the factor in force (1 is
+   * 100%). Null for an unstaffed job and for any job that is not one of these.
+   *
+   * - The acolyte: its stats and faith efficiency set the Blessing build rate.
+   * - The World Influence booster (the infusion cantor): its required stat
+   *   scales what each worker adds.
+   * - The aether booster (the diviner): its boosts are whole while it works
+   *   and nothing while it is starved, except on a job it powers (the oil
+   *   driller), which follows the aether efficiency.
+   */
+  getJobEffectiveness(jobId: string): { stats: StatName[]; effect: 'aether' | 'influence'; factor: number } | null {
+    const job = this.state.jobs[jobId];
+    const entry = JOBS[jobId];
+    const jobStats = JOB_STATS[jobId];
+    const required = jobStats?.requires?.stat;
+    if (!job || job.workers <= 0 || !required) {return null;}
+
+    const stats = this.getJobAverageStats(job);
+
+    if (jobId === 'acolyte') {
+      const listed = [jobStats.primary, jobStats.secondary, required]
+        .filter((name): name is StatName => name !== undefined);
+
+      return { stats: listed, effect: 'influence', factor: getAcolyteFactor(stats) };
+    }
+
+    if (entry?.boosts?.worldInfluenceCoef !== undefined) {
+      return { stats: [required], effect: 'influence', factor: getStatFactor(stats[required]) };
+    }
+
+    if (entry?.boosts?.byTech && entry.aetherNeed) {
+      const powers = Object.values(JOBS).some((target) => target.poweredBy?.includes(jobId)
+        && isJobPoweredByState(this.state, jobId, target.id));
+      let factor = isAetherJobWorkingState(this.state, jobId) ? 1 : 0;
+      if (powers) {factor = getAetherEfficiencyState(this.state, jobId);}
+
+      return { stats: [required], effect: 'aether', factor };
+    }
+
+    return null;
   }
 
   /**

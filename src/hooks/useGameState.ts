@@ -838,6 +838,21 @@ export const useGameState = () => {
     return gameEngine.getAetherDraw(jobId);
   };
 
+  /** How well an indirect job's workers are doing it; null for other jobs. */
+  const getJobEffectiveness = (jobId: string) => {
+    // Staffing and the aether that reaches the job.
+    void getAetherDraw(jobId);
+    for (const speciesId of Object.keys(state.jobs[jobId]?.species ?? {})) {
+      void state.jobs[jobId]!.species[speciesId];
+      const stats = state.species[speciesId]?.stats;
+      for (const name of Object.keys(stats ?? {})) {
+        void stats![name as keyof typeof stats];
+      }
+    }
+
+    return gameEngine.getJobEffectiveness(jobId);
+  };
+
   /** The aether floor this loop: purchased, what is left, and when it next steps. */
   const getAetherFloorSchedule = () => {
     void state.aetherFloor;
@@ -2653,6 +2668,7 @@ export const useGameState = () => {
     getAetherFloorSchedule,
     getAetherAvailable,
     getAetherDraw,
+    getJobEffectiveness,
     getPendingAetherFloor,
     setAetherFloor,
     setComposition,

@@ -110,6 +110,11 @@ Conventions:
   `-webkit-tap-highlight-color: transparent`, and
   `touch-action: manipulation` so a tap fires without the 300ms delay
   and a long-press reveals a tooltip rather than a selection callout.
+- **Job tooltips** show worker stat averages only while the job is staffed. A
+  job with no direct output (`getJobEffectiveness`: acolyte, diviner, infusion
+  cantor) shows one line in their place: the averages that decide it, who they
+  come from, and how effectively the job is working on aether or influence.
+
 
 ## Buttons
 

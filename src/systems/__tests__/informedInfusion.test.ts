@@ -104,6 +104,17 @@ describe('the infusion cantor', () => {
     expect(rate(tuned, 'steel')).toBeCloseTo(rate(plain, 'steel'), 12);
   });
 
+  it('scales the boost by the faith efficiency of the cantors', () => {
+    expect.assertions(1);
+    const cantorRate = (faithEfficiency: number): number => new GameEngine(infusionWorld({ infuser: 1, infusion_cantor: 1 }, {
+      resources: { oil: 100, cultural_influence: 1e12 },
+      species: { elf: { faithEfficiency } },
+      jobSpecies: { infusion_cantor: { elf: 1 } },
+    })).getGranterBreakdown('infusion_cantor')!.entries[0]!.boost;
+
+    expect(cantorRate(50)).toBeCloseTo(cantorRate(100) / 2, 6);
+  });
+
   it('shows what it grants in the granter breakdown', () => {
     expect.assertions(2);
     const engine = new GameEngine(infusionWorld({ infuser: 1, infusion_cantor: 1 }, { resources: { oil: 100, cultural_influence: 1e12 } }));

@@ -8,6 +8,7 @@ import { BLESSING_PROJECT, BLESSING_BASE_INFLUENCE_COST, BLESSING_PROGRESS_PER_S
 import type { InfluenceKey } from '../data/monuments.js';
 import { NEUTRAL_STATS } from '../data/species.js';
 import type { WorldState } from '../types/worldState.js';
+import type { Stats } from '../data/species.js';
 import { isTechnologyResearchedState } from './engineLogic.js';
 import { getAverageStats, getJobFactor, getStatFactor } from './stats.js';
 import { JOB_STATS } from '../data/jobs.js';
@@ -18,9 +19,17 @@ export function isBlessingAvailableState(state: WorldState): boolean {
 }
 
 /**
+ * How well acolytes of these stats work: the job's stat factor times, as a
+ * secondary mechanic, their faith efficiency.
+ */
+export function getAcolyteFactor(stats: Stats): number {
+  return (JOB_STATS['acolyte'] ? getJobFactor(JOB_STATS['acolyte'], stats) : 1)
+    * getStatFactor(stats.faithEfficiency);
+}
+
+/**
  * The fraction of one Blessing the staffed acolytes build each second: every
- * worker adds `BLESSING_PROGRESS_PER_SECOND` scaled by the job's stat factor
- * and, as a secondary mechanic, by their faith efficiency.
+ * worker adds `BLESSING_PROGRESS_PER_SECOND` scaled by `getAcolyteFactor`.
  */
 export function getBlessingRatePerSecond(state: WorldState): number {
   const job = state.jobs['acolyte'];
@@ -30,8 +39,7 @@ export function getBlessingRatePerSecond(state: WorldState): number {
   const stats = getAverageStats(job.species, (speciesId) =>
     state.species[speciesId]?.stats ?? NEUTRAL_STATS);
 
-  return job.workers * (JOB_STATS['acolyte'] ? getJobFactor(JOB_STATS['acolyte'], stats) : 1)
-    * getStatFactor(stats.faithEfficiency) * BLESSING_PROGRESS_PER_SECOND;
+  return job.workers * getAcolyteFactor(stats) * BLESSING_PROGRESS_PER_SECOND;
 }
 
 /** The influence bill of the next copy: the base bill times `BLESSING_COST_MULTIPLIER` per copy already made. */

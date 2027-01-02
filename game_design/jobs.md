@@ -151,12 +151,14 @@ job order.
 
 | Job | Building | Production | Consumption | Boost |
 |-----|----------|------------|-------------|-------|
-| Infusion Cantor | Infusion Chantry | none | none | `1 + coef x log10(World Influence)` per cantor on both infusers' output |
+| Infusion Cantor | Infusion Chantry | none | none | `1 + coef x log10(World Influence) x faith efficiency ÷ 100` per cantor on both infusers' output |
 
 A booster (`boosts.worldInfluenceCoef` replaces `perWorker`, listing `infuser`
 and `steel_infuser` under Infusion Cantors). It reads the *current* World
 Influence, so the boost follows the world as it grows; the boost grows only logarithmically.
-Like a shaman's boost it multiplies production only: the infusers pull the
+**Faith Efficiency** is the only stat the
+job reads: each cantor's share scales with the staff's average (100 is
+neutral), and it ranks species for the job slot. Like a shaman's boost it multiplies production only: the infusers pull the
 same aether and burn the same oil or steel. A cantor's boost adds to other
 cantors' (the granter's workers sum).
 
@@ -432,7 +434,7 @@ retried after each placement.
 
 A job's `JOB_STATS` entry may carry `requires: { stat, min }`
 (`REQUIRED_STAT_MINIMUM`). The shaman and diviner require aether
-sensitivity, the acolyte faith efficiency. It is a priority, never a gate: a
+sensitivity, the acolyte and infusion cantor faith efficiency. It is a priority, never a gate: a
 worker given to the job always gets some species. Among the species still free,
 those with at least `min` of the stat are tried first, then the rest, and each
 group is ordered by the required stat, then the primary stat, then the

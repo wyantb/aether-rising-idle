@@ -96,4 +96,5 @@ A save written before the stat existed loads the catalog value.
   cultural and scientific influence) and with the Unknown and Muse monuments'
   influence sinks.
 - The acolyte competes with the shaman for the better species through the
-  job priority order.
+  job priority order, and with the infusion cantor, which sits right behind it
+  in the suggested order, for faith efficiency.

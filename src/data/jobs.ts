@@ -1006,7 +1006,7 @@ export const JOB_STATS: JobStatsCompleteMap = {
   'crystallizer': { primary: 'wisdom', secondary: 'intelligence', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   'infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
   'steel_infuser': { primary: 'intelligence', secondary: 'wisdom', requires: { stat: 'manaSensitivity', min: REQUIRED_STAT_MINIMUM } },
-  'infusion_cantor': null,
+  'infusion_cantor': { requires: { stat: 'faithEfficiency', min: REQUIRED_STAT_MINIMUM } },
 };
 
 /**
@@ -1035,12 +1035,12 @@ export const BUILDING_FOR_JOB: Record<string, BuildingId> = Object.fromEntries(
  * also the manual order a new world starts from.
  */
 export const DEFAULT_JOB_ORDER: string[] = [
-  'shaman', 'acolyte', 'diviner', 'infuser', 'steel_infuser', 'crystallizer', 'steam_fitter',
+  'shaman', 'acolyte', 'infusion_cantor', 'diviner', 'infuser', 'steel_infuser', 'crystallizer', 'steam_fitter',
   'ceramist', 'paper_maker', 'salon_host', 'brass_caster', 'bronze_caster', 'iron_caster',
   'concrete_mixer_job', 'steelworker', 'playwright', 'artisan', 'lumberjack', 'quarrier', 'scribe',
   'chief', 'farmer', 'astronomer', 'researcher', 'philosopher', 'glassblower', 'explorer',
   'coal_miner', 'sculptor', 'artist', 'oil_driller', 'copper_miner', 'iron_miner', 'tin_miner',
-  'sand_miner', 'lime_miner', 'zinc_miner', 'research_assistant', 'infusion_cantor',
+  'sand_miner', 'lime_miner', 'zinc_miner', 'research_assistant',
   'steam_engineer', 'dramaturge', 'brazier_tender', 'blacksmith', 'supply_administrator',
   'steelsmith', 'librarian', 'merchant', 'settler', 'unemployed',
 ];
