@@ -135,12 +135,16 @@ export const SPECIES: SpeciesType[] = [
     name: 'Gnome',
     description: 'Remarkably wise, with vision and intelligence beyond the norm.',
     baseStats: {
+      // bumped up a few - in the designed sequence, gnomes come online later than elves, so I give a few more stats
+      // to account for the extra loop stat gains the elves gain
+      // elves still better for most players most times, esp if they loop extra for FP, that's fine not trying to
+      // totally eliminate bias
       strength: 95,
-      dexterity: 110,
-      constitution: 110,
-      intelligence: 130,
-      wisdom: 140,
-      charisma: 100,
+      dexterity: 115,
+      constitution: 115,
+      intelligence: 140,
+      wisdom: 150,
+      charisma: 105,
       manaSensitivity: 75,
       faithEfficiency: 100,
     },
