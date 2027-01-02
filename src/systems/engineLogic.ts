@@ -1759,8 +1759,9 @@ export function getChooseableSpeciesState(state: WorldState): string[] {
 }
 
 /**
- * The Lineage stats the Faith screen offers: Aether Efficiency needs mana
- * knowledge and Faith Efficiency needs Faith Production Knowledge.
+ * The stats the avatar knows of: Aether Efficiency needs mana knowledge and
+ * Faith Efficiency needs Faith Production Knowledge. The Faith screen offers
+ * Lineage for these, and the Cloning Vats compare species by them.
  */
 export function getOfferedLineageStatsState(state: WorldState): readonly StatName[] {
   return STAT_NAMES.filter((stat) =>

@@ -41,6 +41,8 @@ Population tab and in the City Center).
   `CLONE_POPULATION_PER_COST_STEP` people, never less than one step), however
   those people arrived. It must be in food storage in full, so a cost above the
   storage cap waits for more storage.
+- The dialog compares the species by their current stats, for the stats the
+  avatar knows of (`getOfferedLineageStatsState`, as Lineage offers them).
 - A clone needs room under the capacity, a challenge's cap included.
 - A clone joins the default job. It is not a birth roll, so the run of rolls
   without a birth is left as it is. In every other way it is a person like any
