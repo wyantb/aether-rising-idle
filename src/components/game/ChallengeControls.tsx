@@ -61,7 +61,7 @@ export const ChallengeGoalLine: Component<{ challenge: ChallengeDef; withLimits?
   const goalText = (): string => {
     const { goal } = props.challenge;
 
-    if (goal.type === 'launchRocket') {return 'Reach space yet again.';}
+    if (goal.type === 'launchRocket') {return 'Reach space, by completing the Rocket project, once again.';}
 
     const target = gameState.getChallengeResearchTarget(props.challenge.id) ?? goal.amount;
 
