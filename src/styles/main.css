@@ -2142,7 +2142,7 @@ body.light-mode .market-note {
   border: 1px solid #555;
   background-color: #111;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   line-height: 1.4;
   /* Keep the line breaks a plain-text tooltip asks for. */
   white-space: pre-wrap;
@@ -2155,6 +2155,12 @@ body.light-mode .tooltip {
   color: #222;
   border-color: #999;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+  .tooltip {
+    font-size: 0.8rem;
+  }
 }
 
 .tooltip-title {
