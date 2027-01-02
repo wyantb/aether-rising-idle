@@ -30,7 +30,7 @@ export const SKILLS = {
   inspiring_faith: {
     id: 'inspiring_faith',
     name: 'Inspiring Faith',
-    description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. You will continue to grow, to empower your people, to seek the truth of this multiverse. Your quest continues.',
+    description: 'Your people have raised a monument to you, and their faith in you is no longer in doubt. You will continue to grow, to empower your people, to seek the truth of this multiverse. It\'s good to be the king. Your quest continues.',
   },
   steel: {
     id: 'steel',

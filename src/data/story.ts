@@ -35,7 +35,7 @@ export const STORIES = {
   },
   village1Friendly: {
     id: 'story-village-1-friendly',
-    text: '(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, son". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good sir. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
+    text: '(Riverrun) Your people, as simple as their plays are, have impressed these elves; you feel...empowered, somehow. Ignoring that, you start trading with them. You also take the opportunity, in the chaos of these initial celebrations, to collect some elvish DNA samples. You expect you might be able to clone them, later, if you can adapt enough of it to your existing vats.\n\n"Nice prize you\'ve got there, child". An old man remarks to you. You send him a quick, suspicious look. You meant to grab the hair, and dust - gold mines of DNA - in private. "No harm meant, good fellow. We are looking forward to seeing your gifts in our world." You stand confused - we? Who is we? Who\'s watching? Uneasy, you look away for just a second, and the old man is gone.\n\nTroubling.',
   },
   village1FriendlySecondLife: {
     id: 'story-village-1-friendly-second-life',
@@ -86,7 +86,7 @@ export const STORIES = {
   steamParts: {
     id: 'story-steam-parts',
     text: '(Researched Steam Parts) Your alternative to electric - steam. What a world. In small scale testing, outside of your lab of course, steam engines work just fine - wood burns, coal burns hotter, and steam can drive a turbine like anything in your own world. Excellent.\n\nUnfortunately, after a few days of running the machine, a problem is obvious - the engine, gears, tanks etc break down easily. And it even requires burning more coal than you\'d expect. Does the aether have some corrosive effect on the metals you\'re using here? It must, and there may be no easy solution for that.\n\nYou do observe that your people get more productive as you bolster their faith in you, every time you travel back in time. You may need much more before running a true steam empire becomes a practical possibility.',
-    hint: 'HINT: Outright, you should not run steam engineers in your first loop where you discover the technology; the benefits do not outweigh the costs. Dr Aether\'s ambition outruns his capabilities when first researched (in loop 3 of my \'designed\' sequence from the FAQ). It becomes viable to run for target jobs after a few loops - it doesn\'t become practical to run wholesale, for all jobs, for far longer than that.',
+    hint: 'HINT: Outright, you should not run steam engineers in your first loop where you discover the technology; the benefits do not outweigh the costs. Dr Aether\'s ambition outruns his/her capabilities when first researched (in loop 3 of my \'designed\' sequence from the FAQ). It becomes viable to run for target jobs after a few loops - it doesn\'t become practical to run wholesale, for all jobs, for far longer than that.',
   },
   village4: {
     id: 'story-village-4',
