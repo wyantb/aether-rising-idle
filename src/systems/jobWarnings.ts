@@ -62,7 +62,7 @@ export function getJobWarnings(state: WorldState): JobWarning[] {
     }
     const poweredBy = JOBS[job.id]?.poweredBy;
     if (poweredBy && job.workers > 0
-      && !poweredBy.every((boosterId) => isJobPoweredByState(state, boosterId, job.id) && (boosterId !== 'diviner' || isDivinerWorkingState(state)))) {
+      && !poweredBy.every((boosterId) => isJobPoweredByState(state, boosterId, job.id))) {
       warnings.push({ kind: 'unpowered_driller', jobId: job.id });
     }
     if (!JOBS[job.id]?.aetherTech) {continue;}

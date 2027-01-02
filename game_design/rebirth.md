@@ -519,4 +519,4 @@ either default.
 ## What this is not yet
 
 The stat rolls use `Math.random`, so they cannot be reproduced. Village 5
-(Srivijaya) has no building prereqs, but it is found only once enough divination time is built up (see `mana.md`).
+(Srivijaya) has no building prereqs, but it is found only while enough Divined Maps are held (see `mana.md`).

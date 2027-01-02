@@ -155,8 +155,8 @@ export function isAetherJobWorkingState(state: WorldState, jobId: string): boole
  * How well an aether job is working, from 0 to 1: 0 while it is not working,
  * its `minEfficiency` while each worker captures just its need, rising
  * linearly to 1 at `fullMultiple` times that. 1 for a job that needs no
- * aether. A job a diviner powers (the oil driller) and the infuser scale
- * their production by it.
+ * aether. The infuser scales its production by it, and the diviners' boost
+ * follows it.
  */
 export function getAetherEfficiencyState(state: WorldState, jobId: string): number {
   const needs = JOBS[jobId]?.aetherNeed;

@@ -696,7 +696,8 @@ export const TECHNOLOGIES = {
   divination_heavens: makeTech({
     id: 'divination_heavens',
     name: 'Divine the Heavens',
-    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers. Switch it on with the diviner\'s wrench-configured settings.',
+    // TODO BRIAN
+    description: 'Diviners read the sky and the far horizon, sharpening astronomers and explorers, whose work under them also turns up Divined Maps. Switch it on with the diviner\'s wrench-configured settings.',
     researchCost: 17500,
     prereqs: ['diviner_dedication'],
     period: 'victorian',
@@ -960,27 +961,18 @@ export const TECHNOLOGIES = {
     steamtech: true,
     period: 'steam_age',
   }),
-  divination_oil: makeTech({
+  drill_oil: makeTech({
     // NOTE: in brian's save, deep into loop4, I hit 55k research cap w/o academia and research labs quite maxed out yet. stretchy but possible
     //  58.2k with first 2 temples to 2, all buildings built
-    id: 'divination_oil',
-    name: 'Divine for Oil',
-    description: 'Diviners seek inspiration to find a most elusive resource: underground, stable pools of oil. Switch it on with the diviner\'s wrench configurations; an oil driller works only with a diviner and a steam engineer both powering it.',
-    researchCost: 42500,
-    prereqs: ['professional_explorers', 'steam_engine', 'divination_deep'],
-    period: 'fusion_age',
-    aetherTech: true,
-    triggersStory: STORIES.divineOil.id,
-    grantsSkill: 'knows_oil_dissipates',
-  }),
-  drill_oil: makeTech({
     id: 'drill_oil',
     name: 'Drill for Oil',
     description: 'Now that the diviners know where useful oil pools lie, we can sink steam-driven drills to reach them. We\'ll need an immediate use for the oil, with how fast it dissipates.',
     researchCost: 42500,
-    prereqs: ['divination_oil'],
+    prereqs: ['professional_explorers', 'steam_engine', 'divination_heavens', 'divination_deep'],
     period: 'fusion_age',
     steamtech: true,
+    triggersStory: STORIES.divineOil.id,
+    grantsSkill: 'knows_oil_dissipates',
   }),
   aether_infusion: makeTech({
     id: 'aether_infusion',

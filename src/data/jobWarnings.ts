@@ -36,7 +36,7 @@ export const JOB_WARNING_KINDS = {
   },
   unpowered_driller: {
     id: 'unpowered_driller',
-    label: 'Oil driller(s) need an active steam engineer and diviner to support their work',
+    label: 'Oil driller(s) need an active steam engineer to support their work',
   },
   unstaffed_project: {
     id: 'unstaffed_project',

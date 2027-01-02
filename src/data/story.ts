@@ -112,6 +112,7 @@ export const STORIES = {
     hint: 'HINT: This is one realization of the within-loop optimization design element. Acolytes consume your Influence to build Blessings, which scale at 10x cost; by spending those Blessings on chosen Equipment, in your lab/when time travelling, you can optimize towards a particular goal. Assuming you\'re at loop 4 in the \'designed\' sequence from the FAQ, 2 Blessings here + village 5 friendly will get you an Aether Crystallizer. Or 3 Blessings, the third for getting a Diviner\'s Staff again, if you didn\'t make village 6 friendly yet (I did not) and want to gain a skill that will help towards completing the pre-challenge \'questline\'. Regardless; next loop, aether wise, you\'ll focus primarily on powering those crystallizer jobs - no shamans and comparatively minimal if any diviner time only for village 6 - to prepare for a grand goal and unlocking Challenges.',
   },
   village5: {
+    // TODO mention aetheric wards
     // FAQ order - discovered & friendly in loop4
     id: 'story-village-5',
     text: '(Srivijaya) These elves seem to have great skill in working with the aether; they have some water dancers that seem to command the sea and sky to do their bidding. Your people also report some Being, sometimes walking among the people, that the elves all defer to. Once again - curious...',
@@ -133,6 +134,7 @@ export const STORIES = {
     text: '(Researched Divine for Oil) Ah, oil. The stuff of wars, both to control and to feed the engine of logistical excellence. You could recognize the viscous liquid in any universe. And as you\'ve come to expect - of course, nothing is simple, not here - oil seems to diffuse when exposed to the air here. Some dissipating effect from the aether? Perhaps less of it drifts underground? Whatever the case, you\'ll need more tools to make use of it. You\'ll find a way; of that, by now, you\'re sure. This gives you renewed hope you could build rockets and access space, discover more properties of how this universe functions.',
   },
   village6: {
+    // TODO mention aetheric wards
     // FAQ order - discovered & friendly in loop5
     id: 'story-village-6',
     text: '(Atlantis) Now this - this is an impressive culture. Elves and gnomes, all living together, hidden away on this floating island powered by some massive aethertech structures. You\'ll need some impressive creation of your own to sway them to your will.',

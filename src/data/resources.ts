@@ -618,23 +618,22 @@ export const RESOURCES = {
     unlocksTech: 'exploration',
   }),
   /**
-   * Seconds of divining the diviners have done this loop. A hidden, uncapped
-   * uncapped bookkeeping resource: working diviners produce it, and a village that
-   * needs divination to be found reads it as a pile of resources that must be
-   * present. It is never shown.
+   * The part of the maps that the diviners' boost adds (the diviner's
+   * `divinedYield`). Steam Drill Derricks are built
+   * with it.
    */
-  divination_time: makeResource({
+  divined_maps: makeResource({
     capped: false,
-    hidden: true,
-    name: 'Divination Time',
-    icon: 'lorc/crystal-ball',
-    description: 'Time spent reading the unknown.',
+    name: 'Divined Maps',
+    icon: 'lorc/compass',
+    // TODO BRIAN (took a pass but revise holistically, is a bit wordy)
+    description: 'Deep surveys of the world, prepared by your diviners while supporting your explorers and astronomers. Your diviners allow these men to see even those actively fighting detection with aetheric wards, and to find rare underground resource pools.',
     baseFactor: 0,
     baseRarity: 0,
     tradeable: false,
     category: 'metaphysical',
-    production: 'diviner',
-    unlocksTech: null,
+    production: null,
+    unlocksTech: 'divination_heavens',
   }),
   /**
    * Aether crystals, formed by crystallizers from the aether they capture.

@@ -87,8 +87,7 @@ pull. See `jobs.md`.
 
 The diviner (job `diviner`, Scrying Pavilion) is a second puller on the same
 pool, flagged `aetherTech`. Its stats are wisdom (primary) and intelligence
-(secondary), like any job: they rank species for the slot and scale its
-divination time; aether sensitivity governs only the pull.
+(secondary), like any job: they rank species for the slot; aether sensitivity governs only the pull.
 
 - **Unlock.** The tech **Diviner Dedication** (`diviner_dedication`, Victorian
   Age, infinite) shows only while the world wears the Diviner's Staff (see
@@ -101,13 +100,12 @@ divination time; aether sensitivity governs only the pull.
   shamans' boost reads the shamans' own share; the pool is drained by every
   puller's share.
 - **Working.** The diviners work while each captures on average at least
-  the diviner job's `aetherNeed.need` aether per second. Below that they are starved:
-  they boost nothing, produce no divination time, and a `starved_diviner` job
+  the diviner job's `aetherNeed.need` aether per second. Their boost rates are
+  scaled by their efficiency (`aetherNeed.minEfficiency` at that need, rising
+  linearly to full at `fullMultiple` times it), so what they help rises and
+  falls with the pulses. Below that they are starved:
+  they boost nothing, yield no Divined Maps, and a `starved_diviner` job
   warning shows.
-- **Divination time.** Working diviners produce `divination_time`, a hidden,
-  uncapped resource (`hidden` in the catalog), at the rate the diviner job's
-  production sets. It
-  has no panel row, tooltip line, job filter or storage entry.
 - **Divinations.** The diviner is a configurable booster (`targetConfig`): its
   wrench toggles two divinations, each its own tech researched after Diviner
   Dedication (`divination_heavens` and `divination_deep`), like the tool lines. **Divine the Heavens**
@@ -117,18 +115,20 @@ divination time; aether sensitivity governs only the pull.
   from several diviners add. The diviner consumes no resource; instead each
   divination past the first adds `consumptionPerExtraTarget` of the base to its aether pull and to the aether each diviner needs, so the pull grows linearly with the divinations on. The wrench dialog's footer shows this
   "Aether pull rate".
-- **Oil.** A third divination, **Divine for Oil** (`divination_oil`), lists the
-  oil driller at rate 0: it boosts nothing but lets the driller work, and
-  the diviners' working efficiency scales the driller's oil (see `jobs.md`,
-  Oil driller).
+- **Divined Maps.** The maps that the diviners' boost adds to a job, through
+  Divine the Heavens, are also yielded as Divined Maps (the diviner's
+  `divinedYield`). They are the boost's own share, so they fade with it, and
+  stop while the diviners are starved. Steam Drill Derricks
+  are built with them, and villages 5 and 6 are found only while enough are
+  held.
 - **Village 5.** Srivijaya is found once geo-knowledge crosses its threshold
-  and the village's `requiresResources` amount of divination time is
+  and the village's `requiresResources` amount of Divined Maps is
   present. A village's `requiresResources` is a pile of
   resources that must be held, not spent. Every village has a
   `discoveryHint`; the Diplomacy tab shows the next hidden village's under the
   found ones: "explore more" before villages 1 to 4, "faith works" before village 5. Befriending it
   grants `mana_knowledge`.
-- **Village 6.** Atlantis is found once geo-knowledge crosses its threshold and its `requiresResources` of divination time is held (not spent), so it comes after village 5; it shares village 5's
+- **Village 6.** Atlantis is found once geo-knowledge crosses its threshold and its `requiresResources` of Divined Maps is held (not spent), so it comes after village 5; it shares village 5's
   hint. It turns friendly only while some infused oil and infused steel are held (not spent), set by
   the village's `friendlyRequiresResources`. Befriending it grants the
   `aether_study` skill, which offers the Foundation - Infusion Cantors Faith buy. That buy grants the hidden `informed_infusion` skill,
@@ -147,7 +147,7 @@ its need (the job's `aetherNeed` in `data/jobs.ts`: `need` aether a second, `min
 `getAetherEfficiencyState` is the one function for both jobs, and
 `isAetherJobWorkingState` gates every consumption and production path. A job's
 `aetherScaled` flag multiplies its production by that efficiency (the
-infuser); the oil driller scales by its diviners' efficiency instead.
+infuser); the diviners' boost follows their efficiency.
 
 **The steel infuser** (Steel Infusion Hall, Mystic Circle) is the same kind of
 puller on its own `aetherPull` and `aetherNeed` values: it turns steel into

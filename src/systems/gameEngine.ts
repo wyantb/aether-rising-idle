@@ -52,7 +52,7 @@ import { allocateJobPool } from './jobPool.js';
 import { JOB_POOL_CONFIG_FORMAT, getJobPoolRatioKeys, isJobPoolConditionId } from './jobPoolConfig.js';
 import type { JobPoolConfig } from './jobPoolConfig.js';
 import type { PoolAllocationInput, PoolJobInput } from './jobPool.js';
-import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getDivinerEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
+import { getAethericInfluenceBases, getJobShamanBoostState, getManaCapturePerSecond, getTotalManaCapturePerSecond, getAetherCapturePerWorkerState, getAetherFloorScheduleState, getAetherEfficiencyState, getAetherPullMultiplierState, getAetherDrawState, isAetherJobWorkingState, getShamanBoostState, resolveShamanDistrict } from './manaSystem.js';
 import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
 import { isJobPoolConditionSeenState } from './jobPoolVisibility.js';
@@ -1902,6 +1902,11 @@ class GameEngine {
           producedAny.add(key);
         }
       }
+      const divined = this.getDivinedYield(job.id, jobRates, activeGranters, unlockedTechs);
+      if (divined) {
+        this.state.resources[divined.resource] += divined.amount;
+        producedAny.add(divined.resource);
+      }
       perTickRatesByJob.set(job.id, jobRates);
     }
 
@@ -2179,6 +2184,32 @@ class GameEngine {
   }
 
   /**
+   * The second resource the `divinedYield` booster draws out of a job this
+   * tick, given the job's whole output of the source resource: the share of
+   * that output the booster's boost adds. Null when the job yields none.
+   */
+  private getDivinedYield(
+    jobId: string,
+    output: Resource,
+    activeGranters: ReadonlyMap<string, number>,
+    unlockedTechs: ReadonlySet<string>,
+  ): { resource: ResourceEnum; amount: number } | null {
+    for (const [boosterId, workers] of activeGranters) {
+      const divined = JOBS[boosterId]?.divinedYield;
+      if (!divined || !(output[divined.from] > 0)) {continue;}
+
+      const boost = this.getJobToolBoost(jobId, new Map([[boosterId, workers]]), unlockedTechs);
+      if (boost <= 1) {continue;}
+
+      const amount = output[divined.from] * (1 - 1 / boost);
+
+      return { resource: divined.into, amount };
+    }
+
+    return null;
+  }
+
+  /**
    * The productivity boost applied to a job this tick.
    *
    * Every job whose catalog entry has a `boosts` field is a "granter": while
@@ -2201,6 +2232,9 @@ class GameEngine {
    * contributes nothing: its workers are inactive, so no boost is granted
    * (and, via the normal job loop, nothing is consumed). This is the same
    * canAfford rule every consuming job follows.
+   *
+   * A booster that needs aether (the diviner) has its rates scaled by its
+   * aether efficiency, so its boost rises and falls with the pool.
    *
    * With `configurableOnly`, only the configurable boosters (the steam
    * engineer) count, and their `consumptiveBoost` rates replace the output
@@ -2229,6 +2263,7 @@ class GameEngine {
 
       const perWorker = this.getGranterPerWorker(granterId);
       const compounding = getSmithPerkLevelState(this.state, granterId) >= 1;
+      const strength = getAetherEfficiencyState(this.state, granterId);
       // A configurable granter only boosts the targets it is set to power.
       const enabledTechs = JOBS[granterId]?.targetConfig ? this.getEnabledBoostTechs(granterId) : null;
       // Sum this granter's matching-tech contributions (additive within the
@@ -2247,6 +2282,7 @@ class GameEngine {
           rate = targets[jobId];
         }
         if (rate === undefined) {continue;}
+        rate *= strength;
 
         if (compounding) {
           multiplier *= (1 + rate) ** activeWorkers;
@@ -2280,8 +2316,7 @@ class GameEngine {
     }
 
     // A job that needs its boosters (the oil driller) does nothing unless
-    // every one is active and powering it, and a powering diviner scales its
-    // output by how well the diviners work.
+    // every one is active and powering it.
     const poweredBy = configurableOnly ? undefined : JOBS[jobId]?.poweredBy;
     if (poweredBy) {
       for (const boosterId of poweredBy) {
@@ -2290,11 +2325,6 @@ class GameEngine {
 
           return 0;
         }
-      }
-      if (poweredBy.includes('diviner')) {
-        const efficiency = getDivinerEfficiencyState(this.state);
-        multiplier *= efficiency;
-        onFactor?.('diviner efficiency', efficiency);
       }
     }
 
@@ -5629,9 +5659,8 @@ class GameEngine {
    * - The acolyte: its stats and faith efficiency set the Blessing build rate.
    * - The World Influence booster (the infusion cantor): its required stat
    *   scales what each worker adds.
-   * - The aether booster (the diviner): its boosts are whole while it works
-   *   and nothing while it is starved, except on a job it powers (the oil
-   *   driller), which follows the aether efficiency.
+   * - The aether booster (the diviner): its boosts follow its aether
+   *   efficiency, which is the factor shown.
    */
   getJobEffectiveness(jobId: string): { stats: StatName[]; effect: 'aether' | 'influence'; factor: number } | null {
     const job = this.state.jobs[jobId];
@@ -5654,12 +5683,7 @@ class GameEngine {
     }
 
     if (entry?.boosts?.byTech && entry.aetherNeed) {
-      const powers = Object.values(JOBS).some((target) => target.poweredBy?.includes(jobId)
-        && isJobPoweredByState(this.state, jobId, target.id));
-      let factor = isAetherJobWorkingState(this.state, jobId) ? 1 : 0;
-      if (powers) {factor = getAetherEfficiencyState(this.state, jobId);}
-
-      return { stats: [required], effect: 'aether', factor };
+      return { stats: [required], effect: 'aether', factor: getAetherEfficiencyState(this.state, jobId) };
     }
 
     return null;
@@ -5718,7 +5742,8 @@ class GameEngine {
 
     const perWorker = this.getGranterPerWorker(jobId);
     const compounding = getSmithPerkLevelState(this.state, jobId) >= 1;
-    const boostFor = (rate: number): number => (compounding ? (1 + rate) ** workers - 1 : workers * rate);
+    const strength = getAetherEfficiencyState(this.state, jobId);
+    const boostFor = (rate: number): number => (compounding ? (1 + rate * strength) ** workers - 1 : workers * rate * strength);
     const entries: Array<{ jobId: string; jobName: string; techId: string; techName: string; boost: number }> = [];
 
     for (const [techId, targets] of Object.entries(config.byTech)) {
@@ -6001,6 +6026,8 @@ class GameEngine {
         rates[key] += delta;
         jobRates[key] = delta;
       }
+      const divined = this.getDivinedYield(job.id, jobRates, activeGranters, unlockedTechs);
+      if (divined) {rates[divined.resource] += divined.amount;}
       perTickRatesByJob.set(job.id, jobRates);
     }
 
@@ -6242,6 +6269,14 @@ class GameEngine {
         if (perTick !== 0) {
           consumers.push({ label: JOBS[job.id]?.name ?? job.id, value: perTick * tps });
         }
+      }
+    }
+
+    // What a booster draws out of its targets' output (Divined Maps).
+    for (const [jobId, output] of this.computeGrossRatesByJob()) {
+      const divined = this.getDivinedYield(jobId, output, activeGranters, unlockedTechs);
+      if (divined?.resource === resource && divined.amount > 0) {
+        producers.push({ label: JOBS[jobId]?.name ?? jobId, value: divined.amount * tps });
       }
     }
 

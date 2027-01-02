@@ -91,7 +91,7 @@ position.
 
 A job may list `affectsResources`: resources it influences without producing
 or consuming them. The Supply Administrator lists paper and research, since it
-lifts the output of paper makers, philosophers and scribes. The Diviner lists geo knowledge (maps), since it boosts explorers. A resource's tab
+lifts the output of paper makers, philosophers and scribes. The Diviner lists geo knowledge (maps), since it boosts explorers, and Divined Maps, which its boost yields. A resource's tab
 and the Jobs-tab resource filter treat such a job as using every resource it
 lists, so it appears (with its building) under each of them.
 
@@ -120,7 +120,7 @@ secondary mechanic, their faith efficiency. See `game_design/blessings.md`.
 
 | Job | Building | Production | Consumption | Stats (primary/secondary) |
 |-----|----------|------------|-------------|---------------------------|
-| Diviner | Scrying Pavilion | divination time (hidden) | — | wisdom / intelligence (aether sensitivity governs the pull) |
+| Diviner | Scrying Pavilion | — | — | wisdom / intelligence (aether sensitivity governs the pull) |
 
 The diviner pulls world aether like a shaman and, while it captures enough,
 boosts astronomers, explorers and the rare-ore miners by the divinations the wrench switches on. See `game_design/mana.md`.
@@ -179,18 +179,14 @@ the aether floor.
 | Oil Driller | Steam Drill Derrick | oil | — | constitution / intelligence |
 
 A job may list `poweredBy`: booster jobs that must each be working and
-powering it, or it does nothing. The oil driller lists the steam engineer and
-the diviner. A booster powers a job when it is staffed, has a researched,
-switched-on target tech that lists the job (the steam engineer's `drill_oil`,
-the diviner's `divination_oil`; both are entries of rate 0), and, for a
-diviner, is working (see `mana.md`). Both list `oil` in
-`affectsResources`, so they sit with the driller on the Oil tab. The engine gives an unpowered job a
-production multiplier of 0, and a `unpowered_driller` job warning shows
-while the driller is staffed and not powered. The engineer's upkeep (coal and
-steam parts) is what the powered job costs; the driller consumes nothing itself.
-
-When the diviner powers a job, how well the diviners work scales its
-production (`getDivinerEfficiencyState`): the diviner's `aetherNeed.minEfficiency` while each diviner captures just what it needs, rising linearly to full yield at `aetherNeed.fullMultiple` times that need.
+powering it, or it does nothing. The oil driller lists the steam engineer. A
+booster powers a job when it is staffed and has a researched, switched-on
+target tech that lists the job (the steam engineer's `drill_oil`, an entry of
+rate 0). The engineer lists `oil` in `affectsResources`, so it sits with the
+driller on the Oil tab. The engine gives an unpowered job a production
+multiplier of 0, and a `unpowered_driller` job warning shows while the driller
+is staffed and not powered. The engineer's upkeep (coal and steam parts) is
+what the powered job costs; the driller consumes nothing itself.
 
 ## Tool boosts
 

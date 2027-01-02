@@ -171,15 +171,14 @@ which stays in the Belle Époque.
 ### Fusion Age
 *Vibe:* the deep ground read by aether and tapped by steam; the first
 resource that cannot simply be stockpiled.
-- `divination_oil` (Divine for Oil; needs Professional Explorers, Steam
-  Engine and Divine the Deep): a diviner divination, switched on with the
-  diviner's wrench. Researching it fires a story beat (`story-divine-oil`).
-- `drill_oil` (Drill for Oil; needs Divine for Oil): unlocks the Steam
-  Drill Derrick, the oil driller and oil, and adds an entry to the steam
-  engineer's wrench.
-- The oil driller works only while a steam engineer and a diviner both power
-  it, each with its oil option switched on; the two entries are boosts of rate
-  0, which list the driller without boosting it. See `jobs.md`.
+- `drill_oil` (Drill for Oil; needs Professional Explorers, Steam Engine,
+  Divine the Heavens and Divine the Deep, so it sits behind Diviner Dedication
+  and its Diviner's Staff): unlocks the Steam Drill Derrick, the oil driller and
+  oil, and adds an entry to the steam engineer's wrench. Derricks cost Divined
+  Maps (see `mana.md`). Researching it fires a story beat (`story-divine-oil`).
+- The oil driller works only while a steam engineer powers it with the oil
+  option switched on; that entry is a boost of rate 0, which lists the driller
+  without boosting it. See `jobs.md`.
 - `aether_infusion` (Aether Oil Infusion; needs Drill for Oil
   and the `mana_knowledge` skill from befriending village 5): unlocks the
   Infusion Chamber, the infuser and infused oil.

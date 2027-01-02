@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { getDivinerEfficiencyState } from '../manaSystem.js';
 import { getJobWarnings } from '../jobWarnings.js';
 import { JOBS } from '../../data/jobs.js';
 import { isSkillHidden } from '../../data/skills.js';
@@ -10,7 +9,7 @@ import { STORIES } from '../../data/story.js';
 import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
 
-const OIL_TECHS = ['coal_mining', 'steam_parts', 'steam_engine', 'diviner_dedication', 'divination_deep', 'divination_oil', 'drill_oil'];
+const OIL_TECHS = ['coal_mining', 'steam_parts', 'steam_engine', 'diviner_dedication', 'divination_heavens', 'divination_deep', 'drill_oil'];
 
 interface OilWorldOptions {
   drillers?: number;
@@ -19,11 +18,10 @@ interface OilWorldOptions {
   pool?: number;
   oil?: number;
   engineerOn?: boolean;
-  divinerOn?: boolean;
 }
 
 /** A world with a derrick, an engine house, a pavilion and the oil techs. */
-const oilWorld = ({ drillers = 1, engineers = 1, diviners = 1, pool = 1000, oil = 0, engineerOn = true, divinerOn = true }: OilWorldOptions = {}): WorldState => {
+const oilWorld = ({ drillers = 1, engineers = 1, diviners = 1, pool = 1000, oil = 0, engineerOn = true }: OilWorldOptions = {}): WorldState => {
   const world = createTestWorld({
     population: 10,
     buildings: ['steam_drill_derrick', 'steam_engine_house', 'scrying_pavilion'],
@@ -35,7 +33,6 @@ const oilWorld = ({ drillers = 1, engineers = 1, diviners = 1, pool = 1000, oil 
   world.lastPulseTime = 1e9;
   world.prestige.boostPreferences = {
     steam_engineer: { drill_oil: engineerOn },
-    diviner: { divination_oil: divinerOn },
   };
 
   return world;
@@ -45,29 +42,44 @@ const oilRate = (engine: GameEngine): number => engine.getTickRates().oil;
 
 describe('the Fusion Age oil line', () => {
 
-  it('fires a story beat once when Divine for Oil is researched', () => {
+  it('fires a story beat once when Drill for Oil is researched', () => {
     expect.assertions(2);
     const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['professional_explorers', 'steam_engine', 'divination_deep'],
+      researchedTechs: ['professional_explorers', 'steam_engine', 'divination_heavens', 'divination_deep'],
       resources: { research: 1e9 },
     }));
 
     expect(engine.hasStoryEntry(STORIES.divineOil.id)).toBe(false);
-    engine.researchTechnology('divination_oil');
+    engine.researchTechnology('drill_oil');
     expect(engine.hasStoryEntry(STORIES.divineOil.id)).toBe(true);
   });
 
-  it('grants the hidden knows_oil_dissipates skill when Divine for Oil is researched', () => {
+  it('grants the hidden knows_oil_dissipates skill when Drill for Oil is researched', () => {
     expect.assertions(3);
     const engine = new GameEngine(createTestWorld({
-      researchedTechs: ['professional_explorers', 'steam_engine', 'divination_deep'],
+      researchedTechs: ['professional_explorers', 'steam_engine', 'divination_heavens', 'divination_deep'],
       resources: { research: 1e9 },
     }));
 
     expect(engine.hasSkill('knows_oil_dissipates')).toBe(false);
-    engine.researchTechnology('divination_oil');
+    engine.researchTechnology('drill_oil');
     expect(engine.hasSkill('knows_oil_dissipates')).toBe(true);
     expect(isSkillHidden('knows_oil_dissipates')).toBe(true);
+  });
+
+  it('takes a world that holds a tech the catalog lacks, and unqueues it', () => {
+    expect.assertions(3);
+    const world = oilWorld();
+    world.researchedTechnologies.push('divination_oil');
+    world.prestige.discoveredTechnologies = ['divination_oil'];
+    world.prestige.purchases = { instinctive_memory: 1, queue_all_research: 1 };
+    world.prestige.skills.push('instinctive_memory');
+    world.researchQueue = ['divination_oil'];
+    const engine = new GameEngine(world);
+
+    expect(engine.getResearchQueue()).toEqual([]);
+    expect(engine.getState().researchedTechnologies).toContain('divination_oil');
+    expect(oilRate(engine)).toBeGreaterThan(0);
   });
 
   it('gives the oil driller no production without a steam engineer', () => {
@@ -75,69 +87,19 @@ describe('the Fusion Age oil line', () => {
     expect(oilRate(new GameEngine(oilWorld({ engineers: 0 })))).toBe(0);
   });
 
-  it('gives the oil driller no production without a diviner', () => {
+  it('gives no oil while the engineer has the oil option off', () => {
     expect.assertions(1);
-    expect(oilRate(new GameEngine(oilWorld({ diviners: 0 })))).toBe(0);
-  });
-
-  it('gives no oil while the engineer or the diviner has the oil option off', () => {
-    expect.assertions(2);
     expect(oilRate(new GameEngine(oilWorld({ engineerOn: false })))).toBe(0);
-    expect(oilRate(new GameEngine(oilWorld({ divinerOn: false })))).toBe(0);
   });
 
-  it('is not powered by Divine the Deep, even though the derrick sits in the Mines district', () => {
-    expect.assertions(2);
-    const world = oilWorld();
-    world.prestige.boostPreferences = {
-      steam_engineer: { drill_oil: true },
-      diviner: { divination_deep: true, divination_oil: false },
-    };
-    const engine = new GameEngine(world);
-
-    expect(oilRate(engine)).toBe(0);
-    expect(engine.getBoostTargets('diviner')?.targets.find((t) => t.techId === 'divination_deep')?.jobNames).not.toContain('Oil Driller');
-  });
-
-  it('counts Divine for Oil as an extra divination in the diviner\'s aether pull', () => {
+  it('produces oil at the catalog rate with no diviner at all', () => {
     expect.assertions(1);
-    const world = oilWorld();
-    world.prestige.boostPreferences = {
-      steam_engineer: { drill_oil: true },
-      diviner: { divination_deep: true, divination_oil: true },
-    };
-
-    expect(new GameEngine(world).getBoostTargets('diviner')?.aetherPullMultiplier)
-      .toBeCloseTo(1 + JOBS['diviner']!.targetConfig!.consumptionPerExtraTarget, 8);
-  });
-
-  it('produces oil with both boosters powering the driller, at the catalog rate when the diviners are well fed', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(oilWorld());
-
-    expect(getDivinerEfficiencyState(engine.getState())).toBe(1);
-    expect(oilRate(engine)).toBeCloseTo(JOBS['oil_driller']!.production.oil!, 5);
-  });
-
-  it('takes a haircut when the diviners barely capture enough aether', () => {
-    expect.assertions(3);
-    // One diviner captures pool × 0.0045: size the pool so it just clears the need.
-    const barely = new GameEngine(oilWorld({ pool: (JOBS['diviner']!.aetherNeed!.need / 0.0045) * 1.001 }));
-    const efficiency = getDivinerEfficiencyState(barely.getState());
-
-    expect(efficiency).toBeCloseTo(JOBS['diviner']!.aetherNeed!.minEfficiency, 2);
-    expect(efficiency).toBeLessThan(1);
-    expect(oilRate(barely)).toBeCloseTo(JOBS['oil_driller']!.production.oil! * efficiency, 5);
-  });
-
-  it('gives no oil when the diviners are starved of aether', () => {
-    expect.assertions(1);
-    expect(oilRate(new GameEngine(oilWorld({ pool: 1 })))).toBe(0);
+    expect(oilRate(new GameEngine(oilWorld({ diviners: 0 })))).toBeCloseTo(JOBS['oil_driller']!.production.oil!, 5);
   });
 
   it('warns a staffed driller that lacks a booster', () => {
     expect.assertions(2);
-    const unpowered = new GameEngine(oilWorld({ diviners: 0 }));
+    const unpowered = new GameEngine(oilWorld({ engineers: 0 }));
     const powered = new GameEngine(oilWorld());
 
     expect(getJobWarnings(unpowered.getState()).some((w) => w.kind === 'unpowered_driller')).toBe(true);
@@ -165,8 +127,7 @@ describe('oil dissipation', () => {
 
   it('settles drilled oil where production balances dissipation', () => {
     expect.assertions(2);
-    // A huge pool keeps the diviner at full efficiency for the whole run.
-    const engine = new GameEngine(oilWorld({ pool: 1e12 }));
+    const engine = new GameEngine(oilWorld());
     const share = 1 - 0.5 ** (1 / (RESOURCES.oil.halfLifeSeconds * TICKS_PER_SECOND));
     const equilibrium = JOBS['oil_driller']!.production.oil! / share;
 

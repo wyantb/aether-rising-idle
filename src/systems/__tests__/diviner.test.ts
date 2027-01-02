@@ -7,7 +7,6 @@ import { JOBS } from '../../data/jobs.js';
 import { TECHNOLOGIES } from '../../data/technologies.js';
 import { createInitialVillages } from '../../data/villages.js';
 import { SPECIES } from '../../data/species.js';
-import { TICKS_PER_SECOND } from '../ticks.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /** A world with diviners and the huts to house them, and an aether pool. */
@@ -158,26 +157,6 @@ describe('the diviner', () => {
     expect(engine.getWorldMana()).toBeLessThan(100);
   });
 
-  describe('divination time', () => {
-    it('builds one second per second while working', () => {
-      expect.assertions(1);
-      const engine = new GameEngine(divinerWorld(1, 1000));
-
-      engine.runTicks(5 * TICKS_PER_SECOND);
-
-      expect(engine.getState().resources.divination_time).toBeCloseTo(5, 6);
-    });
-
-    it('does not build while the diviners are starved', () => {
-      expect.assertions(1);
-      const engine = new GameEngine(divinerWorld(1, 0));
-
-      engine.runTicks(5 * TICKS_PER_SECOND);
-
-      expect(engine.getState().resources.divination_time).toBe(0);
-    });
-  });
-
   describe('boosts', () => {
     const rate = (engine: GameEngine, resource: 'geo_knowledge' | 'copper'): number =>
       engine.getTickRates()[resource];
@@ -212,8 +191,10 @@ describe('the diviner', () => {
 });
 
 describe('village 5', () => {
-  const geoWorld = (diviners: number, pool: number, time = 0): GameEngine => {
-    const world = divinerWorld(diviners, pool, { resources: { geo_knowledge: 1e9, divination_time: time } });
+  const needed = createInitialVillages().find((v) => v.id === 'village-5')!.requiresResources!['divined_maps']!;
+
+  const geoWorld = (diviners: number, pool: number, maps = 0): GameEngine => {
+    const world = divinerWorld(diviners, pool, { resources: { geo_knowledge: 1e9, divined_maps: maps } });
 
     for (const village of world.exploration.villages) {
       if (village.id !== 'village-5') {village.status = 'friendly';}
@@ -224,14 +205,14 @@ describe('village 5', () => {
 
   const status = (engine: GameEngine) => engine.getVillages().find((v) => v.id === 'village-5')?.status;
 
-  it('stays hidden past its threshold until the divination time is present', () => {
+  it('stays hidden past its threshold until the Divined Maps is present', () => {
     expect.assertions(2);
-    const short = geoWorld(0, 1000, 300 - 1);
+    const short = geoWorld(0, 1000, needed - 1);
     short.runTicks(5);
 
     expect(status(short)).toBe('undiscovered');
 
-    const enough = geoWorld(0, 1000, 300);
+    const enough = geoWorld(0, 1000, needed);
     enough.runTicks(5);
 
     expect(status(enough)).not.toBe('undiscovered');
@@ -239,10 +220,10 @@ describe('village 5', () => {
 
   it('is not spent by finding the village', () => {
     expect.assertions(1);
-    const engine = geoWorld(0, 0, 300);
+    const engine = geoWorld(0, 0, needed);
     engine.runTicks(5);
 
-    expect(engine.getState().resources.divination_time).toBe(300);
+    expect(engine.getState().resources.divined_maps).toBe(needed);
   });
 });
 
@@ -250,17 +231,17 @@ describe('village 6', () => {
   const village6 = () => createInitialVillages().find((v) => v.id === 'village-6')!;
   const oilNeeded = () => village6().friendlyRequiresResources!['infused_oil']!;
   const steelNeeded = () => village6().friendlyRequiresResources!['infused_steel']!;
-  const timeNeeded = () => village6().requiresResources!['divination_time']!;
+  const mapsNeeded = () => village6().requiresResources!['divined_maps']!;
 
   // Every other village is friendly; village 6 is discovered-eligible by
-  // geo-knowledge and holds the given divination time and infused oil, with
+  // geo-knowledge and holds the given Divined Maps and infused oil, with
   // influence far past its friendly threshold.
-  const world6 = (time: number, oil: number, discovered = false, steel = steelNeeded()): GameEngine => {
+  const world6 = (maps: number, oil: number, discovered = false, steel = steelNeeded()): GameEngine => {
     const world = divinerWorld(0, 1000, {
       researchedTechs: ['aether_infusion', 'steel_infuser'],
       resources: {
         geo_knowledge: 1e9,
-        divination_time: time,
+        divined_maps: maps,
         infused_oil: oil,
         infused_steel: steel,
         cultural_influence: village6().friendlyThreshold * 2,
@@ -280,14 +261,14 @@ describe('village 6', () => {
 
   const status = (engine: GameEngine) => engine.getVillages().find((v) => v.id === 'village-6')?.status;
 
-  it('is found on divination time alone, without needing infused oil', () => {
+  it('is found on Divined Maps alone, without needing infused oil', () => {
     expect.assertions(2);
-    const short = world6(timeNeeded() - 1, oilNeeded());
+    const short = world6(mapsNeeded() - 1, oilNeeded());
     short.runTicks(1);
 
     expect(status(short)).toBe('undiscovered');
 
-    const enough = world6(timeNeeded(), 0);
+    const enough = world6(mapsNeeded(), 0);
     enough.runTicks(1);
 
     expect(status(enough)).not.toBe('undiscovered');
@@ -295,17 +276,17 @@ describe('village 6', () => {
 
   it('turns friendly only while both infused oil and infused steel are held', () => {
     expect.assertions(3);
-    const shortOil = world6(timeNeeded(), oilNeeded() - 1, true);
+    const shortOil = world6(mapsNeeded(), oilNeeded() - 1, true);
     shortOil.runTicks(1);
 
     expect(status(shortOil)).toBe('discovered');
 
-    const shortSteel = world6(timeNeeded(), oilNeeded(), true, steelNeeded() - 1);
+    const shortSteel = world6(mapsNeeded(), oilNeeded(), true, steelNeeded() - 1);
     shortSteel.runTicks(1);
 
     expect(status(shortSteel)).toBe('discovered');
 
-    const enough = world6(timeNeeded(), oilNeeded(), true);
+    const enough = world6(mapsNeeded(), oilNeeded(), true);
     enough.runTicks(1);
 
     expect(status(enough)).toBe('friendly');
@@ -313,7 +294,7 @@ describe('village 6', () => {
 
   it('does not spend the infused resources when it turns friendly', () => {
     expect.assertions(2);
-    const engine = world6(timeNeeded(), oilNeeded(), true);
+    const engine = world6(mapsNeeded(), oilNeeded(), true);
     engine.runTicks(1);
 
     expect(engine.getState().resources.infused_oil).toBe(oilNeeded());

@@ -114,13 +114,20 @@ type JobCatalogEntry = Omit<Job, 'workers' | 'species' | 'production' | 'consump
     byTech: Record<string, Record<string, number>>;
   };
   /**
+   * A second resource a booster draws out of the jobs it boosts: the part of
+   * a target's `from` output that this booster's boost adds is also yielded as
+   * `into`. The target's `from` output is unchanged.
+   */
+  divinedYield?: {
+    from: ResourceEnum;
+    into: ResourceEnum;
+  };
+  /**
    * Booster jobs (ids) that must each be active and powering this job, or it
    * does nothing: the engine gives it a zero production multiplier. A booster
    * powers a job when it is working and has a researched, switched-on target
    * tech that lists the job (a rate of 0 lists a job without boosting it).
-   * The oil driller needs both a steam engineer and a diviner. When the
-   * diviner is a required booster, how much aether reaches the diviners also
-   * scales the job's production (see `getDivinerEfficiencyState`).
+   * The oil driller needs a steam engineer.
    */
   poweredBy?: string[];
   /**
@@ -307,43 +314,39 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   'diviner': {
     id: 'diviner',
     name: 'Diviner',
-    description: 'Draws on the world aether to read what is hidden, above and below.',
+    // TODO BRIAN
+    description: 'Draws on the world aether to read what is hidden, above and below. The more aether they draw, the more their reading helps.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'scrying_pavilion',
     // Higher than a shaman's; lower than production jobs
     aetherPull: 0.0045,
-    // Below its need the diviners are starved: they boost nothing and produce
-    // no divination time. A job a diviner powers (the oil driller) scales by the
-    // same curve.
+    // Below its need the diviners are starved and boost nothing. Above it the
+    // boost (and the Divined Maps it yields) grows with their efficiency.
     aetherNeed: { need: 0.17, minEfficiency: 0.25, fullMultiple: 3 },
-    production: { divination_time: 0.2 },
+    production: {},
     consumption: ZERO,
     aetherTech: true,
     noTempleBoost: true,
-    // The heavens boost explorers, who draw the maps, and the oil driller
-    // brings up nothing without a diviner.
-    affectsResources: ['geo_knowledge', 'oil'],
+    // The heavens boost explorers, who draw the maps.
+    affectsResources: ['geo_knowledge', 'divined_maps'],
+    divinedYield: { from: 'geo_knowledge', into: 'divined_maps' },
     targetConfig: { consumptionPerExtraTarget: 0.9 },
     boosts: {
-      perWorker: 0.5,
+      perWorker: 1.0,
       byTech: {
-        // The heavens: +50% per diviner.
+        // The heavens: up to +100% per diviner, at full efficiency.
         divination_heavens: {
-          astronomer: 0.5,
-          explorer: 0.5,
+          astronomer: 1.0,
+          explorer: 1.0,
         },
-        // The deep: +10% per diviner, on the rare raw miners.
+        // The deep: up to +20% per diviner, on the rare raw miners.
         divination_deep: {
-          copper_miner: 0.1,
-          tin_miner: 0.1,
-          iron_miner: 0.1,
-          coal_miner: 0.1,
-          zinc_miner: 0.1,
-        },
-        // Oil: no boost of its own; it lets an oil driller work at all.
-        divination_oil: {
-          oil_driller: 0,
+          copper_miner: 0.2,
+          tin_miner: 0.2,
+          iron_miner: 0.2,
+          coal_miner: 0.2,
+          zinc_miner: 0.2,
         },
       },
     },
@@ -442,6 +445,8 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     buildingId: 'explorers_guild',
     // The survey notes feed the research tab a little (very little!), like the astronomer's charts.
     production: { geo_knowledge: 0.075, research: 0.035 },
+    // A diviner's boost draws Divined Maps out of the map-making.
+    affectsResources: ['divined_maps'],
     consumption: ZERO,
     techUpgrades: [
       // 0.08 paper/tick = 0.4 paper/s
@@ -553,6 +558,7 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     canDefault: false,
     buildingId: 'observatory',
     production: { research: 0.15, geo_knowledge: 2.0 },
+    affectsResources: ['divined_maps'],
     consumption: { discourse: 0.4 },
   },
   blacksmith: {
@@ -929,15 +935,14 @@ export const JOBS: Record<string, JobCatalogEntry> = {
   oil_driller: {
     id: 'oil_driller',
     name: 'Oil Driller',
-    description: 'Operates a steam drill to bring up oil. Works only while a steam engineer powers the drill and a diviner is informing the process, both configured via their wrenches. Oil dissipates in storage; have a plan for its use.',
+    description: 'Operates a steam drill to bring up oil. Works only while a steam engineer actively supports their use, configured via their wrench. Oil dissipates in storage; have a plan for its immediate use.',
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'steam_drill_derrick',
     buildingOptimization: 'raw',
     managedViaPool: false,
     steamtech: true,
-    poweredBy: ['steam_engineer', 'diviner'],
-    // Only gets full rate at full diviner efficiency
+    poweredBy: ['steam_engineer'],
     production: { oil: 1.0 },
     consumption: ZERO,
   },

@@ -96,11 +96,10 @@ const FAITH_POWERED_HINT = 'Hmm, maybe we need some divination-boosted explorati
  * travel screen.
  *
  * The fifth village is found by geo-knowledge at four times the fourth
- * village's threshold, and only once the diviners have built up
- * `300` of divination time. *Befriending* it grants the `mana_knowledge` skill.
+ * village's threshold, and only once enough Divined Maps are held. *Befriending* it grants the `mana_knowledge` skill.
  *
  * The sixth village is found by geo-knowledge at twice the fifth village's
- * threshold, and only once `600` of divination time is held. It turns friendly
+ * threshold, and only once more Divined Maps are held. It turns friendly
  * only while `5` infused oil is held. *Befriending* it grants the
  * `aether_study` skill.
  */
@@ -112,6 +111,7 @@ const VILLAGE_DEFS: ReadonlyArray<{
   /** The faint line the Diplomacy tab shows while this is the next village to find. It hints at what finds it without spelling it out. */
   discoveryHint: string;
   requiresBuilding?: string;
+  /** Held, not spent, resources required */
   requiresResources?: ResourceOptional;
   /** Resources that must be held (not spent) for the village to turn friendly. */
   friendlyRequiresResources?: ResourceOptional;
@@ -191,8 +191,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     // 3x-ish village 4, then rounded off. (should hit normal/consistent exponential after this?)
     discoveryThreshold: 200000,
     discoveryHint: FAITH_POWERED_HINT,
-    // Divination time must be present (held, not spent) to find it.
-    requiresResources: { divination_time: 300 },
+    // TODO balance
+    requiresResources: { divined_maps: 20_000 },
     // 15x village 4.
     friendlyThreshold: 3_750_000_000,
     discoveryStoryId: STORIES.village5.id,
@@ -207,7 +207,8 @@ const VILLAGE_DEFS: ReadonlyArray<{
     name: 'Atlantis',
     discoveryThreshold: 400000,
     discoveryHint: FAITH_POWERED_HINT,
-    requiresResources: { divination_time: 600 },
+    // TODO balance
+    requiresResources: { divined_maps: 40_000 },
     // held is enough, it's not spent
     friendlyRequiresResources: { infused_oil: 5, infused_steel: 5 },
     // 15x village 5.

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
 import { createTestWorld } from './testWorld.js';
-import { getAetherEfficiencyState } from '../manaSystem.js';
 import type { WorldState } from '../../types/worldState.js';
 
 /** A diviner and a cantor among a pool rich or thin in aether. */
@@ -59,12 +58,4 @@ describe('job effectiveness', () => {
     expect(new GameEngine(world(1)).getJobEffectiveness('diviner')!.factor).toBe(0);
   });
 
-  it('follows the aether efficiency once the diviner powers a job', () => {
-    expect.assertions(2);
-    const engine = new GameEngine(world(60, { researchedTechs: ['divination_oil'] }));
-    const efficiency = getAetherEfficiencyState(engine.getState(), 'diviner');
-
-    expect(efficiency).toBeLessThan(1);
-    expect(engine.getJobEffectiveness('diviner')!.factor).toBe(efficiency);
-  });
 });

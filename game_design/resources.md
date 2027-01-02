@@ -87,7 +87,8 @@ pulls aether from the pool produces it, at a fixed rate per unit of aether drawn
 
 In the resource panel, every influence (including `world_influence`) is hidden
 until the avatar knows `faith_instinct`; `aetheric_influence` also needs
-`mana_knowledge`. Maps (`geo_knowledge`) appear once the exploration tech is
+`mana_knowledge`. Divined Maps (`divined_maps`) are an uncapped, untraded resource that appears
+with Divine the Heavens (see `mana.md`); Steam Drill Derricks cost them. Maps (`geo_knowledge`) appear once the exploration tech is
 researched. Gold appears once Exploration is researched or the avatar knows
 `merchant_expertise`. Entries declare these gates with `requiresSkills` and `unlocksTech` / `revealedBySkills`.
 
