@@ -77,6 +77,7 @@ export const GOALS: Goal[] = [
     help: {
       paragraphs: [
         'Huts, and other future housing, are vital to powering your village. Population will be born automatically; all you need is time.',
+        'If you\'re impatient and have plentiful food on hand, you can alone use your cloning vats, from the city center or population tab, to immediately spawn new pops.',
       ],
     },
   },
