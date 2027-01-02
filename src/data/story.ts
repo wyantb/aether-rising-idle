@@ -131,7 +131,7 @@ export const STORIES = {
   },
   divineOil: {
     id: 'story-divine-oil',
-    text: '(Researched Divine for Oil) Ah, oil. The stuff of wars, both to control and to feed the engine of logistical excellence. You could recognize the viscous liquid in any universe. And as you\'ve come to expect - of course, nothing is simple, not here - oil seems to diffuse when exposed to the air here. Some dissipating effect from the aether? Perhaps less of it drifts underground? Whatever the case, you\'ll need more tools to make use of it. You\'ll find a way; of that, by now, you\'re sure. This gives you renewed hope you could build rockets and access space, discover more properties of how this universe functions.',
+    text: '(Researched Drill for Oil) Ah, oil. The stuff of wars, both to control and to feed the engine of logistical excellence. You could recognize the viscous liquid in any universe. And as you\'ve come to expect - of course, nothing is simple, not here - oil seems to diffuse when exposed to the air here. Some dissipating effect from the aether? Perhaps there\'s less aether permeating underground? Whatever the case, you\'ll need more tools to make use of it. You\'ll find a way; of that, by now, you\'re sure. This gives you renewed hope you could build rockets and access space, discover more properties of how this universe functions.',
   },
   village6: {
     // TODO mention aetheric wards
