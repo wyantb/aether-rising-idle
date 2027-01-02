@@ -46,6 +46,7 @@ import { isAetherShortageKind } from './data/jobWarnings.js';
 import { resetJobListView } from './hooks/useJobResourceFilter.js';
 import ResourceTabPanel from './components/game/ResourceTabPanel.js';
 import ResourceDetails from './components/game/ResourceDetails.js';
+import { CloneLifeHeadingButton } from './components/game/CloneLife.js';
 import { AETHER_DESCRIPTION } from './components/game/ResourceTooltips.js';
 import type GameEngine from './systems/gameEngine.js';
 import type { GameStateReturnType } from './hooks/useGameState.js';
@@ -705,6 +706,9 @@ const VillageView: Component<{
                     </Show>
                   </h2>
                   <ResourceDetails target={key()} />
+                  <Show when={key() === 'population'}>
+                    <CloneLifeHeadingButton />
+                  </Show>
                   <JumpButton step={-1} label="Jump Back" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                   <JumpButton step={1} label="Jump Forward" tooltip={jumpTooltip} setActiveTab={props.setActiveTab} />
                 </div>
@@ -797,7 +801,14 @@ const VillageView: Component<{
             open={isResourceDialogOpen()}
             onClose={closeResourceDialog}
             title={getResourceTabName(key())}
-            titleExtra={<ResourceDetails target={key()} />}
+            titleExtra={(
+              <span class="title-buttons">
+                <ResourceDetails target={key()} />
+                <Show when={key() === 'population'}>
+                  <CloneLifeHeadingButton />
+                </Show>
+              </span>
+            )}
             panelId="resource-dialog"
           >
             <ResourceTabPanel resource={key()} />

@@ -67,7 +67,7 @@ export interface PoolWant {
   buildingId: BuildingId;
   amount: number;
 }
-import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isNextBuildingCopyOverCapState, type QueueBlock, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getJobBuildingOptimizationState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
+import { REBIRTH_SPRING_DAY_TIME as _REBIRTH_SPRING_DAY_TIME, isFoodStarvedState, canRebirthState as canRebirthFn, isTechnologyResearchedState as isTechnologyResearchedFn, canResearchState as canResearchFn, canAffordResearchState as canAffordResearchFn, getTechLevelState, getTechMaterialCostState, hasRequiredEquipmentState, getTechResearchCostState, getTechQueuePlanState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, getBuildingQueueCapState, isNextBuildingCopyOverCapState, type QueueBlock, getNextBuildingCapTechState, getResearchQueueWarningsState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, getPopulationCapacityState, getCloneCostState, getCloneableSpeciesState, getCloneBlockState, getHousingBreakdownState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, meetsTechReqs, getFaithPowerGainedState, getFaithProductivityMultiplierState, getFaithResearchMultiplierState, getJobBuildingOptimizationState, getResourceCategory, canAffordFaithBuyState, getWorldInfluenceState, getJobTempleBoostState, getJobTempleBoostFactorsState, isJobTempleBoostedState, getTempleBoostSlotsState, getIdleTempleBoostCountState, hasAnyTempleBoostDevotionState, isJobTempleBoostable, type TempleBoostSlot, getCapInfluenceBonusPerSecond, getCappedInfluenceMultiplier, hasProductionInfluenceState, getWiSlotEffects, type WiSlotEffect, getInfluenceAccrualMultiplierState, hasTradePartnerState, getTradableResourcesState, getExtraTradeRoutesState, getExtraTradeRoutesCostState, getDevotionLevelState, getDevotionCostState, getSmithPerkLevelState, isSmithPerkOfferedState, isCityVaultOfferedState, getFaithTabOptionsState, getFaithTabsWithNewOptionsState, isSimpleFaithBuyOfferedState, getOfferedLineageStatsState, getSmithPerkCostState, getSingleYieldLevelState, getSingleYieldCostState, getExtraTradeRouteCapState, getMonumentCompleted, getMonumentProgress, isMonumentBuilding, isMonumentAvailableState, getMonumentCopyCostState, getMonumentStepCostState, getMonumentMaxTargetState, canAffordMonumentStepState, hasStorageForMonumentStepState, getMonumentJobSlots, hasRequiredSkillsState, isTechHiddenBySkillState, getEnabledBoostTechsState, isJobSteamPoweredState, isJobPoweredByState, isBoostTargetOnState } from './engineLogic.js';
 
 // Re-export so existing consumers (tests, RebirthPanel) keep working
 export { _REBIRTH_SPRING_DAY_TIME as REBIRTH_SPRING_DAY_TIME };
@@ -2586,13 +2586,11 @@ class GameEngine {
 
     this.state.birthlessRolls = 0;
 
-    // A new person joins the default job, which is where the unassigned
-    // people live. The child's species is drawn weighted by the loop's
-    // starting mix, so 1 human, 2 elves and 2 gnomes at the start means a 40%
-    // chance of an elf however the roster has drifted since. A species that
-    // started with nobody is never drawn. A world with no starting counts
-    // (an old save) draws by the current counts instead.
-    const defaultJob = this.state.jobs[this.state.defaultJob];
+    // The child's species is drawn weighted by the loop's starting mix, so
+    // 1 human, 2 elves and 2 gnomes at the start means a 40% chance of an elf
+    // however the roster has drifted since. A species that started with nobody
+    // is never drawn. A world with no starting counts (an old save) draws by
+    // the current counts instead.
     const counts: Record<string, number> = {};
     const starting: Record<string, number> = {};
 
@@ -2608,34 +2606,27 @@ class GameEngine {
       birthSpecies = pickPreservedBirthSpecies(counts, starting);
     }
     birthSpecies ??= pickBirthSpecies(starting, this.birthRandom)
-      ?? pickBirthSpecies(counts, this.birthRandom);
-    if (!birthSpecies) {
-      // Fallback: nobody has been counted yet, so use the default.
-      if (defaultJob) {
-        defaultJob.workers++;
-        this.addSpecies(defaultJob, 1, DEFAULT_SPECIES_ID);
-      }
+      ?? pickBirthSpecies(counts, this.birthRandom)
+      // Nobody has been counted yet, so use the default.
+      ?? DEFAULT_SPECIES_ID;
 
-      const species = this.state.species[DEFAULT_SPECIES_ID];
-      if (species) {
-        species.count++;
-      }
+    this.addPerson(birthSpecies);
 
-      this.balanceWorkers();
+    console.info(`A child (${birthSpecies}) is born. Population is now ${this.getPopulation()}.`);
+  }
 
-      this.updatePeakPopulation();
-
-      console.info(`A child (${DEFAULT_SPECIES_ID}) is born. Population is now ${this.getPopulation()}.`);
-
-      return;
-    }
-
+  /**
+   * Bring one person of a species into the world. They join the default job,
+   * which is where the unassigned people live.
+   */
+  private addPerson(speciesId: string): void {
+    const defaultJob = this.state.jobs[this.state.defaultJob];
     if (defaultJob) {
       defaultJob.workers++;
-      this.addSpecies(defaultJob, 1, birthSpecies);
+      this.addSpecies(defaultJob, 1, speciesId);
     }
 
-    const species = this.state.species[birthSpecies];
+    const species = this.state.species[speciesId];
     if (species) {
       species.count++;
     }
@@ -2643,8 +2634,29 @@ class GameEngine {
     this.balanceWorkers();
 
     this.updatePeakPopulation();
+  }
 
-    console.info(`A child (${birthSpecies}) is born. Population is now ${this.getPopulation()}.`);
+  /** The food it takes to clone one person at the current population. */
+  getCloneCost(): number {
+    return getCloneCostState(this.state);
+  }
+
+  /**
+   * Clone one person of a species the loop started with, paid for in food.
+   * A clone is not a birth roll, so it leaves the run of birthless rolls as
+   * it is. Returns false, spending nothing, when it cannot be done.
+   */
+  cloneLife(speciesId: string): boolean {
+    if (this.getPendingRebirth() !== null || getCloneBlockState(this.state) !== null) {return false;}
+    if (!getCloneableSpeciesState(this.state).includes(speciesId)) {return false;}
+
+    this.state.resources.food -= this.getCloneCost();
+    this.addPerson(speciesId);
+
+    console.info(`Life cloned (${speciesId}). Population is now ${this.getPopulation()}.`);
+    this.notify();
+
+    return true;
   }
 
   /**
@@ -2665,9 +2677,8 @@ class GameEngine {
   /**
    * Store the grown population, and raise the peak-population high-water mark.
    *
-   * The only path that grows the population is a birth, so this is called
-   * right after one. A load sets the peak from the save, so this never has
-   * to lower it.
+   * The population grows only through `addPerson`, which calls this. A load sets the peak from
+   * the save, so this never has to lower it.
    */
   private updatePeakPopulation(): void {
     const pop = this.getPopulation();

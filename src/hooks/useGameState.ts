@@ -38,7 +38,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getCloneCostState, getCloneableSpeciesState, getCloneBlockState, type CloneBlock, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -360,6 +360,7 @@ export const useGameState = () => {
       for (const [speciesId, species] of Object.entries(engineState.species)) {
         if (state.species[speciesId]) {
           state.species[speciesId].count = species.count;
+          state.species[speciesId].startingCount = species.startingCount;
           state.species[speciesId].name = species.name;
           state.species[speciesId].description = species.description;
           state.species[speciesId].stats.strength = species.stats.strength;
@@ -1697,6 +1698,17 @@ export const useGameState = () => {
    */
   const getPopulationCapacity = (): number => getPopulationCapacityState(state);
 
+  const getCloneCost = (): number => getCloneCostState(state);
+  const getCloneableSpecies = (): string[] => getCloneableSpeciesState(state);
+  const getCloneBlock = (): CloneBlock => getCloneBlockState(state);
+
+  const cloneLife = (speciesId: string): boolean => {
+    const cloned = gameEngine.cloneLife(speciesId);
+    mirrorEngineState();
+
+    return cloned;
+  };
+
   const getHousingBreakdown = (): Array<{ label: string; value: number }> =>
     getHousingBreakdownState(state);
 
@@ -2504,6 +2516,10 @@ export const useGameState = () => {
     getResources,
     getPopulation,
     getPopulationCapacity,
+    getCloneCost,
+    getCloneableSpecies,
+    getCloneBlock,
+    cloneLife,
     getHousingBreakdown,
     getMaxStorage,
     getResearchedSet,

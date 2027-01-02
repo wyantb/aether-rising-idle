@@ -28,6 +28,24 @@ house them, and they grow when there is room for another one.
 - **A new person joins the default job**, which is where the unassigned
   people live.
 
+## Cloning
+
+The player may clone a person for food (the Cloning Vats button on the
+Population tab and in the City Center).
+
+- The species is the player's pick among those the loop started with (a
+  `startingCount` above zero; a world with no starting counts offers the
+  species alive in it). The Birth Policy buy does not steer it.
+- The cost rises in steps with the current population
+  (`getCloneFoodCost`: `CLONE_FOOD_COST_STEP` for each
+  `CLONE_POPULATION_PER_COST_STEP` people, never less than one step), however
+  those people arrived. It must be in food storage in full, so a cost above the
+  storage cap waits for more storage.
+- A clone needs room under the capacity, a challenge's cap included.
+- A clone joins the default job. It is not a birth roll, so the run of rolls
+  without a birth is left as it is. In every other way it is a person like any
+  other, including in what the people bred add at time travel.
+
 ## The Growth Rate
 
 The chance of a birth rises with the size of the population, in steps:

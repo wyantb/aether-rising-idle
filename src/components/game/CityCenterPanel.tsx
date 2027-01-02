@@ -11,6 +11,7 @@ import { CAPPED_RESOURCES, RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum } from '../../data/resources.js';
 import type { Resource } from '../../types/worldState.js';
 import DiffusingAether from './DiffusingAether.js';
+import { CloneLifeCityButton } from './CloneLife.js';
 import { timeToIncome, timeToAvailable, formatTime } from '../../utils/formatTimeToAfford.js';
 import { ROCKET } from '../../data/rocket.js';
 import { MONUMENTS, MONUMENT_STEPS, getMonumentType, WI_TEMPLE_BOOST_DEVOTION_LEVEL, WI_TEMPLE_BOOST_DIVISOR } from '../../data/monuments.js';
@@ -586,7 +587,7 @@ const CityCenterPanel: Component = () => {
       <Show when={shownTab() === 'all'}>
       <section class="city-section">
         <h3 class="city-section-heading">City Center</h3>
-        <div class="city-source-row">
+        <div class="city-source-row city-center-row">
         <Tooltip
           content={
             <div class="tooltip-city-item">
@@ -647,6 +648,7 @@ const CityCenterPanel: Component = () => {
             <span class="city-source-value">{formatNumber(gameState.getMaxStorage('research'))} research</span>
           </button>
         </Tooltip>
+        <CloneLifeCityButton />
         </div>
       </section>
       </Show>

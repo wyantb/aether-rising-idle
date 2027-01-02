@@ -2273,6 +2273,15 @@ body.light-mode .city-source-btn:hover {
   flex: 1 1 160px;
 }
 
+/* On wide screens the City Center's own buttons sit at most three to a line,
+   and a button on a later line keeps its third. Narrow screens wrap them by
+   their content. */
+@media (min-width: 769px) {
+  .city-center-row .city-source-btn {
+    flex: 0 1 calc((100% - 12px) / 3);
+  }
+}
+
 /* Monuments */
 .info-button {
   display: inline-flex;
@@ -2306,6 +2315,11 @@ body.light-mode .info-button {
 .info-button:focus-visible {
   outline: 2px solid #ffd700;
   outline-offset: 2px;
+}
+
+/* Buttons beside a dialog's title wrap under it as one group. */
+.title-buttons {
+  display: inline-flex;
 }
 
 /* A proper touch target on narrow screens. */

@@ -11,6 +11,11 @@ The City Center provides the starting housing, the
 base storage for wood and stone (shared), food storage, and research
 storage through the **City Library**.
 
+## Cloning Vats
+
+The City Center's section holds a Cloning Vats button (see `population.md`,
+"Cloning").
+
 ## Time Travel
 
 When the player time travels, the City Center is portal'ed into place again as

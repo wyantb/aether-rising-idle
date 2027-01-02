@@ -75,7 +75,7 @@ import { getTradeCapacity, MARKET_RESOURCES } from '../data/market.js';
 import { getVillageTradeResources } from '../data/villages.js';
 import type { MarketAction } from './marketSystem.js';
 import type { WorldState } from '../types/worldState.js';
-import { getPopulationCapacity as getCapacityFromHuts } from './population.js';
+import { getCloneFoodCost, getPopulationCapacity as getCapacityFromHuts } from './population.js';
 
 /**
  * The game-time (seconds) at which the Spring-day-14 rebirth gate opens.
@@ -1283,6 +1283,38 @@ export function getHousingBreakdownState(
 /** The people the city center, huts, and any other housing can hold. */
 export function getPopulationCapacityState(state: WorldState): number {
   return getHousingBreakdownState(state).reduce((sum, e) => sum + e.value, 0);
+}
+
+/** The food it takes to clone one person at the current population. */
+export function getCloneCostState(state: WorldState): number {
+  const population = Object.values(state.species).reduce((sum, entry) => sum + entry.count, 0);
+
+  return getCloneFoodCost(population);
+}
+
+/**
+ * The species that can be cloned: those this loop started with. A world with
+ * no starting counts offers the species alive in it.
+ */
+export function getCloneableSpeciesState(state: WorldState): string[] {
+  const entries = Object.values(state.species);
+  const started = entries.filter((entry) => entry.startingCount > 0);
+
+  return (started.length > 0 ? started : entries.filter((entry) => entry.count > 0))
+    .map((entry) => entry.id);
+}
+
+/**
+ * Why a life cannot be cloned right now, or null when one can: no room under
+ * the population cap, or not enough food in store.
+ */
+export type CloneBlock = 'housing' | 'food' | null;
+
+export function getCloneBlockState(state: WorldState): CloneBlock {
+  const population = Object.values(state.species).reduce((sum, entry) => sum + entry.count, 0);
+  if (population >= getPopulationCapacityState(state)) {return 'housing';}
+
+  return state.resources.food >= getCloneCostState(state) ? null : 'food';
 }
 
 /**

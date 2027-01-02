@@ -70,6 +70,19 @@ export const GUARANTEED_BIRTH_ROLL = 6;
 /** The seconds one growth interval lasts. */
 export const GROWTH_INTERVAL_SECONDS = GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND;
 
+/** What one step of the clone cost adds, in food. */
+export const CLONE_FOOD_COST_STEP = 250;
+
+/** How many people share one step of the clone cost. */
+export const CLONE_POPULATION_PER_COST_STEP = 5;
+
+/**
+ * The food it takes to clone one person: one cost step for each full group
+ * of people alive, and never less than one step.
+ */
+export const getCloneFoodCost = (population: number): number =>
+  CLONE_FOOD_COST_STEP * Math.max(1, Math.floor(population / CLONE_POPULATION_PER_COST_STEP));
+
 /**
  * The people the huts can hold.
  *
