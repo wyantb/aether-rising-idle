@@ -1116,7 +1116,8 @@
       "building_queue",
       "time_bank",
       "raw_job_pool",
-      "build_bank"
+      "build_bank",
+      "queue_all_research"
     ],
     "storyBlessingDone": true,
     "discoveredTechnologies": [

@@ -963,7 +963,8 @@
       "city_vault:infused_steel",
       "building_queue",
       "raw_job_pool",
-      "time_bank"
+      "time_bank",
+      "queue_all_research"
     ],
     "storyBlessingDone": true,
     "discoveredTechnologies": [
