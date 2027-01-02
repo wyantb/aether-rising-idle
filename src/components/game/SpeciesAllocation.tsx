@@ -136,7 +136,8 @@ const SpeciesAllocation: Component<{ allocation: SpeciesAllocationState }> = (pr
   return (
     <div class="race-selector">
       <p class="rebirth-hint">
-        Choose the {totalLives()} lives for your next village.
+        You have limited space and biomaterials that you can travel with in your cloning vats;
+        choose the {totalLives()} lives to grow for your next village.
         {' '}{usedLives()} / {totalLives()} chosen.
       </p>
 
