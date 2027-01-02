@@ -106,3 +106,9 @@ is there a trick we could take from dynamic or linear programming? if we're simu
 outside of story, how does all text hang together? like earlier we did analysis of voice, descriptive text vs flavor tech, etc within categories of data like jobs vs resources vs ...
 
 same thing here
+
+### Changelog/Release
+
+separately generate a changelog proposal for me, I'll review diff on disk. we're prepping a minor version 0.4.x, the one FP buy isn't worth a major upgrade that's not meaningful content yet
+
+(I then edited...90+% of the lines it made? So wordy. But it beats me having to look through the git diff and/or remember what I'm doing as I go along)
