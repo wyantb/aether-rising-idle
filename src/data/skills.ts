@@ -70,7 +70,7 @@ export const SKILLS = {
   mana_instinct: {
     id: 'mana_instinct',
     name: 'Aether Instinct',
-    description: 'Aether...There\'s some power infused in the air, here. Aristotle was right after all - a touch of the divine infuses the everyday. Hmph. You hardly understand how, but your people may be able to work with it. The elves you\'ve been able to clone, at least.',
+    description: 'Aether...There\'s some power infused in the air, here. Aristotle was right after all - a touch of the divine infuses the everyday. Hmph. You hardly understand how, but your people may be able to work with it. The elves you\'ve been able to clone in your vats, at least.',
   },
   shamanism: {
     id: 'shamanism',
