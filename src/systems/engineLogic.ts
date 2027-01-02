@@ -1326,6 +1326,28 @@ export interface PerCopyStorageRange {
 }
 
 /**
+ * What one copy of a building adds to each cap it stores, with researched
+ * storage upgrades and every multiplier on the cap applied. Resources that are
+ * still locked are included.
+ */
+export function getPerCopyStorageState(
+  state: WorldState,
+  buildingId: string,
+): Array<[CappedResource, number]> {
+  const type = getBuildingType(buildingId);
+  if (!type) {return [];}
+
+  const bonus = getEffectiveStorageBonus(type, getResearchedSetState(state));
+  const boost = getStorageBoostMultiplier(state, buildingId);
+
+  return (Object.entries(bonus ?? {}) as Array<[CappedResource, number]>)
+    .filter(([, base]) => base > 0)
+    .map(([resource, base]) => [resource, base * boost
+      * getFaithStorageMultiplierState(state, resource)
+      * getChallengeStorageMultiplierState(state, resource)]);
+}
+
+/**
  * The smallest and largest amounts one copy of a building adds to the caps of
  * the unlocked resources it stores, with every multiplier on the cap applied.
  * Null when it stores nothing unlocked.
@@ -1334,19 +1356,14 @@ export function getPerCopyStorageRangeState(
   state: WorldState,
   buildingId: string,
 ): PerCopyStorageRange | null {
-  const type = getBuildingType(buildingId);
-  if (!type) {return null;}
-
-  const bonus = getEffectiveStorageBonus(type, getResearchedSetState(state));
+  const perCopy = new Map(getPerCopyStorageState(state, buildingId));
   const boost = getStorageBoostMultiplier(state, buildingId);
   const amounts: Array<[CappedResource, number]> = [];
   for (const key of RESOURCE_DISPLAY_ORDER) {
     const resource = key as CappedResource;
-    const base = bonus[resource] ?? 0;
-    if (base <= 0 || getMaxStorageState(state, resource) <= 0) {continue;}
-    amounts.push([resource, base * boost
-      * getFaithStorageMultiplierState(state, resource)
-      * getChallengeStorageMultiplierState(state, resource)]);
+    const amount = perCopy.get(resource);
+    if (amount === undefined || getMaxStorageState(state, resource) <= 0) {continue;}
+    amounts.push([resource, amount]);
   }
   if (amounts.length === 0) {return null;}
 

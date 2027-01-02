@@ -6,7 +6,6 @@ import {
   getBuildingScaledCost,
   getBuildingType,
   getBuildingDisplayName,
-  getEffectiveStorageBonus,
   buildingRelevantToResource,
 } from '../../data/buildings.js';
 import type { BuildingType } from '../../data/buildings.js';
@@ -188,25 +187,13 @@ const BuildingButton: Component<{ type: BuildingType; queueIndex?: number }> = (
               </>
             )}
           </Show>
-          <Show when={props.type.id !== 'shed' && getEffectiveStorageBonus(props.type, researchedTechs())}>
-            {(bonus) => {
-              const entries = Object.entries(bonus())
-                .filter(([, v]) => v && (v as number) > 0) as [ResourceEnum, number][];
-              if (entries.length === 0) {
-                return null;
-              }
-
-              return (
-                <>
-                  <div class="tooltip-divider" />
-                  <For each={entries}>
-                    {([key, amount]) => (
-                      <div class="tooltip-storage">+{amount} {RESOURCES[key].name} per building</div>
-                    )}
-                  </For>
-                </>
-              );
-            }}
+          <Show when={props.type.id !== 'shed' && gameState.getPerCopyStorage(props.type.id).length > 0}>
+            <div class="tooltip-divider" />
+            <For each={gameState.getPerCopyStorage(props.type.id)}>
+              {([key, amount]) => (
+                <div class="tooltip-storage">+{formatExact(amount)} {RESOURCES[key].name} per building</div>
+              )}
+            </For>
           </Show>
           <Show when={villageGated()}>
             <div class="tooltip-divider" />

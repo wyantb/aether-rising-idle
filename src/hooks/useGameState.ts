@@ -38,7 +38,7 @@ import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
 import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
-import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
+import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
 const syncJobPools = (target: Settings['jobPools'], source: Settings['jobPools']): void => {
@@ -1711,6 +1711,9 @@ export const useGameState = () => {
   const getPerCopyStorageRange = (buildingId: string): PerCopyStorageRange | null =>
     getPerCopyStorageRangeState(state, buildingId);
 
+  const getPerCopyStorage = (buildingId: string): Array<[CappedResource, number]> =>
+    getPerCopyStorageState(state, buildingId);
+
   /**
    * The per-source breakdown of a resource's rate.
    *
@@ -2506,6 +2509,7 @@ export const useGameState = () => {
     getResearchedSet,
     getStorageBreakdown,
     getPerCopyStorageRange,
+    getPerCopyStorage,
     getResourceBreakdown,
     getInfluenceBreakdown,
     getProductionStalls,
