@@ -36,7 +36,7 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
     return entry()?.description;
   };
   const mechanics = () => (props.target === 'population'
-    ? getPopulationMechanics((gameState.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0)
+    ? getPopulationMechanics(gameState.getPopulation(), (gameState.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0)
     : entry()?.mechanics ?? []);
 
   // The boosts of the resource's dedicated job (the def's `production`), once
@@ -108,6 +108,13 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
   );
 };
 
+/** The dialog explaining a resource tab target. */
+export const ResourceDetailsDialog: Component<{ target: ResourceTabTarget; open: boolean; onClose: () => void }> = (props) => (
+  <Dialog open={props.open} onClose={() => props.onClose()} title={getResourceTabName(props.target)}>
+    <DetailsBody target={props.target} />
+  </Dialog>
+);
+
 /** The resource tab's Details button and the dialog it opens. */
 const ResourceDetails: Component<{ target: ResourceTabTarget }> = (props) => {
   const [open, setOpen] = createSignal(false);
@@ -122,9 +129,7 @@ const ResourceDetails: Component<{ target: ResourceTabTarget }> = (props) => {
       >
         Details
       </button>
-      <Dialog open={open()} onClose={() => setOpen(false)} title={getResourceTabName(props.target)}>
-        <DetailsBody target={props.target} />
-      </Dialog>
+      <ResourceDetailsDialog target={props.target} open={open()} onClose={() => setOpen(false)} />
     </>
   );
 };

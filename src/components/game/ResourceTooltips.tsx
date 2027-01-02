@@ -5,7 +5,7 @@ import { formatExact, formatNumber } from '../../utils/formatNumber.js';
 import { timeToEmpty, timeToFull, formatTime } from '../../utils/formatTimeToAfford.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceEnum, CappedResource } from '../../data/resources.js';
-import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS } from '../../systems/population.js';
+import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, getBirthChance } from '../../systems/population.js';
 import { TICKS_PER_SECOND } from '../../systems/ticks.js';
 
 /**
@@ -211,16 +211,20 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
 export const POPULATION_DESCRIPTION = 'Your people. Assign them to jobs to produce resources and grow the civilization.';
 
 /**
- * What the population does that is not obvious, for its details dialog. With
- * Birth Policy: Preserved, the newborn's species is not random.
+ * What the population does that is not obvious, for its details dialog. The
+ * birth chance is the one at this population. With Birth Policy: Preserved,
+ * the newborn's species is not random.
  */
-export const getPopulationMechanics = (birthsPreserveMix: boolean): readonly string[] => {
+export const getPopulationMechanics = (population: number, birthsPreserveMix: boolean): readonly string[] => {
+  const percent = Math.round(getBirthChance(population) * 100);
+  // "an 80% chance": the eighties are the only reachable chances said with a vowel.
+  const article = percent >= 80 && percent < 90 ? 'an' : 'a';
   const speciesRule = birthsPreserveMix
     ? 'Each auto-birthed population goes to whichever species is furthest below its % of the lives you started out the loop with.'
     : 'The species chosen is random, with the % each species is born based on the initial ratio of each species you started out the loop with.';
 
   return [
-    `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage. ${speciesRule}`,
+    `New population has ${article} ${percent}% chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage. ${speciesRule}`,
   ];
 };
 

@@ -2317,6 +2317,15 @@ body.light-mode .info-button {
   outline-offset: 2px;
 }
 
+/* A link in a dialog's text. */
+.dialog-link {
+  color: #4d9de0;
+}
+
+body.light-mode .dialog-link {
+  color: #007acc;
+}
+
 /* Buttons beside a dialog's title wrap under it as one group. */
 .title-buttons {
   display: inline-flex;
