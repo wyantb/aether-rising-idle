@@ -38,7 +38,7 @@ const Explainer: Component<{ onShowPopulation: () => void }> = (props) => {
 
   return (
     <div class="tooltip-description">
-      Your vats can grow a new person from the DNA samples you started this village with, fed from your food stores, provided you have housing for them. While your people will, uhhh...<a class="dialog-link" href="#population-details" onClick={showPopulation}>"find a way" to take care of this themselves given time 🔗</a>, you are a man of SCIENCE and science demands progress, not patience.
+      Your vats can grow a new person from the DNA samples you started this village with, with food from your silos, provided you have housing for them. While your people will, uhhh...<a class="dialog-link" href="#population-details" onClick={showPopulation}>"find a way" to take care of this themselves given time 🔗</a>, you are a man of SCIENCE and science demands progress, not patience.
     </div>
   );
 };
