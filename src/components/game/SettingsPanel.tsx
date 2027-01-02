@@ -26,13 +26,12 @@ import { JOB_POOL_IDS } from '../../data/jobPools.js';
 import { AUTOSAVE_INTERVAL_MS, useSaveActions } from '../../hooks/useSaveSystem.js';
 import { getGameState } from '../../hooks/useGameState.js';
 import ShamanFallbackSelect from './ShamanFallbackSelect.js';
+import ShamanNextLoopSelect from './ShamanNextLoopSelect.js';
 import JobPoolConfigFile from './JobPoolConfigFile.js';
 import { formatDateTime } from '../../utils/formatDateTime.js';
 import {
-  BOOSTABLE_DISTRICTS,
   SHAMAN_ATTUNEMENT_MODES,
   isAttunementMode,
-  parseBoostableDistrict,
 } from '../../data/mana.js';
 
 type SettingsTab = 'gameplay' | 'accessibility' | 'data';
@@ -503,25 +502,7 @@ const SettingsPanel: Component = () => {
           </div>
 
           <div class="settings-row">
-            <label class="settings-label" for="shaman-next-loop-fallback">
-              At the start of the next loop, boost:
-            </label>
-            <select
-              id="shaman-next-loop-fallback"
-              class="settings-select"
-              value={gameState.getShamanAttunement().nextLoopFallbackDistrict ?? ''}
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                const district = value === '' ? undefined : parseBoostableDistrict(value);
-
-                gameState.setShamanAttunement({ nextLoopFallbackDistrict: district });
-              }}
-            >
-              <option value="">Keep this loop's choice</option>
-              <For each={BOOSTABLE_DISTRICTS}>
-                {(district) => <option value={district}>{district}</option>}
-              </For>
-            </select>
+            <ShamanNextLoopSelect id="shaman-next-loop-fallback" />
           </div>
 
           <p class="settings-help">
