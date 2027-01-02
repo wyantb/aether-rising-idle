@@ -160,7 +160,7 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     completionSkill: SKILLS.cloned_population_completed.id,
     name: 'Cloned Population Challenge',
     shortName: 'CPC',
-    description: 'Life will... not find a way, actually, if you will it not to. Challenge yourself by restricting natural population births, exclusively using your surplus food production and clone vats to populate your village. You believe this will aid you in studying the epigenetic factors affecting your people in this universe, accelerating their genetic attribute improvement.',
+    description: 'Life will... not find a way, actually, if you will it not to. Challenge yourself by restricting natural population births, exclusively using your surplus food production and cloning vats to populate your village. You believe this will aid you in studying the epigenetic factors affecting your people in this universe, accelerating their genetic attribute improvement.',
     tab: 'reset',
     goal: { type: 'launchRocket' },
     rules: { newLoopAllowed: true, noBirths: true },
