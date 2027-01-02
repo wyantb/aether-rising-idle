@@ -4,6 +4,27 @@ Supported Markdown: "## " version headings, "- " or "* " bullet lists (no nestin
 paragraphs and [text](url) links.
 -->
 
+## 0.4.3 (2027-01-01)
+
+Happy New Year! I'm still sick, so here's a new version, lots of QoL.
+
+Balance Fixes
+
+* Sheds get their extra space from each Pottery Studio (not ceramist working), removing a weird secondary job fn of a non-booster
+* All monuments, not the 1,2,4,6,8,... sequence, grant Faith Power
+* Infusion Cantors now depend on faith efficiency, and sit just behind Acolytes in the suggested job order
+* Slightly cheaper FP buys for a few cases including QoL
+* A new set of Faith Power buys, available after the Basic Restart Challenge, boosting jobs for each of their buildings constructed
+
+QoL Upgrades
+
+* QoL Job pools have priorities: ratios that take over while you're e.g. building a monument, with export/import/restore default in settings. I find these are capable of micromanaging my workers in a way I would _never_ do by hand
+* The Raw Resource Pool now manages your farmers
+* With Building Queue, a "Q" button on pools (and job rows, on wider screens) queues the building(s) they need; dovetails with the QoL Job pools for multi-building queues
+* A accessibility setting to turn off particles and similar
+* The Tips tab is now an FAQ, with spoiler-light and full guides; the story has more steps and hints guiding loops 1-6
+* Better/more consistent storage and equipment tooltips, and bigger tooltips on desktop
+
 ## 0.4.2 (2026-12-31)
 
 Balance Fixes
