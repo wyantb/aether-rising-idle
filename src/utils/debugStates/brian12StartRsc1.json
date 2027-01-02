@@ -598,6 +598,15 @@
       "read": true
     },
     {
+      "id": "story-aether-crystallization",
+      "type": "story",
+      "text": "Your people have learned enough, from you and through direct experience with aether, to work on coaxing it into a stable, crystal form. It is a slow process, and benefits from exclusive access to the world's pulses of aether. You believe you can take them to your lab, and with some of your own technology in your own domain, diffuse it in the world when you next travel back through time. Perhaps a few hundred crystals should help your efforts.",
+      "gameTime": 4796.099999999917,
+      "rebirthNumber": 4,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "df151af0-0149-4576-82fe-f9f9c85ca4cb",
       "type": "rebirth",
       "text": "You enter your lab, ready to time travel again.\nVillages befriended: Srivijaya\nNew skills: Aether Knowledge",
@@ -657,6 +666,24 @@
       "read": true
     },
     {
+      "id": "story-rites-of-blessing",
+      "type": "story",
+      "text": "Your most devoted people can create Blessings, working as Acolytes, it seems. You'll need more knowledge to make more interesting equipment, and it's all such a fleeting power, but with some foresight, you're sure to achieve greater heights. You know it, deep in your heart.",
+      "gameTime": 4014.749999997992,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-diviner-dedication",
+      "type": "story",
+      "text": "You find that your diviners seem to work best with full access to the world aether, with no shamans or others also making use of it. But aether also, as you've already observed, naturally dissipates; running both captures more of the ambient pulses. You'll have to decide which jobs to prioritize... A natural enemy of industrialization. You frown. There must be something you can learn, from other peoples here, to capture more aether; it's impractical for your people to wander in anarchy to travel with the pulses.",
+      "gameTime": 2676.499999998661,
+      "rebirthNumber": 3,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "1d22c3f4-bf75-47aa-87d7-16e336e884c6",
       "type": "rebirth",
       "text": "You enter your lab, ready to time travel again.\nVillages befriended: Per-Thoth\nNew skills: Faith Production Knowledge",
@@ -684,6 +711,15 @@
       "type": "story",
       "text": "Actually working with this influence converter in your lab manages to be slow, painful. It resonated with the gnomes; it may yet resonate with your own people, yet...it's frustrating, yet again. It hardly seems to have some real, physical effect that you can see and measure. You just sense it, with some sixth sense, doing...something.\n\nSomething. Fantastic. All your powers of observation; all your tools; all your knowledge - something. In a quiet moment, you put your hands on the converter, lean on it, and curse in desperation. \"BULL, I MUST know! This device has a purpose, I WILL see into it!\"\n\nA moment of weakness. You close your eyes for a moment; you feel...tired. Drained. As you slump to the floor, you bump a cloudy gem on the floor. Confusing; it wasn't there before. Picking it up, you can see - you can intuit the flow of the land, you sense where there are different pockets of materials, so much data your mind just digests fluidly. You stop focusing through the gem; if you set this on a staff, perhaps your people could work it as well for greater finds. Perhaps there are yet more people, and rare resources like oil, to be found.\n\nSo. The converter helps make your people's faith material. You smirk. Power. That will do.",
       "gameTime": 7820.599999995078,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
+      "id": "story-steam-parts",
+      "type": "story",
+      "text": "Your alternative - steam. What a world. In small scale testing, outside of your lab of course, steam engines work just fine - wood burns, coal burns hotter, and steam can drive a turbine like anything in your own world. Excellent.\n\nUnfortunately, after a few days of running the machine, a problem is obvious - the engine, gears, tanks etc break down easily. And it even requires burning more coal than you'd expect. Does the aether have some corrosive effect on the metals you're using here? It must, and there may be no easy solution for that.\n\nYou do observe that your people get more productive as you bolster their faith in you, every time you travel back in time. You may need much more before running a true steam empire becomes a practical possibility.",
+      "gameTime": 7798.499999995098,
       "rebirthNumber": 2,
       "autoShow": true,
       "read": true

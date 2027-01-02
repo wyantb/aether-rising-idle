@@ -1268,6 +1268,15 @@
       "read": true
     },
     {
+      "id": "story-steam-parts",
+      "type": "story",
+      "text": "Your alternative - steam. What a world. In small scale testing, outside of your lab of course, steam engines work just fine - wood burns, coal burns hotter, and steam can drive a turbine like anything in your own world. Excellent.\n\nUnfortunately, after a few days of running the machine, a problem is obvious - the engine, gears, tanks etc break down easily. And it even requires burning more coal than you'd expect. Does the aether have some corrosive effect on the metals you're using here? It must, and there may be no easy solution for that.\n\nYou do observe that your people get more productive as you bolster their faith in you, every time you travel back in time. You may need much more before running a true steam empire becomes a practical possibility.",
+      "gameTime": 7798.499999995098,
+      "rebirthNumber": 2,
+      "autoShow": true,
+      "read": true
+    },
+    {
       "id": "story-village-4-friendly",
       "type": "story",
       "text": "(Per-Thoth) You have impressed yet another people; they feel your influence permeating the land, they willingly submit to your authority, even unto sharing all they know about the device. They were tasked with guarding it by their former \"liege\", who you gather is some kind of...demigod? Like yourself. You are unsure if they'll make an appearance, but you commit yourself to making great gains in collaborating with these gnomes. You collect DNA; you collect the device; you start running experiments and exploring the functions of this...\"influence converter\". With this as a foundation, you know you can gauge the depths of this faith, this demi-natural power infusing the world, granted by your people's belief in you.",
