@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether Rising Idle: changelog</title>
+<link rel="stylesheet" href="./assets/index-CzQE8LrY.css">
+</head>
+<body>
+<script>
+const params = new URLSearchParams(location.search);
+const font = params.get('font');
+document.body.dataset.font = ["hyperlegible","classic","system","browser"].includes(font) ? font : 'hyperlegible';
+document.body.classList.toggle('light-mode', params.get('mode') !== 'dark');
+</script>
+<main class="changelog-page">
+<h1>Changelog</h1>
+<h2>0.4.3 (2027-01-01)</h2>
+<p>Happy New Year! I'm still sick, so here's a new version, lots of QoL.</p>
+<p>Balance Fixes</p>
+<ul>
+<li>Sheds get their extra space from each Pottery Studio (not ceramist working), removing a weird secondary job fn of a non-booster</li>
+<li>All monuments, not the 1,2,4,6,8,... sequence, grant Faith Power</li>
+<li>Infusion Cantors now depend on faith efficiency, and sit just behind Acolytes in the suggested job order</li>
+<li>Slightly cheaper FP buys for a few cases including QoL</li>
+<li>A new set of Faith Power buys, available after the Basic Restart Challenge, boosting jobs for each of their buildings constructed</li>
+</ul>
+<p>QoL Upgrades</p>
+<ul>
+<li>QoL Job pools have priorities: ratios that take over while you're e.g. building a monument, with export/import/restore default in settings. I find these are capable of micromanaging my workers in a way I would _never_ do by hand</li>
+<li>The Raw Resource Pool now manages your farmers</li>
+<li>With Building Queue, a &quot;Q&quot; button on pools (and job rows, on wider screens) queues the building(s) they need; dovetails with the QoL Job pools for multi-building queues</li>
+<li>A accessibility setting to turn off particles and similar</li>
+<li>The Tips tab is now an FAQ, with spoiler-light and full guides; the story has more steps and hints guiding loops 1-6</li>
+<li>Better/more consistent storage and equipment tooltips, and bigger tooltips on desktop</li>
+</ul>
+<h2>0.4.2 (2026-12-31)</h2>
+<p>Balance Fixes</p>
+<ul>
+<li>Food is easier early game (never requiring more than 33% of population), but scales less (a loop 12 test requires closer to 4% farmer employment than 2%)</li>
+<li>Explorers no longer need a working smith (uninteresting mechanic)</li>
+<li>Librarians are moved _far_ later in the tech tree; they were never a good early-game job.</li>
+<li>Libraries gain additional research cap boost technologies to cover the research cap previously given by active librarians</li>
+<li>Academias gain additional research cap boost technologies to cover the research cap previously given by active philosophers</li>
+</ul>
+<p>QoL Upgrades</p>
+<ul>
+<li>Tap or click into a resource's &quot;details&quot; to see what produces and uses it</li>
+<li>Buildings show how many are queued (after QoL FP buy), and flag ones your storage is too small for ((x) indicator)</li>
+<li>A fuller first-loop goals sequence, with more goals and help</li>
+</ul>
+<h2>0.4.1 (2026-12-30)</h2>
+<ul>
+<li>Suggested job order: your jobs now follow a recommended priority by default (removes micro)</li>
+</ul>
+<h2>0.4.0 (2026-12-29)</h2>
+<p>Initial public release! Includes:</p>
+<ul>
+<li>Story &amp; content/jobs through to reaching space</li>
+<li>3 challenges</li>
+<li>48 jobs, 38 resources, 53 buildings, 93 techs</li>
+<li>Lots of balancing of the Faith Power buys</li>
+</ul>
+<h2>0.3.1 (2026-12-16)</h2>
+<ul>
+<li>More keybindings, &amp; listing those in the global info dialog</li>
+</ul>
+<h2>0.3.0 (2026-12-15)</h2>
+<p>&quot;Friends and family&quot; release. Includes:</p>
+<ul>
+<li>Job, building, story, and research content through loop 3</li>
+</ul>
+</main>
+</body>
+</html>
