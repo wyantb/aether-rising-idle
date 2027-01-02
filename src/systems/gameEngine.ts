@@ -19,7 +19,7 @@ import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
 import type { Village } from '../types/worldState.js';
-import { GROWTH_INTERVAL_TICKS, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
+import { GROWTH_INTERVAL_TICKS, GUARANTEED_BIRTH_ROLL, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
 import { getAverageStats, getJobFactor, getStatFactor } from './stats.js';
 import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
@@ -2562,7 +2562,8 @@ class GameEngine {
    * Roll for a birth.
    *
    * The world rolls once every growth interval. A birth needs somewhere to
-   * live, so it only happens when the huts have room.
+   * live, so it only happens when the huts have room. A skipped roll neither
+   * counts toward the guaranteed birth nor resets the run toward it.
    */
   private processPopulationGrowth(): void {
     const medicine = this.state.researchedTechnologies.includes('medicine');
@@ -2576,9 +2577,14 @@ class GameEngine {
       return;
     }
 
-    if (this.birthRandom() >= getBirthChance(this.getPopulation())) {
+    const failed = this.birthRandom() >= getBirthChance(this.getPopulation());
+    if (failed && this.state.birthlessRolls + 1 < GUARANTEED_BIRTH_ROLL) {
+      this.state.birthlessRolls++;
+
       return;
     }
+
+    this.state.birthlessRolls = 0;
 
     // A new person joins the default job, which is where the unassigned
     // people live. The child's species is drawn weighted by the loop's

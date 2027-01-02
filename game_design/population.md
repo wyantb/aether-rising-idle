@@ -20,6 +20,11 @@ house them, and they grow when there is room for another one.
   has to be paid back.
 - **The world rolls for a birth every growth interval** (`GROWTH_INTERVAL_TICKS`; Medicine shortens it).
   Each roll either produces one person or produces nothing.
+- **A birth is guaranteed after a dry run.** The roll numbered
+  `GUARANTEED_BIRTH_ROLL` in a row without a birth always produces one. Only
+  eligible rolls count: a roll skipped for full housing or no food leaves the
+  run as it is. Any birth starts the run over, and so does time travel. The run
+  is saved.
 - **A new person joins the default job**, which is where the unassigned
   people live.
 
@@ -39,6 +44,7 @@ with these constants (all in `src/systems/population.ts`):
 | `POPULATION_PER_BONUS` | How many people share one step of the rate. |
 | `BIRTH_CHANCE_BONUS` | What one step of the rate adds. |
 | `MAX_BIRTH_CHANCE` | The highest chance of a birth per roll. |
+| `GUARANTEED_BIRTH_ROLL` | The longest a run of eligible rolls can go before a birth. |
 | `GROWTH_INTERVAL_SECONDS` | How long one roll interval lasts. |
 
 The rate is flat at the minimum until the population reaches one step, then it
@@ -71,12 +77,14 @@ world can go.
 
 ### The mean time to the next birth
 
-The wait between births follows a geometric distribution, so the mean wait
-is one over the chance:
+The wait between births follows a geometric distribution cut off at
+`GUARANTEED_BIRTH_ROLL` (written `G`), so the mean wait is:
 
 ```
-T(n) = GROWTH_INTERVAL_SECONDS / p(n)
+T(n) = GROWTH_INTERVAL_SECONDS × (1 - (1 - p(n))^G) / p(n)
 ```
+
+The guarantee matters most at low chances and fades as the chance rises.
 
 The mean wait is a little pessimistic, because each new person can push the
 population over a step boundary and raise the chance for the next one.

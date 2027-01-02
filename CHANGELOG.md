@@ -4,6 +4,12 @@ Supported Markdown: "## " version headings, "- " or "* " bullet lists (no nestin
 paragraphs and [text](url) links.
 -->
 
+## 0.x.x
+
+Balance Fixes
+
+* Pop draws get a pity mechanic
+
 ## 0.4.3 (2027-01-01)
 
 Happy New Year! I'm still sick, so here's a new version, lots of QoL.

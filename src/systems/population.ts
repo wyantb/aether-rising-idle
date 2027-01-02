@@ -3,7 +3,8 @@
  *
  * Huts house people, and people grow when there is somewhere to live. The
  * growth rule is a geometric trial: every so often the world rolls against
- * the chance of a birth, and a birth adds one person.
+ * the chance of a birth, and a birth adds one person. A long enough run of
+ * failed rolls guarantees the next one.
  *
  * The chance of a birth grows in steps with the size of the population. A
  * larger civilization reproduces faster, but not in proportion to its size:
@@ -60,6 +61,12 @@ export const BIRTH_CHANCE_BONUS = 0.01;
  */
 export const MAX_BIRTH_CHANCE = 1;
 
+/**
+ * The longest run of eligible rolls without a birth: a roll that would be
+ * this many in a row always produces one.
+ */
+export const GUARANTEED_BIRTH_ROLL = 6;
+
 /** The seconds one growth interval lasts. */
 export const GROWTH_INTERVAL_SECONDS = GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND;
 
@@ -93,9 +100,11 @@ export const getBirthChance = (population: number): number => {
 /**
  * The mean wait for a birth, in seconds, for a given population.
  *
- * The wait follows a geometric distribution, so the mean is one over the
- * chance. The population grows a little faster than this suggests, because
- * each new person raises the chance for the next one.
+ * The wait follows a geometric distribution cut off at
+ * `GUARANTEED_BIRTH_ROLL`, so the mean number of rolls is
+ * `(1 - (1 - p) ^ GUARANTEED_BIRTH_ROLL) / p`. The population grows a little
+ * faster than this suggests, because each new person raises the chance for
+ * the next one.
  */
 export const getMeanGrowthSeconds = (population: number): number => {
   const chance = getBirthChance(population);
@@ -104,5 +113,7 @@ export const getMeanGrowthSeconds = (population: number): number => {
     return Number.POSITIVE_INFINITY;
   }
 
-  return GROWTH_INTERVAL_SECONDS / chance;
+  const meanRolls = (1 - (1 - chance) ** GUARANTEED_BIRTH_ROLL) / chance;
+
+  return GROWTH_INTERVAL_SECONDS * meanRolls;
 };

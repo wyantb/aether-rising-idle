@@ -178,6 +178,8 @@ export const SavePayloadSchema = z.object({
    * population on load.
    */
   peakPopulation: z.number().optional(),
+  /** The run of failed birth rolls; zero when absent. */
+  birthlessRolls: z.number().optional(),
   researchAcquired: z.number().optional(),
   challengesCompleted: z.array(z.string()).optional(),
   /**

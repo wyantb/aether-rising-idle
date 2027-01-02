@@ -4,6 +4,7 @@ import {
   BIRTH_CHANCE_BONUS,
   GROWTH_INTERVAL_SECONDS,
   GROWTH_INTERVAL_TICKS,
+  GUARANTEED_BIRTH_ROLL,
   MEDICINE_GROWTH_INTERVAL_TICKS,
   MEDICINE_RESEARCH_MULTIPLIER,
   MAX_BIRTH_CHANCE,
@@ -158,16 +159,85 @@ describe('population growth', () => {
     expect(engine.getPopulation()).toBe(7);
   });
 
-  it('never grows when the roll fails', () => {
+  it('guarantees a birth after a run of failed rolls, then starts over', () => {
+    expect.assertions(4);
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['hut', 'hut'],
+    }), neverBirths);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS * (GUARANTEED_BIRTH_ROLL - 1));
+    expect(engine.getPopulation()).toBe(5);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+    expect(engine.getPopulation()).toBe(6);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS * (GUARANTEED_BIRTH_ROLL - 1));
+    expect(engine.getPopulation()).toBe(6);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+    expect(engine.getPopulation()).toBe(7);
+  });
+
+  it('starts the run over after a lucky birth', () => {
+    expect.assertions(2);
+    let roll = 1;
+    const engine = new GameEngine(createTestWorld({
+      population: 5,
+      buildings: ['hut', 'hut'],
+    }), () => roll);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS * (GUARANTEED_BIRTH_ROLL - 1));
+    roll = 0;
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+
+    expect(engine.getPopulation()).toBe(6);
+    expect(engine.getState().birthlessRolls).toBe(0);
+  });
+
+  it('holds the run while there is no room or no food', () => {
+    expect.assertions(3);
+    const engine = new GameEngine(createTestWorld({
+      population: 6,
+      buildings: ['hut'],
+    }), neverBirths);
+
+    engine.runTicks(GROWTH_INTERVAL_TICKS * (GUARANTEED_BIRTH_ROLL - 1));
+    engine.getState().resources.food = 0;
+    engine.runTicks(GROWTH_INTERVAL_TICKS * GUARANTEED_BIRTH_ROLL);
+    expect(engine.getPopulation()).toBe(6);
+
+    engine.getState().resources.food = 1000;
+    engine.runTicks(GROWTH_INTERVAL_TICKS);
+    expect(engine.getPopulation()).toBe(7);
+
+    // Full now, so no roll is eligible.
+    engine.runTicks(GROWTH_INTERVAL_TICKS * GUARANTEED_BIRTH_ROLL);
+    expect(engine.getState().birthlessRolls).toBe(0);
+  });
+
+  it('keeps the run through a save', () => {
     expect.assertions(1);
     const engine = new GameEngine(createTestWorld({
       population: 6,
       buildings: ['hut'],
     }), neverBirths);
 
+    engine.runTicks(GROWTH_INTERVAL_TICKS * 3);
+
+    expect(deserializePayload(serializeState(engine.getState())).birthlessRolls).toBe(3);
+  });
+
+  it('never grows at a full house however long the rolls fail', () => {
+    expect.assertions(1);
+    const engine = new GameEngine(createTestWorld({
+      population: 7,
+      buildings: ['hut'],
+    }), neverBirths);
+
     engine.runTicks(GROWTH_INTERVAL_TICKS * 20);
 
-    expect(engine.getPopulation()).toBe(6);
+    expect(engine.getPopulation()).toBe(7);
   });
 
   it('puts a new person in the default job', () => {
@@ -251,10 +321,18 @@ const P = POPULATION_PER_BONUS;
 const CAP_POPULATION = P * Math.round((MAX_BIRTH_CHANCE - MIN_BIRTH_CHANCE) / BIRTH_CHANCE_BONUS);
 
 describe('the growth rate', () => {
-  it('the mean wait is the interval over the chance', () => {
+  it('the mean wait counts the rolls up to the guaranteed one', () => {
     expect.assertions(2);
-    expect(getMeanGrowthSeconds(5)).toBeCloseTo(GROWTH_INTERVAL_SECONDS / getBirthChance(5), 10);
-    expect(getMeanGrowthSeconds(5 * P)).toBeCloseTo(GROWTH_INTERVAL_SECONDS / getBirthChance(5 * P), 10);
+    for (const population of [5, 5 * P]) {
+      const chance = getBirthChance(population);
+      let meanRolls = 0;
+      // A roll happens only if every roll before it failed.
+      for (let roll = 0; roll < GUARANTEED_BIRTH_ROLL; roll++) {
+        meanRolls += (1 - chance) ** roll;
+      }
+
+      expect(getMeanGrowthSeconds(population)).toBeCloseTo(GROWTH_INTERVAL_SECONDS * meanRolls, 10);
+    }
   });
 
   it('grows faster as the population grows', () => {

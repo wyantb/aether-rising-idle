@@ -266,6 +266,7 @@ export const serializeState = (state: WorldState): SavePayload => {
     settings: copySettings(state.settings),
     goalsDone: [...state.goalsDone],
     peakPopulation: state.peakPopulation,
+    birthlessRolls: state.birthlessRolls,
     researchAcquired: state.researchAcquired,
     challengesCompleted: [...state.challengesCompleted],
     cumulativeGameDays: state.cumulativeGameDays,
@@ -530,6 +531,7 @@ export const deserializePayload = (payload: SavePayload): WorldState => {
   // Peak population defaults to the current population when the save
   // predates the tracker, so the high-water mark is never below the load.
   state.peakPopulation = payload.peakPopulation ?? totalPopulation;
+  state.birthlessRolls = payload.birthlessRolls ?? 0;
   state.researchAcquired = payload.researchAcquired ?? 0;
   state.challengesCompleted = [...(payload.challengesCompleted ?? [])];
 

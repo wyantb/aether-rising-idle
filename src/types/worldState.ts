@@ -882,6 +882,11 @@ export const WorldStateSchema = z.object({
    */
   peakPopulation: z.number(),
   /**
+   * Eligible birth rolls in a row that produced nobody, toward the
+   * guaranteed birth (`GUARANTEED_BIRTH_ROLL`).
+   */
+  birthlessRolls: z.number(),
+  /**
    * The research produced during this run, overflow past the storage cap
    * included. The research challenge's goal reads it.
    */
@@ -1054,6 +1059,7 @@ export const createInitialState = (): WorldState => {
     },
     goalsDone: [],
     peakPopulation: startingPopulation,
+    birthlessRolls: 0,
     researchAcquired: 0,
     challengesCompleted: [],
     cumulativeGameDays: 0,
