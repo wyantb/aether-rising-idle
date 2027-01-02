@@ -7,8 +7,10 @@
  * With no arguments it covers every `src/utils/debugStates/*.json`, every
  * `*.json.gz` save in the repo root, and every `*.gz` save under `__saves__/`
  * at any depth. A gzipped file is a save envelope: it is gunzipped, patched,
- * and gzipped again with the envelope intact. A file that cannot be read as a
- * world is named and skipped, and the run exits non-zero.
+ * and gzipped again with the envelope intact. A rewritten file keeps its
+ * modified time, so a folder sorted by date stays in the order the saves were
+ * made. A file that cannot be read as a world is named and skipped, and the run
+ * exits non-zero.
  *
  * A save under `__saves__/` gets the story log changes only; every other value
  * stays as it is.
@@ -30,7 +32,7 @@
  * as it is.
  */
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { dirname, resolve, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerHooks } from 'node:module';
@@ -207,11 +209,14 @@ function sync(path) {
   const added = [...backfill(state), ...(storyOnly ? [] : seedFaithSeen(state))];
 
   if (added.length > 0) {
+    const { atime, mtime } = statSync(path);
+
     if (gz) {
       writeFileSync(path, gzipSync(JSON.stringify(doc)));
     } else {
       writeFileSync(path, `${JSON.stringify(doc, null, 2)}\n`);
     }
+    utimesSync(path, atime, mtime);
   }
 
   return added;
