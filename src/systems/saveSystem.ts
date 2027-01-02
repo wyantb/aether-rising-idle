@@ -93,6 +93,7 @@ const copySettings = (settings: Settings): Settings => ({
   resourceViews: { ...DEFAULT_RESOURCE_VIEWS, ...settings.resourceViews },
   offlineBank: settings.offlineBank ?? 0,
   suggestedJobOrder: settings.suggestedJobOrder ?? false,
+  autoClone: settings.autoClone ?? false,
   buildingQueueAnyOrder: settings.buildingQueueAnyOrder ?? false,
   shortTabLabels: settings.shortTabLabels ?? false,
   showFirstLoopTutorial: settings.showFirstLoopTutorial ?? true,

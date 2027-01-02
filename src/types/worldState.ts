@@ -718,6 +718,8 @@ export const SettingsSchema = z.object({
    * jump buttons "J B" / "J F". Turned on by the Building Queue Faith buy.
    */
   shortTabLabels: z.boolean().default(false),
+  /** Whether the Cloning Vats clone by themselves when food allows. */
+  autoClone: z.boolean().default(false),
   /**
    * Banked offline time boost, in milliseconds. It is real time, not world
    * progress, so it carries across rebirth like the other settings.
@@ -1041,6 +1043,7 @@ export const createInitialState = (): WorldState => {
       offlineBank: 0,
       researchQueueAnyOrder: false,
       suggestedJobOrder: true,
+      autoClone: false,
       buildingQueueAnyOrder: false,
       shortTabLabels: false,
       resourceTabIcons: true,

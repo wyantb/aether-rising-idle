@@ -9,6 +9,7 @@ import type { ResourceEntry, ResourceEnum } from '../../data/resources.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Dialog from '../ui/Dialog.js';
 import NetProductivity, { getJobStatFactors } from './NetProductivity.js';
+import { getChallenge } from '../../data/challenges.js';
 import { AETHER_DESCRIPTION, POPULATION_DESCRIPTION, getPopulationMechanics, resourceRateSections } from './ResourceTooltips.js';
 
 /**
@@ -38,6 +39,9 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
   const mechanics = () => (props.target === 'population'
     ? getPopulationMechanics(gameState.getPopulation(), (gameState.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0)
     : entry()?.mechanics ?? []);
+
+  const birthsStopped = () => props.target === 'population'
+    && !!getChallenge(gameState.getActiveChallengeId() ?? '')?.rules.noBirths;
 
   // The boosts of the resource's dedicated job (the def's `production`), once
   // the player has it. Other producers, such as settlers, are only in the rate.
@@ -69,8 +73,16 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
       <Show when={mechanics().length > 0}>
         <div class="tooltip-divider" />
         <For each={mechanics()}>
-          {(note) => <div class="tooltip-description">{note}</div>}
+          {(note) => (
+            <div class="tooltip-description">
+              <Show when={birthsStopped()} fallback={note}><s>{note}</s></Show>
+            </div>
+          )}
         </For>
+        <Show when={birthsStopped()}>
+          {/* TODO BRIAN */}
+          <div class="tooltip-description">Cloned Population Challenge (CPC) restricts this.</div>
+        </Show>
       </Show>
       <Show when={resource()}>
         {(key) => (

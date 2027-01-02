@@ -2400,6 +2400,32 @@ body.light-mode .clone-star {
   padding: 4px 10px;
 }
 
+/* The auto-clone switch: the whole row is the tap target. */
+.clone-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.clone-auto input {
+  flex: 0 0 auto;
+}
+
+/* The larger checkbox the other dialogs use on a mobile viewport. */
+@media (max-width: 768px) {
+  .clone-auto {
+    gap: 14px;
+    padding: 6px 0;
+  }
+
+  .clone-auto input {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 /* Buttons beside a dialog's title wrap under it as one group. */
 .title-buttons {
   display: inline-flex;

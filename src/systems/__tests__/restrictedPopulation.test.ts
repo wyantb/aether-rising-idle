@@ -105,19 +105,19 @@ describe('restricted population challenge', () => {
     const before = world(LIMIT - 2);
     before.getState().prestige.activeChallenge = CHALLENGE.id;
     before.launchRocket();
-    expect(before.hasSkill(CAPSTONE.grantsSkill)).toBe(false);
+    expect(before.hasSkill(CAPSTONE.grantsSkill!)).toBe(false);
 
     const engine = world(LIMIT - 1);
     engine.getState().prestige.activeChallenge = CHALLENGE.id;
     const raw = engine.getChallengeMultiplier('rawMaterial');
     engine.launchRocket();
 
-    expect(engine.hasSkill(CAPSTONE.grantsSkill)).toBe(true);
-    expect(engine.getChallengeMultiplier('rawMaterial')).toBeCloseTo(raw * (1 + CAPSTONE.productionBoosts.rawMaterial!));
-    expect(engine.getChallengeMultiplier('manufactured')).toBeCloseTo(1 + CAPSTONE.productionBoosts.manufactured!);
-    expect(engine.getChallengeMultiplier('aetherManufactured')).toBeCloseTo(1 + CAPSTONE.productionBoosts.aetherManufactured!);
+    expect(engine.hasSkill(CAPSTONE.grantsSkill!)).toBe(true);
+    expect(engine.getChallengeMultiplier('rawMaterial')).toBeCloseTo(raw * (1 + CAPSTONE.productionBoosts!.rawMaterial!));
+    expect(engine.getChallengeMultiplier('manufactured')).toBeCloseTo(1 + CAPSTONE.productionBoosts!.manufactured!);
+    expect(engine.getChallengeMultiplier('aetherManufactured')).toBeCloseTo(1 + CAPSTONE.productionBoosts!.aetherManufactured!);
     expect(engine.getResourceBreakdown('research').multipliers)
-      .toContainEqual({ label: 'Challenges', value: 1 + CAPSTONE.productionBoosts.research! });
+      .toContainEqual({ label: 'Challenges', value: 1 + CAPSTONE.productionBoosts!.research! });
   });
 
   it('banks the capstone Faith Power once, on the completion that reaches the limit', () => {
@@ -136,7 +136,7 @@ describe('restricted population challenge', () => {
 
     const each = CHALLENGE.faithPowerPerCompletion ?? 0;
 
-    for (const [done, expected] of [[LIMIT - 2, each], [LIMIT - 1, each + CAPSTONE.faithPower], [LIMIT, each]] as const) {
+    for (const [done, expected] of [[LIMIT - 2, each], [LIMIT - 1, each + CAPSTONE.faithPower!], [LIMIT, each]] as const) {
       const plain = banked(done, false);
       const challenged = banked(done, true);
 
@@ -156,7 +156,7 @@ describe('restricted population challenge', () => {
       return engine.getState().resources.research;
     };
 
-    expect(gained(LIMIT) / gained(0)).toBeCloseTo(1 + CAPSTONE.productionBoosts.research!);
+    expect(gained(LIMIT) / gained(0)).toBeCloseTo(1 + CAPSTONE.productionBoosts!.research!);
   });
 
   it('adds capstone housing to farms and insulae', () => {

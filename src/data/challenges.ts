@@ -37,8 +37,8 @@ export const CHALLENGE_TABS: readonly { id: ChallengeTabId; label: string; descr
 
 /**
  * A permanent bonus: each completion adds `perCompletion` to it. It is a
- * production bonus on resources of `category`, a storage cap bonus on
- * `storageResource`, or (`startingLives`) extra lives for a new loop: each one
+ * production bonus on resources of `category` or on the output of one `job`,
+ * a storage cap bonus on `storageResource`, or (`startingLives`) extra lives for a new loop: each one
  * is a place in the City Center, a life in the next village and one more life
  * any known species may take. Completions count toward it only up to `limit`
  * (`Infinity` for none), and reaching `limit` multiplies the whole bonus by
@@ -50,9 +50,10 @@ export type ChallengeReward = {
   limit: number;
   atLimitCompletedBoost: number;
 } & (
-  | { category: ResourceCategory; storageResource?: undefined; startingLives?: undefined }
-  | { storageResource: CappedResource; category?: undefined; startingLives?: undefined }
-  | { startingLives: true; category?: undefined; storageResource?: undefined }
+  | { category: ResourceCategory; job?: undefined; storageResource?: undefined; startingLives?: undefined }
+  | { job: string; category?: undefined; storageResource?: undefined; startingLives?: undefined }
+  | { storageResource: CappedResource; category?: undefined; job?: undefined; startingLives?: undefined }
+  | { startingLives: true; category?: undefined; job?: undefined; storageResource?: undefined }
 );
 
 /** What the capstone's production boosts can name: a resource category, or research. */
@@ -61,11 +62,16 @@ export type ChallengeBoostKey = ResourceCategory | 'research';
 /** What reaching the reward's `limit` grants on top of the reward. */
 export interface ChallengeCapstone {
   /** Faith Power banked once, on the completion that reaches the limit. */
-  faithPower: number;
+  faithPower?: number;
   /** A skill gained on the completion that reaches the limit. */
-  grantsSkill: SkillId;
+  grantsSkill?: SkillId;
   /** Production bonuses (0.1 is 10%) held from the limit on. */
-  productionBoosts: Partial<Record<ChallengeBoostKey, number>>;
+  productionBoosts?: Partial<Record<ChallengeBoostKey, number>>;
+  /**
+   * Added at each time travel, from the limit on, to every stat that can roll,
+   * for each species the loop started with.
+   */
+  statRollBonus?: number;
 }
 
 /** One condition on a challenge being offered: `challenge` completed at least `challengeCount` times. */
@@ -86,6 +92,8 @@ export interface ChallengeRules {
    * completions so far. The last entry holds for every later run.
    */
   populationCaps?: readonly number[];
+  /** Nobody is born on their own while the challenge is active. */
+  noBirths?: boolean;
 }
 
 export interface ChallengeDef {
@@ -146,6 +154,21 @@ export const CHALLENGES: readonly ChallengeDef[] = [
       faithPower: 25,
       productionBoosts: { rawMaterial: 0.1, manufactured: 0.1, aetherManufactured: 0.05, research: 0.15 },
     },
+  },
+  {
+    id: 'cloned_population',
+    completionSkill: SKILLS.cloned_population_completed.id,
+    name: 'Cloned Population Challenge',
+    shortName: 'CPC',
+    // TODO
+    description: 'Raise your people by your own hand. Nobody is born on their own: every new life comes from your Cloning Vats. Reach space once more.',
+    tab: 'reset',
+    goal: { type: 'launchRocket' },
+    rules: { newLoopAllowed: true, noBirths: true },
+    unlockRequirements: [{ challenge: 'basic_restart', challengeCount: 1 }],
+    reward: { job: 'farmer', perCompletion: 0.02, limit: 5, atLimitCompletedBoost: 1 },
+    faithPowerPerCompletion: 10,
+    capstone: { statRollBonus: 1 },
   },
   {
     id: 'research_surge',

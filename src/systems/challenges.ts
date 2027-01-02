@@ -53,6 +53,20 @@ export function getActiveChallengeState(state: WorldState): ChallengeDef | undef
   return id ? getChallenge(id) : undefined;
 }
 
+/** The challenge whose reward is the Cloning Vats' auto-clone. */
+export const AUTO_CLONE_CHALLENGE_ID = 'cloned_population';
+
+/**
+ * Whether the Cloning Vats may clone by themselves: during the Cloned
+ * Population Challenge, and for good once it has been completed.
+ */
+export function isAutoCloneUnlockedState(state: WorldState): boolean {
+  const skill = getChallenge(AUTO_CLONE_CHALLENGE_ID)?.completionSkill;
+
+  return state.prestige.activeChallenge === AUTO_CLONE_CHALLENGE_ID
+    || (skill !== undefined && state.prestige.skills.includes(skill));
+}
+
 /** Whether the avatar may start a challenge: it has the skill and is in none. */
 export function canStartChallengeLoopState(state: WorldState): boolean {
   return state.prestige.skills.includes(CHALLENGE_SKILL_ID) && !state.prestige.activeChallenge;
@@ -95,7 +109,7 @@ function getCapstoneMultiplierState(state: WorldState, key: ChallengeBoostKey): 
   let mult = 1;
   for (const challenge of CHALLENGES) {
     if (getChallengeCompletionsState(state, challenge.id) >= challenge.reward.limit) {
-      mult *= 1 + (challenge.capstone?.productionBoosts[key] ?? 0);
+      mult *= 1 + (challenge.capstone?.productionBoosts?.[key] ?? 0);
     }
   }
 
@@ -116,7 +130,7 @@ export function getChallengeProductionFactorsState(
   return CHALLENGES.map((challenge) => {
     const reward = challenge.reward.category === category ? 1 + getChallengeBonusState(state, challenge) : 1;
     const capstone = getChallengeCompletionsState(state, challenge.id) >= challenge.reward.limit
-      ? 1 + (challenge.capstone?.productionBoosts[category] ?? 0)
+      ? 1 + (challenge.capstone?.productionBoosts?.[category] ?? 0)
       : 1;
 
     return { label: challenge.shortName, factor: reward * capstone };
@@ -126,6 +140,29 @@ export function getChallengeProductionFactorsState(
 /** The production multiplier the challenges give a category: every challenge's factor, multiplied. */
 export function getChallengeMultiplierState(state: WorldState, category: ResourceCategory | undefined): number {
   return getChallengeProductionFactorsState(state, category).reduce((mult, entry) => mult * entry.factor, 1);
+}
+
+/** Each challenge's multiplier on the output of one job, leaving out those that give nothing. */
+export function getChallengeJobFactorsState(state: WorldState, jobId: string): { label: string; factor: number }[] {
+  return CHALLENGES
+    .filter((challenge) => challenge.reward.job === jobId)
+    .map((challenge) => ({ label: challenge.shortName, factor: 1 + getChallengeBonusState(state, challenge) }))
+    .filter((entry) => entry.factor !== 1);
+}
+
+/** The multiplier the challenge rewards give one job's output. */
+export function getChallengeJobMultiplierState(state: WorldState, jobId: string): number {
+  return getChallengeJobFactorsState(state, jobId).reduce((mult, entry) => mult * entry.factor, 1);
+}
+
+/** What the capstones reached add to each rolled stat at time travel. */
+export function getChallengeStatRollBonusState(state: WorldState): number {
+  return CHALLENGES.reduce(
+    (sum, challenge) => sum + (getChallengeCompletionsState(state, challenge.id) >= challenge.reward.limit
+      ? challenge.capstone?.statRollBonus ?? 0
+      : 0),
+    0,
+  );
 }
 
 /** The multiplier the capstones give the tick's whole research yield. */

@@ -19,9 +19,9 @@ import MarketSystem from './marketSystem.js';
 import type { MarketAction, MarketFlow, MarketOrders } from './marketSystem.js';
 import ExplorationSystem, { CACHE_CHANCE_PER_TICK } from './explorationSystem.js';
 import type { Village } from '../types/worldState.js';
-import { GROWTH_INTERVAL_TICKS, GUARANTEED_BIRTH_ROLL, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
+import { AUTO_CLONE_FOOD_RESERVE, GROWTH_INTERVAL_TICKS, GUARANTEED_BIRTH_ROLL, MEDICINE_GROWTH_INTERVAL_TICKS, MEDICINE_RESEARCH_MULTIPLIER, getBirthChance } from './population.js';
 import { getAverageStats, getJobFactor, getStatFactor } from './stats.js';
-import { getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
+import { addRebirthStatBonus, getRebirthStatsPerSpecies, pickBirthSpecies, pickPreservedBirthSpecies, prefillComposition, REBIRTH_LIVES } from './rebirth.js';
 import { TICKS_PER_SECOND } from './ticks.js';
 import { getHighestResearchPeriod } from './loopStats.js';
 import { BOOST_JUMPS, BOOST_SPEEDS, CATCHUP_MAX_MS, getJumpCostMs, getOfflineBankCapMs } from '../data/offlineBoost.js';
@@ -39,7 +39,7 @@ import { createSeededSource } from './seededRandom.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef, ChallengeGoal } from '../data/challenges.js';
 import type { ChallengeProgress } from './challenges.js';
-import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getChallengeProductionFactorsState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState } from './challenges.js';
+import { getChallengeProgressState, activeChallengeBlocksLoopState, isResetChallenge, canStartChallengeState, getChallengeCompletionsState, getChallengeMultiplierState, getChallengeProductionFactorsState, getActiveChallengeState, getStartingLivesState, getRebirthPoolState, getChallengeResearchMultiplierState, getChallengePopulationCapState, getChallengeJobFactorsState, getChallengeJobMultiplierState, getChallengeStatRollBonusState, isAutoCloneUnlockedState } from './challenges.js';
 import { getAetherFloorCost, MANA_FIRST_PULSE_TIME, MANA_HALF_LIFE, MANA_PULSE_BASE, MANA_PULSE_INTERVAL, MANA_PULSE_SPREAD, isAttunementMode, isBoostableDistrict } from '../data/mana.js';
 import type { ResearchQueueWarning } from './engineLogic.js';
 import type { ShamanAttunement } from '../data/mana.js';
@@ -1636,6 +1636,7 @@ class GameEngine {
 
     // Process population growth
     this.processPopulationGrowth();
+    this.processAutoClone();
 
     this.processJobPools();
   }
@@ -2573,6 +2574,10 @@ class GameEngine {
       return;
     }
 
+    if (getActiveChallengeState(this.state)?.rules.noBirths) {
+      return;
+    }
+
     if (this.getPopulation() >= this.getPopulationCapacity() || isFoodStarvedState(this.state)) {
       return;
     }
@@ -2647,6 +2652,38 @@ class GameEngine {
    * it is. Returns false, spending nothing, when it cannot be done.
    */
   cloneLife(speciesId: string): boolean {
+    if (!this.tryCloneLife(speciesId)) {return false;}
+
+    this.notify();
+
+    return true;
+  }
+
+  /**
+   * With auto-clone on, clone one person a tick while the buy would leave
+   * `AUTO_CLONE_FOOD_RESERVE` of food storage in store. The clone goes to the
+   * species furthest below its share of the starting people.
+   */
+  private processAutoClone(): void {
+    if (!this.state.settings.autoClone || !isAutoCloneUnlockedState(this.state)) {return;}
+
+    const reserve = getMaxStorageState(this.state, 'food') * AUTO_CLONE_FOOD_RESERVE;
+    if (this.state.resources.food - this.getCloneCost() < reserve) {return;}
+
+    const cloneable = getCloneableSpeciesState(this.state);
+    const counts: Record<string, number> = {};
+    const starting: Record<string, number> = {};
+    for (const speciesId of cloneable) {
+      counts[speciesId] = this.state.species[speciesId]!.count;
+      starting[speciesId] = this.state.species[speciesId]!.startingCount;
+    }
+
+    const speciesId = pickPreservedBirthSpecies(counts, starting) ?? cloneable[0];
+    if (speciesId) {this.tryCloneLife(speciesId);}
+  }
+
+  /** `cloneLife` without telling subscribers, for use inside a tick. */
+  private tryCloneLife(speciesId: string): boolean {
     if (this.getPendingRebirth() !== null || getCloneBlockState(this.state) !== null) {return false;}
     if (!getCloneableSpeciesState(this.state).includes(speciesId)) {return false;}
 
@@ -2654,7 +2691,6 @@ class GameEngine {
     this.addPerson(speciesId);
 
     console.info(`Life cloned (${speciesId}). Population is now ${this.getPopulation()}.`);
-    this.notify();
 
     return true;
   }
@@ -3944,6 +3980,15 @@ class GameEngine {
     }
 
     const after = getRebirthStatsPerSpecies(speciesStats, speciesCounts, this.random);
+
+    // A capstone's bonus lands on every species the loop started with, whether
+    // or not it bred anyone or rolled anything.
+    const statBonus = getChallengeStatRollBonusState(this.state);
+    for (const [speciesId, stats] of Object.entries(after)) {
+      if ((this.state.species[speciesId]?.startingCount ?? 0) > 0) {
+        after[speciesId] = addRebirthStatBonus(stats, statBonus);
+      }
+    }
 
     // Default composition: the allocation the last loop started with, kept
     // as far as the pool still offers it. With none remembered, every life is
@@ -5458,12 +5503,14 @@ class GameEngine {
 
   /**
    * The production boosts that belong to the job itself, whatever it makes:
-   * its shaman district, its temple slots and its Building Optimization.
+   * its shaman district, its temple slots, its Building Optimization and the
+   * challenge rewards that name it.
    */
   private getJobSiteBoost(jobId: string): number {
     return getJobShamanBoostState(this.state, jobId)
       * getJobTempleBoostState(this.state, jobId)
-      * getJobBuildingOptimizationState(this.state, jobId);
+      * getJobBuildingOptimizationState(this.state, jobId)
+      * getChallengeJobMultiplierState(this.state, jobId);
   }
 
   /**
@@ -5493,7 +5540,8 @@ class GameEngine {
       faith: category ? getFaithProductivityMultiplierState(this.state, category, resource) : 1,
       temple: getJobTempleBoostState(this.state, jobId),
       district: getJobShamanBoostState(this.state, jobId),
-      challenge: getChallengeMultiplierState(this.state, category),
+      challenge: getChallengeMultiplierState(this.state, category)
+        * getChallengeJobMultiplierState(this.state, jobId),
       equipment: getEquipmentResourceMultiplier(this.state.equipment, resource),
       optimization: getJobBuildingOptimizationState(this.state, jobId),
     };
@@ -5529,6 +5577,7 @@ class GameEngine {
         .map((entry) => ({ label: `temple boost: ${entry.label}`, factor: entry.factor })),
       { label: 'shaman aether', factor: getJobShamanBoostState(this.state, jobId) },
       ...getChallengeProductionFactorsState(this.state, category),
+      ...getChallengeJobFactorsState(this.state, jobId),
       ...getEquipmentResourceFactors(this.state.equipment, resource),
     );
 
@@ -6920,6 +6969,12 @@ class GameEngine {
   /** Choose whether the resource tab shows the resource's icon instead of its name. */
   setResourceTabIcons(icons: boolean): void {
     this.state.settings.resourceTabIcons = icons;
+    this.notify();
+  }
+
+  /** Let the Cloning Vats clone by themselves, or only on the player's say. */
+  setAutoClone(enabled: boolean): void {
+    this.state.settings.autoClone = enabled;
     this.notify();
   }
 

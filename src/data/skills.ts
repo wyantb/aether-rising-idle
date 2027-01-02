@@ -151,6 +151,12 @@ export const SKILLS = {
     description: 'HIDDEN EDIT IF CHANGED You have completed the Restricted Population Challenge.',
     hidden: true,
   },
+  cloned_population_completed: {
+    id: 'cloned_population_completed',
+    name: 'Cloned Population Completed',
+    description: 'HIDDEN EDIT IF CHANGED You have completed the Cloned Population Challenge.',
+    hidden: true,
+  },
   research_surge_completed: {
     id: 'research_surge_completed',
     name: 'Research Surge Completed',

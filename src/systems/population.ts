@@ -76,6 +76,9 @@ export const CLONE_FOOD_COST_STEP = 250;
 /** How many people share one step of the clone cost. */
 export const CLONE_POPULATION_PER_COST_STEP = 5;
 
+/** The share of food storage an automatic clone must leave in store. */
+export const AUTO_CLONE_FOOD_RESERVE = 0.05;
+
 /**
  * The food it takes to clone one person: one cost step for each full group
  * of people alive, and never less than one step.

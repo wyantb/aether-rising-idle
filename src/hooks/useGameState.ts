@@ -37,7 +37,7 @@ import { buildDebugState, consumeDebugTakeover } from '../utils/debugState.js';
 import { CHALLENGES, getChallenge } from '../data/challenges.js';
 import type { ChallengeDef } from '../data/challenges.js';
 import type { ChallengeProgress } from '../systems/challenges.js';
-import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState } from '../systems/challenges.js';
+import { canStartChallengeLoopState, canStartChallengeState, isChallengeUnlockedState, activeChallengeBlocksLoopState, getChallengeProgressState, getChallengeResearchTargetState, getStartingLivesState, getChallengePopulationCapState, isAutoCloneUnlockedState } from '../systems/challenges.js';
 import { cacheRuleReads, getResearchedSetState, canRebirthState, hasFriendlyVillageState, isRebirthUnlockedState, isTechnologyResearchedState, getTechLevelState, getTechMaterialCostState, getTechResearchCostState, isResourceRevealedByVillageState, getWiPanelRows as getWiPanelRowsState, canResearchState, canAffordResearchState, canQueueTechState, getQueueAllResearchState, hasUnfinishedResearchState, hasQueueAllResearchState, isTechRememberedState, hasResearchQueueState, hasBuildingQueueState, canQueueBuildingState, type QueueBlock, getBuildingQueueCapState, isQueuedBuildingOverCapState, isNextBuildingCopyOverCapState, getResearchQueueWarningsState, getPopulationCapacityState, getCloneCostState, getCloneableSpeciesState, getCloneBlockState, type CloneBlock, getHousingBreakdownState, getCityHousingState, getMaxStorageState, getStorageBreakdownState, type StorageBreakdownEntry, getPerCopyStorageRangeState, type PerCopyStorageRange, getPerCopyStorageState, isMarketBuiltState, getMerchantCountState, getCaravanseraiCountState, getMarketTradeCapacityState, getFreeTradesState } from '../systems/engineLogic.js';
 
 /** Bring the store's job pool settings in line with the engine's, leaf by leaf. */
@@ -65,6 +65,7 @@ const mirrorSettingsLeaves = (target: Settings, source: Settings): void => {
   target.offlineBank = source.offlineBank;
   target.researchQueueAnyOrder = source.researchQueueAnyOrder;
   target.suggestedJobOrder = source.suggestedJobOrder;
+  target.autoClone = source.autoClone;
   target.buildingQueueAnyOrder = source.buildingQueueAnyOrder;
   target.shortTabLabels = source.shortTabLabels;
   target.resourceTabIcons = source.resourceTabIcons;
@@ -2194,6 +2195,11 @@ export const useGameState = () => {
     mirrorEngineState();
   };
 
+  const setAutoClone = (enabled: boolean): void => {
+    gameEngine.setAutoClone(enabled);
+    mirrorEngineState();
+  };
+
   const setParticleEffects = (enabled: boolean): void => {
     gameEngine.setParticleEffects(enabled);
     mirrorEngineState();
@@ -2206,6 +2212,8 @@ export const useGameState = () => {
 
   /** Whether the avatar knows a skill. Reads the reactive store. */
   const hasSkill = (skillId: string): boolean => state.prestige.skills.includes(skillId);
+
+  const isAutoCloneUnlocked = (): boolean => isAutoCloneUnlockedState(state);
 
   const isResourceRevealedByVillage = (resource: ResourceEnum): boolean =>
     isResourceRevealedByVillageState(state, resource);
@@ -2614,6 +2622,8 @@ export const useGameState = () => {
     setResearchQueueAnyOrder,
     setShortTabLabels,
     setResourceTabIcons,
+    setAutoClone,
+    isAutoCloneUnlocked,
     setParticleEffects,
     hasSkill,
     getVisibleSkills,

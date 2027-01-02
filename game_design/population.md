@@ -43,6 +43,14 @@ Population tab and in the City Center).
   storage cap waits for more storage.
 - The dialog compares the species by their current stats, for the stats the
   avatar knows of (`getOfferedLineageStatsState`, as Lineage offers them).
+- The Cloning Vats can clone by themselves (the `autoClone` setting, off
+  by default) with the dialog closed, once the Cloned Population Challenge
+  has earned it (`isAutoCloneUnlockedState`: that challenge is active, or its
+  `completionSkill` is known). Locked, the checkbox is hidden and a saved "on"
+  does nothing, though it is kept. They clone at most one
+  person a tick, only while the buy leaves `AUTO_CLONE_FOOD_RESERVE` of food
+  storage in store, and each clone goes to the species furthest below its
+  share of the starting people.
 - A clone needs room under the capacity, a challenge's cap included.
 - A clone joins the default job. It is not a birth roll, so the run of rolls
   without a birth is left as it is. In every other way it is a person like any

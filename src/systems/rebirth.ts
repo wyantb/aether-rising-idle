@@ -149,6 +149,17 @@ export const getRebirthStats = (
   return next;
 };
 
+/** `stats` with `bonus` added to every stat a rebirth can improve. */
+export const addRebirthStatBonus = (stats: Stats, bonus: number): Stats => {
+  const next: Stats = { ...stats };
+
+  for (const stat of REBIRTH_STATS) {
+    next[stat] += bonus;
+  }
+
+  return next;
+};
+
 /**
  * The stats each species would have after a rebirth, rolled independently.
  *

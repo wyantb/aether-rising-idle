@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import GameEngine from '../gameEngine.js';
-import { CLONE_FOOD_COST_STEP, CLONE_POPULATION_PER_COST_STEP, getCloneFoodCost } from '../population.js';
+import { AUTO_CLONE_CHALLENGE_ID } from '../challenges.js';
+import { getChallenge } from '../../data/challenges.js';
+import { AUTO_CLONE_FOOD_RESERVE, CLONE_FOOD_COST_STEP, CLONE_POPULATION_PER_COST_STEP, getCloneFoodCost } from '../population.js';
 import { createTestWorld } from './testWorld.js';
 
 /** A world with food in store, room to grow and a loop that began with humans and elves. */
-const makeEngine = (population: number, capacity: number, food: number): GameEngine => {
-  const state = createTestWorld({ population, maxPopulation: capacity, resources: { food } });
+const makeEngine = (population: number, capacity: number, food: number, skills: string[] = []): GameEngine => {
+  const state = createTestWorld({ population, maxPopulation: capacity, resources: { food }, skills });
   state.species['human']!.startingCount = 1;
   state.species['elf']!.startingCount = 1;
 
@@ -56,5 +58,81 @@ describe('Clone Life', () => {
     const short = makeEngine(5, 100, CLONE_FOOD_COST_STEP - 1);
     expect(short.cloneLife('human')).toBe(false);
     expect(short.getState().resources.food).toBe(CLONE_FOOD_COST_STEP - 1);
+  });
+});
+
+describe('Auto-clone', () => {
+  const earned = [getChallenge(AUTO_CLONE_CHALLENGE_ID)!.completionSkill];
+  it('does nothing until switched on', () => {
+    expect.assertions(1);
+    const engine = makeEngine(5, 100, 400, earned);
+    engine.runTicks(1);
+
+    expect(engine.getPopulation()).toBe(5);
+  });
+
+  it('clones only while the reserve share of food storage would be left', () => {
+    expect.assertions(3);
+    const probe = makeEngine(5, 100, 0, earned);
+    const threshold = probe.getCloneCost() + probe.getMaxStorage('food') * AUTO_CLONE_FOOD_RESERVE;
+
+    // A tick's meals come out of the stock first, so leave a margin for them.
+    const short = makeEngine(5, 100, threshold - 1, earned);
+    short.setAutoClone(true);
+    short.runTicks(1);
+    expect(short.getPopulation()).toBe(5);
+
+    const control = makeEngine(5, 100, threshold + 1, earned);
+    control.runTicks(1);
+    const enough = makeEngine(5, 100, threshold + 1, earned);
+    enough.setAutoClone(true);
+    enough.runTicks(1);
+    expect(enough.getPopulation()).toBe(6);
+    expect(enough.getState().resources.food).toBeCloseTo(control.getState().resources.food - probe.getCloneCost());
+  });
+
+  it('goes to the species furthest below its starting share', () => {
+    expect.assertions(2);
+    const state = createTestWorld({ population: 5, maxPopulation: 100, resources: { food: 400 }, skills: earned });
+    state.species['human']!.startingCount = 1;
+    state.species['elf']!.startingCount = 1;
+    const engine = new GameEngine(state);
+    engine.setAutoClone(true);
+    engine.runTicks(1);
+
+    expect(engine.getState().species['elf']!.count).toBe(1);
+    expect(engine.getState().species['human']!.count).toBe(5);
+  });
+
+  it('keeps to the housing limit', () => {
+    expect.assertions(2);
+    const engine = makeEngine(5, 5, 400, earned);
+    engine.setAutoClone(true);
+    engine.runTicks(1);
+    const control = makeEngine(5, 5, 400, earned);
+    control.runTicks(1);
+
+    expect(engine.getPopulation()).toBe(5);
+    expect(engine.getState().resources.food).toBeCloseTo(control.getState().resources.food);
+  });
+
+  it('stays idle while locked, keeping the saved choice', () => {
+    expect.assertions(2);
+    const engine = makeEngine(5, 100, 400);
+    engine.setAutoClone(true);
+    engine.runTicks(1);
+
+    expect(engine.getPopulation()).toBe(5);
+    expect(engine.getSettings().autoClone).toBe(true);
+  });
+
+  it('works during the challenge before any completion', () => {
+    expect.assertions(1);
+    const engine = makeEngine(5, 100, 400);
+    engine.getState().prestige.activeChallenge = AUTO_CLONE_CHALLENGE_ID;
+    engine.setAutoClone(true);
+    engine.runTicks(1);
+
+    expect(engine.getPopulation()).toBe(6);
   });
 });

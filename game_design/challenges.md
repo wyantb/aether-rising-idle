@@ -1,7 +1,8 @@
 # Challenges
 
 Status: the Plain Rebirth Challenge (the Basic Restart Challenge), the
-Research Surge Challenge and the Restricted Population Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
+Research Surge Challenge, the Restricted Population Challenge and the Cloned
+Population Challenge are built (`CHALLENGES` in `src/data/challenges.ts`);
 every other challenge below is ideas only. Challenges are the game's main long-term lever: a repeatable loop
 with a rule changed, a goal, and a reward that survives. The built challenges'
 numbers live in `CHALLENGES`; every number in an unbuilt idea is a placeholder.
@@ -87,7 +88,8 @@ unlock a new species (species will start getting FP buys to multiply against the
   holds a completion without the skill gains it on load.
 - **Rules.** A def's `rules` hold what it plays under; `newLoopAllowed` says
   whether a normal Loop is allowed while it is active (true for the Basic
-  Restart Challenge, false for the Research Surge Challenge). Time travelling
+  Restart Challenge, false for the Research Surge Challenge), `populationCaps`
+  limits the people, and `noBirths` stops births. Time travelling
   during a challenge that forbids loops is allowed, but the Loop button first
   asks in a dialog; confirming cancels the challenge as the loop begins (no
   completion, no reward). The loop's log entry is written when the time
@@ -117,6 +119,9 @@ unlock a new species (species will start getting FP buys to multiply against the
   (see the Restricted Population Challenge). A def's `capstone` is what
   reaching the reward limit grants on top: a skill, Faith Power and production
   bonuses.
+- **Job reward.** A reward may instead name a `job`: the same bonus multiplies
+  that job's output alone (`getChallengeJobMultiplierState`), and job tooltips
+  list it under the challenge's short name.
 - **Storage reward.** A reward may instead name a `storageResource`:
   `getChallengeStorageMultiplierState` reads the same bonus (completions up to
   the limit, times the at-limit boost) as `1 + bonus` on that resource's cap.
@@ -185,6 +190,28 @@ limit also banks Faith Power once (`capstone.faithPower`).
   of the challenge the village will be in. The challenge dialog drops chosen
   lives past that budget as it opens, and `confirmRebirth` refuses a
   composition over it.
+
+## Cloned Population Challenge
+
+Built as `cloned_population`, type `reset`.
+
+Type: Standard challenge reset.
+Restrictions: no births (`rules.noBirths`). The growth roll does not happen
+while the challenge is active, normal loops included, so new people come only
+from the Cloning Vats (see `population.md`). The Population details dialog
+strikes out the birth rule and says the challenge restricts it.
+Goal: reach space.
+Unlock: one Basic Restart Challenge completion.
+Limit: the reward limit; it can be repeated past it.
+Reward: farmer output per completion (`reward.job`), and a flat Faith Power
+gain per completion (`faithPowerPerCompletion`), past the limit too.
+Unlock reward: the Cloning Vats can clone by themselves, during the challenge
+and for good from the first completion (see `population.md`).
+Capstone (`capstone.statRollBonus`): from the limit on, each time travel adds
+the bonus to every stat that can roll, for each species the loop started with,
+on top of what that species rolled, a roll of nothing included. Stats that do
+not roll, such as aether sensitivity, gain nothing. The stats previewed on the
+Time Travel view include it.
 
 ## Great Influence Challenge
 

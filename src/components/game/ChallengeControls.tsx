@@ -3,9 +3,10 @@ import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
 import { CHALLENGES, CHALLENGE_TABS, getChallenge } from '../../data/challenges.js';
 import type { ChallengeCapstone, ChallengeDef, ChallengeTabId } from '../../data/challenges.js';
-import { isResetChallenge } from '../../systems/challenges.js';
+import { isResetChallenge, AUTO_CLONE_CHALLENGE_ID } from '../../systems/challenges.js';
 import SpeciesAllocation, { createSpeciesAllocation } from './SpeciesAllocation.js';
 import LoopAllocations from './LoopAllocations.js';
+import { JOBS } from '../../data/jobs.js';
 import { RESOURCES } from '../../data/resources.js';
 import type { ResourceCategory } from '../../data/resources.js';
 import Dialog from '../ui/Dialog.js';
@@ -25,13 +26,15 @@ const REWARD_CATEGORY_LABELS: Record<ResourceCategory, string> = {
 };
 
 /** "+10% raw material production, ..." for a capstone's boosts. */
-const boostsText = (boosts: ChallengeCapstone['productionBoosts']): string => Object.entries(boosts)
+const boostsText = (boosts: ChallengeCapstone['productionBoosts']): string => Object.entries(boosts ?? {})
   .map(([key, bonus]) => `+${Math.round(bonus * 100)}% ${key === 'research' ? 'research' : `${REWARD_CATEGORY_LABELS[key as ResourceCategory]} production`}`)
   .join(', ');
 
 /** The "Limit(s):" text of a challenge, or an empty string when its rules limit nothing. */
 const limitsText = (challenge: ChallengeDef, populationCap: number | undefined): string => [
   challenge.rules.newLoopAllowed ? '' : 'No looping allowed.',
+  // TODO BRIAN
+  challenge.rules.noBirths ? 'No births.' : '',
   populationCap === undefined ? '' : `Pops limited to ${populationCap}.`,
 ].filter(Boolean).join(' ');
 
@@ -102,7 +105,8 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
   const gameState = getGameState();
   const limit = (): number => props.challenge.reward.limit;
   const rewardTarget = (): string => {
-    const { category, storageResource } = props.challenge.reward;
+    const { category, job, storageResource } = props.challenge.reward;
+    if (job) {return `${JOBS[job]!.name.toLowerCase()} output`;}
 
     return storageResource ? `${RESOURCES[storageResource].name} storage cap` : `${REWARD_CATEGORY_LABELS[category!]} production`;
   };
@@ -125,7 +129,9 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
                 +{Math.round(props.challenge.reward.perCompletion * 100)}% {rewardTarget()}
                 {' '}per completion
                 <Show when={Number.isFinite(limit())}>
-                  , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
+                  <Show when={props.challenge.reward.atLimitCompletedBoost !== 1} fallback={`, up to ${limit()} completed`}>
+                    , times {props.challenge.reward.atLimitCompletedBoost} at {limit()} completed (the bonus stops growing there)
+                  </Show>
                 </Show>
               </>
             )}
@@ -139,6 +145,20 @@ const ChallengeDetails: Component<{ challenge: ChallengeDef }> = (props) => {
               At {limit()} completed: {boostsText(capstone().productionBoosts)}, {capstone().faithPower} Faith Power once, and new housing technologies
             </div>
           )}
+        </Show>
+        <Show when={props.challenge.capstone?.statRollBonus}>
+          {(bonus) => (
+            <div class="standard-font">
+              {/* TODO BRIAN */}
+              At {limit()} completed: each species you bring into a loop gains {bonus()} extra in every stat that can improve at time travel
+            </div>
+          )}
+        </Show>
+        <Show when={props.challenge.id === AUTO_CLONE_CHALLENGE_ID}>
+          <div class="standard-font">
+            {/* TODO BRIAN */}
+            Auto-clone in your Cloning Vats, during this challenge and for good once you complete it
+          </div>
         </Show>
         <Show when={props.challenge.faithPowerPerCompletion}>
           <div class="standard-font">+{props.challenge.faithPowerPerCompletion} Faith Power per completion</div>

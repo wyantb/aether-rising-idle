@@ -6,6 +6,7 @@ import { formatNumber } from '../../utils/formatNumber.js';
 import Dialog from '../ui/Dialog.js';
 import Tooltip from '../ui/Tooltip.js';
 import { STAT_LABELS } from '../../data/species.js';
+import { AUTO_CLONE_FOOD_RESERVE } from '../../systems/population.js';
 import type { StatName } from '../../data/species.js';
 import { ResourceDetailsDialog } from './ResourceDetails.js';
 
@@ -15,6 +16,8 @@ const SPECIES_PER_NARROW_BLOCK = 3;
 const SPECIES_PER_WIDE_BLOCK = 6;
 
 const SUMMARY = 'Use your biomaterial - well, food - to immediately create some population to work your village.';
+// TODO BRIAN
+const AUTO_CLONE_LABEL = `Clone automatically while at least ${AUTO_CLONE_FOOD_RESERVE * 100}% of food storage would be left over`;
 const BLOCK_REASONS = {
   housing: 'Your housing is full.',
   food: 'You don\'t have enough food.',
@@ -165,6 +168,17 @@ const CloneDialog: Component<{ open: boolean; onClose: () => void }> = (props) =
       </div>
       <Show when={block()}>
         {(reason) => <p class="rebirth-hint">{BLOCK_REASONS[reason()]}</p>}
+      </Show>
+      <Show when={gameState.isAutoCloneUnlocked()}>
+        <label class="clone-auto">
+          <input
+            class="settings-checkbox"
+            type="checkbox"
+            checked={gameState.getSettings().autoClone}
+            onChange={(event) => gameState.setAutoClone(event.currentTarget.checked)}
+          />
+          <span>{AUTO_CLONE_LABEL}</span>
+        </label>
       </Show>
       <SpeciesTable ids={species()} disabled={block() !== null} />
     </Dialog>
