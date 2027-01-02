@@ -210,10 +210,19 @@ export const resourceRateTooltip = (key: ResourceEnum, rate: number): JSX.Elemen
 /** What the population row and cell describe. */
 export const POPULATION_DESCRIPTION = 'Your people. Assign them to jobs to produce resources and grow the civilization.';
 
-/** What the population does that is not obvious, for its details dialog. */
-export const POPULATION_MECHANICS: readonly string[] = [
-  `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage. The species chosen is random, with the % each species is born based on the initial ratio of each species you started out the loop with.`,
-];
+/**
+ * What the population does that is not obvious, for its details dialog. With
+ * Birth Policy: Preserved, the newborn's species is not random.
+ */
+export const getPopulationMechanics = (birthsPreserveMix: boolean): readonly string[] => {
+  const speciesRule = birthsPreserveMix
+    ? 'Each auto-birthed population goes to whichever species is furthest below its % of the lives you started out the loop with.'
+    : 'The species chosen is random, with the % each species is born based on the initial ratio of each species you started out the loop with.';
+
+  return [
+    `New population has a chance of being born every ${GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} seconds (${MEDICINE_GROWTH_INTERVAL_TICKS / TICKS_PER_SECOND} with Medicine), while you have room in your housing and more than 0 food in storage. ${speciesRule}`,
+  ];
+};
 
 /** What the aether is, for its counter and its details dialog. */
 export const AETHER_DESCRIPTION = 'The latent aether infusing the air around your village. Pulses of it drift in, and it fades again; shamans and other mages can make use of it.';

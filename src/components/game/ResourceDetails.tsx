@@ -9,7 +9,7 @@ import type { ResourceEntry, ResourceEnum } from '../../data/resources.js';
 import { formatNumber } from '../../utils/formatNumber.js';
 import Dialog from '../ui/Dialog.js';
 import NetProductivity, { getJobStatFactors } from './NetProductivity.js';
-import { AETHER_DESCRIPTION, POPULATION_DESCRIPTION, POPULATION_MECHANICS, resourceRateSections } from './ResourceTooltips.js';
+import { AETHER_DESCRIPTION, POPULATION_DESCRIPTION, getPopulationMechanics, resourceRateSections } from './ResourceTooltips.js';
 
 /**
  * The resource a tab target shows a rate for. The population and the aether
@@ -35,7 +35,9 @@ const DetailsBody: Component<{ target: ResourceTabTarget }> = (props) => {
 
     return entry()?.description;
   };
-  const mechanics = () => (props.target === 'population' ? POPULATION_MECHANICS : entry()?.mechanics ?? []);
+  const mechanics = () => (props.target === 'population'
+    ? getPopulationMechanics((gameState.state.prestige.purchases['birth_policy_preserved'] ?? 0) > 0)
+    : entry()?.mechanics ?? []);
 
   // The boosts of the resource's dedicated job (the def's `production`), once
   // the player has it. Other producers, such as settlers, are only in the rate.
