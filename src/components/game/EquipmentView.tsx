@@ -38,6 +38,8 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
   const ids = (): string[] => props.allocatable
     ? Object.keys(EQUIPMENT).filter((id) => (getEquipment(id)?.requiresSkills ?? []).every((skill) => gameState.hasSkill(skill)))
     : Object.entries(owned()).filter(([, count]) => count > 0).map(([id]) => id);
+  // The allocation controls already show the count, so only the list of worn equipment prefixes it.
+  const stacked = (id: string): boolean => !props.allocatable && (owned()[id] ?? 0) > 1;
 
   return (
     <div class="equipment-view">
@@ -56,11 +58,21 @@ const EquipmentView: Component<EquipmentViewProps> = (props) => {
             {(id) => (
               <div class="faith-buy-row">
                 <div class="faith-buy-info">
-                  <span class="faith-buy-name">{getEquipment(id)?.name ?? id}</span>
-                  <span class="faith-buy-owned">{getEquipmentCost(id)} {getEquipmentCost(id) === 1 ? 'Blessing' : 'Blessings'} each</span>
+                  <span class="faith-buy-name">
+                    <Show when={stacked(id)}>({owned()[id]}x) </Show>
+                    {getEquipment(id)?.name ?? id}
+                  </span>
+                  <Show when={props.allocatable}>
+                    <span class="faith-buy-owned">{getEquipmentCost(id)} {getEquipmentCost(id) === 1 ? 'Blessing' : 'Blessings'} each</span>
+                  </Show>
                   <span class="faith-buy-desc">{getEquipment(id)?.description}</span>
                   <For each={getEquipment(id)?.effects ?? []}>
-                    {(effect) => <span class="faith-buy-owned">{describeEffect(effect)}</span>}
+                    {(effect) => (
+                      <span class="faith-buy-owned">
+                        {describeEffect(effect)}
+                        <Show when={stacked(id)}> each</Show>
+                      </span>
+                    )}
                   </For>
                 </div>
                 <Show when={props.allocatable}>
