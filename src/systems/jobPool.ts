@@ -28,6 +28,13 @@ export interface PoolAllocationInput {
   /** Weight of each resource; a resource with none gets only break-even workers. */
   ratios: Readonly<Record<string, number>>;
   mode: JobPoolBalanceMode;
+  /**
+   * The resource the people eat, which the pool feeds whatever its ratio.
+   * While `draining` (the stock is near its cap) it takes only the most
+   * workers that still lose stock; otherwise the fewest that gain it, ahead of
+   * every other job.
+   */
+  sustenance?: { resource: string; draining: boolean };
 }
 
 /** How much closer two balance scores must be to count as a tie (the job already staffed wins). */
@@ -39,6 +46,8 @@ const EPSILON = 1e-9;
  * Decide how many workers each of a pool's jobs gets. Pure: the engine feeds
  * it the world's numbers and writes the answer back.
  *
+ *  0. Unless draining, the `sustenance` resource gets one worker more than
+ *     its whole eaters need, so its stock climbs.
  *  1. Every resource with a negative income gets workers until it breaks
  *     even, the one that will run out soonest first, until the workers run out.
  *  2. Every resource still without a worker gets one, ratio or not, unless
@@ -73,6 +82,21 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
   const roomLeft = (job: PoolJobInput): number => job.room - (alloc[job.jobId] ?? 0);
   const fits = (job: PoolJobInput): boolean => roomLeft(job) > 0;
 
+  const fed = input.sustenance;
+  // The workers that would bring a job's resource exactly level, from empty.
+  const level = (job: PoolJobInput): number => -(input.baseNet[job.resource] ?? 0) / job.yieldPerWorker;
+  // The most workers step 1 puts on a job.
+  const limit = (job: PoolJobInput): number =>
+    fed?.draining && job.resource === fed.resource ? Math.ceil(level(job) - EPSILON) - 1 : Infinity;
+
+  // 0. The eaters first: the fewest workers that gain stock.
+  if (fed && !fed.draining) {
+    for (const job of usable.filter((entry) => entry.resource === fed.resource)) {
+      const need = Math.floor(level(job) + EPSILON) + 1;
+      add(job, Math.max(0, Math.min(need, roomLeft(job), remaining)));
+    }
+  }
+
   // 1. Break even, soonest to run out first.
   while (remaining > 0) {
     let pick: PoolJobInput | undefined;
@@ -80,7 +104,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
 
     for (const job of usable) {
       const rate = net[job.resource] ?? 0;
-      if (rate >= -EPSILON || !fits(job)) {continue;}
+      if (rate >= -EPSILON || !fits(job) || (alloc[job.jobId] ?? 0) >= limit(job)) {continue;}
 
       const time = Math.max(0, input.stock[job.resource] ?? 0) / -rate;
       if (time < pickTime) {
@@ -92,7 +116,7 @@ export const allocateJobPool = (input: PoolAllocationInput): Record<string, numb
     if (!pick) {break;}
 
     const need = Math.ceil((-(net[pick.resource] ?? 0) - EPSILON) / pick.yieldPerWorker);
-    add(pick, Math.max(1, Math.min(need, roomLeft(pick), remaining)));
+    add(pick, Math.max(1, Math.min(need, limit(pick) - (alloc[pick.jobId] ?? 0), roomLeft(pick), remaining)));
   }
 
   // 2. A first worker on every resource that has none, whatever its ratio,

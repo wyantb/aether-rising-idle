@@ -386,6 +386,7 @@ describe('ratios stored by 0.4.2', () => {
     for (const [resource, ratio] of Object.entries(OLD_RAW)) {engine.setJobPoolRatio('raw', resource, ratio);}
     const saved = decodeEnvelopeText(JSON.stringify({ ...createEnvelope(serializeState(engine.getState())), gameVersion: '0.4.2' }));
 
-    expect(saved.ok ? deserializePayload(saved.envelope.state).settings.jobPools['raw']!.ratios : undefined).toEqual(OLD_RAW);
+    expect(saved.ok ? deserializePayload(saved.envelope.state).settings.jobPools['raw']!.ratios : undefined)
+      .toEqual({ ...OLD_RAW, food: 0 });
   });
 });

@@ -52,12 +52,23 @@ const JobPoolRow: Component<{ poolId: string; leading?: JSX.Element; extraClass?
     />
   );
 
+  const hungry = createMemo(() => gameState.isJobPoolShortOfFood(props.poolId));
+  const farmsFull = (): boolean => {
+    const farmer = gameState.getJobs()['farmer'];
+
+    return (farmer?.workers ?? 0) >= (farmer?.capacity ?? 0);
+  };
+  const warningText = createMemo(() => [
+    hungry() ? (farmsFull() ? 'Food is falling and every farm slot is filled.' : 'Food is falling: this pool needs more people.') : '',
+    wants() !== '' ? `Needs additional buildings to meet target ratios: ${wants()}` : '',
+  ].filter((line) => line !== '').join(' '));
+
   // On a narrow screen the warning leads the name, so the two take two lines
   // rather than three.
   const warning = () => (
-    <Show when={wants() !== ''}>
-      <Tooltip content={`Needs additional buildings to meet target ratios: ${wants()}`} placement="top">
-        <span class="job-warning-icon" tabindex="0" role="img" aria-label={`Wants: ${wants()}`}>
+    <Show when={warningText() !== ''}>
+      <Tooltip content={warningText()} placement="top">
+        <span class="job-warning-icon" tabindex="0" role="img" aria-label={warningText()}>
           <WarningIcon />
         </span>
       </Tooltip>

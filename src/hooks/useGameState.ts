@@ -2060,6 +2060,14 @@ export const useGameState = () => {
     return gameEngine.getJobPoolWants(poolId);
   };
 
+  /** Whether a pool cannot keep the people fed (see the engine's `isJobPoolShortOfFood`). */
+  const isJobPoolShortOfFood = (poolId: string): boolean => {
+    trackJobPool(poolId);
+    void state.population;
+
+    return gameEngine.isJobPoolShortOfFood(poolId);
+  };
+
   /** The buildings a press of a pool's queue button adds. */
   const getJobPoolQueuePlan = (poolId: string): BuildingId[] => {
     trackJobPool(poolId);
@@ -2547,6 +2555,7 @@ export const useGameState = () => {
     getJobQueueBlock,
     queueJobBuilding,
     getJobPoolWants,
+    isJobPoolShortOfFood,
     getJobPoolQueuePlan,
     queueJobPoolBuildings,
     getJobPoolSummary,

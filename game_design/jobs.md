@@ -232,7 +232,7 @@ its workers by its own rules (below).
   the player has switched keeps that choice in every later loop.
 - **Members.** A pool manages every job with a building whose production
   includes a resource of the pool's `category` (`getJobPoolMembers`), except a job
-  tagged `managedViaPool: false`: the farmer (food), the oil driller (oil), the
+  tagged `managedViaPool: false`: the oil driller (oil), the
   merchant, and the salon host (discourse stays by hand). A job also belongs to the pool only when its
   `poolGroup` matches the pool's `group`: the cultural jobs (playwright,
   painter, sculptor, artisan) carry `poolGroup: 'cultural'`, so the manufactured
@@ -263,6 +263,8 @@ its workers by its own rules (below).
   panel's warning; `getPoolNetRates`). The wants and the queue button read the
   same figure.
 
+  0. **The people** (a pool with a food job, see below). While food is not near
+     its cap, farmers come before every other job.
   1. **Break even.** Every managed resource with a negative net income gets workers
      until its income is zero, the one that runs out soonest (stock over deficit) first;
      with too few workers the later ones go short.
@@ -281,6 +283,21 @@ its workers by its own rules (below).
   the headcounts, so two splits can each ask for the other. The pool tries the
   new split, and if it asks for the standing one back without leaving any
   resource less short, nothing moves (`isJobPoolSwapBack`).
+- **Food.** The farmer is a raw pool member, and everyone eating is the demand
+  for it: food's net income covers what people, jobs, trades and decay take.
+  The raw pool's default food ratio is 0. The pool feeds the people whatever
+  the ratios in use, a priority's included (the `sustenance` input of
+  `allocateJobPool`):
+  - **Building up.** It places the fewest farmers that gain food, before any
+    other job, until the stock reaches `FOOD_POOL_EASE_AT` of the cap.
+  - **Easing off.** From there it keeps the most farmers that still lose food
+    (at most one fewer than building up), so the stock drains slowly until it
+    is under `FOOD_POOL_REFILL_UNDER` of the cap. Other shortages come first.
+    A food ratio adds nobody meanwhile.
+  - **A food ratio** above 0 puts extra workers on food while building up.
+  - **Short of food.** The pool row warns while it is building up and its
+    planned split still loses food (`isJobPoolShortOfFood`), whether the pool
+    has too few people or the farms too few slots.
 - **Inputs.** The pool is optimistic: it places a member's workers as if its inputs will
   be there, and counts what they eat in the input incomes it ranks. The rates shown
   to the player stay the real ones, so a shortage is visible. The raw pool reacts to
@@ -296,7 +313,9 @@ its workers by its own rules (below).
   tab and once at the top of the Producer Jobs of each resource tab whose resource it
   manages, once its Faith buy is owned. The population tab lists every owned pool's row
   at the top of its Global Jobs, as one place to manage the pooled jobs; it lists no
-  member jobs. A row has the
+  member jobs. The
+  exception is a member that is a global job, the farmer, which it lists until
+  the pool is on and staffs it. A row has the
   wrench (switch and ratios, one number per resource of the member jobs already built),
   `« ‹ › »` and a count
   (`Off` while switched off). The balance setting is the last section of Settings →

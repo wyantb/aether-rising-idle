@@ -493,7 +493,8 @@ describe('gold tab', () => {
     expect.assertions(5);
     const entries = getGlobalJobEntries(
       ['lumberjack', 'farmer', 'dramaturge', 'shaman', 'librarian'],
-      (jobId) => getPoolOfJob(jobId) !== undefined,
+      // The raw pool is off, so the farmer is still set by hand.
+      (jobId) => getPoolOfJob(jobId) !== undefined && jobId !== 'farmer',
     );
 
     expect(entries.jobIds).toEqual(['farmer', 'dramaturge', 'shaman']);

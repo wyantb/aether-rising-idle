@@ -57,6 +57,10 @@ import { getJobWarnings } from './jobWarnings.js';
 import type { JobWarning } from './jobWarnings.js';
 import { isJobPoolConditionSeenState } from './jobPoolVisibility.js';
 
+/** The stock, as a share of its cap, at which a pool eases off feeding the people, and under which it builds the stock back up. */
+const FOOD_POOL_EASE_AT = 0.9;
+const FOOD_POOL_REFILL_UNDER = 0.8;
+
 /** A building a job pool wants more of, and how many more. */
 export interface PoolWant {
   jobId: string;
@@ -190,7 +194,11 @@ class GameEngine {
   private marketSystem: MarketSystem;
   /** Set when something a job pool depends on changed; the next tick re-places its workers. */
   private jobPoolDirty = true;
-  /** The resources a job pool treats as full: filled at 99%, released below 90%, so a pool does not flip-flop at the cap. */
+  /**
+   * The resources a job pool treats as full: filled at 99%, released below 90%,
+   * so a pool does not flip-flop at the cap. Food uses `FOOD_POOL_EASE_AT` and
+   * `FOOD_POOL_REFILL_UNDER`.
+   */
   private jobPoolFull = new Set<string>();
   private explorationSystem: ExplorationSystem;
   private listeners = new Set<() => void>();
@@ -1071,6 +1079,9 @@ class GameEngine {
       full: this.jobPoolFull,
       ratios: this.getActiveJobPoolPriority(poolId)?.ratios ?? this.getJobPoolRatios(poolId),
       mode: state.settings.jobPoolBalance,
+      ...(inputs.some((job) => job.resource === 'food')
+        ? { sustenance: { resource: 'food', draining: this.jobPoolFull.has('food') } }
+        : {}),
     };
   }
 
@@ -1161,6 +1172,24 @@ class GameEngine {
 
       return amount > 0 && this.getBuildingCopyBlock(buildingId) === undefined ? [{ jobId, buildingId, amount }] : [];
     });
+  }
+
+  /**
+   * Whether a pool that feeds the people cannot: food is not near its cap and
+   * the pool's planned split still loses it, for want of people or farm slots.
+   */
+  isJobPoolShortOfFood(poolId: string): boolean {
+    if (!this.isJobPoolOn(poolId)) {return false;}
+
+    const input = this.getJobPoolInput(poolId, this.getJobPoolWorkers(poolId));
+    if (!input.sustenance || input.sustenance.draining) {return false;}
+
+    const alloc = allocateJobPool(input);
+    const net = input.jobs
+      .filter((job) => job.resource === 'food')
+      .reduce((sum, job) => sum + (alloc[job.jobId] ?? 0) * job.yieldPerWorker, input.baseNet['food'] ?? 0);
+
+    return net < -1e-9;
   }
 
   /**
@@ -1374,9 +1403,10 @@ class GameEngine {
 
     const cap = this.getMaxStorage(resource as CappedResource);
     const have = this.state.resources[resource];
-    if (cap > 0 && have >= cap * 0.99) {
+    const [fillAt, releaseUnder] = resource === 'food' ? [FOOD_POOL_EASE_AT, FOOD_POOL_REFILL_UNDER] : [0.99, 0.9];
+    if (cap > 0 && have >= cap * fillAt) {
       this.jobPoolFull.add(resource);
-    } else if (cap <= 0 || have < cap * 0.9) {
+    } else if (cap <= 0 || have < cap * releaseUnder) {
       this.jobPoolFull.delete(resource);
     }
   }

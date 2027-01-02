@@ -1,7 +1,7 @@
 import { For, Show, createMemo } from 'solid-js';
 import type { Component } from 'solid-js';
 import { getGameState } from '../../hooks/useGameState.js';
-import { getAvailableJobIds, getJobPriorityOrder, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
+import { JOBS, getAvailableJobIds, getJobPriorityOrder, getResourceTabEntries, getGoldTabEntries, getAetherTabEntries, getGlobalJobEntries } from '../../data/jobs.js';
 import { buildingProvidesHousing, isStorageOnlyBuilding } from '../../data/buildings.js';
 import { getPinnedTrades } from '../../hooks/useResourceTab.js';
 import type { ResourceTabTarget } from '../../hooks/useResourceTab.js';
@@ -89,7 +89,9 @@ const ResourceTabBody: Component<{ resource: Exclude<ResourceTabTarget, 'influen
     ? getGlobalJobEntries(
       getAvailableJobIds(
         gameState.getBuildingCounts(), gameState.state.researchedTechnologies, getJobPriorityOrder(gameState.state)),
-      (jobId) => getPoolOfJob(jobId) !== undefined,
+      // A pooled job that serves everyone, the farmer, stays until its pool staffs it.
+      (jobId) => getPoolOfJob(jobId) !== undefined
+        && (JOBS[jobId]?.globalPopJob === undefined || gameState.isJobPoolManaged(jobId)),
     )
     : { jobIds: [], buildingIds: new Set<string>() }));
 

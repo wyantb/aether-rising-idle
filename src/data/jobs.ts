@@ -240,7 +240,6 @@ export const JOBS: Record<string, JobCatalogEntry> = {
     capacity: 0, // set dynamically from buildings
     canDefault: false,
     buildingId: 'farm',
-    managedViaPool: false,
     globalPopJob: 'jobOnly',
     production: { food: 0.3 },
     consumption: ZERO,

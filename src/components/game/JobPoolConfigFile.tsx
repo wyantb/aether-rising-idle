@@ -26,7 +26,6 @@ const JobPoolConfigFile: Component = () => {
     const result = parseJobPoolConfig(await file.text());
     setRestoring(false);
     setPending(() => result.ok ? result.config : undefined);
-    // TODO BRIAN
     setMessage(result.ok ? '' : `Nothing was imported. That file is not a valid job pool setup: ${result.error}.`);
   };
 

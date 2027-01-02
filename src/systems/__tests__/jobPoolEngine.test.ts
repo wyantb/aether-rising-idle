@@ -35,7 +35,7 @@ describe('job pool membership', () => {
 
     expect(ids).toContain('lumberjack');
     expect(ids).toContain('quarrier');
-    expect(ids).not.toContain('farmer');
+    expect(ids).toContain('farmer');
     expect(ids).not.toContain('oil_driller');
     expect(getPoolOfJob('merchant')).toBeUndefined();
   });
@@ -566,5 +566,97 @@ describe('research pool', () => {
 
     expect(pooled.research).toBeGreaterThanOrEqual(handResearch - 1e-6);
     expect(pooled.discourse).toBeGreaterThanOrEqual(-1e-9);
+  });
+});
+
+describe('the raw pool feeding the people', () => {
+  const FARM = JOBS['farmer']!;
+
+  // Forty people trade, so the pool has mouths to feed beyond its own: the
+  // unemployed forage their own keep.
+  const MARKET = JOBS['merchant']!;
+  const farmEngine = (food: number, pooled: number, farms = 30): GameEngine => {
+    const engine = poolEngine({
+      buildings: [
+        ...Array<string>(farms).fill(FARM.buildingId!),
+        ...Array<string>(30).fill(LUMBER.buildingId!),
+        ...Array<string>(40).fill(MARKET.buildingId!),
+      ],
+      workers: { merchant: 40 },
+      population: 80,
+      resources: { food: 0, wood: 0 },
+    });
+    engine.getState().resources.food = food * engine.getMaxStorage('food');
+    engine.assignJobPoolWorkers(POOL, pooled);
+    engine.runTicks(1);
+
+    return engine;
+  };
+
+  const foodRate = (engine: GameEngine): number => engine.getTickRates().food;
+
+  const setFood = (engine: GameEngine, share: number): void => {
+    engine.getState().resources.food = share * engine.getMaxStorage('food');
+    engine.runTicks(20);
+  };
+
+  it('gains food with the fewest farmers while under the ease-off mark', () => {
+    expect.assertions(2);
+    const engine = farmEngine(0.5, 30);
+
+    expect(foodRate(engine)).toBeGreaterThan(0);
+    engine.getState().jobs['farmer']!.workers -= 1;
+    expect(foodRate(engine)).toBeLessThanOrEqual(0);
+  });
+
+  it('loses food slowly near the cap, and builds up again only under the refill mark', () => {
+    expect.assertions(6);
+    const engine = farmEngine(0.5, 30);
+    const filling = workers(engine, 'farmer');
+
+    setFood(engine, 0.95);
+    const draining = workers(engine, 'farmer');
+    expect(draining).toBeLessThan(filling);
+    expect(foodRate(engine)).toBeLessThan(0);
+
+    setFood(engine, 0.85);
+    expect(workers(engine, 'farmer')).toBe(draining);
+
+    setFood(engine, 0.75);
+    expect(workers(engine, 'farmer')).toBe(filling);
+    expect(foodRate(engine)).toBeGreaterThan(0);
+
+    setFood(engine, 0.85);
+    expect(workers(engine, 'farmer')).toBe(filling);
+  });
+
+  it('farms before any other job when workers are few', () => {
+    expect.assertions(2);
+    const engine = farmEngine(0.5, 2);
+
+    expect(workers(engine, 'farmer')).toBe(2);
+    expect(workers(engine, 'lumberjack')).toBe(0);
+  });
+
+  it('puts extra workers on food for a food ratio, but not near the cap', () => {
+    expect.assertions(2);
+    const engine = farmEngine(0.5, 30);
+    const plain = workers(engine, 'farmer');
+    engine.setJobPoolRatio(POOL, 'food', MAX_JOB_POOL_RATIO);
+    engine.runTicks(20);
+
+    expect(workers(engine, 'farmer')).toBeGreaterThan(plain);
+
+    setFood(engine, 0.95);
+    expect(workers(engine, 'farmer')).toBeLessThan(plain);
+  });
+
+  it('warns when short of people or farm slots, not while easing off', () => {
+    expect.assertions(4);
+
+    expect(farmEngine(0.5, 30).isJobPoolShortOfFood(POOL)).toBe(false);
+    expect(farmEngine(0.5, 1).isJobPoolShortOfFood(POOL)).toBe(true);
+    expect(farmEngine(0.5, 30, 1).isJobPoolShortOfFood(POOL)).toBe(true);
+    expect(farmEngine(0.95, 30).isJobPoolShortOfFood(POOL)).toBe(false);
   });
 });
