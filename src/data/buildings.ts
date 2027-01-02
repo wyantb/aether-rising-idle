@@ -265,7 +265,7 @@ export const BUILDING_TYPES: BuildingType[] = [
   {
     id: 'pottery_studio',
     name: 'Pottery Studio',
-    description: 'A workshop for shaping earth into useful clay and fired wares. Having a bank of functional pottery and ready ceramists on hand helps your people make better use of your sheds.',
+    description: 'A workshop for shaping earth into useful clay and fired wares. Having a bank of functional pottery on hand at your studios helps your people make better use of your sheds.',
     cost: { wood: 30, stone: 80 },
     requiresTechs: ['clay_making'],
     category: 'Crafts',

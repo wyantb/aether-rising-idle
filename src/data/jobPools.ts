@@ -175,7 +175,7 @@ export const JOB_POOLS: Record<string, JobPoolDef> = {
     id: 'research',
     name: 'Research Pool',
     shortName: 'Research Pool',
-    description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative; ratios and options available with the wrench (including pool priorities).',
+    description: 'A virtual job pool; the people allocated here work scientific jobs. First supplies the jobs with a ratio, e.g. enough scribes to keep manuscripts from running short, then whichever of the others adds the most research a second, never letting discourse run negative; ratios and options available with the wrench.',
     buyId: 'research_job_pool',
     category: 'metaphysical',
     group: 'research',
