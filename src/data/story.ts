@@ -126,7 +126,7 @@ export const STORIES = {
   aetherCrystallization: {
     id: 'story-aether-crystallization',
     text: 'Your people have learned enough, from you and through direct experience with aether, to work on coaxing it into a stable, crystal form. It is a slow process, and benefits from exclusive access to the world\'s pulses of aether. You believe you can take them to your lab, and with some of your own technology in your own domain, diffuse it in the world when you next travel back through time. Perhaps a few hundred crystals should help your efforts.',
-    help: 'Seriously, unstaff all your shamans while you\'re working seriously on generating aether crytals. Oil infusers and steel infusers are heavy users of aether as well; you\'ll rarely want to run them heavily without diffused aether and aether siphons active. Running a single diviner while you\'re still working towards finding village 6 is worthwhile, but definitely unstaff the diviner afterwards. Crystallizers will give pretty solid benefits to the aether baseline, in the form of diffused aether, if you get >= 276 aether crystals this loop.',
+    hint: 'Seriously, unstaff all your shamans while you\'re working seriously on generating aether crytals. Oil infusers and steel infusers are heavy users of aether as well; you\'ll rarely want to run them heavily without diffused aether and aether siphons active. Running a single diviner while you\'re still working towards finding village 6 is worthwhile, but definitely unstaff the diviner afterwards. Crystallizers will give pretty solid benefits to the aether baseline, in the form of diffused aether, if you get >= 276 aether crystals this loop.',
   },
   divineOil: {
     id: 'story-divine-oil',
