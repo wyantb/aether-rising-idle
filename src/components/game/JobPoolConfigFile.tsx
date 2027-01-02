@@ -29,7 +29,6 @@ const JobPoolConfigFile: Component = () => {
     setMessage(result.ok ? '' : `Nothing was imported. That file is not a valid job pool setup: ${result.error}.`);
   };
 
-  // TODO BRIAN: the buttons, the confirm and the result line.
   return (
     <>
       <div class="settings-actions">

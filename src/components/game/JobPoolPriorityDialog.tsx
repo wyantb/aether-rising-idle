@@ -9,16 +9,14 @@ import type { JobPoolCondition } from '../../types/worldState.js';
 import Dialog from '../ui/Dialog.js';
 import JobPoolRatioRows from './JobPoolRatioRows.js';
 
-// TODO BRIAN
 const CONDITION_LABELS: Record<JobPoolCondition['kind'], string> = {
-  short: 'Queue is short of',
-  buildingAny: 'Building any of',
-  buildingAll: 'Building all of',
+  short: 'Building queue is short of',
+  buildingAny: 'Building any of monument(s)',
+  buildingAll: 'Building all of monument(s)',
   researched: 'Researched all of',
   project: 'Building a project',
 };
 
-// TODO BRIAN
 const PROJECT_LABELS = { rocket: 'Rocket', blessings: 'Channelling Blessings' };
 type Project = keyof typeof PROJECT_LABELS;
 

@@ -16,9 +16,8 @@ const JobPoolPriorities: Component<{ poolId: string }> = (props) => {
   return (
     <>
       <div class="dialog-row dialog-label">Pool Priorities</div>
-      {/* TODO BRIAN */}
       <div class="dialog-row pool-priority-help">
-        The first one that is ticked and applies replaces the ratios above.
+        The first one that is checked, and has conditions that match, replaces the ratios above.
       </div>
       <For each={priorities().map((priority) => priority.id)}>
         {(id, index) => (
